@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Outer Lock-In Ring -->
+    <path
+        android:pathData="M12,2 A10,10 0 1,1 4.93,4.93"
+        android:strokeWidth="2.1"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <!-- Geometric "2" -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M6.4,10.2 C6.4,8.65 7.55,7.6 9.25,7.6 C10.85,7.6 11.95,8.55 11.95,9.95 C11.95,11.0 11.4,11.75 10.15,12.75 L8.65,13.95 L12.05,13.95 L12.05,15.5 L6.35,15.5 L6.35,14.25 L9.15,11.95 C9.95,11.3 10.25,10.75 10.25,10.1 C10.25,9.45 9.8,9.05 9.15,9.05 C8.45,9.05 8.0,9.5 8.0,10.35 L6.4,10.2 Z" />
+    <!-- Geometric "1" -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M14.95,15.5 L14.95,9.65 L13.45,10.55 L13.45,8.95 L15.25,7.75 L16.7,7.75 L16.7,15.5 Z" />
+</vector>

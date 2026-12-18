@@ -1,0 +1,33 @@
+{
+  "name": "21-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "21 \u2014 Strict Life & Habit Tracker (Offline-Ready Android Capacitor App)",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build:web": "node -e \"const fs=require('fs');fs.mkdirSync('www/vendor/fontawesome/css',{recursive:true});fs.cpSync('index.html','www/index.html');['manifest.json','sw.js','icon-192.png','icon-512.png'].forEach(function(f){if(fs.existsSync(f))fs.cpSync(f,'www/'+f)});fs.cpSync('node_modules/chart.js/dist/chart.umd.min.js','www/vendor/chart.umd.min.js');fs.cpSync('node_modules/@fortawesome/fontawesome-free/css/all.min.css','www/vendor/fontawesome/css/all.min.css');fs.cpSync('node_modules/@fortawesome/fontawesome-free/webfonts','www/vendor/fontawesome/webfonts',{recursive:true});\" && npx tailwindcss -i ./input.css -o ./www/vendor/tailwind.css --minify",
+    "cap:add": "npx cap add android",
+    "cap:sync": "npm run build:web && npx cap sync android",
+    "cap:open": "npx cap open android",
+    "android:init": "npm run build:web && npx cap add android && npx cap sync android",
+    "android:build": "npm run cap:sync && node -e \"const cp=require('child_process');const cmd=process.platform==='win32'?'gradlew.bat assembleDebug':'./gradlew assembleDebug';cp.execSync(cmd,{cwd:'android',stdio:'inherit'});\""
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/filesystem": "^8.0.0",
+    "@capacitor/local-notifications": "^8.0.0",
+    "@capacitor/share": "^8.0.0",
+    "@capacitor/splash-screen": "^8.0.0",
+    "@capacitor/status-bar": "^8.0.0",
+    "@fortawesome/fontawesome-free": "^6.7.2",
+    "chart.js": "^4.4.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0",
+    "tailwindcss": "^3.4.17"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "appId": "com.strict21.tracker",
+  "appName": "21",
+  "webDir": "www",
+  "backgroundColor": "#09090b",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost",
+    "cleartext": false
+  },
+  "android": {
+    "backgroundColor": "#09090b",
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0,
+      "launchAutoHide": false,
+      "backgroundColor": "#09090b",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "overlaysWebView": false,
+      "style": "DARK",
+      "backgroundColor": "#09090b"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_21",
+      "iconColor": "#10b981"
+    }
+  }
+}
