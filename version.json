@@ -1,5 +1,5 @@
 {
-  "version": "1.1.1",
-  "title": "Smooth Boot & Spotlight Tour",
-  "notes": "Steady 120Hz startup transition, simpler 4-step spotlight tour with dark focus scrim, and fixed update status message."
+  "version": "1.1.2",
+  "title": "Reliable OTA Engine & Smooth Boot",
+  "notes": "Zero-redirect CDN OTA downloads, OkHttp stability fix for Android 14+, automatic mirror fallback, and full update diagnostics."
 }

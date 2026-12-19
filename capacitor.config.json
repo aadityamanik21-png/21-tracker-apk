@@ -33,6 +33,8 @@
     },
     "CapacitorUpdater": {
       "autoUpdate": false,
+      "http3": false,
+      "responseTimeout": 60,
       "statsUrl": "",
       "updateUrl": "",
       "channelUrl": "",

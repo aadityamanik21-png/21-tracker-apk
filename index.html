@@ -3098,7 +3098,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.1.0</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.1.2</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -4196,7 +4196,9 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.1.0',
+            APP_BUILD_VERSION: '1.1.2',
+            OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
+            OTA_DIRECT_BUNDLE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/www-bundle.zip',
             OTA_BUNDLE_URL: 'https://github.com/aadityamanik21-png/21-tracker-apk/releases/download/ota-latest/www-bundle.zip',
             OTA_MANIFEST_URL: 'https://github.com/aadityamanik21-png/21-tracker-apk/releases/download/ota-latest/version.json',
             OTA_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/releases/tags/ota-latest',
@@ -4308,23 +4310,24 @@
             },
 
             fetchOtaManifest: async () => {
-                // Tier 1: Pure CORS-simple GET on raw.githubusercontent.com (NO custom headers / NO preflight / NO rate limit)
+                // Tier 1: Atomic zero-redirect CDN branch (ota-dist/version.json is pushed in the exact same commit as www-bundle.zip)
                 try {
-                    const rawRes = await fetch(`${app.OTA_RAW_URL}?t=${Date.now()}`);
-                    if (rawRes.ok) {
-                        const raw = await rawRes.json();
-                        if (raw && raw.version) {
+                    const distRes = await fetch(`${app.OTA_DIRECT_MANIFEST_URL}?t=${Date.now()}`);
+                    if (distRes.ok) {
+                        const dist = await distRes.json();
+                        if (dist && dist.version) {
                             return {
-                                version: String(raw.version).replace(/^v/i, '').trim(),
-                                title: raw.title || '',
-                                notes: raw.notes || '',
-                                url: raw.url || app.OTA_BUNDLE_URL
+                                version: String(dist.version).replace(/^v/i, '').trim(),
+                                title: dist.title || '',
+                                notes: dist.notes || '',
+                                url: dist.url || app.OTA_DIRECT_BUNDLE_URL,
+                                fallbackUrl: dist.fallbackUrl || app.OTA_BUNDLE_URL
                             };
                         }
                     }
                 } catch (e) {}
 
-                // Tier 2: Pure CORS-simple GET on GitHub Releases API (NO custom headers)
+                // Tier 2: GitHub Releases API (atomic with ota-latest release assets)
                 try {
                     const apiRes = await fetch(app.OTA_API_URL);
                     if (apiRes.ok) {
@@ -4334,11 +4337,24 @@
                         const verMatch = String((rel && rel.name) || '').match(/(\d+\.\d+(?:\.\d+)?)/);
                         const relVer = verMatch ? verMatch[1] : '';
                         if (relVer) {
+                            let title = `Update v${relVer}`;
+                            let notes = 'Installing latest improvements...';
+                            try {
+                                const rawRes = await fetch(`${app.OTA_RAW_URL}?t=${Date.now()}`);
+                                if (rawRes.ok) {
+                                    const raw = await rawRes.json();
+                                    if (raw && String(raw.version || '').replace(/^v/i, '').trim() === relVer) {
+                                        if (raw.title) title = raw.title;
+                                        if (raw.notes) notes = raw.notes;
+                                    }
+                                }
+                            } catch (e) {}
                             return {
                                 version: relVer,
-                                title: `Update v${relVer}`,
-                                notes: 'Installing latest improvements...',
-                                url: (zipAsset && zipAsset.browser_download_url) || app.OTA_BUNDLE_URL
+                                title,
+                                notes,
+                                url: app.OTA_DIRECT_BUNDLE_URL,
+                                fallbackUrl: (zipAsset && zipAsset.browser_download_url) || app.OTA_BUNDLE_URL
                             };
                         }
                     } else if (apiRes.status === 404) {
@@ -4349,7 +4365,10 @@
                 // Tier 3: Native CapacitorHttp fallback (bypasses WebView networking completely)
                 const CapHttp = app.getNativePlugin('CapacitorHttp');
                 if (CapHttp && typeof CapHttp.get === 'function') {
-                    const urls = [`${app.OTA_RAW_URL}?t=${Date.now()}`, `${app.OTA_MANIFEST_URL}?t=${Date.now()}`];
+                    const urls = [
+                        `${app.OTA_DIRECT_MANIFEST_URL}?t=${Date.now()}`,
+                        `${app.OTA_MANIFEST_URL}?t=${Date.now()}`
+                    ];
                     for (const u of urls) {
                         try {
                             const r = await CapHttp.get({ url: u });
@@ -4360,7 +4379,8 @@
                                         version: String(parsed.version).replace(/^v/i, '').trim(),
                                         title: parsed.title || '',
                                         notes: parsed.notes || '',
-                                        url: parsed.url || app.OTA_BUNDLE_URL
+                                        url: parsed.url || app.OTA_DIRECT_BUNDLE_URL,
+                                        fallbackUrl: parsed.fallbackUrl || app.OTA_BUNDLE_URL
                                     };
                                 }
                             }
@@ -4386,8 +4406,19 @@
 
                 app._otaChecking = true;
                 if (manual) app.showToast('Checking for updates...', 1600);
-                let listener = null;
+                const listeners = [];
+                const cleanupListeners = async () => {
+                    while (listeners.length) {
+                        const l = listeners.pop();
+                        if (l && typeof l.remove === 'function') {
+                            await Promise.resolve(l.remove()).catch(() => {});
+                        }
+                    }
+                };
                 let stage = 'check';
+                let nativeFailDetail = '';
+                const attemptErrors = [];
+
                 try {
                     const curVer = await app.getResolvedCurrentVersion(Updater);
                     const verBadge = document.getElementById('settings-app-ver');
@@ -4401,13 +4432,13 @@
                         return;
                     }
 
-                    // If this version was already downloaded earlier, apply it directly
+                    // Reuse already-downloaded bundle for this exact version if present
                     let bundle = null;
                     if (typeof Updater.list === 'function') {
                         try {
                             const listed = await Updater.list();
                             const bundles = Array.isArray(listed && listed.bundles) ? listed.bundles : [];
-                            const existing = bundles.find(b => b && String(b.version || '').replace(/^v/i, '') === remoteVer);
+                            const existing = bundles.find(b => b && String(b.version || '').replace(/^v/i, '') === remoteVer && b.status !== 'error');
                             if (existing && existing.id) bundle = existing;
                         } catch (e) {}
                     }
@@ -4428,16 +4459,50 @@
                     if (!bundle) {
                         stage = 'download';
                         if (typeof Updater.addListener === 'function') {
-                            listener = await Promise.resolve(Updater.addListener('download', (info) => {
+                            const dl = await Promise.resolve(Updater.addListener('download', (info) => {
                                 const p = Math.min(100, Math.max(8, Math.round((info && info.percent) || 0)));
                                 if (barEl) barEl.style.width = `${p}%`;
                                 if (pctEl) pctEl.innerText = `Downloading ${p}%`;
                             })).catch(() => null);
+                            if (dl) listeners.push(dl);
+
+                            const df = await Promise.resolve(Updater.addListener('downloadFailed', (info) => {
+                                try { nativeFailDetail = JSON.stringify(info); } catch (e) {}
+                            })).catch(() => null);
+                            if (df) listeners.push(df);
+
+                            const uf = await Promise.resolve(Updater.addListener('updateFailed', (info) => {
+                                try { nativeFailDetail = JSON.stringify(info); } catch (e) {}
+                            })).catch(() => null);
+                            if (uf) listeners.push(uf);
                         }
-                        bundle = await Updater.download({ version: remoteVer, url: remote.url || app.OTA_BUNDLE_URL });
-                        if (listener && typeof listener.remove === 'function') {
-                            await Promise.resolve(listener.remove()).catch(() => {});
-                            listener = null;
+
+                        // Try direct zero-redirect CDN URL first, then fallback GitHub Release URL
+                        const candidates = [];
+                        [remote.url, app.OTA_DIRECT_BUNDLE_URL, remote.fallbackUrl, app.OTA_BUNDLE_URL].forEach(u => {
+                            if (u && !candidates.includes(u)) candidates.push(u);
+                        });
+
+                        let lastErr = null;
+                        for (let i = 0; i < candidates.length; i++) {
+                            const url = candidates[i];
+                            if (i > 0 && pctEl) {
+                                pctEl.innerText = `Retrying mirror (${i + 1}/${candidates.length})...`;
+                                if (barEl) barEl.style.width = '18%';
+                            }
+                            try {
+                                bundle = await Updater.download({ version: remoteVer, url });
+                                if (bundle) break;
+                            } catch (err) {
+                                lastErr = err;
+                                const errMsg = (err && (err.message || err.errorMessage)) ? String(err.message || err.errorMessage) : String(err || 'Unknown error');
+                                attemptErrors.push(`Mirror ${i + 1}: ${errMsg}`);
+                            }
+                        }
+
+                        await cleanupListeners();
+                        if (!bundle) {
+                            throw lastErr || new Error('All download mirrors failed');
                         }
                     }
 
@@ -4452,19 +4517,24 @@
                     const ov = document.getElementById('ota-update-overlay');
                     if (ov) ov.classList.add('hidden');
                     if (manual) {
-                        const msg = String((e && e.message) || '');
-                        if (stage === 'download' && /404|not found/i.test(msg)) {
-                            app.showToast('New update is still building — try in 2 min', 3200);
-                        } else if (stage === 'check') {
+                        const msg = String((e && (e.message || e.errorMessage)) || e || 'Unknown error');
+                        if (stage === 'check') {
                             app.showToast('No internet — couldn’t check updates', 3000);
                         } else {
-                            app.showToast(`Download error: ${msg.slice(0, 42) || 'try again'}`, 3400);
+                            const lines = [
+                                `Stage: ${stage}`,
+                                attemptErrors.length ? attemptErrors.join('\n') : msg,
+                                nativeFailDetail ? `Native event: ${nativeFailDetail}` : ''
+                            ].filter(Boolean);
+                            app.openDialog({
+                                kind: 'alert',
+                                title: 'Update Download Error',
+                                message: lines.join('\n\n')
+                            });
                         }
                     }
                 } finally {
-                    if (listener && typeof listener.remove === 'function') {
-                        Promise.resolve(listener.remove()).catch(() => {});
-                    }
+                    await cleanupListeners();
                     app._otaChecking = false;
                 }
             },
