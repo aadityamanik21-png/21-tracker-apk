@@ -1,5 +1,5 @@
 {
-  "version": "1.2.4",
-  "title": "Distinct Identity for Every Tab",
-  "notes": "Gave all 6 tabs their own distinct atmosphere, color accent, card architecture, and signature header (Audit Deck, Blueprint, Warm Journal, Agenda, Focus Studio, and Money Vault)."
+  "version": "1.2.5",
+  "title": "6 Distinct Design Languages + 120Hz Top Bar",
+  "notes": "Rebuilt every tab with its own design language (Cyber HUD, Blueprint, Paper Journal, Swiss Agenda, Zen Studio, Private Vault) and fixed first-launch top taskbar stutter using pure GPU animations."
 }

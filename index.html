@@ -766,14 +766,12 @@
         .tri-nav-dock::before {
             content: '';
             position: absolute; left: 0; right: 0; bottom: 0;
-            height: calc(162px + env(safe-area-inset-bottom));
-            background: linear-gradient(to top, rgba(2, 6, 23, 0.78) 0%, rgba(2, 6, 23, 0.46) 58%, rgba(2, 6, 23, 0) 100%);
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
-            mask-image: linear-gradient(to top, #000 58%, transparent 100%);
-            -webkit-mask-image: linear-gradient(to top, #000 58%, transparent 100%);
+            height: calc(156px + env(safe-area-inset-bottom));
+            background: linear-gradient(to top, rgba(2, 6, 23, 0.84) 0%, rgba(2, 6, 23, 0.48) 54%, rgba(2, 6, 23, 0) 100%);
             pointer-events: none; z-index: 0;
-            opacity: 1; transition: opacity 0.28s ease;
+            opacity: 1; transition: opacity 0.24s ease;
+            will-change: opacity;
+            transform: translateZ(0);
         }
         html.dark .tri-nav-dock::before {
             background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.64) 58%, rgba(0, 0, 0, 0) 100%);
@@ -845,9 +843,9 @@
             opacity: 0; pointer-events: none;
             height: 28px; padding: 0 14px; border-radius: 9999px;
             display: inline-flex; align-items: center; gap: 7px;
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(16px) saturate(170%);
-            -webkit-backdrop-filter: blur(16px) saturate(170%);
+            background: rgba(255, 255, 255, 0.96);
+            will-change: transform, opacity;
+            backface-visibility: hidden;
             border: 1px solid rgba(15, 23, 42, 0.14);
             box-shadow: 0 8px 22px -4px rgba(15, 23, 42, 0.25);
             color: #334155;
@@ -923,9 +921,8 @@
         .tri-wing-btn {
             width: 46px; height: 48px; border-radius: 16px;
             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-            background: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(18px) saturate(160%);
-            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            background: rgba(255, 255, 255, 0.97);
+            backface-visibility: hidden;
             border: 1px solid rgba(15, 23, 42, 0.12);
             box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.2);
             color: #64748b;
@@ -949,220 +946,227 @@
             .tri-wing-btn span, .tri-node span { font-size: 7px; }
         }
 
-        /* Transformer Top Header (Cinematic Mech HUD · Minimizes into Top-Left 21 Core) */
+        /* Transformer Top Header (120Hz Pure-GPU Compositor Only — Zero First-Tap Jank) */
         #app-header {
             position: sticky; top: 0; z-index: 40;
             background: transparent !important;
             border-bottom: 0 !important;
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
             overflow: visible;
+            contain: layout style;
         }
         #hdr-bar-row {
             position: relative;
             height: 52px;
             z-index: 2;
         }
-        /* Retractable Transformer Armor Chassis (anchored to top-left 21 core) */
+        /* Retractable Armor Chassis: solid frosted fill, pure transform + opacity */
         #hdr-chassis {
             position: absolute; inset: 0; z-index: 0;
             overflow: hidden; pointer-events: none;
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(18px) saturate(165%);
-            -webkit-backdrop-filter: blur(18px) saturate(165%);
+            background: rgba(255, 255, 255, 0.96);
             border-bottom: 1px solid rgba(15, 23, 42, 0.1);
-            box-shadow: 0 6px 24px -10px rgba(15, 23, 42, 0.14);
+            box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.14);
             transform-origin: left center;
-            transform: scaleX(1) translateZ(0);
+            transform: translate3d(0, 0, 0) scaleX(1);
             opacity: 1;
-            transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease, box-shadow 0.4s ease;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
             will-change: transform, opacity;
+            backface-visibility: hidden;
+            contain: layout style paint;
         }
         html.dark #hdr-chassis {
-            background: rgba(9, 9, 13, 0.92);
+            background: rgba(10, 10, 15, 0.96);
             border-bottom-color: rgba(255, 255, 255, 0.09);
-            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.78);
+            box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.75);
         }
         #app-header.hdr-minimized #hdr-chassis {
-            transform: scaleX(0.02) translateZ(0);
+            transform: translate3d(0, 0, 0) scaleX(0.001);
             opacity: 0;
-            transition: transform 0.5s cubic-bezier(0.55, 0.05, 0.35, 1) 0.12s, opacity 0.28s ease 0.26s;
+            transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1) 0.06s, opacity 0.2s ease 0.1s;
         }
-        /* Glowing Transformer Energy Seam sweeping across the bar on morph */
+        /* Crisp Energy Seam (soft gradient stops, zero blur shader) */
         .hdr-beam {
-            position: absolute; top: 0; bottom: 0; left: 0; width: 96px;
-            background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.35) 40%, rgba(56, 189, 248, 0.95) 58%, rgba(16, 185, 129, 0.88) 72%, transparent 100%);
-            filter: blur(2px);
+            position: absolute; top: 0; bottom: 0; left: 0; width: 110px;
+            background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.16) 28%, rgba(56, 189, 248, 0.55) 50%, rgba(16, 185, 129, 0.42) 68%, transparent 100%);
             opacity: 0; pointer-events: none;
-            transform: translateX(-120%);
+            transform: translate3d(-120%, 0, 0);
+            will-change: transform, opacity;
+            backface-visibility: hidden;
         }
         #app-header.hdr-morph-open:not(.no-tf-fx) .hdr-beam {
-            animation: tfBeamOpen 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: tfBeamOpen 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         #app-header.hdr-morph-close:not(.no-tf-fx) .hdr-beam {
-            animation: tfBeamClose 0.54s cubic-bezier(0.45, 0, 0.35, 1) forwards;
+            animation: tfBeamClose 0.32s cubic-bezier(0.4, 0, 0.2, 1) forwards;
         }
         @keyframes tfBeamOpen {
-            0% { transform: translateX(-10%); opacity: 0; }
-            15% { opacity: 1; }
-            85% { opacity: 0.95; }
-            100% { transform: translateX(115vw); opacity: 0; }
+            0% { transform: translate3d(-20%, 0, 0); opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 0.9; }
+            100% { transform: translate3d(105vw, 0, 0); opacity: 0; }
         }
         @keyframes tfBeamClose {
-            0% { transform: translateX(100vw); opacity: 0; }
-            20% { opacity: 0.95; }
-            85% { opacity: 1; }
-            100% { transform: translateX(-15%); opacity: 0; }
+            0% { transform: translate3d(95vw, 0, 0); opacity: 0; }
+            20% { opacity: 0.9; }
+            80% { opacity: 1; }
+            100% { transform: translate3d(-20%, 0, 0); opacity: 0; }
         }
 
-        /* Top-Left 21 Mech Core Button */
+        /* Top-Left 21 Mech Core Button — Static geometry, pure transform feedback */
         .hdr-core-btn {
             position: relative; z-index: 3;
             display: inline-flex; align-items: center; gap: 6px;
             height: 34px; padding: 0 11px;
-            border-radius: 11px;
-            background: linear-gradient(135deg, rgba(241, 245, 249, 0.96), rgba(226, 232, 240, 0.92));
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(241, 245, 249, 0.98), rgba(226, 232, 240, 0.95));
             border: 1px solid rgba(15, 23, 42, 0.16);
             color: #09090b;
             cursor: pointer; overflow: hidden; flex-shrink: 0;
-            box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
-            transition: transform 0.32s var(--ease-spring), border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease, padding 0.3s var(--ease-fluid), clip-path 0.36s var(--ease-fluid);
+            box-shadow: 0 3px 12px -3px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+            transform: translate3d(0, 0, 0) scale(1);
+            transition: transform 0.22s var(--ease-fluid);
+            will-change: transform;
+            backface-visibility: hidden;
         }
         html.dark .hdr-core-btn {
-            background: linear-gradient(135deg, rgba(24, 24, 34, 0.97), rgba(10, 10, 16, 0.98));
-            border-color: rgba(56, 189, 248, 0.42);
+            background: linear-gradient(135deg, rgba(24, 24, 34, 0.98), rgba(10, 10, 16, 0.98));
+            border-color: rgba(56, 189, 248, 0.44);
             color: #ffffff;
-            box-shadow: 0 4px 16px -3px rgba(0, 0, 0, 0.75), 0 0 14px -2px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.78), 0 0 12px -3px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
         }
-        /* Mechanical corner frame inside 21 core */
         .hdr-core-btn::before {
             content: '';
             position: absolute; inset: 2px;
-            border-radius: 8px;
-            border: 1px solid transparent;
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.65), transparent 36%, transparent 64%, rgba(16, 185, 129, 0.65)) border-box;
-            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            pointer-events: none; opacity: 0.85;
-            transition: opacity 0.25s ease;
+            border-radius: 7px;
+            border: 1px solid rgba(56, 189, 248, 0.24);
+            pointer-events: none;
         }
         .hdr-core-scan {
             position: absolute; inset: 0;
-            background: linear-gradient(105deg, transparent 15%, rgba(56, 189, 248, 0.72) 48%, rgba(16, 185, 129, 0.8) 56%, transparent 85%);
-            transform: translateX(-150%);
+            background: linear-gradient(105deg, transparent 18%, rgba(56, 189, 248, 0.6) 48%, rgba(16, 185, 129, 0.65) 56%, transparent 82%);
+            transform: translate3d(-150%, 0, 0);
             pointer-events: none; opacity: 0;
+            will-change: transform, opacity;
         }
         .hdr-core-dot {
             width: 6px; height: 6px; border-radius: 9999px;
             background: #94a3b8; flex-shrink: 0;
-            transition: background-color 0.25s ease, box-shadow 0.25s ease;
+            transition: background-color 0.2s ease;
         }
-        .hdr-core-dot.dot-ok { background: #10b981; box-shadow: 0 0 8px #10b981; }
-        .hdr-core-dot.dot-pending { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
-        .hdr-core-dot.dot-syncing { background: #38bdf8; box-shadow: 0 0 9px #38bdf8; animation: goalBeacon 1s ease-in-out infinite; }
+        .hdr-core-dot.dot-ok { background: #10b981; box-shadow: 0 0 6px #10b981; }
+        .hdr-core-dot.dot-pending { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
+        .hdr-core-dot.dot-syncing { background: #38bdf8; box-shadow: 0 0 7px #38bdf8; animation: goalBeacon 1s ease-in-out infinite; }
         .hdr-core-num {
             font-family: 'JetBrains Mono', ui-monospace, monospace;
             font-weight: 900; font-size: 15px; letter-spacing: -0.04em; line-height: 1;
         }
         .hdr-core-chev {
-            font-size: 8px; opacity: 0.65;
-            transition: transform 0.42s var(--ease-spring), opacity 0.2s ease;
+            font-size: 8px; opacity: 0.7;
+            transform: rotate(0deg);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
         }
-        #app-header:not(.hdr-minimized) .hdr-core-chev { transform: rotate(180deg); opacity: 0.9; }
+        #app-header:not(.hdr-minimized) .hdr-core-chev { transform: rotate(180deg); opacity: 0.95; }
         #app-header.hdr-mode-full .hdr-core-chev { display: none; }
 
-        /* Cinematic Transformer Lock / Deploy Keyframes on 21 Core */
+        /* Pure Transform Pulse on 21 Core */
         #app-header.hdr-morph-open:not(.no-tf-fx) .hdr-core-btn {
-            animation: tfCoreDeploy 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: tfCorePulse 0.34s cubic-bezier(0.22, 1, 0.36, 1);
         }
         #app-header.hdr-morph-close:not(.no-tf-fx) .hdr-core-btn {
-            animation: tfCoreDock 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: tfCorePulse 0.32s cubic-bezier(0.22, 1, 0.36, 1);
         }
         #app-header.hdr-morphing:not(.no-tf-fx) .hdr-core-scan {
-            animation: tfScanSweep 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: tfScanSweep 0.36s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        @keyframes tfCoreDeploy {
-            0% { transform: scale(1) skewX(0deg); }
-            22% { transform: scale(0.82, 1.14) skewX(-12deg); border-color: #38bdf8; box-shadow: 0 0 28px rgba(56, 189, 248, 0.92), 0 0 12px rgba(16, 185, 129, 0.7); }
-            58% { transform: scale(1.12, 0.93) skewX(5deg); border-color: #10b981; box-shadow: 0 0 22px rgba(16, 185, 129, 0.65); }
-            100% { transform: scale(1) skewX(0deg); }
-        }
-        @keyframes tfCoreDock {
-            0% { transform: scale(1); }
-            55% { transform: scale(0.92) skewX(6deg); border-color: #38bdf8; }
-            78% { transform: scale(1.14, 0.9) skewX(-7deg); border-color: #38bdf8; box-shadow: 0 0 30px rgba(56, 189, 248, 0.95), 0 0 14px rgba(16, 185, 129, 0.78); }
-            100% { transform: scale(1) skewX(0deg); }
+        @keyframes tfCorePulse {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            35% { transform: translate3d(0, 0, 0) scale(0.92); }
+            72% { transform: translate3d(0, 0, 0) scale(1.06); }
+            100% { transform: translate3d(0, 0, 0) scale(1); }
         }
         @keyframes tfScanSweep {
-            0% { transform: translateX(-150%); opacity: 0; }
-            22% { opacity: 1; }
-            100% { transform: translateX(160%); opacity: 0; }
+            0% { transform: translate3d(-140%, 0, 0); opacity: 0; }
+            25% { opacity: 1; }
+            100% { transform: translate3d(150%, 0, 0); opacity: 0; }
         }
 
-        /* Subtitle Mechanical Fold */
+        /* Subtitle: Pure Transform + Opacity */
         #header-subtitle {
-            display: inline-block; overflow: hidden; white-space: nowrap;
-            max-width: 110px; opacity: 1;
-            transform: translate3d(0, 0, 0) skewX(0deg);
-            transition: max-width 0.38s var(--ease-fluid) 0.1s, opacity 0.28s ease 0.1s, transform 0.4s var(--ease-fluid) 0.08s, margin 0.36s var(--ease-fluid);
+            display: inline-block; white-space: nowrap;
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1) 0.04s, opacity 0.2s ease 0.04s;
+            will-change: transform, opacity;
+            backface-visibility: hidden;
         }
         #app-header.hdr-minimized #header-subtitle {
-            max-width: 0; opacity: 0; margin: 0;
-            transform: translate3d(-24px, 0, 0) skewX(-18deg) scaleX(0.5);
-            transition: max-width 0.34s var(--ease-fluid) 0.12s, opacity 0.2s ease 0.06s, transform 0.32s var(--ease-fluid) 0.04s;
+            opacity: 0;
+            transform: translate3d(-14px, 0, 0);
+            transition: transform 0.2s ease, opacity 0.16s ease;
             pointer-events: none;
         }
 
-        /* 3D Mechanical Foldable Transformer Utility Wing */
-        #hdr-fold-wing {
+        /* Right Utility Cluster: Important Dock pinned far-right (order:2) so ZERO items shift layout! */
+        #hdr-important-group {
+            order: 2;
             display: flex; align-items: center; gap: 6px;
-            max-width: 440px; overflow: visible;
-            perspective: 700px;
-            transition: max-width 0.54s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+            padding: 3px 5px;
+            border-radius: 9999px;
+            border: 1px solid transparent;
+            transition: background-color 0.22s ease, border-color 0.22s ease;
+            transform: translateZ(0);
+        }
+        #app-header.hdr-minimized #hdr-important-group:not(:empty) {
+            background: rgba(255, 255, 255, 0.94);
+            border-color: rgba(15, 23, 42, 0.1);
+            box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.22);
+        }
+        html.dark #app-header.hdr-minimized #hdr-important-group:not(:empty) {
+            background: rgba(14, 14, 22, 0.94);
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.8);
+        }
+        #app-header.hdr-minimized #hdr-important-group.hdr-imp-empty {
+            display: none !important;
+        }
+
+        /* Foldable Utility Wing (order:1, pure GPU transform + opacity stagger) */
+        #hdr-fold-wing {
+            order: 1;
+            display: flex; align-items: center; gap: 6px;
+            pointer-events: auto;
         }
         #hdr-fold-wing > * {
-            transform-origin: left center;
-            transform: translate3d(0, 0, 0) scale(1) rotateY(0deg) skewX(0deg);
+            transform-origin: center center;
+            transform: translate3d(0, 0, 0) scale(1);
             opacity: 1;
-            transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, filter 0.32s ease, box-shadow 0.32s ease;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
             will-change: transform, opacity;
+            backface-visibility: hidden;
         }
-        /* Mechanical Unfold Cascade (deploys out from 21 core) */
-        #hdr-fold-wing > :nth-child(1) { transition-delay: 55ms; }
-        #hdr-fold-wing > :nth-child(2) { transition-delay: 105ms; }
-        #hdr-fold-wing > :nth-child(3) { transition-delay: 155ms; }
-        #hdr-fold-wing > :nth-child(4) { transition-delay: 205ms; }
-        #hdr-fold-wing > :nth-child(5) { transition-delay: 255ms; }
-        #hdr-fold-wing > :nth-child(6) { transition-delay: 305ms; }
+        #hdr-fold-wing > :nth-child(1) { transition-delay: 20ms; }
+        #hdr-fold-wing > :nth-child(2) { transition-delay: 42ms; }
+        #hdr-fold-wing > :nth-child(3) { transition-delay: 64ms; }
+        #hdr-fold-wing > :nth-child(4) { transition-delay: 86ms; }
+        #hdr-fold-wing > :nth-child(5) { transition-delay: 108ms; }
+        #hdr-fold-wing > :nth-child(6) { transition-delay: 130ms; }
 
-        #app-header.hdr-morphing:not(.no-tf-fx) #hdr-fold-wing > * {
-            box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
-            border-color: rgba(56, 189, 248, 0.65) !important;
-        }
-
-        /* Mechanical Fold Cascade (retracts piece-by-piece back into 21 core before width collapses) */
         #app-header.hdr-minimized #hdr-fold-wing {
-            max-width: 0 !important;
-            opacity: 0;
-            margin-left: 0 !important;
-            overflow: hidden;
             pointer-events: none !important;
-            transition: max-width 0.44s cubic-bezier(0.55, 0.05, 0.35, 1) 0.16s, opacity 0.24s ease 0.28s;
         }
         #app-header.hdr-minimized #hdr-fold-wing > * {
             opacity: 0;
-            transform: translate3d(-54px, 0, 0) scale(0.32, 0.72) rotateY(-68deg) skewX(-16deg);
-            filter: blur(1.5px);
+            transform: translate3d(-22px, 0, 0) scale(0.72);
             pointer-events: none !important;
-            transition: transform 0.42s cubic-bezier(0.55, 0.05, 0.35, 1), opacity 0.26s ease, filter 0.26s ease;
+            transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.16s ease;
         }
         #app-header.hdr-minimized #hdr-fold-wing > :nth-child(6) { transition-delay: 0ms; }
-        #app-header.hdr-minimized #hdr-fold-wing > :nth-child(5) { transition-delay: 40ms; }
-        #app-header.hdr-minimized #hdr-fold-wing > :nth-child(4) { transition-delay: 80ms; }
-        #app-header.hdr-minimized #hdr-fold-wing > :nth-child(3) { transition-delay: 120ms; }
-        #app-header.hdr-minimized #hdr-fold-wing > :nth-child(2) { transition-delay: 160ms; }
-        #app-header.hdr-minimized #hdr-fold-wing > :nth-child(1) { transition-delay: 200ms; }
+        #app-header.hdr-minimized #hdr-fold-wing > :nth-child(5) { transition-delay: 18ms; }
+        #app-header.hdr-minimized #hdr-fold-wing > :nth-child(4) { transition-delay: 36ms; }
+        #app-header.hdr-minimized #hdr-fold-wing > :nth-child(3) { transition-delay: 54ms; }
+        #app-header.hdr-minimized #hdr-fold-wing > :nth-child(2) { transition-delay: 72ms; }
+        #app-header.hdr-minimized #hdr-fold-wing > :nth-child(1) { transition-delay: 90ms; }
 
         /* Stealth Minimized Floating Top HUD */
         #app-header.hdr-minimized {
@@ -1173,84 +1177,50 @@
         #app-header.hdr-minimized #lt-goal-banner {
             pointer-events: auto;
         }
-        #app-header.hdr-minimized #header-core-btn {
-            clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
-            border-radius: 5px;
-            padding: 0 12px;
-            box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.28), 0 0 16px -2px rgba(56, 189, 248, 0.42);
-        }
-        html.dark #app-header.hdr-minimized #header-core-btn {
-            border-color: rgba(56, 189, 248, 0.65);
-            box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.88), 0 0 20px -2px rgba(56, 189, 248, 0.48);
-        }
-        #hdr-important-group {
-            display: flex; align-items: center; gap: 6px;
-            transition: background-color 0.34s ease, padding 0.34s ease, box-shadow 0.34s ease, border-color 0.34s ease;
-        }
-        #app-header.hdr-minimized #hdr-important-group:not(:empty) {
-            padding: 3px 5px;
-            border-radius: 9999px;
-            background: rgba(255, 255, 255, 0.84);
-            backdrop-filter: blur(14px) saturate(160%);
-            -webkit-backdrop-filter: blur(14px) saturate(160%);
-            border: 1px solid rgba(15, 23, 42, 0.1);
-            box-shadow: 0 8px 22px -6px rgba(15, 23, 42, 0.22);
-        }
-        html.dark #app-header.hdr-minimized #hdr-important-group:not(:empty) {
-            background: rgba(14, 14, 22, 0.84);
-            border-color: rgba(255, 255, 255, 0.12);
-            box-shadow: 0 10px 26px -6px rgba(0, 0, 0, 0.82);
-        }
-        #app-header.hdr-minimized #hdr-important-group.hdr-imp-empty {
-            display: none !important;
-        }
 
-        /* Progress Bar: Transparent Track When Minimized (Zero Opaque Slab) */
+        /* Progress Bar: Static 2px height, pure opacity/bg fade */
         #hdr-progress-wrap {
             position: relative; z-index: 2;
-            transition: height 0.3s ease, background-color 0.3s ease, opacity 0.3s ease;
+            height: 2px;
+            transition: opacity 0.22s ease, background-color 0.22s ease;
         }
         #app-header.hdr-minimized #hdr-progress-wrap {
-            height: 2px;
             background: transparent !important;
-            opacity: 0.88;
+            opacity: 0.85;
         }
 
-        /* Long-Term Goal Banner: Floating HUD Drawer in Auto/Manual Mode (Zero Layout Shift & Never Opaque When Minimized) */
+        /* Long-Term Goal Banner: Pure Transform + Opacity Drawer */
         #lt-goal-banner {
             transform-origin: top center;
-            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+            transform: translate3d(0, 0, 0) scaleY(1);
+            opacity: 1;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
             will-change: transform, opacity;
+            backface-visibility: hidden;
         }
         #app-header:not(.hdr-mode-full) #lt-goal-banner:not(.hidden) {
             position: absolute; top: 100%; left: 0; right: 0; z-index: 38;
-            backdrop-filter: blur(18px) saturate(160%);
-            -webkit-backdrop-filter: blur(18px) saturate(160%);
-            box-shadow: 0 14px 32px -12px rgba(2, 6, 23, 0.48);
+            box-shadow: 0 12px 28px -12px rgba(2, 6, 23, 0.45);
         }
-        /* Default when minimized: smoothly fold the goal banner away completely */
         body.hdr-hide-goal-min #app-header.hdr-minimized #lt-goal-banner {
             opacity: 0 !important;
-            transform: translate3d(0, -14px, 0) scaleY(0.35) !important;
+            transform: translate3d(0, -10px, 0) scaleY(0.85) !important;
             pointer-events: none !important;
         }
-        /* If user explicitly turns ON "Keep Goal Banner Visible" while minimized: compact translucent floating glass pill */
         body:not(.hdr-hide-goal-min) #app-header.hdr-minimized #lt-goal-banner:not(.hidden) {
             left: 12px; right: 12px;
             max-width: 420px;
             margin: 6px auto 0;
             border-radius: 9999px;
             border: 1px solid rgba(245, 158, 11, 0.38) !important;
-            background: rgba(255, 255, 255, 0.78) !important;
-            backdrop-filter: blur(16px) saturate(170%);
-            -webkit-backdrop-filter: blur(16px) saturate(170%);
-            box-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.25);
+            background: rgba(255, 255, 255, 0.95) !important;
+            box-shadow: 0 10px 26px -8px rgba(15, 23, 42, 0.24);
             overflow: hidden;
         }
         html.dark body:not(.hdr-hide-goal-min) #app-header.hdr-minimized #lt-goal-banner:not(.hidden) {
-            background: rgba(16, 16, 24, 0.76) !important;
+            background: rgba(16, 16, 24, 0.95) !important;
             border-color: rgba(245, 158, 11, 0.34) !important;
-            box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.8);
         }
         body:not(.hdr-hide-goal-min) #app-header.hdr-minimized #lt-goal-banner > div:first-child {
             padding-top: 4px; padding-bottom: 4px; padding-left: 12px; padding-right: 12px;
@@ -1725,9 +1695,13 @@
         body.force-phone.frame-samsung #phone-screen { border: 4px solid #050507; border-radius: 10px; }
     
         /* =========================================================================
-           DISTINCT 6-TAB VISUAL IDENTITY & ATMOSPHERE SYSTEM
-           Stats (Cyan Telemetry) · Plan (Cobalt Blueprint) · Log (Warm Amber Journal)
-           Schedule (Rose Agenda) · Focus (Violet Studio) · Finance (Emerald Vault)
+           6 GENUINELY DISTINCT DESIGN LANGUAGES (Shape · Surface · Type · Controls)
+           1. STATS    -> Tactical Cyber Telemetry HUD (Chamfered 8px, Mono, Dot Matrix)
+           2. PLAN     -> Architectural Blueprint CAD (Sharp 4px, Dual Graph Grid, Dashed)
+           3. LOG      -> Analog Paper Editorial Journal (Serif, Warm Cream/Walnut, Lined)
+           4. SCHEDULE -> Swiss Neo-Brutalist Agenda (Hard 2px Borders, Offset Shadows, Red)
+           5. FOCUS    -> Minimal Zen Monolith Studio (32px Squircles, Borderless, Pills)
+           6. FINANCE  -> Luxury Private Banking Vault (Metallic Card, Gold-Emerald Hairlines)
            ========================================================================= */
         body {
             --tab-accent: #0ea5e9;
@@ -1735,406 +1709,470 @@
             --tab-accent-soft: rgba(14, 165, 233, 0.14);
             --tab-accent-border: rgba(56, 189, 248, 0.34);
             --tab-glow: rgba(14, 165, 233, 0.14);
-            transition: background-color 0.28s ease;
         }
-        body[data-tab="stats"] {
-            --tab-accent: #38bdf8;
-            --tab-accent-strong: #0284c7;
-            --tab-accent-soft: rgba(56, 189, 248, 0.15);
-            --tab-accent-border: rgba(56, 189, 248, 0.42);
-            --tab-glow: rgba(14, 165, 233, 0.16);
-        }
-        body[data-tab="plan"] {
-            --tab-accent: #6366f1;
-            --tab-accent-strong: #4f46e5;
-            --tab-accent-soft: rgba(99, 102, 241, 0.15);
-            --tab-accent-border: rgba(99, 102, 241, 0.44);
-            --tab-glow: rgba(79, 70, 229, 0.18);
-        }
-        body[data-tab="log"] {
-            --tab-accent: #f59e0b;
-            --tab-accent-strong: #d97706;
-            --tab-accent-soft: rgba(245, 158, 11, 0.15);
-            --tab-accent-border: rgba(251, 191, 36, 0.44);
-            --tab-glow: rgba(245, 158, 11, 0.16);
-        }
-        body[data-tab="schedule"] {
-            --tab-accent: #f43f5e;
-            --tab-accent-strong: #e11d48;
-            --tab-accent-soft: rgba(244, 63, 94, 0.14);
-            --tab-accent-border: rgba(251, 113, 133, 0.44);
-            --tab-glow: rgba(244, 63, 94, 0.15);
-        }
-        body[data-tab="focus"] {
-            --tab-accent: #a855f7;
-            --tab-accent-strong: #7c3aed;
-            --tab-accent-soft: rgba(168, 85, 247, 0.18);
-            --tab-accent-border: rgba(192, 132, 252, 0.48);
-            --tab-glow: rgba(139, 92, 246, 0.22);
-        }
-        body[data-tab="finance"] {
-            --tab-accent: #10b981;
-            --tab-accent-strong: #059669;
-            --tab-accent-soft: rgba(16, 185, 129, 0.15);
-            --tab-accent-border: rgba(52, 211, 153, 0.44);
-            --tab-glow: rgba(16, 185, 129, 0.17);
-        }
+        body[data-tab="stats"]    { --tab-accent: #38bdf8; --tab-accent-strong: #0284c7; --tab-accent-soft: rgba(56,189,248,0.16); --tab-accent-border: rgba(56,189,248,0.46); --tab-glow: rgba(14,165,233,0.2); }
+        body[data-tab="plan"]     { --tab-accent: #6366f1; --tab-accent-strong: #4338ca; --tab-accent-soft: rgba(99,102,241,0.16); --tab-accent-border: rgba(99,102,241,0.48); --tab-glow: rgba(79,70,229,0.22); }
+        body[data-tab="log"]      { --tab-accent: #d97706; --tab-accent-strong: #b45309; --tab-accent-soft: rgba(217,119,6,0.16);  --tab-accent-border: rgba(245,158,11,0.45); --tab-glow: rgba(217,119,6,0.18); }
+        body[data-tab="schedule"] { --tab-accent: #e11d48; --tab-accent-strong: #be123c; --tab-accent-soft: rgba(225,29,72,0.14);  --tab-accent-border: rgba(244,63,94,0.48);  --tab-glow: rgba(225,29,72,0.18); }
+        body[data-tab="focus"]    { --tab-accent: #a855f7; --tab-accent-strong: #7c3aed; --tab-accent-soft: rgba(168,85,247,0.18); --tab-accent-border: rgba(192,132,252,0.5); --tab-glow: rgba(139,92,246,0.24); }
+        body[data-tab="finance"]  { --tab-accent: #10b981; --tab-accent-strong: #047857; --tab-accent-soft: rgba(16,185,129,0.16); --tab-accent-border: rgba(52,211,153,0.46); --tab-glow: rgba(16,185,129,0.2); }
 
-        /* Screen-Wide Per-Tab Ambient Backdrop + Surface Texture (Normal & Phone-Framed) */
-        body:not(.phone-framed),
-        body.phone-framed #phone-screen {
-            background-repeat: no-repeat, repeat;
-        }
-        /* 1. STATS: Cool Cyan Telemetry Dot Matrix */
+        body[data-tab] #header-subtitle { color: var(--tab-accent) !important; font-weight: 800; }
+        html.dark body[data-tab] .hdr-core-btn { border-color: var(--tab-accent-border); }
+
+        /* Color-coded bottom nav wings */
+        #nav-stats.tri-wing-btn.tri-active    { color: #0284c7; background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.62); }
+        html.dark #nav-stats.tri-wing-btn.tri-active { color: #7dd3fc; background: rgba(56,189,248,0.22); }
+        #nav-log.tri-wing-btn.tri-active      { color: #b45309; background: rgba(245,158,11,0.16); border-color: rgba(251,191,36,0.65); }
+        html.dark #nav-log.tri-wing-btn.tri-active { color: #fcd34d; background: rgba(245,158,11,0.22); }
+        #nav-schedule.tri-wing-btn.tri-active { color: #be123c; background: rgba(244,63,94,0.16);  border-color: rgba(251,113,133,0.65); }
+        html.dark #nav-schedule.tri-wing-btn.tri-active { color: #fda4af; background: rgba(244,63,94,0.22); }
+        #nav-plan.tri-wing-btn.tri-active     { color: #4338ca; background: rgba(99,102,241,0.16); border-color: rgba(129,140,248,0.65); }
+        html.dark #nav-plan.tri-wing-btn.tri-active { color: #a5b4fc; background: rgba(99,102,241,0.22); }
+
+        /* 1. STATS — TACTICAL CYBER TELEMETRY HUD */
         body[data-tab="stats"]:not(.phone-framed),
         body[data-tab="stats"].phone-framed #phone-screen {
+            background-color: #f1f6fb;
             background-image:
-                radial-gradient(120% 340px at 50% -20px, rgba(14, 165, 233, 0.13), transparent 70%),
-                radial-gradient(rgba(14, 165, 233, 0.08) 1px, transparent 1px);
-            background-size: 100% 100%, 22px 22px;
+                radial-gradient(120% 300px at 50% -20px, rgba(14, 165, 233, 0.14), transparent 70%),
+                radial-gradient(rgba(14, 165, 233, 0.11) 1px, transparent 1px);
+            background-size: 100% 100%, 20px 20px;
         }
         html.dark body[data-tab="stats"]:not(.phone-framed),
         html.dark body[data-tab="stats"].phone-framed #phone-screen {
+            background-color: #060a10;
             background-image:
-                radial-gradient(120% 340px at 50% -20px, rgba(14, 165, 233, 0.16), transparent 72%),
-                radial-gradient(rgba(56, 189, 248, 0.065) 1px, transparent 1px);
-            background-size: 100% 100%, 22px 22px;
+                radial-gradient(120% 320px at 50% -20px, rgba(14, 165, 233, 0.18), transparent 72%),
+                radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+            background-size: 100% 100%, 20px 20px;
         }
-
-        /* 2. PLAN: Architectural Cobalt Blueprint Drafting Grid */
-        body[data-tab="plan"]:not(.phone-framed),
-        body[data-tab="plan"].phone-framed #phone-screen {
-            background-image:
-                radial-gradient(120% 320px at 50% -20px, rgba(99, 102, 241, 0.14), transparent 70%),
-                linear-gradient(rgba(99, 102, 241, 0.06) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(99, 102, 241, 0.06) 1px, transparent 1px);
-            background-size: 100% 100%, 26px 26px, 26px 26px;
+        .dl-stats-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 4px 2px 8px;
+            border-bottom: 1px solid rgba(14, 165, 233, 0.28);
+            position: relative;
         }
-        html.dark body[data-tab="plan"]:not(.phone-framed),
-        html.dark body[data-tab="plan"].phone-framed #phone-screen {
-            background-image:
-                radial-gradient(120% 320px at 50% -20px, rgba(99, 102, 241, 0.19), transparent 72%),
-                linear-gradient(rgba(99, 102, 241, 0.055) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(99, 102, 241, 0.055) 1px, transparent 1px);
-            background-size: 100% 100%, 26px 26px, 26px 26px;
+        .dl-stats-header::after {
+            content: ''; position: absolute; left: 0; bottom: -1px; width: 46px; height: 2px;
+            background: #38bdf8;
         }
-
-        /* 3. LOG: Warm Editorial Paper / Espresso Calm (Zero Tech Grid) */
-        body[data-tab="log"]:not(.phone-framed),
-        body[data-tab="log"].phone-framed #phone-screen {
-            background-color: #fbf8f1;
-            background-image:
-                radial-gradient(115% 320px at 50% -20px, rgba(245, 158, 11, 0.15), transparent 72%);
-            background-size: 100% 100%;
+        .dl-stats-dot {
+            width: 7px; height: 7px; border-radius: 2px;
+            background: #38bdf8; box-shadow: 0 0 8px #38bdf8;
         }
-        html.dark body[data-tab="log"]:not(.phone-framed),
-        html.dark body[data-tab="log"].phone-framed #phone-screen {
-            background-color: #0c0a08;
-            background-image:
-                radial-gradient(115% 340px at 50% -20px, rgba(245, 158, 11, 0.15), transparent 72%);
-            background-size: 100% 100%;
-        }
-
-        /* 4. SCHEDULE: Crisp Rose-Indigo Ruled Calendar Agenda */
-        body[data-tab="schedule"]:not(.phone-framed),
-        body[data-tab="schedule"].phone-framed #phone-screen {
-            background-image:
-                radial-gradient(110% 300px at 50% -20px, rgba(244, 63, 94, 0.12), transparent 70%),
-                linear-gradient(to bottom, rgba(244, 63, 94, 0.04) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 34px;
-        }
-        html.dark body[data-tab="schedule"]:not(.phone-framed),
-        html.dark body[data-tab="schedule"].phone-framed #phone-screen {
-            background-image:
-                radial-gradient(110% 320px at 50% -20px, rgba(244, 63, 94, 0.15), transparent 72%),
-                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 34px;
-        }
-
-        /* 5. FOCUS: Deep Violet Theater Spotlight (Distraction-Free Studio) */
-        body[data-tab="focus"]:not(.phone-framed),
-        body[data-tab="focus"].phone-framed #phone-screen {
-            background-image:
-                radial-gradient(95% 420px at 50% 40px, rgba(139, 92, 246, 0.16), transparent 72%);
-            background-size: 100% 100%;
-        }
-        html.dark body[data-tab="focus"]:not(.phone-framed),
-        html.dark body[data-tab="focus"].phone-framed #phone-screen {
-            background-color: #08060e;
-            background-image:
-                radial-gradient(95% 440px at 50% 40px, rgba(139, 92, 246, 0.24), transparent 74%);
-            background-size: 100% 100%;
-        }
-
-        /* 6. FINANCE: Private Emerald Banking Vault */
-        body[data-tab="finance"]:not(.phone-framed),
-        body[data-tab="finance"].phone-framed #phone-screen {
-            background-image:
-                radial-gradient(115% 340px at 50% -20px, rgba(16, 185, 129, 0.14), transparent 70%);
-            background-size: 100% 100%;
-        }
-        html.dark body[data-tab="finance"]:not(.phone-framed),
-        html.dark body[data-tab="finance"].phone-framed #phone-screen {
-            background-color: #070b0a;
-            background-image:
-                radial-gradient(115% 360px at 50% -20px, rgba(16, 185, 129, 0.19), transparent 74%);
-            background-size: 100% 100%;
-        }
-
-        /* Sync Header Accent Subtitle & 21 Core Glow to Active Tab */
-        body[data-tab] #header-subtitle {
-            color: var(--tab-accent) !important;
-            font-weight: 800;
-        }
-        html.dark body[data-tab] .hdr-core-btn {
-            border-color: var(--tab-accent-border);
-            box-shadow: 0 4px 16px -3px rgba(0, 0, 0, 0.75), 0 0 14px -2px var(--tab-glow), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-        }
-
-        /* Distinct Wing Active Colors in Bottom Triangular Nav */
-        #nav-stats.tri-wing-btn.tri-active {
-            color: #0284c7; background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.58);
-            box-shadow: 0 0 16px rgba(56, 189, 248, 0.34), 0 10px 22px -6px rgba(15, 23, 42, 0.22);
-        }
-        html.dark #nav-stats.tri-wing-btn.tri-active { color: #7dd3fc; background: rgba(56, 189, 248, 0.22); }
-
-        #nav-log.tri-wing-btn.tri-active {
-            color: #d97706; background: rgba(245, 158, 11, 0.16); border-color: rgba(251, 191, 36, 0.62);
-            box-shadow: 0 0 16px rgba(245, 158, 11, 0.34), 0 10px 22px -6px rgba(15, 23, 42, 0.22);
-        }
-        html.dark #nav-log.tri-wing-btn.tri-active { color: #fcd34d; background: rgba(245, 158, 11, 0.22); }
-
-        #nav-schedule.tri-wing-btn.tri-active {
-            color: #e11d48; background: rgba(244, 63, 94, 0.16); border-color: rgba(251, 113, 133, 0.6);
-            box-shadow: 0 0 16px rgba(244, 63, 94, 0.34), 0 10px 22px -6px rgba(15, 23, 42, 0.22);
-        }
-        html.dark #nav-schedule.tri-wing-btn.tri-active { color: #fda4af; background: rgba(244, 63, 94, 0.22); }
-
-        #nav-plan.tri-wing-btn.tri-active {
-            color: #4f46e5; background: rgba(99, 102, 241, 0.16); border-color: rgba(129, 140, 248, 0.62);
-            box-shadow: 0 0 16px rgba(99, 102, 241, 0.36), 0 10px 22px -6px rgba(15, 23, 42, 0.22);
-        }
-        html.dark #nav-plan.tri-wing-btn.tri-active { color: #a5b4fc; background: rgba(99, 102, 241, 0.22); }
-
-        /* Compact Signature Tab Masthead Banner (Distinct Per Workspace, Zero Bloat) */
-        .tab-masthead {
-            display: flex; align-items: center; justify-content: space-between; gap: 10px;
-            padding: 10px 13px; border-radius: 16px;
-            border: 1px solid rgba(15, 23, 42, 0.08);
-            background: rgba(255, 255, 255, 0.72);
-            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            position: relative; overflow: hidden;
-        }
-        html.dark .tab-masthead {
-            border-color: rgba(255, 255, 255, 0.08);
-            background: rgba(20, 20, 26, 0.66);
-        }
-        .tab-masthead::before {
-            content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px;
-            border-radius: 0 4px 4px 0;
-            background: var(--tab-accent);
-        }
-        .tab-mh-icon {
-            width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
-            display: flex; align-items: center; justify-content: center;
-            background: var(--tab-accent-soft);
-            border: 1px solid var(--tab-accent-border);
-            color: var(--tab-accent-strong);
-            font-size: 13px;
-        }
-        html.dark .tab-mh-icon { color: var(--tab-accent); }
-        .tab-mh-kicker {
+        .dl-stats-code {
             font-family: 'JetBrains Mono', ui-monospace, monospace;
-            font-size: 9px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
-            color: var(--tab-accent-strong); line-height: 1.1;
+            font-size: 11px; font-weight: 900; letter-spacing: 0.18em;
+            color: #0369a1;
         }
-        html.dark .tab-mh-kicker { color: var(--tab-accent); }
-        .tab-mh-title {
-            font-size: 14px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2;
-            color: #0f172a; margin-top: 1px;
-        }
-        html.dark .tab-mh-title { color: #f8fafc; }
-        .tab-mh-sub {
-            font-size: 10px; color: #64748b; line-height: 1.2; margin-top: 1px;
-        }
-        html.dark .tab-mh-sub { color: #94a3b8; }
-        .tab-mh-chip {
+        html.dark .dl-stats-code { color: #e0f2fe; }
+        .dl-stats-tag {
             font-family: 'JetBrains Mono', ui-monospace, monospace;
-            font-size: 9px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
-            padding: 4px 8px; border-radius: 9999px; flex-shrink: 0;
-            background: var(--tab-accent-soft);
-            border: 1px solid var(--tab-accent-border);
-            color: var(--tab-accent-strong);
+            font-size: 9px; font-weight: 800; letter-spacing: 0.14em;
+            color: #0284c7;
         }
-        html.dark .tab-mh-chip { color: var(--tab-accent); }
+        html.dark .dl-stats-tag { color: #38bdf8; }
 
-        /* Per-Tab Structural Card Signatures (Makes Every Tab Feel Architecturally Unique) */
-
-        /* STATS: Crisp Cyan Telemetry Deck */
-        #vr-hero-card {
-            background: linear-gradient(145deg, #071926 0%, #0b1322 52%, #090b10 100%) !important;
-            border-color: rgba(56, 189, 248, 0.3) !important;
-            box-shadow: 0 18px 40px -14px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(56, 189, 248, 0.24) !important;
+        #view-stats .subtab-switcher {
+            border-radius: 8px !important;
+            padding: 3px !important;
+            background: rgba(14, 165, 233, 0.08) !important;
+            border: 1px solid rgba(14, 165, 233, 0.26) !important;
         }
-        html.dark #view-stats .bg-white,
-        html.dark #view-stats .dark\:bg-zinc-900 {
-            border-top-color: rgba(56, 189, 248, 0.18);
+        #view-stats .subtab-switcher button {
+            border-radius: 6px !important;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            letter-spacing: 0.08em;
         }
         #stats-subtab-vision.tab-pill-active,
         #stats-subtab-detailed.tab-pill-active {
             background: #0284c7 !important; color: #ffffff !important;
-            box-shadow: 0 4px 14px -2px rgba(14, 165, 233, 0.45);
+            box-shadow: inset 0 -2px 0 #7dd3fc;
         }
         html.dark #stats-subtab-vision.tab-pill-active,
         html.dark #stats-subtab-detailed.tab-pill-active {
-            background: rgba(14, 165, 233, 0.22) !important;
-            color: #7dd3fc !important;
-            border: 1px solid rgba(56, 189, 248, 0.45);
+            background: rgba(14, 165, 233, 0.22) !important; color: #7dd3fc !important;
+            box-shadow: inset 0 -2px 0 #38bdf8;
+        }
+        #view-stats .rounded-2xl,
+        #view-stats .rounded-3xl {
+            border-radius: 10px !important;
+        }
+        #vr-hero-card {
+            background: linear-gradient(150deg, #061826 0%, #09131f 55%, #070b11 100%) !important;
+            border: 1px solid rgba(56, 189, 248, 0.36) !important;
+            box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.3), 0 14px 30px -14px rgba(14, 165, 233, 0.32) !important;
+        }
+        html.dark #view-stats .dark\:bg-zinc-900 {
+            background-color: #0b111a !important;
+            border-color: rgba(56, 189, 248, 0.16) !important;
+        }
+        html.dark #view-stats .dark\:bg-zinc-950 {
+            background-color: #070b11 !important;
+            border-color: rgba(56, 189, 248, 0.14) !important;
         }
 
-        /* PLAN: Blueprint Drafting Sheet with Cobalt Left Rail */
-        .tab-masthead-plan {
-            border-style: dashed !important;
-            border-color: rgba(99, 102, 241, 0.35) !important;
+        /* 2. PLAN — ARCHITECTURAL BLUEPRINT / CAD SPECIFICATION SHEET */
+        body[data-tab="plan"]:not(.phone-framed),
+        body[data-tab="plan"].phone-framed #phone-screen {
+            background-color: #eef2ff;
+            background-image:
+                linear-gradient(rgba(79, 70, 229, 0.09) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(79, 70, 229, 0.09) 1px, transparent 1px),
+                linear-gradient(rgba(79, 70, 229, 0.16) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(79, 70, 229, 0.16) 1px, transparent 1px);
+            background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+        }
+        html.dark body[data-tab="plan"]:not(.phone-framed),
+        html.dark body[data-tab="plan"].phone-framed #phone-screen {
+            background-color: #090d1f;
+            background-image:
+                linear-gradient(rgba(99, 102, 241, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99, 102, 241, 0.08) 1px, transparent 1px),
+                linear-gradient(rgba(129, 140, 248, 0.14) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(129, 140, 248, 0.14) 1px, transparent 1px);
+            background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+        }
+        .dl-plan-titleblock {
+            display: flex; align-items: stretch; justify-content: space-between;
+            border: 1.5px solid rgba(79, 70, 229, 0.45);
+            background: rgba(255, 255, 255, 0.88);
+            border-radius: 3px;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+        }
+        html.dark .dl-plan-titleblock {
+            background: rgba(13, 19, 44, 0.88);
+            border-color: rgba(129, 140, 248, 0.45);
+        }
+        .dl-plan-tb-left { padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; }
+        .dl-plan-rev { font-size: 8.5px; font-weight: 800; letter-spacing: 0.22em; color: #6366f1; }
+        html.dark .dl-plan-rev { color: #818cf8; }
+        .dl-plan-heading { font-size: 13px; font-weight: 900; letter-spacing: 0.12em; color: #1e1b4b; margin-top: 1px; }
+        html.dark .dl-plan-heading { color: #e0e7ff; }
+        .dl-plan-tb-right {
+            border-left: 1.5px solid rgba(79, 70, 229, 0.35);
+            padding: 6px 12px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
+            font-size: 8.5px; letter-spacing: 0.14em; color: #6366f1;
+            background: rgba(99, 102, 241, 0.08);
+        }
+        html.dark .dl-plan-tb-right { color: #a5b4fc; border-left-color: rgba(129, 140, 248, 0.35); }
+        .dl-plan-tb-right strong { font-size: 10px; font-weight: 900; }
+
+        #view-plan .rounded-2xl,
+        #view-plan .rounded-xl,
+        #view-plan .rounded-lg {
+            border-radius: 4px !important;
         }
         #vision-planner-card {
-            border-left: 3.5px solid #4f46e5 !important;
-            border-radius: 14px 22px 22px 14px !important;
+            border: 1.5px solid rgba(79, 70, 229, 0.34) !important;
+            border-left: 4px solid #4f46e5 !important;
+            background: rgba(255, 255, 255, 0.94) !important;
+            box-shadow: 4px 4px 0 rgba(79, 70, 229, 0.12);
         }
         html.dark #vision-planner-card {
-            background: linear-gradient(180deg, rgba(18, 20, 34, 0.94) 0%, rgba(13, 14, 22, 0.97) 100%) !important;
-            border-color: rgba(99, 102, 241, 0.24) !important;
+            background: rgba(12, 17, 38, 0.94) !important;
+            border-color: rgba(129, 140, 248, 0.32) !important;
             border-left-color: #6366f1 !important;
-            box-shadow: 0 16px 36px -14px rgba(79, 70, 229, 0.22);
+            box-shadow: 4px 4px 0 rgba(99, 102, 241, 0.16);
         }
+        #vision-planner-card .border-t,
+        #vision-planner-card .border-b {
+            border-style: dashed !important;
+            border-color: rgba(99, 102, 241, 0.28) !important;
+        }
+        #vision-planner-card p.uppercase {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            color: #4f46e5 !important;
+        }
+        html.dark #vision-planner-card p.uppercase { color: #a5b4fc !important; }
         #btn-save-vision {
-            background: linear-gradient(135deg, #4f46e5, #2563eb) !important;
-            box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.5);
+            background: #4338ca !important;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            text-transform: uppercase; letter-spacing: 0.08em;
+            box-shadow: 2px 2px 0 rgba(129, 140, 248, 0.55);
         }
 
-        /* LOG: Warm Editorial Notebook Surface (Amber + Softer Paper Radii) */
-        .tab-masthead-log {
-            border-radius: 22px !important;
-            background: rgba(255, 251, 235, 0.85) !important;
-            border-color: rgba(245, 158, 11, 0.28) !important;
+        /* 3. LOG — ANALOG EDITORIAL PAPER JOURNAL */
+        body[data-tab="log"]:not(.phone-framed),
+        body[data-tab="log"].phone-framed #phone-screen {
+            background-color: #f7f1e3;
+            background-image: radial-gradient(110% 280px at 50% -20px, rgba(217, 119, 6, 0.12), transparent 72%);
+            background-size: 100% 100%;
         }
-        html.dark .tab-masthead-log {
-            background: rgba(26, 20, 13, 0.78) !important;
-            border-color: rgba(245, 158, 11, 0.25) !important;
+        html.dark body[data-tab="log"]:not(.phone-framed),
+        html.dark body[data-tab="log"].phone-framed #phone-screen {
+            background-color: #120f0b;
+            background-image: radial-gradient(110% 300px at 50% -20px, rgba(217, 119, 6, 0.14), transparent 72%);
+            background-size: 100% 100%;
         }
-        .tab-masthead-log .tab-mh-title {
+        .dl-log-editorial {
+            text-align: center;
+            padding: 2px 0 4px;
+        }
+        .dl-log-ornament {
+            display: block;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 8.5px; font-weight: 700; letter-spacing: 0.24em;
+            color: #b45309;
+        }
+        html.dark .dl-log-ornament { color: #d97706; }
+        .dl-log-serif {
+            font-family: Georgia, 'Times New Roman', Cambria, serif;
+            font-style: italic; font-weight: 700;
+            font-size: 22px; line-height: 1.2;
+            color: #292018; margin-top: 2px;
+        }
+        html.dark .dl-log-serif { color: #f5ebd9; }
+        .dl-log-rule {
+            width: 56px; height: 1.5px; margin: 6px auto 0;
+            background: linear-gradient(90deg, transparent, #d97706, transparent);
+        }
+
+        #view-log .subtab-switcher {
+            background: transparent !important;
+            border: 0 !important;
+            border-bottom: 1px solid #dfd3bd !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            gap: 18px;
+        }
+        html.dark #view-log .subtab-switcher { border-bottom-color: #2f261c !important; }
+        #view-log .subtab-switcher button {
+            border-radius: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
             font-family: Georgia, 'Times New Roman', serif;
-            font-style: italic;
-            font-size: 15.5px;
-            letter-spacing: 0;
-        }
-        #view-log .rounded-2xl { border-radius: 22px; }
-        #view-log .bg-white {
-            background-color: #fffdf8 !important;
-            border-color: #ebe2d2 !important;
-        }
-        html.dark #view-log .dark\:bg-zinc-900 {
-            background-color: #15120e !important;
-            border-color: #2c241b !important;
-        }
-        html.dark #view-log .dark\:bg-zinc-950 {
-            background-color: #0e0c09 !important;
-            border-color: #261f17 !important;
+            text-transform: none !important;
+            letter-spacing: 0.02em !important;
+            font-size: 13.5px !important;
+            padding: 8px 4px !important;
         }
         #subtab-history.tab-pill-active,
         #subtab-journal.tab-pill-active {
-            background: #d97706 !important; color: #ffffff !important;
-            box-shadow: 0 4px 14px -2px rgba(245, 158, 11, 0.42);
+            color: #92400e !important;
+            border-bottom-color: #d97706 !important;
         }
         html.dark #subtab-history.tab-pill-active,
         html.dark #subtab-journal.tab-pill-active {
-            background: rgba(245, 158, 11, 0.22) !important;
-            color: #fcd34d !important;
-            border: 1px solid rgba(251, 191, 36, 0.44);
+            color: #fbbf24 !important;
+            border-bottom-color: #f59e0b !important;
+        }
+        #view-log .rounded-2xl { border-radius: 26px !important; }
+        #view-log .bg-white {
+            background-color: #fffcf5 !important;
+            border-color: #e5d8c0 !important;
+            box-shadow: 0 8px 24px -14px rgba(120, 74, 24, 0.16);
+        }
+        html.dark #view-log .dark\:bg-zinc-900 {
+            background-color: #1b1611 !important;
+            border-color: #33291e !important;
+            box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.65);
+        }
+        html.dark #view-log .dark\:bg-zinc-950 {
+            background-color: #14100c !important;
+            border-color: #2c2319 !important;
+        }
+        #log-panel-journal #log-journal-routine input,
+        #log-panel-journal #log-journal-routine select {
+            border-radius: 4px 4px 0 0 !important;
+            border-top: 0 !important; border-left: 0 !important; border-right: 0 !important;
+            border-bottom: 1.5px solid #d6c5a7 !important;
+            background: rgba(217, 119, 6, 0.04) !important;
+        }
+        html.dark #log-panel-journal #log-journal-routine input,
+        html.dark #log-panel-journal #log-journal-routine select {
+            border-bottom-color: #463726 !important;
+            background: rgba(245, 158, 11, 0.05) !important;
+        }
+        #log-notes {
+            font-family: Georgia, 'Times New Roman', serif;
+            line-height: 1.65;
+            border-radius: 16px !important;
         }
         #btn-save-log {
-            background: linear-gradient(135deg, #d97706, #f59e0b) !important;
-            color: #ffffff !important;
+            background: #b45309 !important;
+            border-radius: 9999px !important;
+            padding-left: 16px !important; padding-right: 16px !important;
         }
 
-        /* SCHEDULE: Sharp Rose-Indigo Calendar Strips */
-        .tab-masthead-schedule {
-            border-radius: 12px !important;
+        /* 4. SCHEDULE — SWISS POSTER / NEO-BRUTALIST AGENDA BOARD */
+        body[data-tab="schedule"]:not(.phone-framed),
+        body[data-tab="schedule"].phone-framed #phone-screen {
+            background-color: #f4f4f2;
+            background-image: linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+            background-size: 100% 32px;
+        }
+        html.dark body[data-tab="schedule"]:not(.phone-framed),
+        html.dark body[data-tab="schedule"].phone-framed #phone-screen {
+            background-color: #0b0b0c;
+            background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 32px;
+        }
+        .dl-sched-swiss {
+            display: flex; align-items: flex-end; justify-content: space-between;
+            padding: 2px 2px 8px;
+            border-bottom: 2.5px solid #0f172a;
+        }
+        html.dark .dl-sched-swiss { border-bottom-color: #f4f4f5; }
+        .dl-sched-poster {
+            font-size: 24px; font-weight: 900; letter-spacing: -0.05em; line-height: 0.95;
+            color: #09090b;
+        }
+        html.dark .dl-sched-poster { color: #fafafa; }
+        .dl-sched-sq {
+            display: inline-block; width: 8px; height: 8px; background: #e11d48;
+        }
+        .dl-sched-meta {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 9px; font-weight: 800; letter-spacing: 0.14em;
+            color: #e11d48;
         }
         #view-schedule .sched-toolbar {
-            border-radius: 14px !important;
-            border-color: rgba(244, 63, 94, 0.22) !important;
+            border-radius: 6px !important;
+            border: 2px solid #0f172a !important;
+            box-shadow: 3px 3px 0 #0f172a;
+            background: #ffffff !important;
+        }
+        html.dark #view-schedule .sched-toolbar {
+            border-color: #3f3f46 !important;
+            box-shadow: 3px 3px 0 #e11d48;
+            background: #141416 !important;
+        }
+        #view-schedule #schedule-list > div {
+            border-radius: 6px !important;
+            border-width: 1.5px !important;
+            box-shadow: 2px 2px 0 rgba(15, 23, 42, 0.12);
+        }
+        html.dark #view-schedule #schedule-list > div {
+            border-color: #2e2e34 !important;
+            box-shadow: 2px 2px 0 rgba(225, 29, 72, 0.22);
         }
         #sched-mode-month.tab-pill-active,
         #sched-mode-all.tab-pill-active {
             background: #e11d48 !important; color: #ffffff !important;
-            box-shadow: 0 3px 10px -2px rgba(244, 63, 94, 0.45);
-        }
-        html.dark #sched-mode-month.tab-pill-active,
-        html.dark #sched-mode-all.tab-pill-active {
-            background: rgba(244, 63, 94, 0.24) !important;
-            color: #fda4af !important;
-            border: 1px solid rgba(251, 113, 133, 0.42);
+            border-radius: 4px !important;
         }
 
-        /* FOCUS: Deep Violet Theater Cockpit */
-        .tab-masthead-focus {
-            background: rgba(245, 243, 255, 0.8) !important;
-            border-color: rgba(139, 92, 246, 0.28) !important;
+        /* 5. FOCUS — MINIMAL ZEN MONOLITH STUDIO */
+        body[data-tab="focus"]:not(.phone-framed),
+        body[data-tab="focus"].phone-framed #phone-screen {
+            background-color: #f4f2fa;
+            background-image: radial-gradient(90% 420px at 50% 60px, rgba(139, 92, 246, 0.16), transparent 72%);
+            background-size: 100% 100%;
         }
-        html.dark .tab-masthead-focus {
-            background: rgba(21, 14, 36, 0.78) !important;
-            border-color: rgba(168, 85, 247, 0.3) !important;
+        html.dark body[data-tab="focus"]:not(.phone-framed),
+        html.dark body[data-tab="focus"].phone-framed #phone-screen {
+            background-color: #07050c;
+            background-image: radial-gradient(90% 460px at 50% 60px, rgba(139, 92, 246, 0.26), transparent 74%);
+            background-size: 100% 100%;
         }
-        #fc-timer-card {
-            background: radial-gradient(circle at 50% 24%, rgba(139, 92, 246, 0.24), transparent 58%), linear-gradient(165deg, #150d26 0%, #0c0916 55%, #07060b 100%) !important;
-            border-color: rgba(168, 85, 247, 0.36) !important;
-            box-shadow: 0 22px 52px -14px rgba(124, 58, 237, 0.36), inset 0 1px 0 rgba(192, 132, 252, 0.24) !important;
+        .dl-focus-whisper {
+            text-align: center;
+            padding: 2px 0;
         }
-        html.dark #view-focus .fc-side .dark\:bg-zinc-900 {
-            background-color: #110e1a !important;
-            border-color: rgba(139, 92, 246, 0.2) !important;
+        .dl-focus-whisper span {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 9.5px; font-weight: 800; letter-spacing: 0.36em;
+            color: #7c3aed; opacity: 0.85;
         }
+        html.dark .dl-focus-whisper span { color: #c4b5fd; opacity: 0.78; }
+
+        #view-focus > div:nth-of-type(2) {
+            margin-left: auto; margin-right: auto;
+            border-radius: 9999px !important;
+            padding: 4px !important;
+            background: rgba(139, 92, 246, 0.1) !important;
+            border: 1px solid rgba(139, 92, 246, 0.24) !important;
+        }
+        #view-focus > div:nth-of-type(2) button { border-radius: 9999px !important; }
         #fc-mode-pomodoro.tab-pill-active,
         #fc-mode-timer.tab-pill-active,
         #fc-mode-stopwatch.tab-pill-active {
             background: #7c3aed !important; color: #ffffff !important;
-            box-shadow: 0 4px 14px -2px rgba(124, 58, 237, 0.48);
+            box-shadow: 0 6px 18px -4px rgba(124, 58, 237, 0.65);
         }
-        html.dark #fc-mode-pomodoro.tab-pill-active,
-        html.dark #fc-mode-timer.tab-pill-active,
-        html.dark #fc-mode-stopwatch.tab-pill-active {
-            background: rgba(139, 92, 246, 0.26) !important;
-            color: #d8b4fe !important;
-            border: 1px solid rgba(192, 132, 252, 0.48);
+        #fc-timer-card {
+            border-radius: 32px !important;
+            background: radial-gradient(circle at 50% 28%, rgba(139, 92, 246, 0.28), transparent 58%), linear-gradient(175deg, #160e29 0%, #0b0814 60%, #07050c 100%) !important;
+            border: 1px solid rgba(192, 132, 252, 0.22) !important;
+            box-shadow: 0 28px 64px -18px rgba(124, 58, 237, 0.42), inset 0 1px 0 rgba(216, 180, 254, 0.22) !important;
+        }
+        #view-focus .fc-side > div {
+            border-radius: 26px !important;
+            border-color: rgba(139, 92, 246, 0.16) !important;
+        }
+        html.dark #view-focus .fc-side > div {
+            background: rgba(18, 13, 30, 0.78) !important;
+            border-color: rgba(168, 85, 247, 0.18) !important;
         }
 
-        /* FINANCE: Private Emerald Banking Vault */
-        .tab-masthead-finance {
-            background: rgba(236, 253, 245, 0.82) !important;
-            border-color: rgba(16, 185, 129, 0.28) !important;
+        /* 6. FINANCE — LUXURY PRIVATE BANKING VAULT */
+        body[data-tab="finance"]:not(.phone-framed),
+        body[data-tab="finance"].phone-framed #phone-screen {
+            background-color: #f2f7f5;
+            background-image: radial-gradient(120% 340px at 80% -20px, rgba(16, 185, 129, 0.14), transparent 70%);
+            background-size: 100% 100%;
         }
-        html.dark .tab-masthead-finance {
-            background: rgba(10, 23, 19, 0.8) !important;
-            border-color: rgba(16, 185, 129, 0.28) !important;
+        html.dark body[data-tab="finance"]:not(.phone-framed),
+        html.dark body[data-tab="finance"].phone-framed #phone-screen {
+            background-color: #060b09;
+            background-image:
+                radial-gradient(120% 360px at 85% -20px, rgba(16, 185, 129, 0.18), transparent 72%),
+                radial-gradient(80% 240px at 10% 10%, rgba(234, 179, 8, 0.06), transparent 70%);
+            background-size: 100% 100%;
+        }
+        .dl-fin-bankbar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 2px 2px 8px;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.24);
+        }
+        .dl-fin-kicker {
+            display: block;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 8.5px; font-weight: 800; letter-spacing: 0.24em;
+            color: #059669;
+        }
+        html.dark .dl-fin-kicker { color: #d4af37; }
+        .dl-fin-title {
+            font-size: 16px; font-weight: 800; letter-spacing: -0.02em;
+            color: #064e3b; margin-top: 1px;
+        }
+        html.dark .dl-fin-title { color: #ecfdf5; }
+        .dl-fin-crest {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 4px 10px; border-radius: 6px;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 9px; font-weight: 800; letter-spacing: 0.16em;
+            color: #065f46;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(212, 175, 55, 0.14));
+            border: 1px solid rgba(16, 185, 129, 0.34);
+        }
+        html.dark .dl-fin-crest {
+            color: #e7c973;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(212, 175, 55, 0.16));
+            border-color: rgba(212, 175, 55, 0.38);
         }
         #fn-vault-card {
-            background: radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.26), transparent 52%), linear-gradient(155deg, #071e17 0%, #0a1513 55%, #070b0a 100%) !important;
-            border-color: rgba(52, 211, 153, 0.32) !important;
-            box-shadow: 0 22px 48px -14px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(52, 211, 153, 0.26) !important;
+            border-radius: 18px !important;
+            background:
+                linear-gradient(125deg, rgba(255, 255, 255, 0.09) 0%, transparent 32%, transparent 66%, rgba(212, 175, 55, 0.08) 100%),
+                radial-gradient(circle at 86% 14%, rgba(16, 185, 129, 0.3), transparent 52%),
+                linear-gradient(155deg, #062119 0%, #091613 55%, #060b0a 100%) !important;
+            border: 1px solid rgba(212, 175, 55, 0.34) !important;
+            box-shadow: 0 22px 46px -14px rgba(6, 78, 59, 0.42), inset 0 1px 0 rgba(231, 201, 115, 0.34) !important;
         }
+        #view-finance .rounded-2xl { border-radius: 14px !important; }
         html.dark #view-finance .dark\:bg-zinc-900 {
-            background-color: #0e1412 !important;
-            border-color: rgba(16, 185, 129, 0.18) !important;
+            background: linear-gradient(180deg, #0e1613 0%, #0b110f 100%) !important;
+            border-color: rgba(16, 185, 129, 0.2) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
         }
         html.dark #view-finance .dark\:bg-zinc-950 {
-            background-color: #080d0b !important;
-            border-color: rgba(16, 185, 129, 0.15) !important;
-        }
-        @media (max-width: 639px) {
-            body:not(.force-desktop) .tab-masthead { padding: 8px 11px; }
-            body:not(.force-desktop) .tab-mh-icon { width: 30px; height: 30px; font-size: 12px; }
-            body:not(.force-desktop) .tab-mh-title { font-size: 13px; }
+            background-color: #070c0a !important;
+            border-color: rgba(16, 185, 129, 0.16) !important;
         }
 
     </style>
@@ -2396,15 +2434,12 @@
 
         <!-- VIEW 1: STATS / AUDIT -->
         <section id="view-stats" class="space-y-4">
-            <div class="tab-masthead tab-masthead-stats">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="tab-mh-icon"><i class="fas fa-satellite-dish"></i></div>
-                    <div class="min-w-0">
-                        <div class="tab-mh-kicker">Observe · Telemetry</div>
-                        <div class="tab-mh-title">Audit Deck</div>
-                    </div>
+            <div class="dl-stats-header">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="dl-stats-dot"></span>
+                    <span class="dl-stats-code">SYS // AUDIT DECK</span>
                 </div>
-                <span class="tab-mh-chip">Reality Check</span>
+                <span class="dl-stats-tag">TELEMETRY · LIVE</span>
             </div>
             <!-- Stats Sub-Tab Switcher -->
             <div class="subtab-switcher grid grid-cols-2 gap-1 bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-2xl border border-slate-200 dark:border-zinc-800">
@@ -2482,15 +2517,15 @@
 
         <!-- VIEW 2: PLAN (VISION PLANNER) -->
         <section id="view-plan" class="hidden space-y-4">
-            <div class="tab-masthead tab-masthead-plan">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="tab-mh-icon"><i class="fas fa-drafting-compass"></i></div>
-                    <div class="min-w-0">
-                        <div class="tab-mh-kicker">Blueprint · Architecture</div>
-                        <div class="tab-mh-title">Daily Battle Plan</div>
-                    </div>
+            <div class="dl-plan-titleblock">
+                <div class="dl-plan-tb-left">
+                    <span class="dl-plan-rev">SPEC // 01</span>
+                    <h2 class="dl-plan-heading">DAILY BLUEPRINT</h2>
                 </div>
-                <span class="tab-mh-chip">Vision</span>
+                <div class="dl-plan-tb-right">
+                    <span>ARCH</span>
+                    <strong>VISION</strong>
+                </div>
             </div>
             <div id="plan-panel-vision" class="space-y-4">
                 <div id="vision-planner-card" class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 space-y-5 overflow-hidden">
@@ -2609,15 +2644,10 @@
 
         <!-- VIEW 3: LOG (HISTORY & JOURNAL SUB-TABS) -->
         <section id="view-log" class="hidden space-y-4">
-            <div class="tab-masthead tab-masthead-log">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="tab-mh-icon"><i class="fas fa-feather-alt"></i></div>
-                    <div class="min-w-0">
-                        <div class="tab-mh-kicker">Reflect · Daily Record</div>
-                        <div class="tab-mh-title">Personal Journal</div>
-                    </div>
-                </div>
-                <span class="tab-mh-chip">Honest Log</span>
+            <div class="dl-log-editorial">
+                <span class="dl-log-ornament">✦ &nbsp; PERSONAL RECORD &nbsp; ✦</span>
+                <h2 class="dl-log-serif">Daily Journal</h2>
+                <div class="dl-log-rule"></div>
             </div>
             <!-- Sub-Tab Switcher -->
             <div class="subtab-switcher flex bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-2xl border border-slate-200 dark:border-zinc-800">
@@ -2837,15 +2867,12 @@
 
         <!-- VIEW 4: SCHEDULE (FULL AGENDA) -->
         <section id="view-schedule" class="hidden space-y-2.5">
-            <div class="tab-masthead tab-masthead-schedule">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="tab-mh-icon"><i class="far fa-calendar-alt"></i></div>
-                    <div class="min-w-0">
-                        <div class="tab-mh-kicker">Timeline · Deadlines</div>
-                        <div class="tab-mh-title">Agenda Board</div>
-                    </div>
+            <div class="dl-sched-swiss">
+                <div class="flex items-baseline gap-1.5">
+                    <h2 class="dl-sched-poster">AGENDA</h2>
+                    <span class="dl-sched-sq"></span>
                 </div>
-                <span class="tab-mh-chip">Calendar</span>
+                <span class="dl-sched-meta">CALENDAR / TIMELINE</span>
             </div>
             <!-- Compact Responsive Control & Action Strip -->
             <div class="sched-toolbar flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-2 overflow-hidden">
@@ -2873,15 +2900,8 @@
 
         <!-- VIEW 5: FOCUS SUITE (POMODORO · TIMER · STOPWATCH · SOUNDS) -->
         <section id="view-focus" class="hidden space-y-4">
-            <div class="tab-masthead tab-masthead-focus">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="tab-mh-icon"><i class="fas fa-bolt"></i></div>
-                    <div class="min-w-0">
-                        <div class="tab-mh-kicker">Execute · Deep Work</div>
-                        <div class="tab-mh-title">Focus Studio</div>
-                    </div>
-                </div>
-                <span class="tab-mh-chip">Lock-In</span>
+            <div class="dl-focus-whisper">
+                <span>FOCUS STUDIO</span>
             </div>
             <!-- Mode Switcher -->
             <div class="grid grid-cols-3 gap-1 bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-2xl border border-slate-200 dark:border-zinc-800 max-w-md">
@@ -3062,15 +3082,12 @@
 
         <!-- VIEW 6: FINANCE & MONEY TRACKER -->
         <section id="view-finance" class="hidden space-y-3 sm:space-y-4">
-            <div class="tab-masthead tab-masthead-finance">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="tab-mh-icon"><i class="fas fa-vault"></i></div>
-                    <div class="min-w-0">
-                        <div class="tab-mh-kicker">Wealth · Private Ledger</div>
-                        <div class="tab-mh-title">Money Vault</div>
-                    </div>
+            <div class="dl-fin-bankbar">
+                <div class="min-w-0">
+                    <span class="dl-fin-kicker">PRIVATE BANKING</span>
+                    <h2 class="dl-fin-title">Wealth Ledger</h2>
                 </div>
-                <span class="tab-mh-chip">Cashflow</span>
+                <span class="dl-fin-crest"><i class="fas fa-shield-alt text-[9px]"></i> VAULT</span>
             </div>
             <!-- Single-Row Month Nav & Settings Bar -->
             <div class="flex items-center justify-between gap-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-2">
@@ -3651,7 +3668,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.4</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.5</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -4805,7 +4822,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.2.4',
+            APP_BUILD_VERSION: '1.2.5',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -9574,14 +9591,18 @@
 
                 if (animate && changed && p.hdrTransformerFx !== false && !p.reducedMotion) {
                     hdr.classList.remove('hdr-morphing', 'hdr-morph-open', 'hdr-morph-close');
-                    void hdr.offsetWidth;
-                    hdr.classList.add('hdr-morphing', targetMin ? 'hdr-morph-close' : 'hdr-morph-open');
+                    if (app._hdrMorphRaf) cancelAnimationFrame(app._hdrMorphRaf);
                     if (app._hdrMorphTimer) clearTimeout(app._hdrMorphTimer);
-                    app._hdrMorphTimer = setTimeout(() => {
-                        hdr.classList.remove('hdr-morphing', 'hdr-morph-open', 'hdr-morph-close');
-                        app._hdrMorphTimer = null;
-                    }, 660);
+                    app._hdrMorphRaf = requestAnimationFrame(() => {
+                        app._hdrMorphRaf = null;
+                        hdr.classList.add('hdr-morphing', targetMin ? 'hdr-morph-close' : 'hdr-morph-open');
+                        app._hdrMorphTimer = setTimeout(() => {
+                            hdr.classList.remove('hdr-morphing', 'hdr-morph-open', 'hdr-morph-close');
+                            app._hdrMorphTimer = null;
+                        }, 390);
+                    });
                 } else if (!animate) {
+                    if (app._hdrMorphRaf) { cancelAnimationFrame(app._hdrMorphRaf); app._hdrMorphRaf = null; }
                     hdr.classList.remove('hdr-morphing', 'hdr-morph-open', 'hdr-morph-close');
                 }
 
@@ -9594,8 +9615,7 @@
                 }
                 app.updateGCalStatusUI(app.isSyncing);
                 app.refreshHeaderImportantDock();
-                app.syncHeaderHeightVar();
-                setTimeout(() => app.syncHeaderHeightVar(), 460);
+                if (!animate) app.syncHeaderHeightVar();
             },
 
             toggleHeaderTransform: () => {
