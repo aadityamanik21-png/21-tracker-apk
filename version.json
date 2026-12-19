@@ -1,5 +1,5 @@
 {
-  "version": "1.3.4",
-  "title": "Instant True Two-Way Google Calendar & Tasks Sync",
-  "notes": "Fixed Google Calendar and Google Tasks two-way deletion & edits: defeated Apps Script getEventById ghost-deleted-event bug with active-day verification + far-date move detection, enabled Google Tasks showDeleted + missing-task direct verification, fixed Full Sync unmodified-item overwrite bug, added Script-TZ-proof all-day dates (buildScriptNoonDate_), added strict multi-device tombstone safety, added clock-skew-free external edit tracking (lastGcalUpdated/lastGtaskUpdated), and enabled automatic Android resume & background two-way pull."
+  "version": "1.3.5",
+  "title": "Accurate Sleep Calculation & Interactive Sleep Graph Tooltip",
+  "notes": "Fixed sleep duration calculation across midnight, late-night bedtimes, and single/first-day logs (preventing tonight's after-midnight bedtime from overwriting last night's sleep and rejecting invalid >18h wrap-arounds). Upgraded the 14-day trajectory graph with touch-friendly tooltips showing Sleep time, Wake Up time, and exact sleep hours."
 }
