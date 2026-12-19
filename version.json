@@ -1,0 +1,5 @@
+{
+  "version": "1.0.0",
+  "title": "New Update Available",
+  "notes": "Initial self-updating build with offline engine and faster boot."
+}
