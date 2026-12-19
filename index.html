@@ -251,13 +251,13 @@
             box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.24), 0 0 16px rgba(16, 185, 129, 0.34);
         }
 
-        /* Smooth, Steady 120Hz Launch Intro ("21" Kinetic Boot — GPU-Only, Zero Stutter) */
+        /* Smooth, Unhurried 120Hz Launch Intro ("21" Kinetic Boot — Zero Rush, Pure GPU) */
         body.app-booting #phone-bezel {
             opacity: 0;
-            transform: translate3d(0, 8px, 0);
+            transform: translate3d(0, 6px, 0);
         }
         #phone-bezel {
-            transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1), transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
         }
         #app-splash {
             position: fixed; inset: 0; z-index: 9999;
@@ -267,7 +267,7 @@
             color: #ffffff;
             font-family: Inter, system-ui, -apple-system, sans-serif;
             opacity: 1;
-            transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.42s ease;
+            transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.52s ease;
             will-change: opacity;
             contain: layout style paint;
         }
@@ -275,7 +275,7 @@
             position: relative; z-index: 2;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             transform: translate3d(0, 0, 0) scale(1);
-            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease;
+            transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.44s ease;
             will-change: transform, opacity;
         }
         #app-splash.splash-out {
@@ -284,14 +284,13 @@
             pointer-events: none;
         }
         #app-splash.splash-out .sp-stage {
-            transform: translate3d(0, -6px, 0) scale(0.96);
+            transform: translate3d(0, -8px, 0) scale(0.97);
             opacity: 0;
         }
-        /* Pause all child animations until WebView is ready for frame 1 (.sp-play) */
+        /* Pause all child animations until WebView finishes parsing & paints frame 1 (.sp-play) */
         #app-splash:not(.sp-play) * {
             animation-play-state: paused !important;
         }
-        /* Subtle 120Hz Tactical Grid */
         .sp-grid {
             position: absolute; inset: -24px; pointer-events: none;
             background-image:
@@ -301,11 +300,10 @@
             mask-image: radial-gradient(circle at 50% 50%, #000 18%, transparent 72%);
             -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 18%, transparent 72%);
             opacity: 0;
-            transform: scale(1.08) translate3d(0, 0, 0);
-            animation: spGridIn 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transform: scale(1.06) translate3d(0, 0, 0);
+            animation: spGridIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
             will-change: transform, opacity;
         }
-        /* Diagonal Kinetic Energy Slashes (Pure Transform/Opacity — 120Hz Smooth) */
         .sp-slash {
             position: absolute; left: -30%; width: 160%; pointer-events: none;
             transform: rotate(-16deg) translate3d(-115%, 0, 0);
@@ -314,33 +312,31 @@
         }
         .sp-slash-1 {
             top: 34%; height: 2px;
-            background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.92) 45%, #34d399 65%, transparent);
-            animation: spSlashSweep 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards;
+            background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.9) 45%, #34d399 65%, transparent);
+            animation: spSlashSweep 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
         }
         .sp-slash-2 {
             top: 63%; height: 2.5px;
-            background: linear-gradient(90deg, transparent, rgba(244, 63, 94, 0.85) 35%, rgba(56, 189, 248, 0.92) 65%, transparent);
+            background: linear-gradient(90deg, transparent, rgba(244, 63, 94, 0.8) 35%, rgba(56, 189, 248, 0.9) 65%, transparent);
             transform: rotate(-16deg) translate3d(115%, 0, 0);
-            animation: spSlashSweepRev 0.66s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards;
+            animation: spSlashSweepRev 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
         }
         .sp-slash-3 {
             top: 50%; height: 42px; margin-top: -21px;
             background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.1) 50%, transparent);
-            animation: spSlashSweep 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.52s forwards;
+            animation: spSlashSweep 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.65s forwards;
         }
-        /* Corner HUD Reticle Brackets */
         .sp-corner {
             position: absolute; width: 20px; height: 20px; pointer-events: none;
             border-color: rgba(56, 189, 248, 0.4); border-style: solid; border-width: 0;
             opacity: 0;
-            animation: spCornerIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+            animation: spCornerIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
         }
         .sp-c-tl { top: max(22px, env(safe-area-inset-top)); left: 22px; border-top-width: 2px; border-left-width: 2px; }
         .sp-c-tr { top: max(22px, env(safe-area-inset-top)); right: 22px; border-top-width: 2px; border-right-width: 2px; }
         .sp-c-bl { bottom: max(22px, env(safe-area-inset-bottom)); left: 22px; border-bottom-width: 2px; border-left-width: 2px; }
         .sp-c-br { bottom: max(22px, env(safe-area-inset-bottom)); right: 22px; border-bottom-width: 2px; border-right-width: 2px; }
 
-        /* Top Tactical Micro-Telemetry */
         .sp-hud-top {
             position: absolute; top: max(24px, env(safe-area-inset-top)); left: 50%;
             transform: translate3d(-50%, -6px, 0);
@@ -348,17 +344,16 @@
             font-size: 9px; font-weight: 800; letter-spacing: 0.28em; text-transform: uppercase;
             color: rgba(148, 163, 184, 0.72);
             white-space: nowrap; opacity: 0;
-            animation: spHudIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+            animation: spHudIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
         }
         .sp-hud-top span { color: #38bdf8; }
 
-        /* Kinetic Dial Core (Zero Expensive SVG Filters) */
         .sp-dial {
             position: relative; width: 172px; height: 172px;
             display: flex; align-items: center; justify-content: center;
-            transform: scale(0.9) translate3d(0, 0, 0);
+            transform: scale(0.92) translate3d(0, 0, 0);
             opacity: 0;
-            animation: spDialIn 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: spDialIn 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
             will-change: transform, opacity;
         }
         .sp-dial svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
@@ -366,14 +361,14 @@
             fill: none; stroke: rgba(56, 189, 248, 0.22);
             stroke-width: 1.4; stroke-dasharray: 24 12 6 12;
             transform-origin: 88px 88px;
-            animation: spSpinRev 8s linear infinite;
+            animation: spSpinRev 10s linear infinite;
             will-change: transform;
         }
         .sp-orbit {
             fill: none; stroke: rgba(148, 163, 184, 0.2);
             stroke-width: 1.2; stroke-dasharray: 4 6;
             transform-origin: 88px 88px;
-            animation: spSpin 6s linear infinite;
+            animation: spSpin 7.5s linear infinite;
             will-change: transform;
         }
         .sp-ticks {
@@ -384,25 +379,23 @@
             fill: none; stroke: rgba(16, 185, 129, 0.28);
             stroke-width: 12; stroke-linecap: butt;
             stroke-dasharray: 402.12; stroke-dashoffset: 402.12;
-            animation: spSweep 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+            animation: spSweep 0.92s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
         }
         .sp-arc {
             fill: none; stroke: url(#sp-grad);
             stroke-width: 6.5; stroke-linecap: butt;
             stroke-dasharray: 402.12; stroke-dashoffset: 402.12;
-            animation: spSweep 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+            animation: spSweep 0.92s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
         }
-        /* Shockwave Ring that fires the instant counter hits 21 */
         .sp-shock {
             position: absolute; inset: 14px; border-radius: 9999px;
             border: 2px solid #34d399;
-            opacity: 0; transform: scale(0.8) translate3d(0, 0, 0);
+            opacity: 0; transform: scale(0.84) translate3d(0, 0, 0);
             pointer-events: none; will-change: transform, opacity;
         }
         .sp-dial.impact .sp-shock {
-            animation: spShockwave 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: spShockwave 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
-        /* Core "21" Numeral with Smooth Impact */
         .sp-num-wrap {
             position: absolute; display: flex; align-items: center; justify-content: center;
         }
@@ -414,14 +407,13 @@
             color: #ffffff;
             text-shadow: 0 0 22px rgba(56, 189, 248, 0.32);
             transform: translate3d(0, 0, 0) scale(1);
-            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.18s ease, text-shadow 0.22s ease;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), color 0.26s ease, text-shadow 0.3s ease;
             will-change: transform;
         }
         .sp-num.locked {
             color: #34d399;
-            transform: translate3d(0, 0, 0) scale(1.1);
-            text-shadow: -2px 0 0 rgba(56, 189, 248, 0.85), 2px 0 0 rgba(244, 63, 94, 0.78), 0 0 28px rgba(16, 185, 129, 0.8);
-            animation: spGlitchHit 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transform: translate3d(0, 0, 0) scale(1.09);
+            text-shadow: 0 0 28px rgba(16, 185, 129, 0.78);
         }
         .sp-tag-bar {
             margin-top: 22px;
@@ -432,7 +424,7 @@
             border-top: 1px solid rgba(56, 189, 248, 0.45);
             border-bottom: 1px solid rgba(16, 185, 129, 0.45);
             opacity: 0; transform: translate3d(0, 10px, 0) skewX(-8deg);
-            animation: spTagSlide 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards;
+            animation: spTagSlide 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
             will-change: transform, opacity;
         }
         .sp-tag {
@@ -447,7 +439,7 @@
             font-size: 9px; font-weight: 800; letter-spacing: 0.28em;
             text-transform: uppercase; color: rgba(52, 211, 153, 0.85);
             opacity: 0; transform: translate3d(0, 5px, 0);
-            animation: spFadeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+            animation: spFadeIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.38s forwards;
         }
         .sp-progress-rail {
             position: absolute; bottom: max(30px, env(safe-area-inset-bottom));
@@ -456,10 +448,10 @@
         }
         .sp-progress-fill {
             width: 100%; height: 100%;
-            background: linear-gradient(90deg, #38bdf8, #10b981, #f43f5e);
+            background: linear-gradient(90deg, #38bdf8, #10b981, #34d399);
             transform-origin: left center;
             transform: scaleX(0);
-            animation: spBarLoad 0.88s cubic-bezier(0.16, 1, 0.3, 1) 0.04s forwards;
+            animation: spBarLoad 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
             will-change: transform;
         }
         @keyframes spGridIn { to { opacity: 1; transform: scale(1) translate3d(0, 0, 0); } }
@@ -480,27 +472,79 @@
             100% { opacity: 0; transform: rotate(-16deg) translate3d(-115%, 0, 0); }
         }
         @keyframes spShockwave {
-            0% { opacity: 0.92; transform: scale(0.86) translate3d(0, 0, 0); }
+            0% { opacity: 0.9; transform: scale(0.86) translate3d(0, 0, 0); }
             100% { opacity: 0; transform: scale(1.56) translate3d(0, 0, 0); }
-        }
-        @keyframes spGlitchHit {
-            0% { transform: translate3d(-3px, 1px, 0) scale(1.18) skewX(-6deg); }
-            35% { transform: translate3d(2px, -1px, 0) scale(1.05) skewX(4deg); }
-            70% { transform: translate3d(-1px, 0, 0) scale(1.11) skewX(-1deg); }
-            100% { transform: translate3d(0, 0, 0) scale(1.09) skewX(0deg); text-shadow: 0 0 24px rgba(16, 185, 129, 0.7); }
         }
         @keyframes spTagSlide { to { opacity: 1; transform: translate3d(0, 0, 0) skewX(-8deg); } }
         @keyframes spFadeIn { to { opacity: 1; transform: translate3d(0, 0, 0); } }
         @keyframes spBarLoad { to { transform: scaleX(1); } }
 
-        /* Focused Spotlight Tour (Deep Dark Scrim — ONLY the Highlighted Box Is Visible) */
+        /* Full-Screen First-Launch Welcome Screen */
+        #welcome-overlay {
+            position: fixed; inset: 0; z-index: 194;
+            display: flex; align-items: center; justify-content: center;
+            padding: calc(22px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom)) 18px;
+            background:
+                radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.16), transparent 52%),
+                radial-gradient(circle at 50% 82%, rgba(16, 185, 129, 0.12), transparent 52%),
+                #06070a;
+            color: #f8fafc;
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.4s ease;
+        }
+        #welcome-overlay.open {
+            opacity: 1; visibility: visible; pointer-events: auto;
+        }
+        .wel-shell {
+            width: 100%; max-width: 396px;
+            max-height: calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+            overflow-y: auto; scrollbar-width: none;
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+            transform: translate3d(0, 16px, 0) scale(0.97);
+            opacity: 0;
+            transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+            will-change: transform, opacity;
+        }
+        .wel-shell::-webkit-scrollbar { display: none; }
+        #welcome-overlay.open .wel-shell {
+            transform: translate3d(0, 0, 0) scale(1);
+            opacity: 1;
+        }
+        .wel-badge-ring {
+            width: 78px; height: 78px; border-radius: 26px;
+            display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(145deg, rgba(16, 185, 129, 0.18), rgba(56, 189, 248, 0.16));
+            border: 1px solid rgba(56, 189, 248, 0.42);
+            box-shadow: 0 18px 44px -8px rgba(16, 185, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+        .wel-step-row {
+            display: flex; align-items: center; gap: 11px; text-align: left;
+            padding: 10px 12px; border-radius: 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Focused Spotlight Tour (Deep Dark Scrim + Real Active Tab Lit Up!) */
         #app-tour-overlay {
             position: fixed; inset: 0; z-index: 195;
             opacity: 0; visibility: hidden; pointer-events: none;
-            transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.3s ease;
+            transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.34s ease;
         }
         #app-tour-overlay.open {
             opacity: 1; visibility: visible; pointer-events: auto;
+        }
+        /* Keep real bottom nav & desktop rail glowing clearly ABOVE the dark scrim during tour */
+        body.tour-running #tri-nav {
+            z-index: 197 !important;
+            pointer-events: none !important;
+        }
+        body.tour-running #tri-nav::before {
+            opacity: 0 !important;
+        }
+        body.tour-running .side-rail {
+            z-index: 197 !important;
+            pointer-events: none !important;
+            background: rgba(12, 14, 20, 0.96) !important;
         }
         #tour-click-shield {
             position: fixed; inset: 0; z-index: 1;
@@ -515,11 +559,11 @@
                 0 0 0 5px rgba(56, 189, 248, 0.22),
                 0 0 28px rgba(16, 185, 129, 0.42);
             transition:
-                top 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                left 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 0.22s ease;
+                top 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                left 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                height 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.24s ease;
             will-change: top, left, width, height, opacity;
         }
         #tour-spotlight.tour-spot-hidden {
@@ -529,14 +573,14 @@
         #tour-card {
             position: fixed; z-index: 3; left: 50%;
             width: min(392px, calc(100vw - 20px));
-            border-radius: 20px; padding: 14px 15px;
+            border-radius: 20px; padding: 13px 15px;
             background: linear-gradient(180deg, rgba(18, 22, 32, 0.98) 0%, rgba(10, 12, 18, 0.99) 100%);
-            border: 1px solid rgba(56, 189, 248, 0.42);
+            border: 1px solid rgba(56, 189, 248, 0.44);
             box-shadow: 0 20px 52px -8px rgba(0, 0, 0, 0.92), 0 0 24px -6px rgba(56, 189, 248, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.14);
             color: #f8fafc;
             transform: translate3d(-50%, 10px, 0);
             opacity: 0;
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, top 0.28s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease, top 0.3s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.3s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform, opacity;
         }
         #app-tour-overlay.open #tour-card {
@@ -545,7 +589,25 @@
         }
         #tour-card.tour-dock-bottom {
             top: auto !important;
-            bottom: calc(14px + env(safe-area-inset-bottom));
+            bottom: calc(116px + env(safe-area-inset-bottom));
+        }
+        @media (min-width: 1024px) {
+            body:not(.force-phone) #tour-card.tour-dock-bottom {
+                bottom: 24px;
+            }
+        }
+        body.force-desktop #tour-card.tour-dock-bottom {
+            bottom: 24px;
+        }
+        @media (max-height: 700px) {
+            body.tour-running #tri-nav .tri-nav-row {
+                transform: scale(0.86);
+                transform-origin: bottom center;
+            }
+            #tour-card.tour-dock-bottom {
+                bottom: calc(98px + env(safe-area-inset-bottom));
+                padding: 11px 13px;
+            }
         }
         #tour-card.tour-dock-top {
             bottom: auto !important;
@@ -1714,7 +1776,6 @@
                 document.body.classList.remove('app-booting');
             };
 
-            // Hide native Capacitor splash right on first painted web frame (prevents double-jump)
             const hideNativeSplash = () => {
                 try {
                     const ss = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen;
@@ -1740,10 +1801,13 @@
             } catch (e) {}
 
             const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const minDuration = reduced ? 0 : 1120;
+            const countMs = 920;
+            const holdAfterLockMs = 620;
             let startAt = 0;
+            let counterDone = false;
             let appReady = false;
             let dismissed = false;
+            let started = false;
 
             const dismiss = () => {
                 if (dismissed) return;
@@ -1759,50 +1823,67 @@
                     }
                     window.dispatchEvent(new CustomEvent('strict:splash-done'));
                     if (splash.parentNode) splash.remove();
-                }, 430);
+                }, 520);
             };
 
             const tryDismiss = () => {
-                if (!appReady || !startAt) return;
-                const wait = Math.max(0, minDuration - (performance.now() - startAt));
+                if (!appReady || !counterDone || dismissed) return;
+                const minTotal = reduced ? 0 : (countMs + holdAfterLockMs);
+                const wait = Math.max(0, minTotal - (performance.now() - startAt));
                 setTimeout(dismiss, wait);
             };
 
-            // Start animations on a steady post-layout frame so WebView never drops frame 1
-            requestAnimationFrame(() => {
-                hideNativeSplash();
+            const beginBootAnim = () => {
+                if (started) return;
+                started = true;
                 requestAnimationFrame(() => {
-                    startAt = performance.now();
-                    splash.classList.add('sp-play');
-                    if (reduced) {
-                        numEl.textContent = '21';
-                        numEl.classList.add('locked');
-                        if (subEl) subEl.textContent = 'LOCKED IN';
-                        tryDismiss();
-                    } else {
-                        const countMs = 680;
-                        const tick = (now) => {
-                            const p = Math.min(1, (now - startAt) / countMs);
-                            const eased = 1 - Math.pow(1 - p, 4);
-                            const val = Math.round(eased * 21);
-                            numEl.textContent = String(val).padStart(2, '0');
-                            if (p < 1) {
-                                requestAnimationFrame(tick);
-                            } else {
-                                numEl.textContent = '21';
-                                numEl.classList.add('locked');
-                                if (dialEl) dialEl.classList.add('impact');
-                                if (subEl) subEl.textContent = 'LOCKED IN';
-                                tryDismiss();
-                            }
-                        };
-                        requestAnimationFrame(tick);
-                    }
-                });
-            });
+                    hideNativeSplash();
+                    requestAnimationFrame(() => {
+                        startAt = performance.now();
+                        splash.classList.add('sp-play');
+                        // Failsafe only starts AFTER frame 1 actually begins playing (never cuts off mid-count)
+                        setTimeout(dismiss, 4200);
 
-            window._finishSplash = () => { appReady = true; tryDismiss(); };
-            setTimeout(dismiss, 2400); // Hard failsafe
+                        if (reduced) {
+                            numEl.textContent = '21';
+                            numEl.classList.add('locked');
+                            if (subEl) subEl.textContent = 'LOCKED IN';
+                            counterDone = true;
+                            tryDismiss();
+                        } else {
+                            const tick = (now) => {
+                                const p = Math.min(1, (now - startAt) / countMs);
+                                const eased = 1 - Math.pow(1 - p, 3);
+                                const val = Math.round(eased * 21);
+                                numEl.textContent = String(val).padStart(2, '0');
+                                if (p < 1) {
+                                    requestAnimationFrame(tick);
+                                } else {
+                                    numEl.textContent = '21';
+                                    numEl.classList.add('locked');
+                                    if (dialEl) dialEl.classList.add('impact');
+                                    if (subEl) subEl.textContent = 'LOCKED IN';
+                                    counterDone = true;
+                                    tryDismiss();
+                                }
+                            };
+                            requestAnimationFrame(tick);
+                        }
+                    });
+                });
+            };
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', beginBootAnim, { once: true });
+            } else {
+                beginBootAnim();
+            }
+
+            window._finishSplash = () => {
+                appReady = true;
+                beginBootAnim();
+                tryDismiss();
+            };
         })();
     </script>
 
@@ -2176,7 +2257,7 @@
                     </div>
 
                     <!-- Daily Routine & Core Output -->
-                    <div class="space-y-3">
+                    <div id="log-journal-routine" class="space-y-3">
                         <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Daily Routine</p>
 
                         <!-- Top Row: Wake Up & Sleep -->
@@ -3087,9 +3168,9 @@
                 <i class="fas fa-download"></i>
             </button>
             <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="app.closeModal('settings-modal'); app.startAppTour(0);" class="p-3 rounded-xl bg-cyan-50/80 dark:bg-cyan-950/25 border border-cyan-200 dark:border-cyan-900/50 text-cyan-700 dark:text-cyan-300 flex flex-col items-start gap-0.5 text-left">
-                    <span class="text-xs font-bold flex items-center gap-1.5"><i class="fas fa-bolt text-cyan-500"></i>Quick Walkthrough</span>
-                    <span class="text-[10px] opacity-75">4-step live tour (15s)</span>
+                <button type="button" onclick="app.closeModal('settings-modal'); app.openWelcome(true);" class="p-3 rounded-xl bg-cyan-50/80 dark:bg-cyan-950/25 border border-cyan-200 dark:border-cyan-900/50 text-cyan-700 dark:text-cyan-300 flex flex-col items-start gap-0.5 text-left">
+                    <span class="text-xs font-bold flex items-center gap-1.5"><i class="fas fa-bolt text-cyan-500"></i>Welcome & Tour</span>
+                    <span class="text-[10px] opacity-75">4-step core loop (20s)</span>
                 </button>
                 <button type="button" onclick="app.closeModal('settings-modal'); app.openTermsGlossary();" class="p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-900/50 text-amber-700 dark:text-amber-300 flex flex-col items-start gap-0.5 text-left">
                     <span class="text-xs font-bold flex items-center gap-1.5"><i class="fas fa-book-open text-amber-500"></i>Terms Guide</span>
@@ -3098,7 +3179,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.0</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.2</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -3781,16 +3862,72 @@
         </div>
     </div>
 
-    <!-- COMPACT LIVE 4-STEP WALKTHROUGH COACH (NEVER BLOCKS APP) -->
-    <div id="app-tour-overlay" role="dialog" aria-modal="true" aria-label="21 Quick Walkthrough">
+    <!-- BIG WELCOMING FIRST-LAUNCH SCREEN -->
+    <div id="welcome-overlay" role="dialog" aria-modal="true" aria-label="Welcome to 21">
+        <div class="wel-shell space-y-5">
+            <div class="wel-badge-ring">
+                <span class="font-mono text-3xl font-black tracking-tight text-white">2<span class="text-emerald-400">1</span></span>
+            </div>
+
+            <div class="space-y-1.5">
+                <div class="text-[10px] font-mono font-bold uppercase tracking-[0.28em] text-cyan-400">Vision · Reality</div>
+                <h1 class="text-3xl font-black tracking-tight text-white">Welcome to 21</h1>
+                <p class="text-xs text-zinc-400 leading-relaxed max-w-[310px] mx-auto">Plan your day, log what really happened, and get sharper every single night.</p>
+            </div>
+
+            <!-- 4-Step Core Loop Preview -->
+            <div class="w-full space-y-2 pt-1">
+                <div class="wel-step-row">
+                    <span class="w-8 h-8 rounded-xl bg-blue-500/20 border border-blue-500/35 text-blue-400 flex items-center justify-center text-xs shrink-0"><i class="fas fa-check-double"></i></span>
+                    <div class="min-w-0">
+                        <div class="text-xs font-black text-white">1. Plan</div>
+                        <div class="text-[11px] text-zinc-400 leading-snug">Pick your top 2 goals before the day begins.</div>
+                    </div>
+                </div>
+                <div class="wel-step-row">
+                    <span class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/35 text-amber-400 flex items-center justify-center text-xs shrink-0"><i class="fas fa-feather-alt"></i></span>
+                    <div class="min-w-0">
+                        <div class="text-xs font-black text-white">2. Log</div>
+                        <div class="text-[11px] text-zinc-400 leading-snug">Tell the app what you actually did today.</div>
+                    </div>
+                </div>
+                <div class="wel-step-row">
+                    <span class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/35 text-emerald-400 flex items-center justify-center text-xs shrink-0"><i class="fas fa-chart-pie"></i></span>
+                    <div class="min-w-0">
+                        <div class="text-xs font-black text-white">3. Observe</div>
+                        <div class="text-[11px] text-zinc-400 leading-snug">See your honest score and patterns in Stats.</div>
+                    </div>
+                </div>
+                <div class="wel-step-row">
+                    <span class="w-8 h-8 rounded-xl bg-violet-500/20 border border-violet-500/35 text-violet-400 flex items-center justify-center text-xs shrink-0"><i class="fas fa-stopwatch"></i></span>
+                    <div class="min-w-0">
+                        <div class="text-xs font-black text-white">4. Act & Improve</div>
+                        <div class="text-[11px] text-zinc-400 leading-snug">Lock in with Focus timers and beat yesterday.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="w-full space-y-2.5 pt-2">
+                <button type="button" onclick="app.startTourFromWelcome()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-emerald-400 hover:opacity-95 text-zinc-950 text-xs font-black uppercase tracking-wider shadow-xl shadow-emerald-500/20">Take a Quick Tour →</button>
+                <button type="button" onclick="app.skipWelcome()" class="w-full py-2 text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-500 hover:text-zinc-300">Skip for now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOCUSED LIVE 4-STEP TOUR (REAL BOTTOM NAV VISIBLE & LIT ON CURRENT TAB) -->
+    <div id="app-tour-overlay" role="dialog" aria-modal="true" aria-label="21 Quick Tour">
         <div id="tour-click-shield"></div>
         <div id="tour-spotlight" aria-hidden="true"></div>
         <div id="tour-card" class="tour-dock-bottom space-y-2.5">
-            <!-- Top Row: Step Pill + Terms (?) + Subtle Close -->
+            <!-- Top Row: Step Pill + Bright Active Tab Badge + Terms (?) + Close -->
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0">
-                    <span id="tour-step-badge" class="px-2 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-[9.5px] font-mono font-black uppercase tracking-wider shrink-0">1 / 4</span>
-                    <span id="tour-area-pill" class="text-[9.5px] font-mono font-bold uppercase tracking-widest text-zinc-400 truncate">Daily Score</span>
+                    <span id="tour-step-badge" class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 text-zinc-200 text-[9.5px] font-mono font-black uppercase tracking-wider shrink-0">1 / 4</span>
+                    <span id="tour-tab-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/50 text-blue-300 text-[10px] font-mono font-black uppercase tracking-wider truncate">
+                        <i id="tour-tab-icon" class="fas fa-check-double text-[9.5px]"></i>
+                        <span id="tour-area-pill" class="truncate">Plan Tab</span>
+                    </span>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                     <button type="button" onclick="app.openTermsGlossary()" title="Search App Terms" class="w-6 h-6 rounded-lg bg-white/[0.07] hover:bg-white/[0.14] text-amber-300 flex items-center justify-center text-[10px] font-mono font-black">?</button>
@@ -3798,19 +3935,19 @@
                 </div>
             </div>
 
-            <!-- Compact Title + 1 Crisp Sentence -->
+            <!-- Compact Title + 1 Clear Sentence -->
             <div>
                 <h3 id="tour-title" class="text-sm font-black text-white tracking-tight leading-snug">--</h3>
                 <p id="tour-desc" class="text-[11.5px] text-zinc-300 leading-snug mt-0.5">--</p>
             </div>
 
-            <!-- 1-Line Term Key -->
+            <!-- 1-Line Plain Tip -->
             <div id="tour-tip-wrap" class="tour-pill w-full">
-                <i class="fas fa-bolt text-emerald-400 text-[9.5px] shrink-0"></i>
+                <i class="fas fa-bolt text-emerald-400 text-[9.5px] shrink-0 mt-0.5"></i>
                 <span id="tour-tip" class="leading-snug">--</span>
             </div>
 
-            <!-- Compact Footer: Dots + Back/Next -->
+            <!-- Compact Footer: Progress Dots + Back/Next -->
             <div class="flex items-center justify-between gap-2 pt-0.5">
                 <div id="tour-dots" class="flex items-center gap-1.5">
                     <span data-tdot="0" class="h-1.5 w-4 rounded-full bg-cyan-400 transition-all"></span>
@@ -3839,7 +3976,7 @@
             <input type="text" id="glossary-search" oninput="app.renderTermsGlossary(this.value)" placeholder="Search any term (Alignment, Slip, Graveyard, IOU)..." class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
             <div id="glossary-list" class="space-y-2 max-h-[54vh] overflow-y-auto pr-0.5"></div>
             <div class="flex gap-2 pt-1">
-                <button type="button" onclick="app.closeModal('tour-glossary-modal'); app.startAppTour(0);" class="flex-1 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5"><i class="fas fa-bolt text-[10px]"></i><span>Replay 15s Tour</span></button>
+                <button type="button" onclick="app.closeModal('tour-glossary-modal'); app.startAppTour(0);" class="flex-1 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5"><i class="fas fa-bolt text-[10px]"></i><span>Replay Quick Tour</span></button>
                 <button type="button" onclick="app.closeModal('tour-glossary-modal')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-xs font-bold uppercase">Close</button>
             </div>
         </div>
@@ -4196,7 +4333,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.2.0',
+            APP_BUILD_VERSION: '1.2.2',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -4206,6 +4343,7 @@
             OTA_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/releases/tags/ota-latest',
             OTA_RAW_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/main/version.json',
             _otaChecking: false,
+            welcomeActive: false,
             tourActive: false,
             _tourIdx: 0,
             _tourTouchX: 0,
@@ -4231,51 +4369,59 @@
 
             TOUR_STEPS: [
                 {
-                    area: 'Home',
+                    area: 'Plan Tab',
+                    icon: 'fa-check-double',
+                    badgeCls: 'bg-blue-500/20 border-blue-400/50 text-blue-300',
+                    tab: 'plan',
+                    selector: '#vp-step-priorities',
+                    fallbackSelector: '#vision-planner-card',
+                    dock: 'bottom',
+                    title: '1. Plan your day',
+                    desc: 'Start here. Write your top 2 must-do goals and add simple hourly blocks for the day.',
+                    tip: 'Notice "Plan" glowing below — come here every night or morning.',
+                    cta: 'Next: Log →'
+                },
+                {
+                    area: 'Log Tab · Journal',
+                    icon: 'fa-feather-alt',
+                    badgeCls: 'bg-amber-500/20 border-amber-400/50 text-amber-300',
+                    tab: 'log',
+                    sub: 'journal',
+                    selector: '#log-journal-routine',
+                    fallbackSelector: '#log-panel-journal',
+                    dock: 'bottom',
+                    title: '2. Log your real actions',
+                    desc: 'Tell the app what you actually did — wake & sleep times, study or workout hours, habits, and mistakes.',
+                    tip: 'Notice "Log" glowing below — takes 1 minute before bed.',
+                    cta: 'Next: Observe →'
+                },
+                {
+                    area: 'Stats Tab',
+                    icon: 'fa-chart-pie',
+                    badgeCls: 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300',
                     tab: 'stats',
                     sub: 'vision',
                     selector: '#vr-hero-card',
                     fallbackSelector: '#stats-panel-vision',
                     dock: 'bottom',
                     expandHeader: true,
-                    title: 'Your daily score',
-                    desc: 'This card shows how much of today’s plan you finished. Aim for 80% or more.',
-                    tip: 'Tap "21" at top-left for Settings, or the flame for your streaks.',
-                    cta: 'Next →'
+                    title: '3. Observe your reality',
+                    desc: 'See how closely your real actions matched your plan. Hit 80%+ to lock in the day and grow your streak.',
+                    tip: 'Tap Detailed Stats above to spot 14-day trends and patterns.',
+                    cta: 'Next: Take Action →'
                 },
                 {
-                    area: 'Step 1 · Plan',
-                    tab: 'plan',
-                    selector: '#vp-step-priorities',
-                    fallbackSelector: '#vision-planner-card',
-                    dock: 'bottom',
-                    title: 'Pick 2 main goals each night',
-                    desc: 'Just type the 2 most important things for tomorrow. You can ignore everything else for now.',
-                    tip: 'Want a schedule? You can add simple hourly time blocks right below.',
-                    cta: 'Next →'
-                },
-                {
-                    area: 'Step 2 · Focus',
+                    area: 'Focus Tab',
+                    icon: 'fa-stopwatch',
+                    badgeCls: 'bg-violet-500/20 border-violet-400/50 text-violet-300',
                     tab: 'focus',
                     selector: '#fc-timer-card',
                     fallbackSelector: '#view-focus',
                     dock: 'bottom',
-                    title: 'Press Start — hours save automatically',
-                    desc: 'Run a timer while you study or work. When it finishes, your hours are added for you automatically.',
-                    tip: 'Lock-In opens full-screen focus mode and counts if you leave the app.',
-                    cta: 'Next →'
-                },
-                {
-                    area: 'Step 3 · Log',
-                    tab: 'log',
-                    sub: 'history',
-                    selector: '#lhm-ring-card',
-                    fallbackSelector: '#view-log',
-                    dock: 'bottom',
-                    title: '1-minute check-in before bed',
-                    desc: 'Each piece of this ring is one day. Tap Journal above to note 1 mistake and how to fix it tomorrow.',
-                    tip: 'Green = good day · Yellow = mistake noted · Red = habit missed.',
-                    cta: 'Got it, Let’s Go ✓'
+                    title: '4. Take action & improve',
+                    desc: 'Put your phone down and execute. Start a Focus timer — hours log themselves and Lock-In stops distractions.',
+                    tip: 'Repeat daily: Plan → Log → Observe → Improve.',
+                    cta: 'Start Using 21 ✓'
                 }
             ],
 
@@ -4584,11 +4730,56 @@
                 } catch (e) {}
             },
 
-            // Unified 4-Step Compact Live Walkthrough (Replaces separate guide + lengthy tour)
+            // Full-Screen Welcome Page -> Smooth 4-Step Guided Tour
+            openWelcome: (manual = false) => {
+                const ov = document.getElementById('welcome-overlay');
+                if (!ov) { app.startAppTour(0); return; }
+                app.welcomeActive = true;
+                if (app._hdrLaunchTimer) {
+                    clearTimeout(app._hdrLaunchTimer);
+                    app._hdrLaunchTimer = null;
+                }
+                ov.classList.add('open');
+                if (manual) {
+                    const triNav = document.getElementById('tri-nav');
+                    if (triNav) triNav.classList.add('tri-minimized');
+                }
+            },
+
+            startTourFromWelcome: () => {
+                app.welcomeActive = false;
+                const ov = document.getElementById('welcome-overlay');
+                if (ov) ov.classList.remove('open');
+                setTimeout(() => app.startAppTour(0), 180);
+            },
+
+            skipWelcome: () => {
+                app.welcomeActive = false;
+                try {
+                    localStorage.setItem('strict_onboarded_v1', '1');
+                    localStorage.setItem('strict_walkthrough_v2', '1');
+                    localStorage.setItem('strict_walkthrough_v3', '1');
+                } catch (e) {}
+                const ov = document.getElementById('welcome-overlay');
+                if (ov) ov.classList.remove('open');
+                if (typeof app.expandTriNav === 'function') app.expandTriNav();
+                app.showToast('Welcome! Replay the tour anytime in Settings', 2800);
+                if (app._deferredOtaCheck) {
+                    app._deferredOtaCheck = false;
+                    setTimeout(() => app.checkSelfUpdate(false), 1500);
+                }
+            },
+
+            // Focused 4-Step Core Loop Tour (Real Bottom Nav Glowing on Current Tab)
             startAppTour: (idx = 0) => {
                 const ov = document.getElementById('app-tour-overlay');
                 if (!ov) return;
+                app.welcomeActive = false;
+                const wOv = document.getElementById('welcome-overlay');
+                if (wOv) wOv.classList.remove('open');
+
                 app.tourActive = true;
+                document.body.classList.add('tour-running');
                 app._tourIdx = Math.max(0, Math.min(idx, app.TOUR_STEPS.length - 1));
                 ov.classList.add('open');
 
@@ -4629,11 +4820,15 @@
                 const vw = window.innerWidth;
                 const vh = window.innerHeight;
                 const pad = 6;
-                const cardH = card.offsetHeight || 168;
                 const dockTop = step.dock === 'top';
 
                 card.classList.toggle('tour-dock-top', dockTop);
                 card.classList.toggle('tour-dock-bottom', !dockTop);
+
+                const hdr = document.getElementById('app-header');
+                const hdrBottom = hdr ? Math.max(52, Math.round(hdr.getBoundingClientRect().bottom)) : 56;
+                const cardRect = card.getBoundingClientRect();
+                const cardTop = cardRect && cardRect.top > 120 ? Math.round(cardRect.top) : (vh - 290);
 
                 let target = step.selector ? document.querySelector(step.selector) : null;
                 if (!target || target.getBoundingClientRect().height < 16) {
@@ -4644,13 +4839,13 @@
                 if (target) {
                     const r = target.getBoundingClientRect();
                     if (r.width > 12 && r.height > 12) {
-                        const maxBottom = dockTop ? (vh - 14) : Math.max(140, vh - cardH - 24);
-                        const minTop = dockTop ? (cardH + 24) : 10;
-                        const top = Math.max(minTop, r.top - pad);
-                        const left = Math.max(8, r.left - pad);
-                        const right = Math.min(vw - 8, r.right + pad);
-                        const bottom = Math.min(maxBottom, Math.max(top + 48, r.bottom + pad));
-                        if (bottom - top >= 36) {
+                        const minTop = dockTop ? (Math.round(cardRect.bottom) + 12) : (hdrBottom + 6);
+                        const maxBottom = dockTop ? (vh - 14) : Math.max(minTop + 56, cardTop - 10);
+                        const top = Math.max(minTop, Math.round(r.top - pad));
+                        const left = Math.max(8, Math.round(r.left - pad));
+                        const right = Math.min(vw - 8, Math.round(r.right + pad));
+                        const bottom = Math.min(maxBottom, Math.max(top + 52, Math.round(r.bottom + pad)));
+                        if (bottom - top >= 40) {
                             rect = { top, left, width: Math.max(48, right - left), height: bottom - top };
                         }
                     }
@@ -4658,10 +4853,10 @@
 
                 if (rect) {
                     spot.classList.remove('tour-spot-hidden');
-                    spot.style.top = Math.round(rect.top) + 'px';
-                    spot.style.left = Math.round(rect.left) + 'px';
-                    spot.style.width = Math.round(rect.width) + 'px';
-                    spot.style.height = Math.round(rect.height) + 'px';
+                    spot.style.top = rect.top + 'px';
+                    spot.style.left = rect.left + 'px';
+                    spot.style.width = rect.width + 'px';
+                    spot.style.height = rect.height + 'px';
                 } else {
                     spot.classList.add('tour-spot-hidden');
                     spot.style.top = '50%';
@@ -4687,7 +4882,7 @@
                 }
                 if (token !== app._tourRenderToken || !app.tourActive) return;
 
-                // Cancel any pending auto-fold timer so the top bar stays steady during the tour
+                // Keep top bar calm & steady
                 if (app._hdrLaunchTimer) {
                     clearTimeout(app._hdrLaunchTimer);
                     app._hdrLaunchTimer = null;
@@ -4696,16 +4891,24 @@
                     app._hdrLockUntil = Date.now() + 6000;
                     app.setHeaderMinimized(false, false, false);
                 }
-                const triNav = document.getElementById('tri-nav');
-                if (triNav) triNav.classList.add('tri-minimized');
 
-                // Reset scroll so the highlighted box sits right at the top, completely clear of the bottom card
+                // Keep the REAL bottom triangular navigation expanded & glowing on the current tab!
+                const triNav = document.getElementById('tri-nav');
+                const isProdTab = ['stats', 'log', 'schedule', 'plan'].includes(step.tab);
+                if (triNav) {
+                    app._triLockUntil = Date.now() + 6000;
+                    triNav.classList.remove('tri-minimized');
+                    triNav.classList.toggle('tri-open', isProdTab);
+                }
+
                 window.scrollTo({ top: 0, behavior: 'auto' });
                 const shell = document.querySelector('.app-shell');
                 if (shell) shell.scrollTop = 0;
 
                 const total = app.TOUR_STEPS.length;
                 const badge = document.getElementById('tour-step-badge');
+                const tabBadge = document.getElementById('tour-tab-badge');
+                const tabIcon = document.getElementById('tour-tab-icon');
                 const area = document.getElementById('tour-area-pill');
                 const title = document.getElementById('tour-title');
                 const desc = document.getElementById('tour-desc');
@@ -4714,12 +4917,14 @@
                 const next = document.getElementById('tour-next-btn');
 
                 if (badge) badge.innerText = `${app._tourIdx + 1} / ${total}`;
+                if (tabBadge) tabBadge.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] font-mono font-black uppercase tracking-wider truncate ${step.badgeCls || 'bg-cyan-500/20 border-cyan-400/50 text-cyan-300'}`;
+                if (tabIcon) tabIcon.className = `fas ${step.icon || 'fa-compass'} text-[9.5px]`;
                 if (area) area.innerText = step.area;
                 if (title) title.innerText = step.title;
                 if (desc) desc.innerText = step.desc;
                 if (tipEl) tipEl.innerText = step.tip || '';
                 if (prev) prev.classList.toggle('hidden', app._tourIdx === 0);
-                if (next) next.innerText = step.cta || (app._tourIdx === total - 1 ? 'Got it, Let’s Go ✓' : 'Next →');
+                if (next) next.innerText = step.cta || (app._tourIdx === total - 1 ? 'Start Using 21 ✓' : 'Next →');
 
                 document.querySelectorAll('#tour-dots [data-tdot]').forEach((dot, i) => {
                     dot.className = i === app._tourIdx
@@ -4729,17 +4934,19 @@
                             : 'h-1.5 w-1.5 rounded-full bg-white/20 transition-all';
                 });
 
-                // Measure after DOM paints, scroll target gently into upper clear area if needed, then lock spotlight
                 requestAnimationFrame(() => {
                     if (token !== app._tourRenderToken || !app.tourActive) return;
                     const target = (step.selector && document.querySelector(step.selector)) || (step.fallbackSelector && document.querySelector(step.fallbackSelector));
+                    const hdr = document.getElementById('app-header');
+                    const hdrBottom = hdr ? Math.max(52, Math.round(hdr.getBoundingClientRect().bottom)) : 56;
                     const card = document.getElementById('tour-card');
-                    const cardH = (card && card.offsetHeight) || 168;
+                    const cardTop = card ? Math.round(card.getBoundingClientRect().top) : (window.innerHeight - 290);
                     if (target) {
                         const r = target.getBoundingClientRect();
-                        const maxVisibleBottom = window.innerHeight - cardH - 28;
-                        if (r.bottom > maxVisibleBottom && r.top > 72) {
-                            const shift = Math.min(r.top - 64, r.bottom - maxVisibleBottom);
+                        const maxVisibleBottom = cardTop - 16;
+                        if (r.bottom > maxVisibleBottom && r.top > hdrBottom + 16) {
+                            const maxSafeShift = Math.max(0, r.top - (hdrBottom + 14));
+                            const shift = Math.min(maxSafeShift, r.bottom - maxVisibleBottom);
                             if (shift > 8) {
                                 if (shell && shell.scrollHeight > shell.clientHeight) shell.scrollTop += shift;
                                 else window.scrollBy(0, shift);
@@ -4749,15 +4956,17 @@
                     app.positionTourUI(step);
                     setTimeout(() => {
                         if (token === app._tourRenderToken && app.tourActive) app.positionTourUI(step);
-                    }, 180);
+                    }, 220);
                 });
             },
 
             endAppTour: (skipped = false) => {
                 app.tourActive = false;
+                document.body.classList.remove('tour-running');
                 try {
                     localStorage.setItem('strict_onboarded_v1', '1');
                     localStorage.setItem('strict_walkthrough_v2', '1');
+                    localStorage.setItem('strict_walkthrough_v3', '1');
                 } catch (e) {}
                 const ov = document.getElementById('app-tour-overlay');
                 if (ov) ov.classList.remove('open');
@@ -4766,7 +4975,7 @@
                     app.switchTab('stats', true);
                 }
                 if (typeof app.expandTriNav === 'function') app.expandTriNav();
-                app.showToast(skipped ? 'Replay tour anytime in Settings' : 'All set — start with your 2 main goals!', 2600);
+                app.showToast(skipped ? 'Replay tour anytime in Settings' : 'Ready — tap Plan to set your top 2 goals!', 2800);
                 if (app._deferredOtaCheck) {
                     app._deferredOtaCheck = false;
                     setTimeout(() => app.checkSelfUpdate(false), 1500);
@@ -4827,7 +5036,7 @@
                         setTimeout(() => app.showToast(justUpdated, 4200), 1650);
                     }
                     setTimeout(() => {
-                        if (app.tourActive) {
+                        if (app.welcomeActive || app.tourActive) {
                             app._deferredOtaCheck = true;
                         } else {
                             app.checkSelfUpdate(false);
@@ -4846,6 +5055,10 @@
                         }
                         if (app.tourActive) {
                             app.endAppTour(true);
+                            return;
+                        }
+                        if (app.welcomeActive) {
+                            app.skipWelcome();
                             return;
                         }
                         const notice = document.getElementById('ui-notice-modal');
@@ -4976,18 +5189,17 @@
                 app.initHeaderTransformer();
                 app.initNativeBridge();
                 const startTab = (app.prefs && app.prefs.resumeLastTab && ['stats', 'focus', 'finance', 'log', 'schedule', 'plan'].includes(app.currentTab)) ? app.currentTab : 'stats';
-                const isFirstLaunch = localStorage.getItem('strict_walkthrough_v2') !== '1';
+                const isFirstLaunch = localStorage.getItem('strict_walkthrough_v3') !== '1';
                 app.switchTab(isFirstLaunch ? 'stats' : startTab, true);
                 if (isFirstLaunch) {
                     const triNav = document.getElementById('tri-nav');
                     if (triNav) triNav.classList.add('tri-minimized');
+                    // Pre-stage Welcome screen behind splash so splash crossfades smoothly straight into Welcome!
+                    app.openWelcome(false);
                 }
                 if (typeof window._finishSplash === 'function') window._finishSplash();
 
                 const onBootSettled = () => {
-                    if (localStorage.getItem('strict_walkthrough_v2') !== '1') {
-                        requestAnimationFrame(() => app.startAppTour(0));
-                    }
                     if (app.isGCalConnected()) {
                         setTimeout(() => app.syncGCal(true, false), 450);
                     }
@@ -5046,6 +5258,10 @@
                     }
                     if (app.tourActive) {
                         app.endAppTour(true);
+                        return;
+                    }
+                    if (app.welcomeActive) {
+                        app.skipWelcome();
                         return;
                     }
                     const notice = document.getElementById('ui-notice-modal');
@@ -5224,7 +5440,7 @@
             _triLockUntil: 0,
 
             minimizeTriNav: () => {
-                if (app.tourActive) return;
+                if (app.welcomeActive || app.tourActive) return;
                 if (app.prefs && app.prefs.navAutoHide === false) return;
                 if (Date.now() < app._triLockUntil) return;
                 const nav = document.getElementById('tri-nav');
@@ -8903,7 +9119,7 @@
                             if (app._hdrLaunchTimer) clearTimeout(app._hdrLaunchTimer);
                             app._hdrLaunchTimer = setTimeout(() => {
                                 app._hdrLaunchTimer = null;
-                                if (app.tourActive || localStorage.getItem('strict_walkthrough_v2') !== '1') return;
+                                if (app.welcomeActive || app.tourActive || localStorage.getItem('strict_walkthrough_v3') !== '1') return;
                                 if ((app.prefs || app.defaultPrefs()).hdrMode === 'manual' && !app.headerMinimized) {
                                     app.setHeaderMinimized(true, true, false);
                                 }
@@ -8919,7 +9135,7 @@
                         if (app._hdrLaunchTimer) clearTimeout(app._hdrLaunchTimer);
                         app._hdrLaunchTimer = setTimeout(() => {
                             app._hdrLaunchTimer = null;
-                            if (app.tourActive || localStorage.getItem('strict_walkthrough_v2') !== '1') return;
+                            if (app.welcomeActive || app.tourActive || localStorage.getItem('strict_walkthrough_v3') !== '1') return;
                             if ((app.prefs || app.defaultPrefs()).hdrMode === 'auto' && !app.headerMinimized) {
                                 app.setHeaderMinimized(true, true);
                             }
