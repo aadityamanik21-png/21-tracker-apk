@@ -760,13 +760,14 @@
             font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700;
             transition: color 0.12s ease;
         }
-        /* Floating Centered Triangular Bottom Navigation (120Hz Pure-GPU + Crisp Wing Fit) */
+        /* Floating Centered Triangular Bottom Navigation (Fluid Fit · 120Hz Pure-GPU Neon Glow) */
         .tri-nav-dock {
             position: fixed; left: 0; right: 0; bottom: 0;
-            width: 100%;
+            width: 100%; max-width: 100vw;
             padding-bottom: calc(10px + env(safe-area-inset-bottom));
             z-index: 45; pointer-events: none;
             contain: layout style;
+            overflow: visible;
         }
         .tri-nav-dock::before {
             content: '';
@@ -784,8 +785,10 @@
         .tri-nav-dock.tri-minimized::before { opacity: 0; }
         .tri-nav-row {
             position: relative; z-index: 1;
-            display: flex; align-items: flex-end; justify-content: center; gap: 5px;
-            padding: 0 6px;
+            width: 100%; max-width: 384px; margin: 0 auto;
+            display: flex; align-items: flex-end; justify-content: center;
+            gap: clamp(3px, 1.2vw, 6px);
+            padding: 0 8px;
             transform-origin: bottom center;
             transform: translate3d(0, 0, 0) scale(1);
             opacity: 1;
@@ -793,27 +796,63 @@
             will-change: transform, opacity;
             backface-visibility: hidden;
         }
-        .tri-core { position: relative; width: 142px; height: 96px; flex-shrink: 0; pointer-events: auto; }
+        .tri-core {
+            position: relative;
+            width: clamp(118px, 35vw, 144px);
+            height: clamp(82px, 24vw, 96px);
+            flex-shrink: 0; pointer-events: auto;
+        }
+        /* Pure-GPU Neon Radial Glow Halo Behind Triangle (Zero blur/drop-shadow jank!) */
+        .tri-core::before {
+            content: '';
+            position: absolute;
+            inset: -18px -22px -12px;
+            z-index: 0;
+            pointer-events: none;
+            border-radius: 50%;
+            opacity: 0.95;
+            transform: translateZ(0);
+            transition: opacity 0.22s ease;
+        }
+        .tri-nav-dock[data-tri-tab="prod"] .tri-core::before {
+            background: radial-gradient(ellipse 68% 64% at 50% 42%, rgba(56, 189, 248, 0.58) 0%, rgba(37, 99, 235, 0.26) 46%, transparent 74%);
+        }
+        .tri-nav-dock[data-tri-tab="finance"] .tri-core::before {
+            background: radial-gradient(ellipse 68% 64% at 30% 72%, rgba(52, 211, 153, 0.6) 0%, rgba(16, 185, 129, 0.28) 46%, transparent 74%);
+        }
+        .tri-nav-dock[data-tri-tab="focus"] .tri-core::before {
+            background: radial-gradient(ellipse 68% 64% at 70% 72%, rgba(192, 132, 252, 0.62) 0%, rgba(124, 58, 237, 0.28) 46%, transparent 74%);
+        }
         .tri-shell-svg {
-            position: absolute; inset: 0; width: 100%; height: 100%;
+            position: absolute; inset: 0; z-index: 1;
+            width: 100%; height: 100%;
             overflow: visible; pointer-events: none;
+        }
+        .tri-shell-glow {
+            fill: none; stroke: transparent;
+            stroke-width: 9; stroke-linejoin: round;
+            opacity: 0.36;
+            transition: stroke 0.22s ease, opacity 0.22s ease;
         }
         .tri-shell-bg { fill: rgba(255, 255, 255, 0.96); }
         html.dark .tri-shell-bg { fill: rgba(16, 16, 22, 0.96); }
-        .tri-shell-border { fill: none; stroke: rgba(15, 23, 42, 0.14); stroke-width: 1.7; transition: stroke 0.2s ease; }
+        .tri-shell-border { fill: none; stroke: rgba(15, 23, 42, 0.14); stroke-width: 1.9; transition: stroke 0.2s ease; }
         html.dark .tri-shell-border { stroke: rgba(255, 255, 255, 0.16); }
         .tri-dividers { fill: none; stroke: rgba(15, 23, 42, 0.09); stroke-width: 1.1; }
         html.dark .tri-dividers { stroke: rgba(255, 255, 255, 0.1); }
         .tri-seg { fill: transparent; transition: fill 0.2s ease; }
 
-        /* Crisp Glowing Main Tab Themes (Pure SVG fills/strokes — ZERO heavy SVG drop-shadow filters!) */
+        /* Vibrant Glowing Main Tab Themes */
         #tri-seg-prod.tri-seg-active { fill: url(#tri-grad-prod); }
         #tri-seg-finance.tri-seg-active { fill: url(#tri-grad-finance); }
         #tri-seg-focus.tri-seg-active { fill: url(#tri-grad-focus); }
 
-        .tri-nav-dock[data-tri-tab="prod"] .tri-shell-border { stroke: rgba(56, 189, 248, 0.78); }
-        .tri-nav-dock[data-tri-tab="finance"] .tri-shell-border { stroke: rgba(52, 211, 153, 0.82); }
-        .tri-nav-dock[data-tri-tab="focus"] .tri-shell-border { stroke: rgba(192, 132, 252, 0.82); }
+        .tri-nav-dock[data-tri-tab="prod"] .tri-shell-glow { stroke: #38bdf8; }
+        .tri-nav-dock[data-tri-tab="prod"] .tri-shell-border { stroke: rgba(56, 189, 248, 0.88); }
+        .tri-nav-dock[data-tri-tab="finance"] .tri-shell-glow { stroke: #34d399; }
+        .tri-nav-dock[data-tri-tab="finance"] .tri-shell-border { stroke: rgba(52, 211, 153, 0.9); }
+        .tri-nav-dock[data-tri-tab="focus"] .tri-shell-glow { stroke: #c084fc; }
+        .tri-nav-dock[data-tri-tab="focus"] .tri-shell-border { stroke: rgba(192, 132, 252, 0.9); }
 
         /* Immersive Auto-Minimized State & Glowing Restore Pill */
         .tri-nav-dock.tri-minimized .tri-nav-row {
@@ -858,45 +897,50 @@
         .tri-restore-dot {
             width: 7px; height: 7px; border-radius: 9999px; flex-shrink: 0;
         }
-        .tri-nav-dock[data-tri-tab="prod"] .tri-restore-pill { border-color: rgba(56, 189, 248, 0.5); }
+        .tri-nav-dock[data-tri-tab="prod"] .tri-restore-pill { border-color: rgba(56, 189, 248, 0.55); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.34); }
         .tri-nav-dock[data-tri-tab="prod"] .tri-restore-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
-        .tri-nav-dock[data-tri-tab="finance"] .tri-restore-pill { border-color: rgba(52, 211, 153, 0.55); }
+        .tri-nav-dock[data-tri-tab="finance"] .tri-restore-pill { border-color: rgba(52, 211, 153, 0.55); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.34); }
         .tri-nav-dock[data-tri-tab="finance"] .tri-restore-dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
-        .tri-nav-dock[data-tri-tab="focus"] .tri-restore-pill { border-color: rgba(192, 132, 252, 0.55); }
+        .tri-nav-dock[data-tri-tab="focus"] .tri-restore-pill { border-color: rgba(192, 132, 252, 0.55); box-shadow: 0 6px 20px rgba(139, 92, 246, 0.36); }
         .tri-nav-dock[data-tri-tab="focus"] .tri-restore-dot { background: #c084fc; box-shadow: 0 0 8px #c084fc; }
 
         .tri-node {
             position: absolute; z-index: 2;
-            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
             color: #64748b; background: transparent !important; border: 0 !important; box-shadow: none !important;
             transform: translate(-50%, -50%);
         }
         .tri-node:active { transform: translate(-50%, -50%) scale(0.93) !important; }
         html.dark .tri-node { color: #a1a1aa; }
-        .tri-node i { font-size: 13px; line-height: 1; }
-        .tri-node span { font-size: 7px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1; white-space: nowrap; }
-        .tri-apex { top: 32%; left: 50%; width: 76px; height: 42px; }
-        .tri-bl { top: 75%; left: 29%; width: 60px; height: 42px; }
-        .tri-br { top: 75%; left: 71%; width: 60px; height: 42px; }
+        .tri-node i { font-size: clamp(11px, 3.2vw, 13px); line-height: 1; }
+        .tri-node span {
+            font-size: clamp(5.8px, 1.75vw, 7.2px); font-weight: 800;
+            text-transform: uppercase; letter-spacing: 0.01em; line-height: 1; white-space: nowrap;
+        }
+        .tri-apex { top: 32%; left: 50%; width: 54%; height: 42%; }
+        .tri-bl { top: 75%; left: 29%; width: 42%; height: 42%; }
+        .tri-br { top: 75%; left: 71%; width: 42%; height: 42%; }
         .tri-node.tri-active {
             color: #ffffff !important;
-            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.85), 0 1px 4px rgba(0, 0, 0, 0.35);
         }
 
         .tri-wing {
-            display: flex; align-items: center; gap: 4px; padding-bottom: 6px;
+            flex: 1 1 0; min-width: 0;
+            display: flex; align-items: center; gap: clamp(3px, 1vw, 5px); padding-bottom: 6px;
             opacity: 0; pointer-events: none;
             transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
             will-change: transform, opacity;
             backface-visibility: hidden;
         }
-        .tri-wing-left { transform: translate3d(16px, 4px, 0) scale(0.88); }
-        .tri-wing-right { transform: translate3d(-16px, 4px, 0) scale(0.88); }
+        .tri-wing-left { justify-content: flex-end; transform: translate3d(16px, 4px, 0) scale(0.88); }
+        .tri-wing-right { justify-content: flex-start; transform: translate3d(-16px, 4px, 0) scale(0.88); }
         .tri-nav-dock.tri-open .tri-wing { opacity: 1; pointer-events: auto; transform: translate3d(0, 0, 0) scale(1); }
 
         .tri-wing-btn {
-            width: 52px; height: 48px; border-radius: 15px;
-            padding: 0 3px; overflow: hidden;
+            flex: 1 1 0; min-width: 0; max-width: 52px;
+            height: clamp(44px, 11.8vw, 48px); border-radius: 14px;
+            padding: 0 2px; overflow: hidden;
             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
             background: rgba(255, 255, 255, 0.97);
             backface-visibility: hidden;
@@ -910,21 +954,10 @@
             box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.85);
             color: #d4d4d8;
         }
-        .tri-wing-btn i { font-size: 13px; line-height: 1; }
+        .tri-wing-btn i { font-size: clamp(11.5px, 3.3vw, 13px); line-height: 1; }
         .tri-wing-btn span {
-            font-size: 6.8px; font-weight: 800; text-transform: uppercase;
-            letter-spacing: -0.01em; line-height: 1; white-space: nowrap; max-width: 100%;
-        }
-
-        @media (max-width: 390px) {
-            .tri-nav-row { gap: 4px; padding: 0 4px; }
-            .tri-core { width: 132px; height: 90px; }
-            .tri-apex { width: 68px; height: 38px; }
-            .tri-bl, .tri-br { width: 54px; height: 38px; }
-            .tri-wing { gap: 3px; }
-            .tri-wing-btn { width: 46px; height: 44px; border-radius: 13px; padding: 0 2px; }
-            .tri-wing-btn span { font-size: 6px; letter-spacing: -0.02em; }
-            .tri-node span { font-size: 6.5px; }
+            font-size: clamp(5.8px, 1.65vw, 6.8px); font-weight: 800; text-transform: uppercase;
+            letter-spacing: -0.015em; line-height: 1; white-space: nowrap; max-width: 100%;
         }
 
         /* Transformer Top Header (120Hz Pure-GPU Compositor Only — Zero First-Tap Jank) */
@@ -1221,6 +1254,8 @@
 
         /* Advanced Settings Preference Overrides */
         body.no-nav-backdrop .tri-nav-dock::before { display: none !important; }
+        body.no-nav-glow .tri-core::before,
+        body.no-nav-glow .tri-shell-glow { opacity: 0 !important; }
         body.no-nav-glow .tri-shell-svg,
         body.no-nav-glow .tri-seg,
         body.no-nav-glow .tri-node.tri-active i,
@@ -1475,7 +1510,7 @@
         /* 2. Tablets, Unfolded Foldables, Square & Split-Screen (640px – 1023px) */
         @media (min-width: 640px) and (max-width: 1023px) {
             body:not(.force-desktop):not(.force-phone) .content-wrap { max-width: 60rem; padding: 16px 20px; }
-            body:not(.force-desktop):not(.force-phone) .bottom-nav > div { max-width: 36rem; }
+            body:not(.force-desktop):not(.force-phone) .bottom-nav > div { max-width: 384px; margin: 0 auto; }
             body:not(.force-desktop):not(.force-phone) #circular-heatmap-wrap { max-width: 340px; }
             body:not(.force-desktop):not(.force-phone) #schedule-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
             body:not(.force-desktop):not(.force-phone) #schedule-list > * { margin-top: 0 !important; }
@@ -1708,14 +1743,14 @@
         }
 
         /* Color-coded bottom nav wings (strict light/dark separation) */
-        html:not(.dark) #nav-stats.tri-wing-btn.tri-active    { color: #0284c7; background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.62); }
-        html.dark #nav-stats.tri-wing-btn.tri-active          { color: #7dd3fc; background: rgba(56,189,248,0.22); border-color: rgba(56,189,248,0.62); }
-        html:not(.dark) #nav-log.tri-wing-btn.tri-active      { color: #b45309; background: rgba(245,158,11,0.16); border-color: rgba(251,191,36,0.65); }
-        html.dark #nav-log.tri-wing-btn.tri-active            { color: #fcd34d; background: rgba(245,158,11,0.22); border-color: rgba(251,191,36,0.65); }
-        html:not(.dark) #nav-schedule.tri-wing-btn.tri-active { color: #be123c; background: rgba(244,63,94,0.16);  border-color: rgba(251,113,133,0.65); }
-        html.dark #nav-schedule.tri-wing-btn.tri-active       { color: #fda4af; background: rgba(244,63,94,0.22);  border-color: rgba(251,113,133,0.65); }
-        html:not(.dark) #nav-plan.tri-wing-btn.tri-active     { color: #4338ca; background: rgba(99,102,241,0.16); border-color: rgba(129,140,248,0.65); }
-        html.dark #nav-plan.tri-wing-btn.tri-active           { color: #a5b4fc; background: rgba(99,102,241,0.22); border-color: rgba(129,140,248,0.65); }
+        html:not(.dark) #nav-stats.tri-wing-btn.tri-active    { color: #0284c7; background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.72); box-shadow: 0 0 16px rgba(56,189,248,0.34), 0 8px 20px -6px rgba(15,23,42,0.22); }
+        html.dark #nav-stats.tri-wing-btn.tri-active          { color: #7dd3fc; background: rgba(56,189,248,0.22); border-color: rgba(56,189,248,0.72); box-shadow: 0 0 18px rgba(56,189,248,0.42), 0 10px 24px -6px rgba(0,0,0,0.85); }
+        html:not(.dark) #nav-log.tri-wing-btn.tri-active      { color: #b45309; background: rgba(245,158,11,0.16); border-color: rgba(251,191,36,0.75); box-shadow: 0 0 16px rgba(245,158,11,0.34), 0 8px 20px -6px rgba(15,23,42,0.22); }
+        html.dark #nav-log.tri-wing-btn.tri-active            { color: #fcd34d; background: rgba(245,158,11,0.22); border-color: rgba(251,191,36,0.75); box-shadow: 0 0 18px rgba(245,158,11,0.42), 0 10px 24px -6px rgba(0,0,0,0.85); }
+        html:not(.dark) #nav-schedule.tri-wing-btn.tri-active { color: #be123c; background: rgba(244,63,94,0.16);  border-color: rgba(251,113,133,0.75); box-shadow: 0 0 16px rgba(244,63,94,0.34), 0 8px 20px -6px rgba(15,23,42,0.22); }
+        html.dark #nav-schedule.tri-wing-btn.tri-active       { color: #fda4af; background: rgba(244,63,94,0.22);  border-color: rgba(251,113,133,0.75); box-shadow: 0 0 18px rgba(244,63,94,0.44), 0 10px 24px -6px rgba(0,0,0,0.85); }
+        html:not(.dark) #nav-plan.tri-wing-btn.tri-active     { color: #4338ca; background: rgba(99,102,241,0.16); border-color: rgba(129,140,248,0.75); box-shadow: 0 0 16px rgba(99,102,241,0.34), 0 8px 20px -6px rgba(15,23,42,0.22); }
+        html.dark #nav-plan.tri-wing-btn.tri-active           { color: #a5b4fc; background: rgba(99,102,241,0.22); border-color: rgba(129,140,248,0.75); box-shadow: 0 0 18px rgba(99,102,241,0.44), 0 10px 24px -6px rgba(0,0,0,0.85); }
 
         /* 1. STATS — CLEAN ANALYTICS DASHBOARD (Modern Executive Telemetry) */
         html:not(.dark) body[data-tab="stats"]:not(.phone-framed),
@@ -3293,6 +3328,7 @@
                             <stop offset="100%" stop-color="#7c3aed"/>
                         </linearGradient>
                     </defs>
+                    <path class="tri-shell-glow" d="M 78 3 Q 97 3 107 19 L 147 72 Q 155 84 148 94 Q 142 103 128 103 L 28 103 Q 14 103 8 94 Q 1 84 9 72 L 49 19 Q 59 3 78 3 Z"/>
                     <path class="tri-shell-bg" d="M 78 3 Q 97 3 107 19 L 147 72 Q 155 84 148 94 Q 142 103 128 103 L 28 103 Q 14 103 8 94 Q 1 84 9 72 L 49 19 Q 59 3 78 3 Z"/>
                     <g clip-path="url(#tri-clip)">
                         <path id="tri-seg-prod" class="tri-seg tri-seg-active" d="M 78 56 L 0 43.7 L 0 0 L 156 0 L 156 43.7 Z"/>
@@ -3708,7 +3744,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.7</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.8</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -4927,7 +4963,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.2.7',
+            APP_BUILD_VERSION: '1.2.8',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -6055,7 +6091,7 @@
 
             minimizeTriNav: () => {
                 if (app.welcomeActive || app.tourActive) return;
-                if (app.prefs && app.prefs.navAutoHide === false) return;
+                if (!app.prefs || !app.prefs.navAutoHide) return;
                 if (Date.now() < app._triLockUntil) return;
                 const nav = document.getElementById('tri-nav');
                 if (nav && !nav.classList.contains('tri-minimized')) {
@@ -6075,6 +6111,7 @@
 
                 const nav = document.getElementById('tri-nav');
                 document.addEventListener('pointerdown', (e) => {
+                    if (!app.prefs || !app.prefs.navAutoHide) return;
                     if (!nav || nav.classList.contains('tri-minimized')) return;
                     if (nav.contains(e.target)) return;
                     app.minimizeTriNav();
@@ -6082,6 +6119,7 @@
 
                 let _triScrollRaf = false;
                 const onScrollLike = (e) => {
+                    if (!app.prefs || !app.prefs.navAutoHide) return;
                     if (!nav || nav.classList.contains('tri-minimized') || _triScrollRaf) return;
                     if (e.target && nav.contains && nav.contains(e.target)) return;
                     _triScrollRaf = true;
@@ -9579,7 +9617,7 @@
                 hdrKeepProgress: true,
                 hdrKeepSyncAlert: true,
                 hdrKeepGoalBanner: false,
-                navAutoHide: true,
+                navAutoHide: false,
                 navDarkBackdrop: true,
                 navGlow: true,
                 navAlwaysWings: true,
@@ -9604,6 +9642,13 @@
                         app.prefs.hdrKeepGoalBanner = false;
                         app._prefsMigrated = true;
                         localStorage.setItem('strict_hdr_goal_v2', '1');
+                        localStorage.setItem('strict_prefs', JSON.stringify(app.prefs));
+                    }
+                    // One-time migration: untick bottom triangle auto-hide by default until user enables it
+                    if (!localStorage.getItem('strict_nav_autohide_off_v1')) {
+                        app.prefs.navAutoHide = false;
+                        app._prefsMigrated = true;
+                        localStorage.setItem('strict_nav_autohide_off_v1', '1');
                         localStorage.setItem('strict_prefs', JSON.stringify(app.prefs));
                     }
                 } catch (e) {
@@ -9635,7 +9680,7 @@
 
                 const triNav = document.getElementById('tri-nav');
                 if (triNav) {
-                    if (p.navAutoHide === false) triNav.classList.remove('tri-minimized');
+                    if (!p.navAutoHide) triNav.classList.remove('tri-minimized');
                     const prodTabs = ['stats', 'log', 'schedule', 'plan'];
                     if (prodTabs.includes(app.currentTab)) {
                         triNav.classList.toggle('tri-open', p.navAlwaysWings !== false);

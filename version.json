@@ -1,5 +1,5 @@
 {
-  "version": "1.2.7",
-  "title": "New Budget & Limits Popup + Refined Log Header",
-  "notes": "Upgraded the Log heading (Life Log + live date stamp), separated Budget & Limits into a simple dedicated popup with live daily preview, and clarified Avg Spent/Day vs Safe/Day on Finance."
+  "version": "1.2.8",
+  "title": "Triangle Nav Fit, Neon Glow & Always-Visible Default",
+  "notes": "Fixed bottom navigation bar going out of bounds on mobile screens, restored the luminous triangle & wing glow at 120Hz, and turned Auto-Hide Bottom Nav off by default."
 }
