@@ -2037,9 +2037,135 @@
             background: rgba(245, 158, 11, 0.06) !important;
             color: #f8f1e5 !important;
         }
+        /* Advanced Journal & Note-Taking Studio (120Hz Pure-GPU, Editorial Warm) */
+        .jnote-studio {
+            border-radius: 18px;
+            border: 1px solid #e5d8c0;
+            background: #fdf9f0;
+            overflow: hidden;
+            display: flex; flex-direction: column;
+        }
+        html.dark .jnote-studio {
+            border-color: #362c20;
+            background: #14100c;
+        }
+        .jnote-studio.jnote-zen {
+            position: fixed !important; inset: 0 !important; z-index: 96 !important;
+            border-radius: 0 !important; border: 0 !important;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            height: 100dvh; max-height: 100dvh;
+            background: #fbf6eb !important;
+        }
+        html.dark .jnote-studio.jnote-zen {
+            background: #0f0c09 !important;
+        }
+        .jnote-studio.jnote-zen .jnote-editor-grid {
+            flex: 1; min-height: 0; overflow-y: auto;
+        }
+        .jnote-studio.jnote-zen #log-notes {
+            min-height: 58dvh !important;
+            max-height: none !important;
+            flex: 1;
+        }
+        .jnote-studio.jnote-zen .jnote-zen-only { display: inline-flex !important; }
+        .jnote-zen-only { display: none !important; }
+
+        .jnote-tb-btn {
+            height: 28px; min-width: 28px; padding: 0 7px; border-radius: 8px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+            font-size: 11px; font-weight: 800; flex-shrink: 0;
+            color: #64748b; background: transparent; border: 1px solid transparent;
+        }
+        .jnote-tb-btn:hover { background: rgba(217, 119, 6, 0.12); color: #92400e; }
+        html.dark .jnote-tb-btn { color: #a1a1aa; }
+        html.dark .jnote-tb-btn:hover { background: rgba(245, 158, 11, 0.14); color: #fcd34d; }
+        .jnote-tb-btn.jtb-active {
+            background: rgba(217, 119, 6, 0.16); border-color: rgba(217, 119, 6, 0.35); color: #92400e;
+        }
+        html.dark .jnote-tb-btn.jtb-active {
+            background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.42); color: #fcd34d;
+        }
+
         #log-notes {
-            line-height: 1.6;
-            border-radius: 16px !important;
+            width: 100%; min-height: 150px; padding: 12px 14px;
+            background: transparent; border: 0; outline: none; resize: vertical;
+            line-height: 1.65; color: #1e1915;
+            font-size: 13.5px;
+        }
+        html.dark #log-notes { color: #f5efe6; }
+        .jnote-font-serif #log-notes, .jnote-font-serif .jnote-md { font-family: Georgia, 'Times New Roman', serif; }
+        .jnote-font-mono #log-notes, .jnote-font-mono .jnote-md { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; }
+        .jnote-size-sm #log-notes, .jnote-size-sm .jnote-md { font-size: 12px; }
+        .jnote-size-lg #log-notes, .jnote-size-lg .jnote-md { font-size: 15.5px; line-height: 1.75; }
+
+        .jnote-editor-grid { display: flex; flex-direction: column; position: relative; }
+        @media (min-width: 768px) {
+            .jnote-studio.jnote-mode-split .jnote-editor-grid {
+                display: grid; grid-template-columns: 1fr 1fr;
+            }
+            .jnote-studio.jnote-mode-split #jnote-preview {
+                border-left: 1px solid #e5d8c0;
+            }
+            html.dark .jnote-studio.jnote-mode-split #jnote-preview {
+                border-left-color: #2f261c;
+            }
+        }
+
+        .jnote-md { font-size: 13px; line-height: 1.65; color: #292018; word-break: break-word; }
+        html.dark .jnote-md { color: #ece4d8; }
+        .jnote-md > *:first-child { margin-top: 0 !important; }
+        .jnote-md > *:last-child { margin-bottom: 0 !important; }
+        .jnote-md h1 { font-size: 1.25em; font-weight: 900; letter-spacing: -0.02em; margin: 10px 0 6px; padding-bottom: 4px; border-bottom: 1px solid rgba(217, 119, 6, 0.22); }
+        .jnote-md h2 { font-size: 1.08em; font-weight: 800; letter-spacing: -0.01em; margin: 9px 0 4px; color: #92400e; }
+        html.dark .jnote-md h2 { color: #fbbf24; }
+        .jnote-md h3 { font-size: 0.96em; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin: 8px 0 3px; color: #64748b; }
+        .jnote-md p { margin: 5px 0; }
+        .jnote-md strong { font-weight: 800; color: #0f172a; }
+        html.dark .jnote-md strong { color: #ffffff; }
+        .jnote-md mark { background: rgba(245, 158, 11, 0.28); color: inherit; padding: 0 4px; border-radius: 4px; }
+        html.dark .jnote-md mark { background: rgba(245, 158, 11, 0.32); color: #fef3c7; }
+        .jnote-md code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.88em; padding: 1px 5px; border-radius: 5px; background: rgba(15, 23, 42, 0.07); }
+        html.dark .jnote-md code { background: rgba(255, 255, 255, 0.09); color: #fde68a; }
+        .jnote-md pre { margin: 7px 0; padding: 9px 11px; border-radius: 10px; overflow-x: auto; background: #1e1b18; color: #f8fafc; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11.5px; line-height: 1.5; }
+        .jnote-md pre code { background: transparent; padding: 0; color: inherit; }
+        .jnote-md hr { border: 0; border-top: 1px dashed rgba(217, 119, 6, 0.35); margin: 10px 0; }
+        .jnote-md blockquote { margin: 6px 0; padding: 6px 10px; border-left: 3px solid #d97706; background: rgba(217, 119, 6, 0.07); border-radius: 0 8px 8px 0; font-style: italic; }
+        .jnote-md ul { margin: 5px 0; padding-left: 18px; list-style: disc; }
+        .jnote-md ol { margin: 5px 0; padding-left: 18px; list-style: decimal; }
+        .jnote-md li { margin: 2px 0; }
+        .jnote-md .jmd-check-row { display: flex; align-items: flex-start; gap: 7px; margin: 4px 0; cursor: pointer; }
+        .jnote-md .jmd-check-box { width: 15px; height: 15px; margin-top: 2px; border-radius: 4px; border: 1.5px solid #94a3b8; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 9px; }
+        .jnote-md .jmd-check-row.jmd-checked .jmd-check-box { background: #10b981; border-color: #10b981; color: #ffffff; }
+        .jnote-md .jmd-check-row.jmd-checked .jmd-check-txt { text-decoration: line-through; opacity: 0.6; }
+        .jnote-md .jmd-callout { margin: 7px 0; padding: 8px 11px; border-radius: 10px; border: 1px solid; }
+        .jnote-md .jmd-callout-hdr { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 9.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 3px; display: flex; align-items: center; gap: 5px; }
+        .jnote-md .jmd-co-win { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.35); }
+        .jnote-md .jmd-co-win .jmd-callout-hdr { color: #059669; }
+        html.dark .jnote-md .jmd-co-win .jmd-callout-hdr { color: #34d399; }
+        .jnote-md .jmd-co-lesson { background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.38); }
+        .jnote-md .jmd-co-lesson .jmd-callout-hdr { color: #b45309; }
+        html.dark .jnote-md .jmd-co-lesson .jmd-callout-hdr { color: #fbbf24; }
+        .jnote-md .jmd-co-idea { background: rgba(14, 165, 233, 0.1); border-color: rgba(56, 189, 248, 0.38); }
+        .jnote-md .jmd-co-idea .jmd-callout-hdr { color: #0284c7; }
+        html.dark .jnote-md .jmd-co-idea .jmd-callout-hdr { color: #38bdf8; }
+        .jnote-md .jmd-co-warn { background: rgba(244, 63, 94, 0.1); border-color: rgba(244, 63, 94, 0.38); }
+        .jnote-md .jmd-co-warn .jmd-callout-hdr { color: #be123c; }
+        html.dark .jnote-md .jmd-co-warn .jmd-callout-hdr { color: #fb7185; }
+        .jnote-md .jmd-tag { display: inline-block; padding: 0 6px; border-radius: 9999px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.85em; font-weight: 700; background: rgba(217, 119, 6, 0.14); color: #b45309; cursor: pointer; }
+        html.dark .jnote-md .jmd-tag { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+        .jnote-md .jmd-wikilink { display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border-radius: 6px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.86em; font-weight: 700; background: rgba(59, 130, 246, 0.14); color: #2563eb; cursor: pointer; }
+        html.dark .jnote-md .jmd-wikilink { color: #60a5fa; }
+        .jnote-md .jmd-ts { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.84em; font-weight: 700; color: #64748b; }
+        .jnote-slash-pop {
+            position: absolute; left: 10px; right: 10px; top: 6px; z-index: 25;
+            max-width: 310px; border-radius: 14px; padding: 6px;
+            background: #ffffff; border: 1px solid #d6c5a7;
+            box-shadow: 0 14px 36px -8px rgba(15, 23, 42, 0.25);
+        }
+        html.dark .jnote-slash-pop {
+            background: #1d1813; border-color: #463726;
+            box-shadow: 0 18px 40px -8px rgba(0, 0, 0, 0.85);
         }
         #btn-save-log {
             background: #b45309 !important; color: #ffffff !important;
@@ -2919,10 +3045,105 @@
                         </div>
                     </div>
 
-                    <!-- Wins & General Reflection -->
+                    <!-- Advanced Reflection & Note-Taking Studio -->
                     <div class="pt-2 border-t border-slate-100 dark:border-zinc-800">
-                        <label class="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">Wins & General Reflection</label>
-                        <textarea id="log-notes" rows="3" placeholder="What went well today? Any key observations?" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm outline-none resize-y"></textarea>
+                        <div id="journal-studio-wrap" class="jnote-studio">
+                            <!-- Studio Top Header -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-amber-200/60 dark:border-zinc-800/90 bg-amber-50/60 dark:bg-zinc-950/60">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <button type="button" onclick="app.toggleJournalZen()" title="Exit Zen Mode" class="jnote-zen-only w-7 h-7 rounded-lg bg-slate-200/80 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 items-center justify-center shrink-0"><i class="fas fa-arrow-left text-xs"></i></button>
+                                    <span class="text-[10px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400 flex items-center gap-1.5 truncate">
+                                        <i class="fas fa-feather-alt text-[10px]"></i><span>Reflection Studio</span>
+                                    </span>
+                                    <span id="jnote-draft-pill" class="hidden px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[9px] font-mono font-bold uppercase shrink-0">Unsaved</span>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <div class="flex bg-white/80 dark:bg-zinc-900 p-0.5 rounded-lg border border-amber-200/70 dark:border-zinc-800 text-[10px] font-bold">
+                                        <button type="button" onclick="app.setJournalViewMode('write')" id="jnote-vm-write" class="px-2 py-0.5 rounded-md">Write</button>
+                                        <button type="button" onclick="app.setJournalViewMode('preview')" id="jnote-vm-preview" class="px-2 py-0.5 rounded-md">Read</button>
+                                        <button type="button" onclick="app.setJournalViewMode('split')" id="jnote-vm-split" class="hidden md:inline-block px-2 py-0.5 rounded-md">Split</button>
+                                    </div>
+                                    <button type="button" id="jnote-pin-btn" onclick="app.toggleJournalPin()" title="Pin / Star Entry" class="jnote-tb-btn"><i class="far fa-star text-xs"></i></button>
+                                    <button type="button" id="jnote-tpl-btn" onclick="app.toggleJournalTemplates()" title="Templates & Prompts" class="jnote-tb-btn"><i class="fas fa-magic text-[11px]"></i></button>
+                                    <button type="button" onclick="app.openJournalVault()" title="Search All Notes & Vault" class="jnote-tb-btn"><i class="fas fa-search text-[11px]"></i></button>
+                                    <button type="button" id="jnote-zen-btn" onclick="app.toggleJournalZen()" title="Fullscreen Zen Mode" class="jnote-tb-btn"><i class="fas fa-expand text-[11px]"></i></button>
+                                    <button type="button" onclick="app.saveLog()" class="jnote-zen-only px-3 h-7 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-black uppercase tracking-wider items-center gap-1 shrink-0"><i class="fas fa-check text-[9px]"></i><span>Save</span></button>
+                                </div>
+                            </div>
+
+                            <!-- Entry Headline + Mood & Energy Telemetry -->
+                            <div class="px-3 py-2 space-y-2 border-b border-amber-200/40 dark:border-zinc-800/70">
+                                <input type="text" id="jnote-title" oninput="app.onJournalNoteInput()" placeholder="Entry headline or note title (optional)..." class="w-full bg-transparent text-sm font-extrabold tracking-tight outline-none placeholder:font-normal placeholder:text-slate-400 dark:placeholder:text-zinc-500">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div id="jnote-mood-row" class="flex items-center gap-1 overflow-x-auto scroller"></div>
+                                    <div class="flex items-center gap-1 shrink-0" title="Mental Energy (1–5)">
+                                        <span class="text-[9px] font-mono font-bold uppercase text-slate-400 mr-0.5">Energy</span>
+                                        <div id="jnote-energy-row" class="flex items-center gap-1"></div>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <div id="jnote-tags-list" class="flex flex-wrap items-center gap-1"></div>
+                                    <input type="text" id="jnote-tag-input" enterkeyhint="done" onkeydown="if(event.key==='Enter'||event.key===','){event.preventDefault();app.addJournalTag();}" placeholder="+ #tag" class="w-20 bg-transparent text-[10.5px] font-mono outline-none text-amber-700 dark:text-amber-300 placeholder:text-slate-400">
+                                </div>
+                            </div>
+
+                            <!-- 1-Tap Structured Templates & Live Stats Drawer -->
+                            <div id="jnote-templates-bar" class="hidden px-3 py-2 border-b border-amber-200/50 dark:border-zinc-800/80 bg-amber-50/40 dark:bg-zinc-950/50">
+                                <div class="flex items-center gap-1.5 overflow-x-auto scroller">
+                                    <button type="button" onclick="app.insertJournalTemplate('stoic')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-amber-200/80 dark:border-zinc-800 text-[10px] font-bold whitespace-nowrap shrink-0">Nightly Audit</button>
+                                    <button type="button" onclick="app.insertJournalTemplate('study')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-amber-200/80 dark:border-zinc-800 text-[10px] font-bold whitespace-nowrap shrink-0">Study Note</button>
+                                    <button type="button" onclick="app.insertJournalTemplate('brain')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-amber-200/80 dark:border-zinc-800 text-[10px] font-bold whitespace-nowrap shrink-0">Brain Dump → Action</button>
+                                    <button type="button" onclick="app.insertJournalTemplate('whys')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-amber-200/80 dark:border-zinc-800 text-[10px] font-bold whitespace-nowrap shrink-0">5 Whys</button>
+                                    <button type="button" onclick="app.insertJournalStatsSnapshot()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold whitespace-nowrap shrink-0"><i class="fas fa-bolt mr-1 text-[9px]"></i>Insert Live 21 Stats</button>
+                                </div>
+                            </div>
+
+                            <!-- Thumb-Friendly Formatting Toolbar -->
+                            <div id="jnote-toolbar" class="flex items-center gap-0.5 px-2 py-1.5 border-b border-amber-200/50 dark:border-zinc-800/80 overflow-x-auto scroller bg-white/60 dark:bg-zinc-950/40">
+                                <button type="button" onclick="app.journalUndo()" title="Undo" class="jnote-tb-btn"><i class="fas fa-undo text-[10px]"></i></button>
+                                <button type="button" onclick="app.journalRedo()" title="Redo" class="jnote-tb-btn"><i class="fas fa-redo text-[10px]"></i></button>
+                                <span class="w-px h-4 bg-slate-200 dark:bg-zinc-800 mx-0.5 shrink-0"></span>
+                                <button type="button" onclick="app.openJournalSlashMenu()" title="Slash Insert (/)" class="jnote-tb-btn font-mono text-amber-600 dark:text-amber-400">/</button>
+                                <button type="button" onclick="app.jnoteLinePrefix('## ')" title="Heading" class="jnote-tb-btn font-mono">H</button>
+                                <button type="button" onclick="app.jnoteWrap('**', '**', 'bold text')" title="Bold" class="jnote-tb-btn font-black">B</button>
+                                <button type="button" onclick="app.jnoteWrap('*', '*', 'italic')" title="Italic" class="jnote-tb-btn italic font-serif">I</button>
+                                <button type="button" onclick="app.jnoteWrap('==', '==', 'highlight')" title="Highlight" class="jnote-tb-btn"><i class="fas fa-highlighter text-[10px] text-amber-500"></i></button>
+                                <button type="button" onclick="app.jnoteWrap('~~', '~~', 'strike')" title="Strikethrough" class="jnote-tb-btn line-through">S</button>
+                                <button type="button" onclick="app.jnoteLinePrefix('- [ ] ')" title="Checklist" class="jnote-tb-btn"><i class="far fa-check-square text-[11px]"></i></button>
+                                <button type="button" onclick="app.jnoteLinePrefix('- ')" title="Bullet List" class="jnote-tb-btn"><i class="fas fa-list-ul text-[10px]"></i></button>
+                                <button type="button" onclick="app.jnoteLinePrefix('1. ')" title="Numbered List" class="jnote-tb-btn"><i class="fas fa-list-ol text-[10px]"></i></button>
+                                <button type="button" onclick="app.jnoteLinePrefix('> ')" title="Quote" class="jnote-tb-btn"><i class="fas fa-quote-left text-[10px]"></i></button>
+                                <button type="button" onclick="app.jnoteInsertCallout('win')" title="Win Callout" class="jnote-tb-btn text-emerald-600 dark:text-emerald-400"><i class="fas fa-trophy text-[10px]"></i></button>
+                                <button type="button" onclick="app.jnoteWrap('\x60', '\x60', 'code')" title="Inline Code" class="jnote-tb-btn"><i class="fas fa-code text-[10px]"></i></button>
+                                <button type="button" onclick="app.jnoteInsertText('\n---\n')" title="Divider" class="jnote-tb-btn"><i class="fas fa-minus text-[10px]"></i></button>
+                                <button type="button" onclick="app.jnoteInsertTimestamp()" title="Insert Timestamp" class="jnote-tb-btn"><i class="far fa-clock text-[10px]"></i></button>
+                                <button type="button" onclick="app.jnoteInsertDateLink()" title="Link Another Date" class="jnote-tb-btn"><i class="fas fa-link text-[10px]"></i></button>
+                                <button type="button" id="jnote-mic-btn" onclick="app.toggleJournalVoice()" title="Voice Dictation" class="jnote-tb-btn"><i class="fas fa-microphone text-[10px]"></i></button>
+                                <span class="w-px h-4 bg-slate-200 dark:bg-zinc-800 mx-0.5 shrink-0 jnote-zen-only"></span>
+                                <button type="button" id="jnote-font-btn" onclick="app.cycleJournalFont()" title="Font Family" class="jnote-tb-btn jnote-zen-only font-serif">Aa</button>
+                                <button type="button" id="jnote-size-btn" onclick="app.cycleJournalSize()" title="Text Size" class="jnote-tb-btn jnote-zen-only font-mono text-[10px]">M</button>
+                            </div>
+
+                            <!-- Write / Preview / Split Canvas + Slash Command Palette -->
+                            <div class="jnote-editor-grid">
+                                <div id="jnote-slash-menu" class="hidden jnote-slash-pop space-y-0.5"></div>
+                                <textarea id="log-notes" rows="6" oninput="app.onJournalNoteInput()" onkeydown="app.onJournalNoteKeydown(event)" placeholder="Write freely... Type / for commands (callouts, checklists, live 21 stats), #tag to categorize, or [[YYYY-MM-DD]] to link another day."></textarea>
+                                <div id="jnote-preview" class="hidden jnote-md p-3.5 min-h-[150px]"></div>
+                            </div>
+
+                            <!-- Footer Telemetry & Quick Export -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 border-t border-amber-200/40 dark:border-zinc-800/80 bg-white/50 dark:bg-zinc-950/40 text-[10px] font-mono text-slate-500 dark:text-zinc-400">
+                                <div class="flex items-center gap-2.5 flex-wrap">
+                                    <span id="jnote-stat-words">0 words</span>
+                                    <span id="jnote-stat-read">0m read</span>
+                                    <span id="jnote-stat-checks" class="hidden px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold">0/0 ✓</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="app.copyJournalMarkdown()" title="Copy Markdown" class="px-2 py-0.5 rounded-md hover:bg-amber-500/15 hover:text-amber-700 dark:hover:text-amber-300 font-bold"><i class="far fa-copy mr-1"></i>Copy</button>
+                                    <button type="button" onclick="app.exportJournalMarkdown(false)" title="Export Entry (.md)" class="px-2 py-0.5 rounded-md hover:bg-amber-500/15 hover:text-amber-700 dark:hover:text-amber-300 font-bold"><i class="fas fa-file-download mr-1"></i>.md</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -3357,6 +3578,32 @@
     </div>
     </div>
 
+    <!-- MODAL: JOURNAL VAULT (SEARCH, TAGS, PINNED & EXPORT) -->
+    <div id="journal-vault-modal" class="modal-overlay" style="z-index: 112;" onclick="if(event.target===this) app.closeModal('journal-vault-modal')">
+        <div class="modal-box modal-box-lg bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3.5">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-zinc-800 pb-3">
+                <div>
+                    <h3 class="font-black text-base flex items-center gap-2"><i class="fas fa-book-open text-amber-500"></i>Journal Vault</h3>
+                    <p id="jvault-sub" class="text-[10px] font-mono uppercase tracking-widest text-slate-400">All reflections, study notes & tags</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="app.exportJournalMarkdown(true)" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-300/60 dark:border-amber-800 text-[10px] font-mono font-bold uppercase"><i class="fas fa-download mr-1"></i>Export All</button>
+                    <button type="button" onclick="app.closeModal('journal-vault-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
+                </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" id="jvault-search" oninput="app.renderJournalVault()" placeholder="Search notes, headlines, #tags, mistakes..." class="flex-1 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
+                <div class="flex bg-slate-100 dark:bg-zinc-950 p-1 rounded-xl border border-slate-200 dark:border-zinc-800 text-[10.5px] font-bold shrink-0">
+                    <button type="button" onclick="app.setJournalVaultFilter('all')" id="jvf-all" class="px-2.5 py-1 rounded-lg">All</button>
+                    <button type="button" onclick="app.setJournalVaultFilter('pinned')" id="jvf-pinned" class="px-2.5 py-1 rounded-lg">★ Pinned</button>
+                    <button type="button" onclick="app.setJournalVaultFilter('todos')" id="jvf-todos" class="px-2.5 py-1 rounded-lg">Open Todos</button>
+                </div>
+            </div>
+            <div id="jvault-tags-cloud" class="flex flex-wrap gap-1.5"></div>
+            <div id="jvault-list" class="space-y-2.5 max-h-[55vh] overflow-y-auto pr-0.5"></div>
+        </div>
+    </div>
+
     <!-- MODAL: LOG DAY DETAIL POPUP (FROM CIRCULAR HEATMAP) -->
     <div id="log-detail-modal" class="modal-overlay" onclick="if(event.target===this) app.closeModal('log-detail-modal')">
         <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-4">
@@ -3732,7 +3979,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.11</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.12</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -4951,7 +5198,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.2.11',
+            APP_BUILD_VERSION: '1.2.12',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -5666,6 +5913,10 @@
                 if (CapApp && typeof CapApp.addListener === 'function') {
                     // Android Hardware Back Button / Edge-Swipe Handler
                     CapApp.addListener('backButton', () => {
+                        if (app.journalZenOpen) {
+                            app.toggleJournalZen(false);
+                            return;
+                        }
                         const gl = document.getElementById('tour-glossary-modal');
                         if (gl && gl.classList.contains('open')) {
                             app.closeModal('tour-glossary-modal');
@@ -5869,6 +6120,10 @@
                 });
                 window.addEventListener('keydown', (e) => {
                     if (e.key !== 'Escape') return;
+                    if (app.journalZenOpen) {
+                        app.toggleJournalZen(false);
+                        return;
+                    }
                     const gl = document.getElementById('tour-glossary-modal');
                     if (gl && gl.classList.contains('open')) {
                         app.closeModal('tour-glossary-modal');
@@ -6636,11 +6891,26 @@
                         </div>
                     </div>` : '';
 
-                // 6. Reflection
-                const notesHtml = entry.notes ? `
-                    <div>
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">Wins & Reflection</p>
-                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs leading-relaxed whitespace-pre-wrap">${escapeHTML(entry.notes)}</div>
+                // 6. Rich Reflection & Notes (Markdown + Mood/Energy/Tags + Interactive Checklists)
+                const allDetailTags = app.extractJournalTags(entry.notes || '', entry.journalTags || []);
+                const hasRichReflection = Boolean(entry.notes || entry.journalTitle || entry.journalMood || entry.journalEnergy || allDetailTags.length);
+                const notesHtml = hasRichReflection ? `
+                    <div class="space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                                <i class="fas fa-feather-alt text-amber-500"></i>Reflection & Notes
+                                ${entry.journalPinned ? '<i class="fas fa-star text-amber-400 text-[10px]"></i>' : ''}
+                            </p>
+                            <div class="flex items-center gap-1.5">
+                                ${entry.journalMood ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[9.5px] font-mono font-bold">${escapeHTML(entry.journalMood)}</span>` : ''}
+                                ${entry.journalEnergy ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-mono font-bold">E${entry.journalEnergy}/5</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2">
+                            ${entry.journalTitle ? `<div class="text-sm font-black tracking-tight">${escapeHTML(entry.journalTitle)}</div>` : ''}
+                            ${entry.notes ? `<div class="jnote-md">${app.renderJournalMarkdown(entry.notes, { interactive: true, dateStr, source: 'detail' })}</div>` : ''}
+                            ${allDetailTags.length ? `<div class="flex flex-wrap gap-1 pt-1 border-t border-slate-200/70 dark:border-zinc-800/80">${allDetailTags.map(tg => `<button type="button" onclick="app.closeModal('log-detail-modal'); app.openJournalVault('#${escapeHTML(tg)}')" class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-mono font-bold">#${escapeHTML(tg)}</button>`).join('')}</div>` : ''}
+                        </div>
                     </div>` : '';
 
                 body.innerHTML = mistakesHtml + bioHtml + routineHtml + markersHtml + focusHtml + notesHtml;
@@ -7224,7 +7494,7 @@
                 document.getElementById('log-snacks').value = entry.snacks || '';
                 document.getElementById('log-dinner').value = entry.dinner || '';
                 document.getElementById('log-sleep').value = entry.sleep || '';
-                document.getElementById('log-notes').value = entry.notes || '';
+                app.loadJournalStudioForDate(targetDate, entry);
 
                 app.markers.forEach(m => {
                     const el = document.getElementById('m_in_' + m.id);
@@ -7353,10 +7623,17 @@
                     dinner: document.getElementById('log-dinner').value,
                     sleep: document.getElementById('log-sleep').value,
                     notes: document.getElementById('log-notes').value.trim(),
+                    journalTitle: (document.getElementById('jnote-title') ? document.getElementById('jnote-title').value.trim() : ''),
+                    journalMood: app.tempJournalMood || '',
+                    journalEnergy: app.tempJournalEnergy || 0,
+                    journalTags: app.extractJournalTags(document.getElementById('log-notes').value || '', app.tempJournalTags || []),
+                    journalPinned: Boolean(app.tempJournalPinned),
                     custom
                 };
 
+                app.clearJournalDraft(dateStr);
                 app.journalDirty = false;
+                app.updateJournalStudioMeta();
                 app.save();
 
                 if (penalties.length > 0) {
@@ -7366,6 +7643,1016 @@
                     const orig = btn.innerText;
                     btn.innerText = 'Saved';
                     setTimeout(() => btn.innerText = orig, 1000);
+                }
+            },
+
+            // --- ADVANCED JOURNAL & NOTE-TAKING STUDIO ---
+            tempJournalMood: '',
+            tempJournalEnergy: 0,
+            tempJournalTags: [],
+            tempJournalPinned: false,
+            journalViewMode: 'write',
+            journalZenOpen: false,
+            journalFont: localStorage.getItem('strict_jnote_font') || 'sans',
+            journalSize: localStorage.getItem('strict_jnote_size') || 'md',
+            journalUndoStack: [],
+            journalRedoStack: [],
+            journalVaultFilter: 'all',
+            journalVoiceRec: null,
+            journalVoiceActive: false,
+            JOURNAL_MOODS: ['Locked In', 'Calm', 'Fired Up', 'Neutral', 'Tired', 'Stressed'],
+            JOURNAL_SLASH_ITEMS: [
+                { cmd: 'win', icon: 'fa-trophy text-emerald-500', title: 'Win Callout', desc: 'Highlight a key victory', run: () => app.jnoteInsertCallout('win') },
+                { cmd: 'lesson', icon: 'fa-lightbulb text-amber-500', title: 'Lesson Callout', desc: 'Capture a hard-earned rule', run: () => app.jnoteInsertCallout('lesson') },
+                { cmd: 'idea', icon: 'fa-bolt text-sky-500', title: 'Idea Callout', desc: 'Note a breakthrough or concept', run: () => app.jnoteInsertCallout('idea') },
+                { cmd: 'warn', icon: 'fa-exclamation-triangle text-rose-500', title: 'Warning / Trap', desc: 'Mark a mistake or exam trap', run: () => app.jnoteInsertCallout('warn') },
+                { cmd: 'todo', icon: 'far fa-check-square text-blue-500', title: 'Checklist Item', desc: 'Interactive task checkbox', run: () => app.jnoteInsertRaw('- [ ] ') },
+                { cmd: 'stats', icon: 'fa-chart-pie text-emerald-500', title: 'Live 21 Snapshot', desc: 'Insert today’s Alignment, Study & Streak', run: () => app.insertJournalStatsSnapshot() },
+                { cmd: 'time', icon: 'far fa-clock text-slate-400', title: 'Current Timestamp', desc: 'Stamp [HH:MM] inline', run: () => app.jnoteInsertTimestamp() },
+                { cmd: 'date', icon: 'fa-link text-indigo-400', title: 'Link Another Date', desc: 'Wiki-link [[YYYY-MM-DD]]', run: () => app.jnoteInsertDateLink() },
+                { cmd: 'code', icon: 'fa-code text-violet-400', title: 'Code / Formula Block', desc: 'Fenced monospace block', run: () => app.jnoteInsertRaw('```\n\n```', 4) },
+                { cmd: 'divider', icon: 'fa-minus text-slate-400', title: 'Section Divider', desc: 'Clean horizontal rule', run: () => app.jnoteInsertRaw('\n---\n') }
+            ],
+
+            extractJournalTags: (text, explicitTags = []) => {
+                const set = new Set();
+                (Array.isArray(explicitTags) ? explicitTags : []).forEach(t => {
+                    const clean = String(t || '').replace(/^#+/, '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+                    if (clean) set.add(clean);
+                });
+                const re = /(?:^|\s)#([a-zA-Z][a-zA-Z0-9_-]{1,24})\b/g;
+                let m;
+                const src = String(text || '');
+                while ((m = re.exec(src)) !== null) {
+                    set.add(m[1].toLowerCase());
+                }
+                return Array.from(set);
+            },
+
+            getJournalDraftKey: (dateStr) => 'strict_jnote_draft_' + (dateStr || app.currentLogDate || app.getTodayISO()),
+
+            saveJournalDraft: () => {
+                const dateStr = app.currentLogDate || app.getTodayISO();
+                const ta = document.getElementById('log-notes');
+                const ti = document.getElementById('jnote-title');
+                if (!ta) return;
+                try {
+                    localStorage.setItem(app.getJournalDraftKey(dateStr), JSON.stringify({
+                        notes: ta.value,
+                        title: ti ? ti.value : '',
+                        mood: app.tempJournalMood || '',
+                        energy: app.tempJournalEnergy || 0,
+                        tags: app.tempJournalTags || [],
+                        pinned: Boolean(app.tempJournalPinned),
+                        ts: Date.now()
+                    }));
+                } catch (e) {}
+            },
+
+            clearJournalDraft: (dateStr) => {
+                try { localStorage.removeItem(app.getJournalDraftKey(dateStr)); } catch (e) {}
+            },
+
+            loadJournalStudioForDate: (dateStr, entry) => {
+                const ta = document.getElementById('log-notes');
+                const ti = document.getElementById('jnote-title');
+                let notes = (entry && entry.notes) || '';
+                let title = (entry && entry.journalTitle) || '';
+                let mood = (entry && entry.journalMood) || '';
+                let energy = (entry && parseInt(entry.journalEnergy, 10)) || 0;
+                let tags = Array.isArray(entry && entry.journalTags) ? entry.journalTags.slice() : [];
+                let pinned = Boolean(entry && entry.journalPinned);
+                let restoredDraft = false;
+
+                try {
+                    const rawDraft = localStorage.getItem(app.getJournalDraftKey(dateStr));
+                    if (rawDraft) {
+                        const dr = JSON.parse(rawDraft);
+                        const savedTs = Number((entry && (entry.journalUpdatedAt || entry.updatedAt)) || 0);
+                        if (dr && Number(dr.ts || 0) > savedTs && (dr.notes !== notes || dr.title !== title)) {
+                            notes = dr.notes || '';
+                            title = dr.title || '';
+                            mood = dr.mood || mood;
+                            energy = parseInt(dr.energy, 10) || energy;
+                            tags = Array.isArray(dr.tags) ? dr.tags : tags;
+                            pinned = Boolean(dr.pinned);
+                            restoredDraft = true;
+                        } else {
+                            app.clearJournalDraft(dateStr);
+                        }
+                    }
+                } catch (e) {}
+
+                if (ta) ta.value = notes;
+                if (ti) ti.value = title;
+                app.tempJournalMood = mood;
+                app.tempJournalEnergy = energy;
+                app.tempJournalTags = tags;
+                app.tempJournalPinned = pinned;
+                app.journalUndoStack = [notes];
+                app.journalRedoStack = [];
+                if (restoredDraft) app.journalDirty = true;
+
+                app.closeJournalSlashMenu();
+                app.applyJournalTypography();
+                app.renderJournalMoodEnergyUI();
+                app.renderJournalTagsUI();
+                app.setJournalViewMode(app.journalViewMode || 'write');
+                app.updateJournalStudioMeta(restoredDraft);
+                app.autoResizeJournalBox();
+            },
+
+            autoResizeJournalBox: () => {
+                const ta = document.getElementById('log-notes');
+                if (!ta || app.journalZenOpen) return;
+                ta.style.height = 'auto';
+                const targetH = Math.min(440, Math.max(150, ta.scrollHeight + 4));
+                ta.style.height = targetH + 'px';
+            },
+
+            pushJournalUndo: (val) => {
+                const stack = app.journalUndoStack;
+                if (stack.length && stack[stack.length - 1] === val) return;
+                stack.push(val);
+                if (stack.length > 60) stack.shift();
+                app.journalRedoStack = [];
+            },
+
+            journalUndo: () => {
+                const ta = document.getElementById('log-notes');
+                if (!ta || app.journalUndoStack.length <= 1) return;
+                const cur = app.journalUndoStack.pop();
+                app.journalRedoStack.push(cur);
+                ta.value = app.journalUndoStack[app.journalUndoStack.length - 1] || '';
+                app.onJournalNoteInput(true);
+                ta.focus();
+            },
+
+            journalRedo: () => {
+                const ta = document.getElementById('log-notes');
+                if (!ta || app.journalRedoStack.length === 0) return;
+                const next = app.journalRedoStack.pop();
+                app.journalUndoStack.push(next);
+                ta.value = next;
+                app.onJournalNoteInput(true);
+                ta.focus();
+            },
+
+            onJournalNoteInput: (fromHistory = false) => {
+                const ta = document.getElementById('log-notes');
+                if (!ta) return;
+                if (!fromHistory) app.pushJournalUndo(ta.value);
+                app.journalDirty = true;
+                app.saveJournalDraft();
+                app.autoResizeJournalBox();
+                app.renderJournalTagsUI();
+                app.updateJournalStudioMeta();
+                if (app.journalViewMode !== 'write') app.renderJournalPreview();
+                app.checkJournalSlashTrigger();
+            },
+
+            updateJournalStudioMeta: (restoredDraft = false) => {
+                const ta = document.getElementById('log-notes');
+                const txt = ta ? ta.value : '';
+                const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+                const readMin = words ? Math.max(1, Math.ceil(words / 200)) : 0;
+                const wEl = document.getElementById('jnote-stat-words');
+                const rEl = document.getElementById('jnote-stat-read');
+                if (wEl) wEl.innerText = `${words} ${words === 1 ? 'word' : 'words'}`;
+                if (rEl) rEl.innerText = `${readMin}m read`;
+
+                const allChecks = txt.match(/^\s*[-*]\s+\[( |x|X)\]/gm) || [];
+                const doneChecks = txt.match(/^\s*[-*]\s+\[(x|X)\]/gm) || [];
+                const cEl = document.getElementById('jnote-stat-checks');
+                if (cEl) {
+                    if (allChecks.length > 0) {
+                        cEl.classList.remove('hidden');
+                        cEl.innerText = `${doneChecks.length}/${allChecks.length} ✓`;
+                    } else {
+                        cEl.classList.add('hidden');
+                    }
+                }
+
+                const dp = document.getElementById('jnote-draft-pill');
+                if (dp) {
+                    if (restoredDraft) {
+                        dp.innerText = 'Draft Restored';
+                        dp.classList.remove('hidden');
+                    } else if (app.journalDirty) {
+                        dp.innerText = 'Unsaved';
+                        dp.classList.remove('hidden');
+                    } else {
+                        dp.classList.add('hidden');
+                    }
+                }
+
+                const pinBtn = document.getElementById('jnote-pin-btn');
+                if (pinBtn) {
+                    pinBtn.classList.toggle('jtb-active', Boolean(app.tempJournalPinned));
+                    pinBtn.innerHTML = app.tempJournalPinned
+                        ? '<i class="fas fa-star text-xs text-amber-500"></i>'
+                        : '<i class="far fa-star text-xs"></i>';
+                }
+            },
+
+            renderJournalMoodEnergyUI: () => {
+                const mRow = document.getElementById('jnote-mood-row');
+                if (mRow) {
+                    mRow.innerHTML = app.JOURNAL_MOODS.map(m => {
+                        const act = app.tempJournalMood === m;
+                        return `<button type="button" onclick="app.setJournalMood('${m}')" class="px-2 py-0.5 rounded-full text-[9.5px] font-bold border whitespace-nowrap shrink-0 transition-colors ${act ? 'bg-amber-600 text-white border-amber-600' : 'bg-white/70 dark:bg-zinc-900 border-amber-200/70 dark:border-zinc-800 text-slate-600 dark:text-zinc-400'}">${m}</button>`;
+                    }).join('');
+                }
+                const eRow = document.getElementById('jnote-energy-row');
+                if (eRow) {
+                    eRow.innerHTML = [1, 2, 3, 4, 5].map(n => {
+                        const lit = n <= (app.tempJournalEnergy || 0);
+                        const col = app.tempJournalEnergy >= 4 ? 'bg-emerald-500 border-emerald-500' : app.tempJournalEnergy >= 2 ? 'bg-amber-500 border-amber-500' : 'bg-rose-500 border-rose-500';
+                        return `<button type="button" onclick="app.setJournalEnergy(${n})" title="Energy ${n}/5" class="w-4 h-2.5 rounded-sm border transition-colors ${lit ? col : 'bg-slate-200/80 dark:bg-zinc-800 border-slate-300 dark:border-zinc-700'}"></button>`;
+                    }).join('');
+                }
+            },
+
+            setJournalMood: (mood) => {
+                app.tempJournalMood = app.tempJournalMood === mood ? '' : mood;
+                app.journalDirty = true;
+                app.saveJournalDraft();
+                app.renderJournalMoodEnergyUI();
+                app.updateJournalStudioMeta();
+            },
+
+            setJournalEnergy: (lvl) => {
+                app.tempJournalEnergy = app.tempJournalEnergy === lvl ? 0 : lvl;
+                app.journalDirty = true;
+                app.saveJournalDraft();
+                app.renderJournalMoodEnergyUI();
+                app.updateJournalStudioMeta();
+            },
+
+            toggleJournalPin: () => {
+                app.tempJournalPinned = !app.tempJournalPinned;
+                app.journalDirty = true;
+                app.saveJournalDraft();
+                app.updateJournalStudioMeta();
+            },
+
+            addJournalTag: () => {
+                const inp = document.getElementById('jnote-tag-input');
+                if (!inp) return;
+                const clean = inp.value.replace(/^#+/, '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+                inp.value = '';
+                if (!clean) return;
+                if (!app.tempJournalTags.includes(clean)) app.tempJournalTags.push(clean);
+                app.journalDirty = true;
+                app.saveJournalDraft();
+                app.renderJournalTagsUI();
+                app.updateJournalStudioMeta();
+            },
+
+            removeJournalTag: (tag) => {
+                app.tempJournalTags = (app.tempJournalTags || []).filter(t => t !== tag);
+                app.journalDirty = true;
+                app.saveJournalDraft();
+                app.renderJournalTagsUI();
+                app.updateJournalStudioMeta();
+            },
+
+            renderJournalTagsUI: () => {
+                const wrap = document.getElementById('jnote-tags-list');
+                if (!wrap) return;
+                const ta = document.getElementById('log-notes');
+                const merged = app.extractJournalTags(ta ? ta.value : '', app.tempJournalTags || []);
+                wrap.innerHTML = merged.map(tg => {
+                    const isExplicit = (app.tempJournalTags || []).includes(tg);
+                    return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[10px] font-mono font-bold">#${escapeHTML(tg)}${isExplicit ? `<button type="button" onclick="app.removeJournalTag('${escapeHTML(tg)}')" class="opacity-60 hover:opacity-100 ml-0.5"><i class="fas fa-times text-[8px]"></i></button>` : ''}</span>`;
+                }).join('');
+            },
+
+            setJournalViewMode: (mode) => {
+                const valid = ['write', 'preview', 'split'].includes(mode) ? mode : 'write';
+                app.journalViewMode = valid;
+                const wrap = document.getElementById('journal-studio-wrap');
+                const ta = document.getElementById('log-notes');
+                const pv = document.getElementById('jnote-preview');
+                const tb = document.getElementById('jnote-toolbar');
+                if (wrap) wrap.classList.toggle('jnote-mode-split', valid === 'split');
+                if (ta) ta.classList.toggle('hidden', valid === 'preview');
+                if (pv) pv.classList.toggle('hidden', valid === 'write');
+                if (tb) tb.classList.toggle('hidden', valid === 'preview');
+                ['write', 'preview', 'split'].forEach(m => {
+                    const b = document.getElementById('jnote-vm-' + m);
+                    if (!b) return;
+                    const vis = m === 'split' ? 'hidden md:inline-block ' : '';
+                    b.className = `${vis}px-2 py-0.5 rounded-md transition-colors ${valid === m ? 'bg-amber-600 text-white' : 'text-slate-500 dark:text-zinc-400'}`;
+                });
+                if (valid !== 'write') app.renderJournalPreview();
+                else app.autoResizeJournalBox();
+            },
+
+            toggleJournalTemplates: () => {
+                const bar = document.getElementById('jnote-templates-bar');
+                const btn = document.getElementById('jnote-tpl-btn');
+                if (!bar) return;
+                const willOpen = bar.classList.contains('hidden');
+                bar.classList.toggle('hidden', !willOpen);
+                if (btn) btn.classList.toggle('jtb-active', willOpen);
+            },
+
+            toggleJournalZen: (forceState = null) => {
+                const wrap = document.getElementById('journal-studio-wrap');
+                const btn = document.getElementById('jnote-zen-btn');
+                if (!wrap) return;
+                app.journalZenOpen = forceState !== null ? Boolean(forceState) : !app.journalZenOpen;
+                wrap.classList.toggle('jnote-zen', app.journalZenOpen);
+                if (btn) {
+                    btn.classList.toggle('jtb-active', app.journalZenOpen);
+                    btn.innerHTML = app.journalZenOpen
+                        ? '<i class="fas fa-compress text-[11px]"></i>'
+                        : '<i class="fas fa-expand text-[11px]"></i>';
+                }
+                if (app.journalZenOpen) {
+                    const ta = document.getElementById('log-notes');
+                    if (ta && app.journalViewMode !== 'preview') setTimeout(() => ta.focus(), 60);
+                } else {
+                    app.autoResizeJournalBox();
+                }
+            },
+
+            applyJournalTypography: () => {
+                const wrap = document.getElementById('journal-studio-wrap');
+                if (!wrap) return;
+                wrap.classList.remove('jnote-font-serif', 'jnote-font-mono', 'jnote-size-sm', 'jnote-size-lg');
+                if (app.journalFont === 'serif') wrap.classList.add('jnote-font-serif');
+                else if (app.journalFont === 'mono') wrap.classList.add('jnote-font-mono');
+                if (app.journalSize === 'sm') wrap.classList.add('jnote-size-sm');
+                else if (app.journalSize === 'lg') wrap.classList.add('jnote-size-lg');
+                const fb = document.getElementById('jnote-font-btn');
+                const sb = document.getElementById('jnote-size-btn');
+                if (fb) fb.innerText = app.journalFont === 'serif' ? 'Serif' : app.journalFont === 'mono' ? 'Mono' : 'Sans';
+                if (sb) sb.innerText = app.journalSize.toUpperCase();
+            },
+
+            cycleJournalFont: () => {
+                const order = ['sans', 'serif', 'mono'];
+                app.journalFont = order[(order.indexOf(app.journalFont) + 1) % order.length];
+                try { localStorage.setItem('strict_jnote_font', app.journalFont); } catch (e) {}
+                app.applyJournalTypography();
+            },
+
+            cycleJournalSize: () => {
+                const order = ['sm', 'md', 'lg'];
+                app.journalSize = order[(order.indexOf(app.journalSize) + 1) % order.length];
+                try { localStorage.setItem('strict_jnote_size', app.journalSize); } catch (e) {}
+                app.applyJournalTypography();
+            },
+
+            jnoteWrap: (before, after, placeholder = '') => {
+                const ta = document.getElementById('log-notes');
+                if (!ta) return;
+                if (app.journalViewMode === 'preview') app.setJournalViewMode('write');
+                const s = ta.selectionStart || 0;
+                const e = ta.selectionEnd || 0;
+                const selected = ta.value.slice(s, e) || placeholder;
+                ta.value = ta.value.slice(0, s) + before + selected + after + ta.value.slice(e);
+                ta.focus();
+                ta.setSelectionRange(s + before.length, s + before.length + selected.length);
+                app.onJournalNoteInput();
+            },
+
+            jnoteLinePrefix: (prefix) => {
+                const ta = document.getElementById('log-notes');
+                if (!ta) return;
+                if (app.journalViewMode === 'preview') app.setJournalViewMode('write');
+                const s = ta.selectionStart || 0;
+                const e = ta.selectionEnd || 0;
+                const lineStart = ta.value.lastIndexOf('\n', Math.max(0, s - 1)) + 1;
+                const lineEndIdx = ta.value.indexOf('\n', e);
+                const lineEnd = lineEndIdx === -1 ? ta.value.length : lineEndIdx;
+                const lines = ta.value.slice(lineStart, lineEnd).split('\n');
+                const toggled = lines.map(ln => ln.startsWith(prefix) ? ln.slice(prefix.length) : prefix + ln).join('\n');
+                ta.value = ta.value.slice(0, lineStart) + toggled + ta.value.slice(lineEnd);
+                ta.focus();
+                const pos = lineStart + toggled.length;
+                ta.setSelectionRange(pos, pos);
+                app.onJournalNoteInput();
+            },
+
+            jnoteInsertText: (snippet, cursorOffset = null) => {
+                const ta = document.getElementById('log-notes');
+                if (!ta) return;
+                if (app.journalViewMode === 'preview') app.setJournalViewMode('write');
+                const s = ta.selectionStart || 0;
+                const e = ta.selectionEnd || 0;
+                ta.value = ta.value.slice(0, s) + snippet + ta.value.slice(e);
+                const pos = s + (cursorOffset !== null ? cursorOffset : snippet.length);
+                ta.focus();
+                ta.setSelectionRange(pos, pos);
+                app.onJournalNoteInput();
+            },
+
+            jnoteInsertRaw: (snippet, cursorOffset = null) => {
+                app.stripPendingSlashWord();
+                app.jnoteInsertText(snippet, cursorOffset);
+            },
+
+            jnoteInsertCallout: (kind = 'win') => {
+                app.stripPendingSlashWord();
+                const ta = document.getElementById('log-notes');
+                const prefix = (ta && ta.value && !ta.value.slice(0, ta.selectionStart).endsWith('\n')) ? '\n' : '';
+                const block = `${prefix}> [!${kind}]\n> `;
+                app.jnoteInsertText(block);
+            },
+
+            jnoteInsertTimestamp: () => {
+                app.stripPendingSlashWord();
+                const now = new Date();
+                const ts = `[${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}] `;
+                app.jnoteInsertText(ts);
+            },
+
+            jnoteInsertDateLink: () => {
+                app.stripPendingSlashWord();
+                const yest = app.addDaysISO(app.currentLogDate || app.getTodayISO(), -1);
+                app.jnoteInsertText(`[[${yest}]] `);
+            },
+
+            insertJournalStatsSnapshot: () => {
+                app.stripPendingSlashWord();
+                const d = app.currentLogDate || app.getTodayISO();
+                const m = app.calcVRMetrics(d);
+                const log = app.logs[d] || {};
+                const study = document.getElementById('log-study') ? (document.getElementById('log-study').value || log.study || 0) : (log.study || 0);
+                const prac = document.getElementById('log-practice') ? (document.getElementById('log-practice').value || log.practice || 0) : (log.practice || 0);
+                const rev = document.getElementById('log-revision') ? (document.getElementById('log-revision').value || log.revision || 0) : (log.revision || 0);
+                const sleep = app.getSleepHoursForDate(d);
+                const focusMins = Array.isArray(log.focusSessions) ? log.focusSessions.reduce((a, s) => a + (parseInt(s.mins, 10) || 0), 0) : 0;
+                const streaks = app.getStreaks();
+                const snap = `\n> [!idea]\n> **21 Telemetry (${d})** · Alignment **${m.alignment}%** · Targets ${m.taskDone}/${m.taskTotal} · Study ${study}h · Practice ${prac}h · Revision ${rev}h${focusMins ? ` · Focus ${focusMins}m` : ''}${sleep !== null ? ` · Sleep ${sleep}h` : ''} · Streak ${streaks.task.count}d\n`;
+                app.jnoteInsertText(snap);
+            },
+
+            insertJournalTemplate: (key) => {
+                const templates = {
+                    stoic: `## Wins Today\n> [!win]\n> \n\n## Friction & Honest Audit\n- \n\n## Tomorrow's #1 Rule\n- [ ] \n\n## Gratitude\n- `,
+                    study: `## Topic: \n#study\n\n### Core Concept & Formula\n> [!idea]\n> \n\n### Common Traps / Mistakes\n> [!warn]\n> \n\n### Practice Checklist\n- [ ] Solve PYQs\n- [ ] Revise notes tomorrow`,
+                    brain: `## Raw Brain Dump\n\n\n---\n### In My Control\n- \n\n### Next Concrete Action\n- [ ] `,
+                    whys: `## Deep Reflection (5 Whys)\n**What happened:** \n1. Why? \n2. Why? \n3. Why? \n\n> [!lesson]\n> **Identity Shift:** `
+                };
+                const tpl = templates[key];
+                if (!tpl) return;
+                const ta = document.getElementById('log-notes');
+                const sep = (ta && ta.value.trim()) ? '\n\n' : '';
+                app.jnoteInsertText(sep + tpl);
+                const bar = document.getElementById('jnote-templates-bar');
+                const btn = document.getElementById('jnote-tpl-btn');
+                if (bar) bar.classList.add('hidden');
+                if (btn) btn.classList.remove('jtb-active');
+            },
+
+            stripPendingSlashWord: () => {
+                const ta = document.getElementById('log-notes');
+                if (!ta) return;
+                const pos = ta.selectionStart || 0;
+                const before = ta.value.slice(0, pos);
+                const m = before.match(/(?:^|\n)(\/[a-zA-Z0-9]*)$/);
+                if (m) {
+                    const cut = m[1].length;
+                    ta.value = ta.value.slice(0, pos - cut) + ta.value.slice(pos);
+                    ta.setSelectionRange(pos - cut, pos - cut);
+                }
+                app.closeJournalSlashMenu();
+            },
+
+            checkJournalSlashTrigger: () => {
+                const ta = document.getElementById('log-notes');
+                if (!ta) return;
+                const pos = ta.selectionStart || 0;
+                const before = ta.value.slice(0, pos);
+                const m = before.match(/(?:^|\n)\/([a-zA-Z0-9]*)$/);
+                if (m) {
+                    app.renderJournalSlashMenu(m[1].toLowerCase());
+                } else {
+                    app.closeJournalSlashMenu();
+                }
+            },
+
+            openJournalSlashMenu: () => {
+                if (app.journalViewMode === 'preview') app.setJournalViewMode('write');
+                const menu = document.getElementById('jnote-slash-menu');
+                if (menu && !menu.classList.contains('hidden')) {
+                    app.closeJournalSlashMenu();
+                    return;
+                }
+                app.renderJournalSlashMenu('');
+            },
+
+            closeJournalSlashMenu: () => {
+                const menu = document.getElementById('jnote-slash-menu');
+                if (menu) menu.classList.add('hidden');
+            },
+
+            renderJournalSlashMenu: (query = '') => {
+                const menu = document.getElementById('jnote-slash-menu');
+                if (!menu) return;
+                const items = app.JOURNAL_SLASH_ITEMS.filter(it =>
+                    !query || it.cmd.includes(query) || it.title.toLowerCase().includes(query)
+                );
+                if (items.length === 0) {
+                    menu.classList.add('hidden');
+                    return;
+                }
+                app._activeSlashItems = items;
+                menu.innerHTML = `
+                    <div class="flex items-center justify-between px-2 py-1 text-[9px] font-mono font-black uppercase tracking-widest text-slate-400">
+                        <span>Insert Block</span>
+                        <button type="button" onclick="app.closeJournalSlashMenu()" class="hover:text-rose-500"><i class="fas fa-times"></i></button>
+                    </div>
+                    ${items.map((it, idx) => `
+                        <button type="button" onmousedown="event.preventDefault(); app.runJournalSlashItem(${idx})" class="w-full px-2 py-1.5 rounded-lg hover:bg-amber-500/15 text-left flex items-center gap-2.5 transition-colors">
+                            <span class="w-6 h-6 rounded-md bg-slate-100 dark:bg-zinc-900 flex items-center justify-center shrink-0"><i class="fas ${it.icon} text-[10px]"></i></span>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold leading-tight">${it.title} <span class="font-mono text-[9.5px] text-slate-400 font-normal">/${it.cmd}</span></div>
+                                <div class="text-[10px] text-slate-400 truncate">${it.desc}</div>
+                            </div>
+                        </button>
+                    `).join('')}`;
+                menu.classList.remove('hidden');
+            },
+
+            runJournalSlashItem: (idx) => {
+                const it = app._activeSlashItems && app._activeSlashItems[idx];
+                if (it && typeof it.run === 'function') it.run();
+                app.closeJournalSlashMenu();
+            },
+
+            onJournalNoteKeydown: (e) => {
+                const ta = e.target;
+                const menu = document.getElementById('jnote-slash-menu');
+                const slashOpen = menu && !menu.classList.contains('hidden');
+
+                if (slashOpen && e.key === 'Escape') {
+                    e.preventDefault();
+                    app.closeJournalSlashMenu();
+                    return;
+                }
+                if (slashOpen && e.key === 'Enter') {
+                    e.preventDefault();
+                    app.runJournalSlashItem(0);
+                    return;
+                }
+
+                if (e.ctrlKey || e.metaKey) {
+                    const k = e.key.toLowerCase();
+                    if (k === 'b') { e.preventDefault(); app.jnoteWrap('**', '**', 'bold'); return; }
+                    if (k === 'i') { e.preventDefault(); app.jnoteWrap('*', '*', 'italic'); return; }
+                    if (k === 'h') { e.preventDefault(); app.jnoteWrap('==', '==', 'highlight'); return; }
+                    if (k === 's') { e.preventDefault(); app.saveLog(); return; }
+                    if (k === 'z' && !e.shiftKey) { e.preventDefault(); app.journalUndo(); return; }
+                    if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); app.journalRedo(); return; }
+                }
+
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    app.jnoteInsertText('  ');
+                    return;
+                }
+
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    const pos = ta.selectionStart || 0;
+                    const lineStart = ta.value.lastIndexOf('\n', Math.max(0, pos - 1)) + 1;
+                    const curLine = ta.value.slice(lineStart, pos);
+
+                    const chk = curLine.match(/^(\s*[-*]\s+)\[(?: |x|X)\]\s(.*)$/);
+                    const bul = !chk && curLine.match(/^(\s*[-*]\s+)(.*)$/);
+                    const num = curLine.match(/^(\s*)(\d+)\.\s+(.*)$/);
+                    const qt = curLine.match(/^(\s*>\s+)(.*)$/);
+
+                    if (chk) {
+                        e.preventDefault();
+                        if (!chk[2].trim()) {
+                            ta.value = ta.value.slice(0, lineStart) + ta.value.slice(pos);
+                            ta.setSelectionRange(lineStart, lineStart);
+                            app.onJournalNoteInput();
+                        } else {
+                            app.jnoteInsertText('\n' + chk[1] + '[ ] ');
+                        }
+                        return;
+                    }
+                    if (bul) {
+                        e.preventDefault();
+                        if (!bul[2].trim()) {
+                            ta.value = ta.value.slice(0, lineStart) + ta.value.slice(pos);
+                            ta.setSelectionRange(lineStart, lineStart);
+                            app.onJournalNoteInput();
+                        } else {
+                            app.jnoteInsertText('\n' + bul[1]);
+                        }
+                        return;
+                    }
+                    if (num) {
+                        e.preventDefault();
+                        if (!num[3].trim()) {
+                            ta.value = ta.value.slice(0, lineStart) + ta.value.slice(pos);
+                            ta.setSelectionRange(lineStart, lineStart);
+                            app.onJournalNoteInput();
+                        } else {
+                            app.jnoteInsertText(`\n${num[1]}${parseInt(num[2], 10) + 1}. `);
+                        }
+                        return;
+                    }
+                    if (qt && !curLine.match(/^>\s*\[!/)) {
+                        e.preventDefault();
+                        if (!qt[2].trim()) {
+                            ta.value = ta.value.slice(0, lineStart) + ta.value.slice(pos);
+                            ta.setSelectionRange(lineStart, lineStart);
+                            app.onJournalNoteInput();
+                        } else {
+                            app.jnoteInsertText('\n' + qt[1]);
+                        }
+                    }
+                }
+            },
+
+            toggleJournalVoice: () => {
+                const btn = document.getElementById('jnote-mic-btn');
+                if (app.journalVoiceActive && app.journalVoiceRec) {
+                    try { app.journalVoiceRec.stop(); } catch (e) {}
+                    app.journalVoiceActive = false;
+                    if (btn) btn.classList.remove('jtb-active', 'text-rose-500');
+                    return;
+                }
+                const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SR) {
+                    app.showToast('Use your keyboard mic button to dictate on this device', 2800);
+                    return;
+                }
+                try {
+                    const rec = new SR();
+                    rec.lang = 'en-US';
+                    rec.continuous = true;
+                    rec.interimResults = false;
+                    rec.onresult = (ev) => {
+                        let spoken = '';
+                        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+                            if (ev.results[i].isFinal) spoken += ev.results[i][0].transcript + ' ';
+                        }
+                        if (spoken.trim()) app.jnoteInsertText(spoken);
+                    };
+                    rec.onerror = () => {
+                        app.journalVoiceActive = false;
+                        if (btn) btn.classList.remove('jtb-active', 'text-rose-500');
+                    };
+                    rec.onend = () => {
+                        app.journalVoiceActive = false;
+                        if (btn) btn.classList.remove('jtb-active', 'text-rose-500');
+                    };
+                    app.journalVoiceRec = rec;
+                    app.journalVoiceActive = true;
+                    if (btn) btn.classList.add('jtb-active', 'text-rose-500');
+                    rec.start();
+                    app.showToast('Listening... tap Mic again to stop');
+                } catch (e) {
+                    app.showToast('Voice dictation unavailable here', 2400);
+                }
+            },
+
+            formatInlineMd: (escapedLine) => {
+                let s = escapedLine;
+                const codeSlots = [];
+                s = s.replace(/`([^`]+)`/g, (_, inner) => {
+                    codeSlots.push(`<code>${inner}</code>`);
+                    return `%%CODE_${codeSlots.length - 1}%%`;
+                });
+                s = s.replace(/==([^=]+)==/g, '<mark>$1</mark>');
+                s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+                s = s.replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
+                s = s.replace(/~~([^~]+)~~/g, '<del class="opacity-65">$1</del>');
+                s = s.replace(/\[\[(\d{4}-\d{2}-\d{2})\]\]/g, `<button type="button" onclick="app.jumpToLogDate('$1')" class="jmd-wikilink"><i class="far fa-calendar text-[9px]"></i>$1</button>`);
+                s = s.replace(/\[(\d{1,2}:\d{2})\]/g, '<span class="jmd-ts">[$1]</span>');
+                s = s.replace(/(^|\s)#([a-zA-Z][a-zA-Z0-9_-]{1,24})\b/g, `$1<button type="button" onclick="app.openJournalVault('#$2')" class="jmd-tag">#$2</button>`);
+                codeSlots.forEach((htmlCode, idx) => { s = s.replace(`%%CODE_${idx}%%`, htmlCode); });
+                return s;
+            },
+
+            renderJournalMarkdown: (rawText, opts = {}) => {
+                const interactive = Boolean(opts.interactive);
+                const dateStr = opts.dateStr || app.currentLogDate || app.getTodayISO();
+                const source = opts.source || 'editor';
+                const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+                const out = [];
+                let i = 0;
+                let checkIdx = 0;
+
+                while (i < lines.length) {
+                    const line = lines[i];
+
+                    if (/^\s*```/.test(line)) {
+                        const codeLines = [];
+                        i++;
+                        while (i < lines.length && !/^\s*```/.test(lines[i])) {
+                            codeLines.push(escapeHTML(lines[i]));
+                            i++;
+                        }
+                        if (i < lines.length) i++;
+                        out.push(`<pre><code>${codeLines.join('\n')}</code></pre>`);
+                        continue;
+                    }
+
+                    const coMatch = line.match(/^\s*>\s*\[!(win|lesson|idea|warn)\]\s*(.*)$/i);
+                    if (coMatch) {
+                        const kind = coMatch[1].toLowerCase();
+                        const titleMap = { win: 'Win', lesson: 'Lesson', idea: 'Idea', warn: 'Trap / Warning' };
+                        const iconMap = { win: 'fa-trophy', lesson: 'fa-lightbulb', idea: 'fa-bolt', warn: 'fa-exclamation-triangle' };
+                        const bodyLines = [];
+                        if (coMatch[2].trim()) bodyLines.push(app.formatInlineMd(escapeHTML(coMatch[2].trim())));
+                        i++;
+                        while (i < lines.length && /^\s*>/.test(lines[i])) {
+                            bodyLines.push(app.formatInlineMd(escapeHTML(lines[i].replace(/^\s*>\s?/, ''))));
+                            i++;
+                        }
+                        out.push(`<div class="jmd-callout jmd-co-${kind}"><div class="jmd-callout-hdr"><i class="fas ${iconMap[kind]}"></i>${titleMap[kind]}</div><div>${bodyLines.join('<br>') || '<span class="opacity-50">...</span>'}</div></div>`);
+                        continue;
+                    }
+
+                    if (/^\s*(---|___|\*\*\*)\s*$/.test(line)) {
+                        out.push('<hr>');
+                        i++;
+                        continue;
+                    }
+
+                    const hMatch = line.match(/^(#{1,3})\s+(.+)$/);
+                    if (hMatch) {
+                        const lvl = hMatch[1].length;
+                        out.push(`<h${lvl}>${app.formatInlineMd(escapeHTML(hMatch[2]))}</h${lvl}>`);
+                        i++;
+                        continue;
+                    }
+
+                    const chkMatch = line.match(/^\s*[-*]\s+\[( |x|X)\]\s+(.*)$/);
+                    if (chkMatch) {
+                        const checked = chkMatch[1].toLowerCase() === 'x';
+                        const myIdx = checkIdx++;
+                        const clickAttr = interactive ? `onclick="app.toggleJournalChecklistItem('${dateStr}', ${myIdx}, '${source}')"` : '';
+                        out.push(`<div ${clickAttr} class="jmd-check-row ${checked ? 'jmd-checked' : ''} ${interactive ? '' : 'pointer-events-none'}"><span class="jmd-check-box">${checked ? '<i class="fas fa-check"></i>' : ''}</span><span class="jmd-check-txt">${app.formatInlineMd(escapeHTML(chkMatch[2]))}</span></div>`);
+                        i++;
+                        continue;
+                    }
+
+                    if (/^\s*[-*]\s+/.test(line)) {
+                        const items = [];
+                        while (i < lines.length && /^\s*[-*]\s+/.test(lines[i]) && !/^\s*[-*]\s+\[( |x|X)\]/.test(lines[i])) {
+                            items.push(`<li>${app.formatInlineMd(escapeHTML(lines[i].replace(/^\s*[-*]\s+/, '')))}</li>`);
+                            i++;
+                        }
+                        out.push(`<ul>${items.join('')}</ul>`);
+                        continue;
+                    }
+
+                    if (/^\s*\d+\.\s+/.test(line)) {
+                        const items = [];
+                        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+                            items.push(`<li>${app.formatInlineMd(escapeHTML(lines[i].replace(/^\s*\d+\.\s+/, '')))}</li>`);
+                            i++;
+                        }
+                        out.push(`<ol>${items.join('')}</ol>`);
+                        continue;
+                    }
+
+                    if (/^\s*>\s?/.test(line)) {
+                        const qLines = [];
+                        while (i < lines.length && /^\s*>\s?/.test(lines[i]) && !/^\s*>\s*\[!(win|lesson|idea|warn)\]/i.test(lines[i])) {
+                            qLines.push(app.formatInlineMd(escapeHTML(lines[i].replace(/^\s*>\s?/, ''))));
+                            i++;
+                        }
+                        out.push(`<blockquote>${qLines.join('<br>')}</blockquote>`);
+                        continue;
+                    }
+
+                    if (!line.trim()) {
+                        i++;
+                        continue;
+                    }
+
+                    out.push(`<p>${app.formatInlineMd(escapeHTML(line))}</p>`);
+                    i++;
+                }
+
+                return out.join('') || '<p class="text-xs font-mono text-slate-400 italic">Nothing written yet.</p>';
+            },
+
+            renderJournalPreview: () => {
+                const pv = document.getElementById('jnote-preview');
+                const ta = document.getElementById('log-notes');
+                if (!pv || !ta) return;
+                pv.innerHTML = app.renderJournalMarkdown(ta.value, {
+                    interactive: true,
+                    dateStr: app.currentLogDate || app.getTodayISO(),
+                    source: 'editor'
+                });
+            },
+
+            toggleJournalChecklistItem: (dateStr, targetIdx, source = 'editor') => {
+                const toggleInText = (txt) => {
+                    let count = 0;
+                    return String(txt || '').replace(/^(\s*[-*]\s+\[)( |x|X)(\])/gm, (full, pre, mark, post) => {
+                        if (count++ === targetIdx) {
+                            return pre + (mark.toLowerCase() === 'x' ? ' ' : 'x') + post;
+                        }
+                        return full;
+                    });
+                };
+
+                if (source === 'editor') {
+                    const ta = document.getElementById('log-notes');
+                    if (!ta) return;
+                    ta.value = toggleInText(ta.value);
+                    app.onJournalNoteInput();
+                    app.renderJournalPreview();
+                } else {
+                    const entry = app.logs[dateStr];
+                    if (!entry || !entry.notes) return;
+                    entry.notes = toggleInText(entry.notes);
+                    const nextTs = Math.max(Date.now(), (entry.updatedAt || 0) + 1000);
+                    entry.updatedAt = nextTs;
+                    entry.journalUpdatedAt = nextTs;
+                    app.save();
+                    if (app.currentLogDate === dateStr) {
+                        const ta = document.getElementById('log-notes');
+                        if (ta) ta.value = entry.notes;
+                        app.updateJournalStudioMeta();
+                    }
+                    app.openLogDetailModal(dateStr);
+                }
+            },
+
+            copyJournalMarkdown: async () => {
+                const d = app.currentLogDate || app.getTodayISO();
+                const ta = document.getElementById('log-notes');
+                const ti = document.getElementById('jnote-title');
+                const header = `# ${d}${ti && ti.value.trim() ? ' — ' + ti.value.trim() : ''}\n`;
+                const text = header + (ta ? ta.value : '');
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(text);
+                        app.showToast('Copied Markdown to clipboard');
+                        return;
+                    }
+                } catch (e) {}
+                app.showToast('Copy unavailable in this WebView');
+            },
+
+            exportJournalMarkdown: (exportAll = false) => {
+                let md = '';
+                let filename = '';
+                if (!exportAll) {
+                    const d = app.currentLogDate || app.getTodayISO();
+                    const ti = document.getElementById('jnote-title') ? document.getElementById('jnote-title').value.trim() : '';
+                    const ta = document.getElementById('log-notes') ? document.getElementById('log-notes').value : '';
+                    const tags = app.extractJournalTags(ta, app.tempJournalTags || []);
+                    md = `# ${d}${ti ? ' — ' + ti : ''}\n`;
+                    if (app.tempJournalMood || app.tempJournalEnergy) {
+                        md += `> Mood: ${app.tempJournalMood || '--'} | Energy: ${app.tempJournalEnergy || '--'}/5\n`;
+                    }
+                    if (tags.length) md += `Tags: ${tags.map(t => '#' + t).join(' ')}\n`;
+                    md += `\n${ta}\n`;
+                    filename = `21-journal-${d}.md`;
+                } else {
+                    const dates = Object.keys(app.logs || {}).sort((a, b) => b.localeCompare(a));
+                    const parts = [];
+                    dates.forEach(d => {
+                        const e = app.logs[d];
+                        if (!e) return;
+                        const hasText = Boolean(e.notes || e.journalTitle || (Array.isArray(e.mistakes) && e.mistakes.length));
+                        if (!hasText) return;
+                        let sec = `# ${d}${e.journalTitle ? ' — ' + e.journalTitle : ''}\n`;
+                        if (e.journalMood || e.journalEnergy) sec += `> Mood: ${e.journalMood || '--'} | Energy: ${e.journalEnergy || '--'}/5\n`;
+                        const tags = app.extractJournalTags(e.notes || '', e.journalTags || []);
+                        if (tags.length) sec += `Tags: ${tags.map(t => '#' + t).join(' ')}\n`;
+                        if (e.notes) sec += `\n${e.notes}\n`;
+                        if (Array.isArray(e.mistakes) && e.mistakes.length) {
+                            sec += `\n### Mistakes & Lessons\n` + e.mistakes.map(mk => `- **${mk.text}**${mk.cause ? ` (Cause: ${mk.cause})` : ''}${mk.fix ? ` → Fix: ${mk.fix}` : ''}`).join('\n') + '\n';
+                        }
+                        parts.push(sec);
+                    });
+                    md = parts.join('\n---\n\n') || '# 21 Journal\n\nNo entries yet.\n';
+                    filename = `21-journal-vault-${app.getTodayISO()}.md`;
+                }
+                try {
+                    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = filename;
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+                    app.showToast(`Exported ${filename}`);
+                } catch (e) {
+                    app.showToast('Export failed');
+                }
+            },
+
+            openJournalVault: (presetQuery = '') => {
+                const inp = document.getElementById('jvault-search');
+                if (inp) inp.value = presetQuery || '';
+                app.journalVaultFilter = 'all';
+                app.renderJournalVault();
+                const m = document.getElementById('journal-vault-modal');
+                if (m) m.classList.add('open');
+                if (inp) setTimeout(() => inp.focus(), 80);
+            },
+
+            setJournalVaultFilter: (f) => {
+                app.journalVaultFilter = f;
+                app.renderJournalVault();
+            },
+
+            renderJournalVault: () => {
+                const list = document.getElementById('jvault-list');
+                const cloud = document.getElementById('jvault-tags-cloud');
+                const sub = document.getElementById('jvault-sub');
+                const q = (document.getElementById('jvault-search') ? document.getElementById('jvault-search').value : '').trim().toLowerCase();
+                if (!list) return;
+
+                ['all', 'pinned', 'todos'].forEach(f => {
+                    const b = document.getElementById('jvf-' + f);
+                    if (b) b.className = `px-2.5 py-1 rounded-lg transition-colors ${app.journalVaultFilter === f ? 'bg-white dark:bg-zinc-800 shadow-sm text-amber-600 dark:text-amber-400' : 'text-slate-500 dark:text-zinc-400'}`;
+                });
+
+                const tagCounts = {};
+                const allEntries = Object.keys(app.logs || {})
+                    .sort((a, b) => b.localeCompare(a))
+                    .map(d => {
+                        const e = app.logs[d];
+                        if (!e) return null;
+                        const tags = app.extractJournalTags(e.notes || '', e.journalTags || []);
+                        tags.forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; });
+                        const hasNote = Boolean(e.notes || e.journalTitle || e.journalMood || tags.length || (Array.isArray(e.mistakes) && e.mistakes.length));
+                        if (!hasNote) return null;
+                        const openTodos = ((e.notes || '').match(/^\s*[-*]\s+\[ \]/gm) || []).length;
+                        return { date: d, entry: e, tags, openTodos };
+                    })
+                    .filter(Boolean);
+
+                if (cloud) {
+                    const topTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 14);
+                    cloud.innerHTML = topTags.map(([tg, cnt]) => {
+                        const active = q === '#' + tg;
+                        return `<button type="button" onclick="document.getElementById('jvault-search').value='${active ? '' : '#' + escapeHTML(tg)}'; app.renderJournalVault();" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border transition-colors ${active ? 'bg-amber-600 text-white border-amber-600' : 'bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-900/50'}">#${escapeHTML(tg)} <span class="opacity-60">${cnt}</span></button>`;
+                    }).join('');
+                }
+
+                const filtered = allEntries.filter(({ date, entry, tags, openTodos }) => {
+                    if (app.journalVaultFilter === 'pinned' && !entry.journalPinned) return false;
+                    if (app.journalVaultFilter === 'todos' && openTodos === 0) return false;
+                    if (!q) return true;
+                    if (q.startsWith('#')) {
+                        const wanted = q.slice(1);
+                        return tags.some(t => t.includes(wanted));
+                    }
+                    const mText = Array.isArray(entry.mistakes) ? entry.mistakes.map(x => `${x.text} ${x.cause} ${x.fix}`).join(' ') : '';
+                    const hay = `${date} ${entry.journalTitle || ''} ${entry.journalMood || ''} ${entry.notes || ''} ${tags.join(' ')} ${mText}`.toLowerCase();
+                    return hay.includes(q);
+                });
+
+                if (sub) sub.innerText = `${filtered.length} of ${allEntries.length} journal entries`;
+
+                if (filtered.length === 0) {
+                    list.innerHTML = `<div class="text-center py-8 text-xs font-mono text-slate-400">No matching notes found.</div>`;
+                    return;
+                }
+
+                list.innerHTML = filtered.map(({ date, entry, tags, openTodos }) => {
+                    const cleanSnippet = String(entry.notes || '').replace(/[#>*`~=\[\]]/g, '').replace(/\s+/g, ' ').trim().slice(0, 150);
+                    return `
+                    <button type="button" onclick="app.openVaultEntry('${date}')" class="w-full p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 hover:border-amber-400 dark:hover:border-amber-500 text-left space-y-1.5 transition-colors">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                ${entry.journalPinned ? '<i class="fas fa-star text-amber-400 text-[10px] shrink-0"></i>' : ''}
+                                <span class="text-xs font-mono font-black text-amber-700 dark:text-amber-400 shrink-0">${date}</span>
+                                ${entry.journalTitle ? `<span class="text-xs font-bold truncate text-slate-900 dark:text-white">· ${escapeHTML(entry.journalTitle)}</span>` : ''}
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                ${entry.journalMood ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[9px] font-mono font-bold">${escapeHTML(entry.journalMood)}</span>` : ''}
+                                ${openTodos > 0 ? `<span class="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[9px] font-mono font-bold">${openTodos} todo</span>` : ''}
+                            </div>
+                        </div>
+                        ${cleanSnippet ? `<p class="text-[11px] text-slate-600 dark:text-zinc-400 leading-snug line-clamp-2">${escapeHTML(cleanSnippet)}</p>` : ''}
+                        ${tags.length ? `<div class="flex flex-wrap gap-1">${tags.slice(0, 6).map(tg => `<span class="text-[9.5px] font-mono text-amber-600 dark:text-amber-400">#${escapeHTML(tg)}</span>`).join('')}</div>` : ''}
+                    </button>`;
+                }).join('');
+            },
+
+            openVaultEntry: async (dateStr) => {
+                app.closeModal('journal-vault-modal');
+                if (app.journalZenOpen) app.toggleJournalZen(false);
+                if (app.currentTab !== 'log') {
+                    app.currentLogDate = dateStr;
+                    app.logSubTab = 'journal';
+                    await app.switchTab('log');
+                } else if (app.logSubTab !== 'journal') {
+                    app.currentLogDate = dateStr;
+                    await app.setLogSubTab('journal');
+                } else {
+                    await app.loadLogDate(dateStr);
                 }
             },
 
@@ -8489,7 +9776,7 @@
                         <div class="text-[9.5px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400">Mistakes (${mistakes.length})</div>
                         ${mistakes.map((mk, idx) => `<div class="text-[11px] leading-snug"><span class="font-bold">${idx + 1}. ${escapeHTML(mk.text)}</span>${mk.fix ? ` <span class="text-emerald-600 dark:text-emerald-400 font-mono text-[10px]">→ ${escapeHTML(mk.fix)}</span>` : ''}</div>`).join('')}
                     </div>` : ''}
-                    ${log.notes ? `<div class="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed whitespace-pre-wrap pt-2 border-t border-slate-100 dark:border-zinc-800">${escapeHTML(log.notes)}</div>` : ''}
+                    ${(log.notes || log.journalTitle) ? `<div class="pt-2 border-t border-slate-100 dark:border-zinc-800 space-y-1.5">${log.journalTitle ? `<div class="text-xs font-black tracking-tight">${escapeHTML(log.journalTitle)}</div>` : ''}${log.notes ? `<div class="jnote-md text-xs">${app.renderJournalMarkdown(log.notes, { interactive: false, dateStr })}</div>` : ''}</div>` : ''}
                 </div>`;
 
                 const leftCol = `${prioCard}${tasksCard}${logCard}`;

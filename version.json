@@ -1,5 +1,5 @@
 {
-  "version": "1.2.11",
-  "title": "Fail Tasks from Vision vs Reality & Graveyard Calendar Sync",
-  "notes": "Added direct Mark Failed (Graveyard) and Revive actions on targets inside Vision vs Reality, and flagged Graveyard tasks for automatic removal from Google Calendar on sync."
+  "version": "1.2.12",
+  "title": "Advanced Reflection & Note-Taking Studio",
+  "notes": "Upgraded Journal Reflection into a full Markdown & note-taking studio with interactive checklists, slash commands (/), callouts, mood/energy tracking, #tags, [[date]] wiki-links, live 21 stats snapshot, fullscreen Zen writer, auto-draft recovery, and a searchable Journal Vault with .md export."
 }
