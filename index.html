@@ -4499,9 +4499,14 @@
                     <div class="px-2 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-emerald-200/60 dark:border-zinc-800">Records: <b id="sh-rec">--</b></div>
                     <div class="px-2 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-emerald-200/60 dark:border-zinc-800">Sync: <b id="sh-sync">--</b></div>
                 </div>
-                <button type="button" onclick="app.optimizeStorage(true)" class="w-full py-1.5 rounded-lg bg-white dark:bg-zinc-900 hover:bg-emerald-100/60 dark:hover:bg-zinc-800 border border-emerald-200 dark:border-zinc-700 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold uppercase tracking-wider transition-colors">
-                    <i class="fas fa-broom mr-1.5"></i>Optimize Storage & Clean Unused Media
-                </button>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" onclick="app.optimizeStorage(true)" class="py-1.5 px-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-emerald-100/60 dark:hover:bg-zinc-800 border border-emerald-200 dark:border-zinc-700 text-emerald-700 dark:text-emerald-400 text-[10.5px] font-bold uppercase tracking-wider transition-colors">
+                        <i class="fas fa-broom mr-1"></i>Optimize
+                    </button>
+                    <button type="button" onclick="app.openCloudRecoveryModal()" class="py-1.5 px-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-blue-100/60 dark:hover:bg-zinc-800 border border-blue-200 dark:border-zinc-700 text-blue-700 dark:text-blue-400 text-[10.5px] font-bold uppercase tracking-wider transition-colors">
+                        <i class="fas fa-history mr-1"></i>Cloud Backups
+                    </button>
+                </div>
             </div>
             <button id="install-pwa-btn" onclick="app.installPWA()" class="hidden w-full p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 text-indigo-600 dark:text-indigo-400 items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-mobile-alt mr-2"></i>Install App on Device</span>
@@ -4519,7 +4524,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.0</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.1</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -4546,6 +4551,34 @@
                 <span><i class="fas fa-trash mr-2"></i>Factory Reset All Data</span>
                 <i class="fas fa-exclamation-triangle"></i>
             </button>
+        </div>
+    </div>
+
+    <!-- MODAL: CLOUD BACKUPS & RECOVERY (v1.3.1) -->
+    <div id="cloud-recovery-modal" class="modal-overlay" style="z-index: 114;" onclick="if(event.target===this) app.closeModal('cloud-recovery-modal')">
+        <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
+                <div>
+                    <h3 class="font-black text-base flex items-center gap-2"><i class="fas fa-shield-alt text-emerald-500"></i>Cloud Backups & Recovery</h3>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-400">Zero-RAM Drive Snapshots · Safe Rollback</p>
+                </div>
+                <button type="button" onclick="app.closeModal('cloud-recovery-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
+            </div>
+            <button type="button" onclick="app.createCloudBackupNow()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5">
+                <i class="fas fa-camera text-[11px]"></i><span>Save Cloud Snapshot Now</span>
+            </button>
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                    <span>Available Snapshots (21_Backups)</span>
+                    <button type="button" onclick="app.loadCloudBackupsList()" class="text-blue-500 hover:underline font-bold">Refresh</button>
+                </div>
+                <div id="cloud-backups-list" class="space-y-2 max-h-[42vh] overflow-y-auto pr-0.5"></div>
+            </div>
+            <div class="pt-2 border-t border-slate-100 dark:border-zinc-800">
+                <button type="button" onclick="app.archiveAndResetCloud()" class="w-full py-2 rounded-xl bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/50 border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5">
+                    <i class="fas fa-archive text-[10px]"></i><span>Archive & Reset Cloud Data</span>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -5745,7 +5778,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.0',
+            APP_BUILD_VERSION: '1.3.1',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -6573,9 +6606,11 @@
             rnListLimit: 30,
             graveyardLimit: 40,
             lastSyncedAt: parseInt(localStorage.getItem('strict_last_synced_at'), 10) || 0,
+            lastLocalSyncAt: parseInt(localStorage.getItem('strict_last_local_sync_at'), 10) || 0,
             syncProtocolVer: parseInt(localStorage.getItem('strict_sync_proto'), 10) || 1,
             _lastSyncPayloadBytes: 0,
             _mediaSyncRunning: false,
+            _mediaCacheMax: 40,
 
             dbOpen: () => {
                 if (app._idb) return Promise.resolve(app._idb);
@@ -6813,10 +6848,34 @@
                     if (synced) existing.synced = true;
                     await app.dbMediaPut(existing);
                 }
-                if (!app._mediaUrlCache.has(id)) {
-                    try { app._mediaUrlCache.set(id, URL.createObjectURL(blob)); } catch (e) {}
-                }
+                try { app.mediaTouchUrl(id, URL.createObjectURL(blob)); } catch (e) {}
                 return id;
+            },
+
+            mediaTouchUrl: (id, url) => {
+                if (!id || !url) return url;
+                if (app._mediaUrlCache.has(id)) {
+                    const prev = app._mediaUrlCache.get(id);
+                    app._mediaUrlCache.delete(id);
+                    app._mediaUrlCache.set(id, prev);
+                    if (prev !== url) {
+                        try { URL.revokeObjectURL(url); } catch (e) {}
+                    }
+                    return prev;
+                }
+                app._mediaUrlCache.set(id, url);
+                const maxKeep = app._mediaCacheMax || 40;
+                if (app._mediaUrlCache.size > maxKeep) {
+                    for (const [oldId, oldUrl] of app._mediaUrlCache) {
+                        if (app._mediaUrlCache.size <= maxKeep) break;
+                        if (oldId === id) continue;
+                        // Never revoke a blob URL currently mounted in the live DOM
+                        if (document.querySelector(`img[data-rn-media="${oldId}"]`)) continue;
+                        try { URL.revokeObjectURL(oldUrl); } catch (e) {}
+                        app._mediaUrlCache.delete(oldId);
+                    }
+                }
+                return url;
             },
 
             mediaSaveCanvas: (canvas, quality = 0.78) => new Promise((resolve) => {
@@ -6845,12 +6904,12 @@
 
             mediaGetUrl: async (id) => {
                 if (!id) return '';
-                if (app._mediaUrlCache.has(id)) return app._mediaUrlCache.get(id);
+                if (app._mediaUrlCache.has(id)) {
+                    return app.mediaTouchUrl(id, app._mediaUrlCache.get(id));
+                }
                 const rec = await app.dbMediaGet(id);
                 if (rec && rec.blob) {
-                    const url = URL.createObjectURL(rec.blob);
-                    app._mediaUrlCache.set(id, url);
-                    return url;
+                    return app.mediaTouchUrl(id, URL.createObjectURL(rec.blob));
                 }
                 if (app.isGCalConnected() && app.syncProtocolVer >= 2) {
                     return await app.mediaPullRemote(id);
@@ -6992,12 +7051,28 @@
                 const kv = await app.dbKvGetAll();
                 if (kv && kv.meta && kv.meta.migratedFromLS) {
                     app.tasks = Array.isArray(kv.tasks) ? kv.tasks : [];
-                    app.logs = (kv.logs && typeof kv.logs === 'object') ? kv.logs : {};
                     app.markers = Array.isArray(kv.markers) ? kv.markers : [];
-                    app.visions = (kv.visions && typeof kv.visions === 'object') ? kv.visions : {};
                     app.goals = Array.isArray(kv.goals) ? kv.goals : [];
                     app.trash = Array.isArray(kv.trash) ? kv.trash : [];
                     app.finance = app.normalizeFinanceData(kv.finance);
+                    // Assemble logs & visions from year-sharded keys (`logs:YYYY`, `visions:YYYY`) OR legacy single keys
+                    app.logs = (kv.logs && typeof kv.logs === 'object') ? { ...kv.logs } : {};
+                    app.visions = (kv.visions && typeof kv.visions === 'object') ? { ...kv.visions } : {};
+                    Object.keys(kv).forEach(k => {
+                        if (k.startsWith('logs:') && kv[k] && typeof kv[k] === 'object') Object.assign(app.logs, kv[k]);
+                        else if (k.startsWith('visions:') && kv[k] && typeof kv[k] === 'object') Object.assign(app.visions, kv[k]);
+                    });
+                    // Upgrade legacy single-key IDB logs/visions to year-sharded keys automatically
+                    if (kv.logs || kv.visions) {
+                        const shardedBatch = { meta: app._getMetaPayload(true) };
+                        const byLY = app._splitByYear(app.logs);
+                        Object.keys(byLY).forEach(yr => { shardedBatch['logs:' + yr] = byLY[yr]; });
+                        const byVY = app._splitByYear(app.visions);
+                        Object.keys(byVY).forEach(yr => { shardedBatch['visions:' + yr] = byVY[yr]; });
+                        if (kv.logs) shardedBatch.logs = undefined;
+                        if (kv.visions) shardedBatch.visions = undefined;
+                        await app.dbKvPutBatch(shardedBatch);
+                    }
                     const p = kv.pending || {};
                     app.pendingDeletes = Array.isArray(p.deletes) ? p.deletes : [];
                     app.pendingRestores = Array.isArray(p.restores) ? p.restores : [];
@@ -7009,6 +7084,7 @@
                     app.goalsUpdatedAt = parseInt(kv.meta.goalsUpdatedAt, 10) || 0;
                     app.markersUpdatedAt = parseInt(kv.meta.markersUpdatedAt, 10) || 0;
                     app.lastSyncedAt = parseInt(kv.meta.lastSyncedAt, 10) || app.lastSyncedAt || 0;
+                    app.lastLocalSyncAt = parseInt(kv.meta.lastLocalSyncAt, 10) || app.lastLocalSyncAt || 0;
                     app.syncProtocolVer = parseInt(kv.meta.syncProtocolVer, 10) || app.syncProtocolVer || 1;
                     app._rnDraftCache = {};
                     Object.keys(kv).forEach(k => {
@@ -7060,15 +7136,17 @@
                         }
                         const batch = {
                             tasks: app.tasks,
-                            logs: app.logs,
                             markers: app.markers,
-                            visions: app.visions,
                             goals: app.goals,
                             trash: app.trash,
                             finance: app.finance,
                             pending: app._getPendingPayload(),
                             meta: app._getMetaPayload(true)
                         };
+                        const byLY = app._splitByYear(app.logs);
+                        Object.keys(byLY).forEach(yr => { batch['logs:' + yr] = byLY[yr]; });
+                        const byVY = app._splitByYear(app.visions);
+                        Object.keys(byVY).forEach(yr => { batch['visions:' + yr] = byVY[yr]; });
                         Object.keys(app._rnDraftCache).forEach(d => { batch['draft:' + d] = app._rnDraftCache[d]; });
                         const ok = await app.dbKvPutBatch(batch);
                         if (ok) {
@@ -7107,11 +7185,23 @@
                 dirtyVisions: app.dirtyVisionDates || []
             }),
 
+            _splitByYear: (dateMap) => {
+                const out = {};
+                Object.keys(dateMap || {}).forEach(d => {
+                    const yr = /^\d{4}/.test(d) ? d.slice(0, 4) : 'misc';
+                    if (!out[yr]) out[yr] = {};
+                    out[yr][d] = dateMap[d];
+                });
+                return out;
+            },
+
             _getMetaPayload: (migrated = true) => ({
                 migratedFromLS: migrated,
+                yearSharded: true,
                 goalsUpdatedAt: app.goalsUpdatedAt || 0,
                 markersUpdatedAt: app.markersUpdatedAt || 0,
                 lastSyncedAt: app.lastSyncedAt || 0,
+                lastLocalSyncAt: app.lastLocalSyncAt || 0,
                 syncProtocolVer: app.syncProtocolVer || 1,
                 updatedAt: Date.now()
             }),
@@ -7130,8 +7220,17 @@
             },
 
             _primePersistedSnapshots: () => {
-                ['tasks', 'logs', 'markers', 'visions', 'goals', 'trash', 'finance', 'pending', 'meta'].forEach(dom => {
+                app._lastPersistedStr = {};
+                ['tasks', 'markers', 'goals', 'trash', 'finance', 'pending', 'meta'].forEach(dom => {
                     try { app._lastPersistedStr[dom] = JSON.stringify(app._getDomainValue(dom)); } catch (e) {}
+                });
+                const byLY = app._splitByYear(app.logs);
+                Object.keys(byLY).forEach(yr => {
+                    try { app._lastPersistedStr['logs:' + yr] = JSON.stringify(byLY[yr]); } catch (e) {}
+                });
+                const byVY = app._splitByYear(app.visions);
+                Object.keys(byVY).forEach(yr => {
+                    try { app._lastPersistedStr['visions:' + yr] = JSON.stringify(byVY[yr]); } catch (e) {}
                 });
             },
 
@@ -7153,7 +7252,36 @@
 
                 const toWrite = {};
                 let writeCount = 0;
+
+                const stageYearMap = (prefix, mapObj) => {
+                    const byYr = app._splitByYear(mapObj);
+                    const knownYears = new Set(Object.keys(byYr));
+                    Object.keys(app._lastPersistedStr).forEach(k => {
+                        if (k.startsWith(prefix + ':')) knownYears.add(k.slice(prefix.length + 1));
+                    });
+                    knownYears.forEach(yr => {
+                        const key = prefix + ':' + yr;
+                        const val = byYr[yr];
+                        if (!val || Object.keys(val).length === 0) {
+                            if (app._lastPersistedStr[key]) {
+                                toWrite[key] = undefined;
+                                delete app._lastPersistedStr[key];
+                                writeCount++;
+                            }
+                            return;
+                        }
+                        let str = '';
+                        try { str = JSON.stringify(val); } catch (e) { return; }
+                        if (app._lastPersistedStr[key] === str) return;
+                        toWrite[key] = val;
+                        app._lastPersistedStr[key] = str;
+                        writeCount++;
+                    });
+                };
+
                 for (const dom of candidateDomains) {
+                    if (app._idbAvailable && dom === 'logs') { stageYearMap('logs', app.logs); continue; }
+                    if (app._idbAvailable && dom === 'visions') { stageYearMap('visions', app.visions); continue; }
                     const val = app._getDomainValue(dom);
                     if (val === null || val === undefined) continue;
                     let str = '';
@@ -7294,7 +7422,11 @@
                 try {
                     if (navigator.storage && navigator.storage.estimate) {
                         const est = await navigator.storage.estimate();
-                        if (est && est.quota) quotaStr += ` / ${Math.round(est.quota / 1048576)} MB`;
+                        if (est && est.quota) {
+                            const pct = Math.round(((est.usage || 0) / est.quota) * 100);
+                            quotaStr += ` / ${Math.round(est.quota / 1048576)} MB`;
+                            if (pct >= 88) app.showToast(`Device storage ${pct}% full — tap Optimize`, 3200);
+                        }
                     }
                 } catch (e) {}
                 if (idbEl) idbEl.innerText = quotaStr;
@@ -14126,6 +14258,7 @@
                     await app.flushStorageNow();
                     app.processRecurring();
                     const reqVersion = app.syncVersion;
+                    const syncStartedLocalMs = Date.now();
                     const useDelta = Boolean(app.syncProtocolVer >= 2 && app.lastSyncedAt > 0 && (quickPush || silent));
                     const bodyStr = app.buildSyncPayload(silent, quickPush, useDelta);
                     app._lastSyncPayloadBytes = bodyStr.length;
@@ -14325,8 +14458,10 @@
                         app.pendingRestores = [];
                         app.pendingPurges = [];
                         app.lastSyncedAt = parseInt(data.serverTime, 10) || Date.now();
+                        app.lastLocalSyncAt = syncStartedLocalMs;
                         try {
                             localStorage.setItem('strict_last_synced_at', String(app.lastSyncedAt));
+                            localStorage.setItem('strict_last_local_sync_at', String(app.lastLocalSyncAt));
                             localStorage.removeItem('strict_pending_sync');
                         } catch (e) {}
                         app.lastSyncOk = true;
@@ -14441,7 +14576,8 @@
 
             buildSyncPayload: (silent = true, quickPush = true, deltaMode = false) => {
                 const handoff = !app.prefs || app.prefs.stateHandoff !== false;
-                const since = deltaMode ? Math.max(0, (app.lastSyncedAt || 0) - 2000) : 0;
+                const since = deltaMode ? Math.max(0, (app.lastSyncedAt || 0) - 1000) : 0;
+                const localSince = deltaMode ? Math.max(0, (app.lastLocalSyncAt || 0) - 2000) : 0;
                 const pendingGraveyardRemovals = [];
                 (app.tasks || []).forEach(t => {
                     if (t && t.failed && (t.gtaskId || t.gcalId)) {
@@ -14472,27 +14608,27 @@
                 let markersOut = app.markers || [];
                 let financeOut = app.finance;
 
-                if (deltaMode && since > 0) {
-                    tasksOut = (app.tasks || []).filter(t => t && (t.dirty || (t.updatedAt || 0) > since));
-                    trashOut = (app.trash || []).filter(t => t && (t.deletedAt || 0) > since);
+                if (deltaMode && since > 0 && localSince > 0) {
+                    tasksOut = (app.tasks || []).filter(t => t && (t.dirty || (t.updatedAt || 0) > localSince));
+                    trashOut = (app.trash || []).filter(t => t && (t.deletedAt || 0) > localSince);
                     Object.keys(app.logs || {}).forEach(d => {
                         const e = app.logs[d];
-                        if (e && ((e.updatedAt || 0) > since || (e.journalUpdatedAt || 0) > since)) {
+                        if (e && ((e.updatedAt || 0) > localSince || (e.journalUpdatedAt || 0) > localSince)) {
                             logsOut[d] = cleanLogForSync(e);
                         }
                     });
                     const dirtyVSet = new Set(app.dirtyVisionDates || []);
                     Object.keys(app.visions || {}).forEach(d => {
                         const v = app.visions[d];
-                        if (v && ((v.updatedAt || 0) > since || dirtyVSet.has(d))) visionsOut[d] = v;
+                        if (v && ((v.updatedAt || 0) > localSince || dirtyVSet.has(d))) visionsOut[d] = v;
                     });
-                    goalsOut = (app.goals || []).filter(g => g && (g.updatedAt || 0) > since);
-                    markersOut = (app.markersUpdatedAt || 0) > since ? (app.markers || []) : null;
+                    goalsOut = (app.goals || []).filter(g => g && (g.updatedAt || 0) > localSince);
+                    markersOut = (app.markersUpdatedAt || 0) > localSince ? (app.markers || []) : null;
                     if (app.finance) {
                         const f = app.finance;
-                        const changedTx = (f.transactions || []).filter(t => t && (t.updatedAt || 0) > since);
-                        const changedDebts = (f.debts || []).filter(d => d && (d.updatedAt || 0) > since);
-                        const settingsChanged = (f.settingsUpdatedAt || 0) > since;
+                        const changedTx = (f.transactions || []).filter(t => t && (t.updatedAt || 0) > localSince);
+                        const changedDebts = (f.debts || []).filter(d => d && (d.updatedAt || 0) > localSince);
+                        const settingsChanged = (f.settingsUpdatedAt || 0) > localSince;
                         if (changedTx.length || changedDebts.length || settingsChanged) {
                             financeOut = {
                                 updatedAt: f.updatedAt || 0,
@@ -14551,15 +14687,161 @@
                     app.syncGCal(true, true);
                     return;
                 }
-                const useDelta = Boolean(app.syncProtocolVer >= 2 && app.lastSyncedAt > 0);
+                const hasNewRemoteItems = (app.tasks || []).some(t => t && t.dirty && !t.failed && !t.gcalId && !t.gtaskId);
+                const useDelta = Boolean(app.syncProtocolVer >= 2 && app.lastSyncedAt > 0 && app.lastLocalSyncAt > 0);
                 const bodyStr = app.buildSyncPayload(true, true, useDelta);
-                if (navigator.sendBeacon && bodyStr.length < 62000) {
+                if (!hasNewRemoteItems && navigator.sendBeacon && bodyStr.length < 62000) {
                     try {
                         const ok = navigator.sendBeacon(app.syncUrl, new Blob([bodyStr], { type: 'text/plain;charset=utf-8' }));
                         if (ok) return;
                     } catch (e) {}
                 }
                 app.syncGCal(true, true);
+            },
+
+            // --- IN-APP CLOUD BACKUPS & RECOVERY MANAGER (v1.3.1) ---
+            _callCloudAction: async (payload, timeoutMs = 45000) => {
+                const ctrl = new AbortController();
+                const to = setTimeout(() => ctrl.abort(), timeoutMs);
+                try {
+                    const res = await fetch(app.syncUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ secret: app.syncKey, ...payload }),
+                        signal: ctrl.signal
+                    });
+                    clearTimeout(to);
+                    const data = await res.json();
+                    if (!data || !data.ok) throw new Error((data && data.error) || 'Cloud request failed');
+                    return data;
+                } catch (e) {
+                    clearTimeout(to);
+                    throw e;
+                }
+            },
+
+            openCloudRecoveryModal: async () => {
+                if (!app.isGCalConnected()) {
+                    alert('Connect Cloud Sync (Apps Script URL & Secret Key) first to access Drive backups.');
+                    return;
+                }
+                app.closeModal('settings-modal');
+                const m = document.getElementById('cloud-recovery-modal');
+                if (m) m.classList.add('open');
+                await app.loadCloudBackupsList();
+            },
+
+            loadCloudBackupsList: async () => {
+                const listEl = document.getElementById('cloud-backups-list');
+                if (!listEl) return;
+                listEl.innerHTML = `<div class="text-center py-6 text-xs font-mono text-slate-400"><i class="fas fa-circle-notch fa-spin mr-1.5"></i>Loading Drive snapshots...</div>`;
+                try {
+                    const data = await app._callCloudAction({ action: 'listBackups' }, 25000);
+                    const items = Array.isArray(data.backups) ? data.backups : [];
+                    if (items.length === 0) {
+                        listEl.innerHTML = `<div class="text-center py-6 text-xs font-mono text-slate-400">No Drive snapshots yet. Tap "Save Cloud Snapshot Now" above.</div>`;
+                        return;
+                    }
+                    listEl.innerHTML = items.map(b => {
+                        const dtStr = b.updatedAt ? new Date(b.updatedAt).toLocaleString() : '';
+                        const badgeCls = b.kind === 'daily'
+                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                            : b.kind === 'archive'
+                                ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                                : 'bg-blue-500/15 text-blue-600 dark:text-blue-400';
+                        return `
+                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[8.5px] font-mono font-black uppercase px-1.5 py-0.5 rounded ${badgeCls}">${escapeHTML(b.kind || 'backup')}</span>
+                                    <span class="text-xs font-bold font-mono truncate">${escapeHTML(b.name)}</span>
+                                </div>
+                                <div class="text-[10px] font-mono text-slate-400 mt-0.5">${escapeHTML(dtStr)}${b.shardCount ? ` · ${b.shardCount} shards` : ''}</div>
+                            </div>
+                            <button type="button" onclick="app.restoreCloudBackup('${escapeHTML(b.name)}')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-black uppercase shrink-0">Restore</button>
+                        </div>`;
+                    }).join('');
+                } catch (e) {
+                    listEl.innerHTML = `<div class="text-center py-6 text-xs font-mono text-rose-500">${escapeHTML(e.message || 'Upgrade Code.gs to v1.3.1 to enable Cloud Backups.')}</div>`;
+                }
+            },
+
+            createCloudBackupNow: async () => {
+                app.showToast('Creating Drive snapshot...', 2200);
+                try {
+                    const data = await app._callCloudAction({ action: 'createBackup', today: app.getTodayISO() }, 35000);
+                    app.showToast(`Snapshot saved: ${data.name || 'OK'}`, 2600);
+                    await app.loadCloudBackupsList();
+                } catch (e) {
+                    alert('Snapshot failed: ' + (e.message || 'Check your v1.3.1 Code.gs deployment.'));
+                }
+            },
+
+            restoreCloudBackup: async (name) => {
+                if (!(await app.askConfirm(`Restore Cloud & Local data from "${name}"?\n\nA safety snapshot of your current Cloud state will be saved automatically before restoring.`, 'Restore Snapshot', 'Confirm Cloud Rollback'))) return;
+                app.showToast('Restoring snapshot...', 3500);
+                try {
+                    const data = await app._callCloudAction({ action: 'restoreBackup', backupName: name, today: app.getTodayISO() }, 50000);
+                    app.tasks = Array.isArray(data.tasks) ? data.tasks : [];
+                    app.trash = Array.isArray(data.trash) ? data.trash : [];
+                    app.logs = (data.logs && typeof data.logs === 'object') ? data.logs : {};
+                    app.visions = (data.visions && typeof data.visions === 'object') ? data.visions : {};
+                    app.markers = Array.isArray(data.markers) ? data.markers : [];
+                    app.markersUpdatedAt = parseInt(data.markersUpdatedAt, 10) || 0;
+                    app.goals = Array.isArray(data.goals) ? data.goals : [];
+                    app.goalsUpdatedAt = parseInt(data.goalsUpdatedAt, 10) || 0;
+                    app.finance = app.normalizeFinanceData(data.finance);
+                    app.pendingDeletes = [];
+                    app.pendingRestores = [];
+                    app.pendingPurges = [];
+                    app.pendingGoalDeletes = [];
+                    app.pendingFinanceDeletes = [];
+                    app.pendingFocusDeletes = [];
+                    app.dirtyVisionDates = [];
+                    app.lastSyncedAt = parseInt(data.serverTime, 10) || Date.now();
+                    app.lastLocalSyncAt = Date.now();
+                    try {
+                        localStorage.setItem('strict_last_synced_at', String(app.lastSyncedAt));
+                        localStorage.setItem('strict_last_local_sync_at', String(app.lastLocalSyncAt));
+                        localStorage.removeItem('strict_pending_sync');
+                    } catch (e) {}
+                    app.normalizeTasks();
+                    app.save(true);
+                    await app.flushStorageNow();
+                    app.closeModal('cloud-recovery-modal');
+                    app.switchTab(app.currentTab);
+                    alert(`Restored cleanly from ${name}! Previous cloud state was saved as a safety backup.`);
+                } catch (e) {
+                    alert('Restore failed: ' + (e.message || 'Unknown error'));
+                }
+            },
+
+            archiveAndResetCloud: async () => {
+                if (!(await app.askConfirm('Archive all current Cloud shards into 21_Backups/ and reset live Cloud & Local data to empty?\n\nYour archived backup and 21_Media photos remain safe in Drive.', 'Continue', 'Archive & Reset Cloud'))) return;
+                const typed = await app.askPrompt('Type RESET to confirm archiving and resetting live Cloud data:', 'RESET', 'Archive & Reset', 'Final Confirmation');
+                if (String(typed || '').trim().toUpperCase() !== 'RESET') return;
+                app.showToast('Archiving cloud data...', 3000);
+                try {
+                    const data = await app._callCloudAction({ action: 'archiveAndResetCloud', today: app.getTodayISO() }, 45000);
+                    app.tasks = []; app.trash = []; app.logs = {}; app.visions = {}; app.goals = []; app.markers = [];
+                    app.finance = app.defaultFinanceData();
+                    app.pendingDeletes = []; app.pendingRestores = []; app.pendingPurges = [];
+                    app.pendingGoalDeletes = []; app.pendingFinanceDeletes = []; app.pendingFocusDeletes = []; app.dirtyVisionDates = [];
+                    app.lastSyncedAt = parseInt(data.serverTime, 10) || Date.now();
+                    app.lastLocalSyncAt = Date.now();
+                    try {
+                        localStorage.setItem('strict_last_synced_at', String(app.lastSyncedAt));
+                        localStorage.setItem('strict_last_local_sync_at', String(app.lastLocalSyncAt));
+                        localStorage.removeItem('strict_pending_sync');
+                    } catch (e) {}
+                    app.save(true);
+                    await app.flushStorageNow();
+                    app.closeModal('cloud-recovery-modal');
+                    app.switchTab(app.currentTab);
+                    alert(`Cloud reset cleanly! Your previous data is safely archived in 21_Backups/${data.archiveName || ''}.`);
+                } catch (e) {
+                    alert('Archive & Reset failed: ' + (e.message || 'Upgrade Code.gs to v1.3.1 first.'));
+                }
             },
 
             defaultPrefs: () => ({
@@ -18758,19 +19040,56 @@
             exportData: async () => {
                 await app.flushStorageNow();
                 const mediaOut = {};
+                let missingMedia = 0;
+                let includeMedia = true;
+
                 if (app._idbAvailable) {
-                    const usedIds = app.collectReferencedMediaIds();
-                    for (const id of usedIds) {
-                        const rec = await app.dbMediaGet(id);
-                        if (rec && rec.blob) {
-                            const b64 = await app.mediaBlobToBase64(rec.blob);
-                            if (b64) mediaOut[id] = { mime: rec.mime || 'image/webp', b64 };
+                    const usedIds = Array.from(app.collectReferencedMediaIds());
+                    if (usedIds.length > 0) {
+                        // Estimate local media size first to protect mobile WebView from OOM on GB-scale libraries
+                        let estBytes = 0;
+                        const localRecs = new Map();
+                        for (const id of usedIds) {
+                            const rec = await app.dbMediaGet(id);
+                            if (rec && rec.blob) {
+                                localRecs.set(id, rec);
+                                estBytes += (rec.size || rec.blob.size || 0);
+                            }
+                        }
+                        if (estBytes > 25 * 1024 * 1024) {
+                            const mb = (estBytes / 1048576).toFixed(1);
+                            includeMedia = await app.askConfirm(
+                                `Your notes contain ${mb} MB of photos (${usedIds.length} images).\n\nInclude all photos inside this JSON file? (Tap Cancel for a fast text-only backup — photos stay safe in Drive 21_Media.)`,
+                                'Include Photos',
+                                'Large Media Library'
+                            );
+                        }
+                        if (includeMedia) {
+                            let pulledRemote = 0;
+                            for (const id of usedIds) {
+                                let rec = localRecs.get(id) || await app.dbMediaGet(id);
+                                // Auto-pull uncached photos from Drive when exporting from a second device
+                                if ((!rec || !rec.blob) && app.isGCalConnected() && app.syncProtocolVer >= 2 && navigator.onLine !== false) {
+                                    if (pulledRemote === 0) app.showToast('Fetching remote note photos for full backup...', 2600);
+                                    await app.mediaPullRemote(id);
+                                    rec = await app.dbMediaGet(id);
+                                    if (rec && rec.blob) pulledRemote++;
+                                }
+                                if (rec && rec.blob) {
+                                    const b64 = await app.mediaBlobToBase64(rec.blob);
+                                    if (b64) mediaOut[id] = { mime: rec.mime || 'image/webp', b64 };
+                                } else {
+                                    missingMedia++;
+                                }
+                            }
                         }
                     }
                 }
+
                 const payload = {
                     backupVersion: 2,
                     exportedAt: Date.now(),
+                    mediaIncluded: includeMedia,
                     tasks: app.tasks,
                     logs: app.logs,
                     markers: app.markers,
@@ -18806,6 +19125,7 @@
                                     url: res.uri,
                                     dialogTitle: 'Save or Share 21 Backup'
                                 });
+                                if (missingMedia > 0) app.showNotice(`Backup exported, but ${missingMedia} offline photo(s) were not cached on this device. Connect to Wi-Fi and re-export to bundle them.`, 'Partial Media Export');
                                 return;
                             }
                         } catch (e) {}
@@ -18816,7 +19136,8 @@
                                 directory: 'DOCUMENTS',
                                 encoding: 'utf8'
                             });
-                            app.showNotice(`Backup saved to Documents/${fileName}`, 'Backup Exported');
+                            const noteMsg = missingMedia > 0 ? `\n(${missingMedia} uncached offline photo(s) skipped)` : '';
+                            app.showNotice(`Backup saved to Documents/${fileName}${noteMsg}`, 'Backup Exported');
                         } catch (err) {
                             app.showNotice('Could not write backup file to device storage.', 'Export Failed');
                         }
@@ -18831,6 +19152,9 @@
                 a.download = fileName;
                 a.click();
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
+                if (missingMedia > 0) {
+                    app.showNotice(`Backup downloaded, but ${missingMedia} uncached photo(s) could not be fetched while offline.`, 'Partial Media Export');
+                }
             },
 
             importData: (input) => {
@@ -18838,7 +19162,21 @@
                 const reader = new FileReader();
                 reader.onload = async (e) => {
                     try {
-                        const parsed = JSON.parse(e.target.result);
+                        const rawParsed = JSON.parse(e.target.result);
+                        // Also accept raw Drive shard snapshot format (`rawParsed.core`) seamlessly!
+                        const parsed = (rawParsed && rawParsed.core && !Array.isArray(rawParsed.tasks))
+                            ? { ...rawParsed.core, logs: rawParsed.logs, visions: rawParsed.visions, finance: rawParsed.finance, media: rawParsed.media }
+                            : rawParsed;
+
+                        let replaceCloud = false;
+                        if (app.isGCalConnected() && app.syncProtocolVer >= 2) {
+                            replaceCloud = await app.askConfirm(
+                                'Cloud Sync is active.\n\n• Tap "Replace Cloud" to cleanly overwrite Drive with this backup (auto-saves a safety snapshot of current Cloud data first).\n• Tap "Cancel" to Merge this backup into existing Cloud data.',
+                                'Replace Cloud',
+                                'Choose Restore Mode'
+                            );
+                        }
+
                         const nowMs = Date.now();
                         if (parsed.media && typeof parsed.media === 'object' && app._idbAvailable) {
                             for (const id of Object.keys(parsed.media)) {
@@ -18849,7 +19187,9 @@
                                 }
                             }
                         }
-                        if (Array.isArray(parsed.tasks)) app.tasks = parsed.tasks.map(t => ({ ...t, dirty: true, updatedAt: nowMs }));
+                        if (Array.isArray(parsed.tasks)) {
+                            app.tasks = parsed.tasks.map(t => ({ ...t, dirty: !replaceCloud, updatedAt: nowMs }));
+                        }
                         if (parsed.logs && typeof parsed.logs === 'object') {
                             for (const d of Object.keys(parsed.logs)) {
                                 parsed.logs[d].updatedAt = nowMs;
@@ -18874,9 +19214,12 @@
                             app.goalsUpdatedAt = nowMs;
                         }
                         if (parsed.finance && typeof parsed.finance === 'object') {
-                            app.finance = app.normalizeFinanceData(parsed.finance);
-                            app.finance.updatedAt = nowMs;
-                            app.finance.settingsUpdatedAt = nowMs;
+                            const normF = app.normalizeFinanceData(parsed.finance);
+                            normF.transactions = (normF.transactions || []).map(tx => ({ ...tx, updatedAt: nowMs }));
+                            normF.debts = (normF.debts || []).map(d => ({ ...d, updatedAt: nowMs }));
+                            normF.updatedAt = nowMs;
+                            normF.settingsUpdatedAt = nowMs;
+                            app.finance = normF;
                         }
                         if (parsed.prefs && typeof parsed.prefs === 'object') {
                             app.prefs = { ...app.defaultPrefs(), ...parsed.prefs };
@@ -18884,17 +19227,60 @@
                             app.applyPrefs();
                         }
                         if (Array.isArray(parsed.trash)) app.trash = parsed.trash;
-                        if (Array.isArray(parsed.pendingDeletes)) app.pendingDeletes = parsed.pendingDeletes;
-                        if (Array.isArray(parsed.pendingRestores)) app.pendingRestores = parsed.pendingRestores;
-                        if (Array.isArray(parsed.pendingPurges)) app.pendingPurges = parsed.pendingPurges;
-                        app.lastSyncedAt = 0;
-                        try { localStorage.removeItem('strict_last_synced_at'); } catch (e) {}
+                        app.pendingDeletes = replaceCloud ? [] : (Array.isArray(parsed.pendingDeletes) ? parsed.pendingDeletes : []);
+                        app.pendingRestores = replaceCloud ? [] : (Array.isArray(parsed.pendingRestores) ? parsed.pendingRestores : []);
+                        app.pendingPurges = replaceCloud ? [] : (Array.isArray(parsed.pendingPurges) ? parsed.pendingPurges : []);
+                        app.pendingGoalDeletes = [];
+                        app.pendingFinanceDeletes = [];
+                        app.pendingFocusDeletes = [];
                         app.normalizeTasks();
+
+                        if (replaceCloud) {
+                            app.showToast('Replacing Cloud data (saving pre-restore backup)...', 3200);
+                            try {
+                                const res = await app._callCloudAction({
+                                    action: 'replaceAll',
+                                    today: app.getTodayISO(),
+                                    tasks: app.tasks,
+                                    trash: app.trash,
+                                    logs: app.logs,
+                                    visions: app.visions,
+                                    markers: app.markers,
+                                    markersUpdatedAt: app.markersUpdatedAt,
+                                    goals: app.goals,
+                                    goalsUpdatedAt: app.goalsUpdatedAt,
+                                    finance: app.finance
+                                }, 55000);
+                                app.lastSyncedAt = parseInt(res.serverTime, 10) || Date.now();
+                                app.lastLocalSyncAt = Date.now();
+                                try {
+                                    localStorage.setItem('strict_last_synced_at', String(app.lastSyncedAt));
+                                    localStorage.setItem('strict_last_local_sync_at', String(app.lastLocalSyncAt));
+                                    localStorage.removeItem('strict_pending_sync');
+                                } catch (err2) {}
+                                app.save(true);
+                                await app.flushStorageNow();
+                                if (app._idbAvailable) setTimeout(() => app.syncUnsyncedMedia().catch(() => {}), 350);
+                                app.closeModal('settings-modal');
+                                app.switchTab(app.currentTab);
+                                alert('Backup restored & Cloud cleanly replaced! Your prior Cloud state was archived in 21_Backups.');
+                                return;
+                            } catch (cloudErr) {
+                                alert('Cloud replace failed (' + (cloudErr.message || 'offline') + '). Restored locally — run Sync when online.');
+                            }
+                        }
+
+                        app.lastSyncedAt = 0;
+                        app.lastLocalSyncAt = 0;
+                        try {
+                            localStorage.removeItem('strict_last_synced_at');
+                            localStorage.removeItem('strict_last_local_sync_at');
+                        } catch (e) {}
                         app.save();
                         await app.flushStorageNow();
                         app.closeModal('settings-modal');
                         app.switchTab(app.currentTab);
-                        alert('Backup restored (including note media).');
+                        alert('Backup restored (including note media & all transaction timestamps).');
                     } catch (err) {
                         alert('Invalid JSON backup file.');
                     }

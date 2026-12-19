@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
-  "title": "Infinite-Scale Data Engine & Delta Sync v2",
-  "notes": "Upgraded local persistence from 5 MB synchronous localStorage to asynchronous IndexedDB (strict_21_db) with crash-safe auto-migration, dirty-domain coalesced writes, and persistent storage requests. Externalized note photos, scans, and doodles into a deduplicated binary WebP Blob store with 7-day grace orphan GC and zero-bloat Undo/Drafts. Added O(1) memoized Task/Streak/Finance indexes, debounced search, UI pagination across Schedule/Finance/Focus/Notes/Graveyard, Delta Sync v2 with AbortController timeouts + one-time Drive Media Sync, portable v2 JSON backups with media, and a live Storage & Data Health monitor in Settings."
+  "version": "1.3.1",
+  "title": "Year-Sharded Storage, Zero Clock-Skew Delta & In-App Cloud Recovery",
+  "notes": "Closed every remaining data & sync edge case: added year-sharded IndexedDB & Drive storage (logs:YYYY, visions:YYYY), bounded LRU Blob URL cache (max 40 active URLs for GB-scale media with zero RAM leaks), dual-clock serverUpdatedAt Delta Sync immune to device clock skew, clean Replace-Cloud vs Merge backup restore with child timestamps, automatic remote media pull & >25 MB guard on export, recurring Google Calendar occurrence sync, and an in-app Cloud Backups & Recovery manager."
 }
