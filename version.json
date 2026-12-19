@@ -1,5 +1,5 @@
 {
-  "version": "1.2.9",
-  "title": "Original Triangle Glow Restored",
-  "notes": "Removed the extra outer triangle border and clipped oval halo, restoring the exact soft glowing triangle look from previous versions while keeping fluid mobile bounds."
+  "version": "1.2.10",
+  "title": "Cleaner Finance Month Bar",
+  "notes": "Removed the duplicate Limits button from the Finance month bar since budget and limits are already accessible directly inside the Total Balance card."
 }
