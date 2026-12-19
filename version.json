@@ -1,5 +1,5 @@
 {
-  "version": "1.2.20",
-  "title": "Realme Notes Zero-Stacking & Alignment Edge-Case Fix",
-  "notes": "Fixed highlighter/inline span color stacking on every typed character with true flat span matching, automatic sibling span merging, and Gboard IME composition safety. Fixed centered/right-aligned bulleted lists, numbered lists, and to-dos so bullets, numbers, and checkboxes move with the text. Fixed Gboard Enter/Backspace handling, placeholder <br> caret offset, first-item list indent, nested list outdent ordering, table-cell formatting, range boundary leaks, underline/wavy exclusivity, and Markdown list export."
+  "version": "1.3.0",
+  "title": "Infinite-Scale Data Engine & Delta Sync v2",
+  "notes": "Upgraded local persistence from 5 MB synchronous localStorage to asynchronous IndexedDB (strict_21_db) with crash-safe auto-migration, dirty-domain coalesced writes, and persistent storage requests. Externalized note photos, scans, and doodles into a deduplicated binary WebP Blob store with 7-day grace orphan GC and zero-bloat Undo/Drafts. Added O(1) memoized Task/Streak/Finance indexes, debounced search, UI pagination across Schedule/Finance/Focus/Notes/Graveyard, Delta Sync v2 with AbortController timeouts + one-time Drive Media Sync, portable v2 JSON backups with media, and a live Storage & Data Health monitor in Settings."
 }

@@ -4487,6 +4487,22 @@
                     <i class="fas fa-sync-alt mr-1.5"></i>Sync Everything Now
                 </button>
             </div>
+            <!-- Storage & Performance Health Card (v1.3.0) -->
+            <div class="p-3.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400"><i class="fas fa-database mr-1.5"></i>Storage & Data Health</span>
+                    <span id="storage-engine-badge" class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold">IndexedDB</span>
+                </div>
+                <div id="storage-health-stats" class="grid grid-cols-2 gap-1.5 text-[10px] font-mono text-slate-600 dark:text-zinc-300">
+                    <div class="px-2 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-emerald-200/60 dark:border-zinc-800">DB: <b id="sh-idb">--</b></div>
+                    <div class="px-2 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-emerald-200/60 dark:border-zinc-800">Boot Cache: <b id="sh-ls">--</b></div>
+                    <div class="px-2 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-emerald-200/60 dark:border-zinc-800">Records: <b id="sh-rec">--</b></div>
+                    <div class="px-2 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-emerald-200/60 dark:border-zinc-800">Sync: <b id="sh-sync">--</b></div>
+                </div>
+                <button type="button" onclick="app.optimizeStorage(true)" class="w-full py-1.5 rounded-lg bg-white dark:bg-zinc-900 hover:bg-emerald-100/60 dark:hover:bg-zinc-800 border border-emerald-200 dark:border-zinc-700 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold uppercase tracking-wider transition-colors">
+                    <i class="fas fa-broom mr-1.5"></i>Optimize Storage & Clean Unused Media
+                </button>
+            </div>
             <button id="install-pwa-btn" onclick="app.installPWA()" class="hidden w-full p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 text-indigo-600 dark:text-indigo-400 items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-mobile-alt mr-2"></i>Install App on Device</span>
                 <i class="fas fa-download"></i>
@@ -4503,7 +4519,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.20</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.0</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -5729,7 +5745,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.2.20',
+            APP_BUILD_VERSION: '1.3.0',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -6534,7 +6550,802 @@
                 }
             },
 
-            init: () => {
+            // =========================================================================
+            // v1.3.0 HIGH-SCALE DATA ENGINE: INDEXEDDB + BINARY MEDIA + O(1) INDEXES
+            // =========================================================================
+            _idb: null,
+            _idbAvailable: true,
+            _idbReady: false,
+            _dataRev: 1,
+            _saveTimer: null,
+            _dirtyDomains: new Set(),
+            _lastPersistedStr: {},
+            _mediaUrlCache: new Map(),
+            _mediaPullInflight: new Map(),
+            _rnDraftCache: {},
+            _taskIdxCache: null,
+            _streakCache: null,
+            _finIdxCache: null,
+            _finSearchTimer: null,
+            financeLedgerLimit: 60,
+            scheduleAllLimit: 45,
+            focusHistLimit: 30,
+            rnListLimit: 30,
+            graveyardLimit: 40,
+            lastSyncedAt: parseInt(localStorage.getItem('strict_last_synced_at'), 10) || 0,
+            syncProtocolVer: parseInt(localStorage.getItem('strict_sync_proto'), 10) || 1,
+            _lastSyncPayloadBytes: 0,
+            _mediaSyncRunning: false,
+
+            dbOpen: () => {
+                if (app._idb) return Promise.resolve(app._idb);
+                if (!('indexedDB' in window) || !app._idbAvailable) {
+                    app._idbAvailable = false;
+                    return Promise.resolve(null);
+                }
+                return new Promise((resolve) => {
+                    let settled = false;
+                    const done = (val) => {
+                        if (settled) return;
+                        settled = true;
+                        clearTimeout(timer);
+                        resolve(val);
+                    };
+                    const timer = setTimeout(() => {
+                        app._idbAvailable = false;
+                        done(null);
+                    }, 2500);
+                    try {
+                        const req = indexedDB.open('strict_21_db', 1);
+                        req.onupgradeneeded = (ev) => {
+                            const db = ev.target.result;
+                            if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+                            if (!db.objectStoreNames.contains('media')) db.createObjectStore('media', { keyPath: 'id' });
+                        };
+                        req.onsuccess = (ev) => {
+                            app._idb = ev.target.result;
+                            app._idb.onversionchange = () => {
+                                try { app._idb.close(); } catch (e) {}
+                                app._idb = null;
+                            };
+                            app._idbAvailable = true;
+                            done(app._idb);
+                        };
+                        req.onerror = () => {
+                            app._idbAvailable = false;
+                            done(null);
+                        };
+                        req.onblocked = () => {
+                            app._idbAvailable = false;
+                            done(null);
+                        };
+                    } catch (e) {
+                        app._idbAvailable = false;
+                        done(null);
+                    }
+                });
+            },
+
+            dbKvGetAll: async () => {
+                const db = await app.dbOpen();
+                if (!db) return null;
+                return new Promise((resolve) => {
+                    try {
+                        const tx = db.transaction('kv', 'readonly');
+                        const store = tx.objectStore('kv');
+                        const out = {};
+                        const req = store.openCursor();
+                        req.onsuccess = (ev) => {
+                            const cursor = ev.target.result;
+                            if (cursor) {
+                                out[String(cursor.key)] = cursor.value;
+                                cursor.continue();
+                            } else {
+                                resolve(out);
+                            }
+                        };
+                        req.onerror = () => resolve(null);
+                    } catch (e) {
+                        resolve(null);
+                    }
+                });
+            },
+
+            dbKvPutBatch: async (entries) => {
+                const db = await app.dbOpen();
+                if (!db) return false;
+                return new Promise((resolve) => {
+                    try {
+                        const tx = db.transaction('kv', 'readwrite');
+                        const store = tx.objectStore('kv');
+                        Object.keys(entries).forEach(k => {
+                            if (entries[k] === undefined) store.delete(k);
+                            else store.put(entries[k], k);
+                        });
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = () => resolve(false);
+                        tx.onabort = () => resolve(false);
+                    } catch (e) {
+                        resolve(false);
+                    }
+                });
+            },
+
+            dbKvDelete: async (key) => {
+                const db = await app.dbOpen();
+                if (!db) return false;
+                return new Promise((resolve) => {
+                    try {
+                        const tx = db.transaction('kv', 'readwrite');
+                        tx.objectStore('kv').delete(key);
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = () => resolve(false);
+                    } catch (e) { resolve(false); }
+                });
+            },
+
+            dbMediaGet: async (id) => {
+                const db = await app.dbOpen();
+                if (!db || !id) return null;
+                return new Promise((resolve) => {
+                    try {
+                        const tx = db.transaction('media', 'readonly');
+                        const req = tx.objectStore('media').get(id);
+                        req.onsuccess = () => resolve(req.result || null);
+                        req.onerror = () => resolve(null);
+                    } catch (e) { resolve(null); }
+                });
+            },
+
+            dbMediaPut: async (record) => {
+                const db = await app.dbOpen();
+                if (!db || !record || !record.id) return false;
+                return new Promise((resolve) => {
+                    try {
+                        const tx = db.transaction('media', 'readwrite');
+                        tx.objectStore('media').put(record);
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = () => resolve(false);
+                    } catch (e) { resolve(false); }
+                });
+            },
+
+            dbMediaGetAll: async () => {
+                const db = await app.dbOpen();
+                if (!db) return [];
+                return new Promise((resolve) => {
+                    try {
+                        const tx = db.transaction('media', 'readonly');
+                        const req = tx.objectStore('media').getAll();
+                        req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+                        req.onerror = () => resolve([]);
+                    } catch (e) { resolve([]); }
+                });
+            },
+
+            dbMediaDelete: async (id) => {
+                const db = await app.dbOpen();
+                if (!db || !id) return false;
+                return new Promise((resolve) => {
+                    try {
+                        const tx = db.transaction('media', 'readwrite');
+                        tx.objectStore('media').delete(id);
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = () => resolve(false);
+                    } catch (e) { resolve(false); }
+                });
+            },
+
+            dbClearAll: async () => {
+                const db = await app.dbOpen();
+                if (!db) return;
+                return new Promise((resolve) => {
+                    try {
+                        const tx = db.transaction(['kv', 'media'], 'readwrite');
+                        tx.objectStore('kv').clear();
+                        tx.objectStore('media').clear();
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = () => resolve(false);
+                    } catch (e) { resolve(false); }
+                });
+            },
+
+            // --- BINARY MEDIA STORE (DEDUPLICATED, ZERO BASE64 IN STATE/UNDO/SYNC) ---
+            mediaHashBytes: (u8) => {
+                let h1 = 0x811c9dc5;
+                let h2 = 0x9e3779b9;
+                const step = u8.length > 65536 ? Math.floor(u8.length / 16384) : 1;
+                for (let i = 0; i < u8.length; i += step) {
+                    const b = u8[i];
+                    h1 = Math.imul(h1 ^ b, 0x01000193);
+                    h2 = Math.imul(h2 ^ (b + (i & 255)), 0x85ebca6b);
+                }
+                return 'm_' + u8.length.toString(36) + '_' + ((h1 >>> 0).toString(36)) + ((h2 >>> 0).toString(36));
+            },
+
+            mediaDataUrlToBlob: (dataUrl) => {
+                try {
+                    const comma = dataUrl.indexOf(',');
+                    if (comma === -1) return null;
+                    const meta = dataUrl.slice(5, comma);
+                    const mime = meta.split(';')[0] || 'image/jpeg';
+                    const bin = atob(dataUrl.slice(comma + 1));
+                    const u8 = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+                    return { blob: new Blob([u8], { type: mime }), mime, u8 };
+                } catch (e) {
+                    return null;
+                }
+            },
+
+            mediaBlobToBase64: (blob) => new Promise((resolve) => {
+                try {
+                    const fr = new FileReader();
+                    fr.onload = () => {
+                        const s = String(fr.result || '');
+                        const idx = s.indexOf(',');
+                        resolve(idx >= 0 ? s.slice(idx + 1) : '');
+                    };
+                    fr.onerror = () => resolve('');
+                    fr.readAsDataURL(blob);
+                } catch (e) { resolve(''); }
+            }),
+
+            mediaSaveBlob: async (blob, preferredId = '', synced = false) => {
+                if (!blob) return '';
+                const mime = blob.type || 'image/webp';
+                const ab = await blob.arrayBuffer();
+                const u8 = new Uint8Array(ab);
+                const id = preferredId || app.mediaHashBytes(u8);
+                const existing = await app.dbMediaGet(id);
+                if (!existing) {
+                    await app.dbMediaPut({
+                        id,
+                        blob,
+                        mime,
+                        size: u8.length,
+                        createdAt: Date.now(),
+                        orphanedAt: 0,
+                        synced: Boolean(synced)
+                    });
+                } else if (existing.orphanedAt) {
+                    existing.orphanedAt = 0;
+                    if (synced) existing.synced = true;
+                    await app.dbMediaPut(existing);
+                }
+                if (!app._mediaUrlCache.has(id)) {
+                    try { app._mediaUrlCache.set(id, URL.createObjectURL(blob)); } catch (e) {}
+                }
+                return id;
+            },
+
+            mediaSaveCanvas: (canvas, quality = 0.78) => new Promise((resolve) => {
+                const finish = async (blob) => {
+                    if (!blob) {
+                        const fallback = app.mediaDataUrlToBlob(canvas.toDataURL('image/jpeg', quality));
+                        if (!fallback) { resolve(''); return; }
+                        blob = fallback.blob;
+                    }
+                    if (!app._idbAvailable) {
+                        resolve(canvas.toDataURL('image/jpeg', 0.65));
+                        return;
+                    }
+                    const id = await app.mediaSaveBlob(blob, '', false);
+                    resolve(id);
+                };
+                if (canvas.toBlob) {
+                    canvas.toBlob((wb) => {
+                        if (wb && wb.type === 'image/webp') finish(wb);
+                        else canvas.toBlob((jb) => finish(jb), 'image/jpeg', quality);
+                    }, 'image/webp', quality);
+                } else {
+                    finish(null);
+                }
+            }),
+
+            mediaGetUrl: async (id) => {
+                if (!id) return '';
+                if (app._mediaUrlCache.has(id)) return app._mediaUrlCache.get(id);
+                const rec = await app.dbMediaGet(id);
+                if (rec && rec.blob) {
+                    const url = URL.createObjectURL(rec.blob);
+                    app._mediaUrlCache.set(id, url);
+                    return url;
+                }
+                if (app.isGCalConnected() && app.syncProtocolVer >= 2) {
+                    return await app.mediaPullRemote(id);
+                }
+                return '';
+            },
+
+            mediaPullRemote: async (id) => {
+                if (!id || !app.isGCalConnected()) return '';
+                if (app._mediaPullInflight.has(id)) return app._mediaPullInflight.get(id);
+                const p = (async () => {
+                    try {
+                        const ctrl = new AbortController();
+                        const to = setTimeout(() => ctrl.abort(), 20000);
+                        const res = await fetch(app.syncUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify({ secret: app.syncKey, action: 'getMedia', id }),
+                            signal: ctrl.signal
+                        });
+                        clearTimeout(to);
+                        const data = await res.json();
+                        if (data && data.ok && data.b64) {
+                            const mime = data.mime || 'image/webp';
+                            const conv = app.mediaDataUrlToBlob(`data:${mime};base64,${data.b64}`);
+                            if (conv && conv.blob) {
+                                await app.mediaSaveBlob(conv.blob, id, true);
+                                return app._mediaUrlCache.get(id) || '';
+                            }
+                        }
+                    } catch (e) {}
+                    return '';
+                })();
+                app._mediaPullInflight.set(id, p);
+                const url = await p;
+                app._mediaPullInflight.delete(id);
+                return url;
+            },
+
+            mediaExtractFromHtml: async (rawHtml) => {
+                if (!rawHtml || !String(rawHtml).includes('data:image/')) return rawHtml;
+                if (!app._idbAvailable) return rawHtml;
+                const tpl = document.createElement('template');
+                tpl.innerHTML = String(rawHtml);
+                const imgs = Array.from(tpl.content.querySelectorAll('img[src^="data:image/"]'));
+                if (!imgs.length) return rawHtml;
+                for (const img of imgs) {
+                    const src = img.getAttribute('src') || '';
+                    const conv = app.mediaDataUrlToBlob(src);
+                    if (conv && conv.blob) {
+                        const id = await app.mediaSaveBlob(conv.blob, '', false);
+                        if (id) {
+                            img.setAttribute('data-rn-media', id);
+                            img.removeAttribute('src');
+                        }
+                    }
+                }
+                return tpl.innerHTML;
+            },
+
+            rnHydrateMedia: (rootEl) => {
+                if (!rootEl) return;
+                const imgs = rootEl.querySelectorAll('img[data-rn-media]');
+                imgs.forEach(img => {
+                    const id = img.getAttribute('data-rn-media');
+                    if (!id) return;
+                    const cached = app._mediaUrlCache.get(id);
+                    if (cached) {
+                        if (img.getAttribute('src') !== cached) img.setAttribute('src', cached);
+                        return;
+                    }
+                    if (img.dataset.rnLoading === id) return;
+                    img.dataset.rnLoading = id;
+                    app.mediaGetUrl(id).then(url => {
+                        delete img.dataset.rnLoading;
+                        if (url && img.getAttribute('data-rn-media') === id) {
+                            img.setAttribute('src', url);
+                        }
+                    });
+                });
+            },
+
+            collectReferencedMediaIds: () => {
+                const used = new Set();
+                const re = new RegExp('data-rn-media="([^"]+)"', 'g');
+                const scan = (str) => {
+                    if (!str || !String(str).includes('data-rn-media')) return;
+                    re.lastIndex = 0;
+                    let m;
+                    while ((m = re.exec(str))) used.add(m[1]);
+                };
+                Object.values(app.logs || {}).forEach(e => { if (e && e.notesHtml) scan(e.notesHtml); });
+                Object.values(app._rnDraftCache || {}).forEach(dr => { if (dr && dr.html) scan(dr.html); });
+                const ed = document.getElementById('rn-editor');
+                if (ed) scan(ed.innerHTML);
+                return used;
+            },
+
+            runMediaGC: async (forceImmediate = false) => {
+                if (!app._idbAvailable) return { removed: 0, reclaimedBytes: 0 };
+                const used = app.collectReferencedMediaIds();
+                const all = await app.dbMediaGetAll();
+                const now = Date.now();
+                const GRACE_MS = 7 * 24 * 60 * 60 * 1000;
+                let removed = 0;
+                let reclaimedBytes = 0;
+                for (const rec of all) {
+                    if (used.has(rec.id)) {
+                        if (rec.orphanedAt) {
+                            rec.orphanedAt = 0;
+                            await app.dbMediaPut(rec);
+                        }
+                    } else if (forceImmediate || (rec.orphanedAt && (now - rec.orphanedAt) > GRACE_MS)) {
+                        await app.dbMediaDelete(rec.id);
+                        const u = app._mediaUrlCache.get(rec.id);
+                        if (u) {
+                            try { URL.revokeObjectURL(u); } catch (e) {}
+                            app._mediaUrlCache.delete(rec.id);
+                        }
+                        removed++;
+                        reclaimedBytes += (rec.size || 0);
+                    } else if (!rec.orphanedAt) {
+                        rec.orphanedAt = now;
+                        await app.dbMediaPut(rec);
+                    }
+                }
+                return { removed, reclaimedBytes };
+            },
+
+            // --- HYDRATION & CRASH-SAFE MIGRATION FROM LOCALSTORAGE ---
+            dbHydrateAll: async () => {
+                const readLS = (k, fallback) => {
+                    try {
+                        const raw = localStorage.getItem(k);
+                        return raw ? JSON.parse(raw) : fallback;
+                    } catch (e) { return fallback; }
+                };
+
+                const kv = await app.dbKvGetAll();
+                if (kv && kv.meta && kv.meta.migratedFromLS) {
+                    app.tasks = Array.isArray(kv.tasks) ? kv.tasks : [];
+                    app.logs = (kv.logs && typeof kv.logs === 'object') ? kv.logs : {};
+                    app.markers = Array.isArray(kv.markers) ? kv.markers : [];
+                    app.visions = (kv.visions && typeof kv.visions === 'object') ? kv.visions : {};
+                    app.goals = Array.isArray(kv.goals) ? kv.goals : [];
+                    app.trash = Array.isArray(kv.trash) ? kv.trash : [];
+                    app.finance = app.normalizeFinanceData(kv.finance);
+                    const p = kv.pending || {};
+                    app.pendingDeletes = Array.isArray(p.deletes) ? p.deletes : [];
+                    app.pendingRestores = Array.isArray(p.restores) ? p.restores : [];
+                    app.pendingPurges = Array.isArray(p.purges) ? p.purges : [];
+                    app.pendingGoalDeletes = Array.isArray(p.goalDeletes) ? p.goalDeletes : [];
+                    app.pendingFinanceDeletes = Array.isArray(p.financeDeletes) ? p.financeDeletes : [];
+                    app.pendingFocusDeletes = Array.isArray(p.focusDeletes) ? p.focusDeletes : [];
+                    app.dirtyVisionDates = Array.isArray(p.dirtyVisions) ? p.dirtyVisions : [];
+                    app.goalsUpdatedAt = parseInt(kv.meta.goalsUpdatedAt, 10) || 0;
+                    app.markersUpdatedAt = parseInt(kv.meta.markersUpdatedAt, 10) || 0;
+                    app.lastSyncedAt = parseInt(kv.meta.lastSyncedAt, 10) || app.lastSyncedAt || 0;
+                    app.syncProtocolVer = parseInt(kv.meta.syncProtocolVer, 10) || app.syncProtocolVer || 1;
+                    app._rnDraftCache = {};
+                    Object.keys(kv).forEach(k => {
+                        if (k.startsWith('draft:') && kv[k]) app._rnDraftCache[k.slice(6)] = kv[k];
+                    });
+                    app._primePersistedSnapshots();
+                    app._idbReady = true;
+                } else {
+                    app.tasks = readLS('strict_tasks', []);
+                    app.logs = readLS('strict_logs', {});
+                    app.markers = readLS('strict_markers', []);
+                    app.visions = readLS('strict_visions', {});
+                    app.goals = readLS('strict_goals', []);
+                    app.goalsUpdatedAt = parseInt(localStorage.getItem('strict_goals_ts'), 10) || 0;
+                    app.pendingGoalDeletes = readLS('strict_pending_goal_deletes', []);
+                    app.trash = readLS('strict_trash', []);
+                    app.pendingDeletes = readLS('strict_pending_deletes', []);
+                    app.pendingRestores = readLS('strict_pending_restores', []);
+                    app.pendingPurges = readLS('strict_pending_purges', []);
+                    app.pendingFinanceDeletes = readLS('strict_pending_finance_deletes', []);
+                    app.pendingFocusDeletes = readLS('strict_pending_focus_deletes', []);
+                    app.dirtyVisionDates = readLS('strict_dirty_visions', []);
+                    app.markersUpdatedAt = parseInt(localStorage.getItem('strict_markers_ts'), 10) || 0;
+                    app.finance = app.normalizeFinanceData(readLS('strict_finance', null));
+
+                    app._rnDraftCache = {};
+                    const legacyDraftKeys = [];
+                    for (let i = 0; i < localStorage.length; i++) {
+                        const k = localStorage.key(i);
+                        if (k && k.startsWith('strict_rn_draft_')) {
+                            legacyDraftKeys.push(k);
+                            const dr = readLS(k, null);
+                            if (dr) app._rnDraftCache[k.slice('strict_rn_draft_'.length)] = dr;
+                        }
+                    }
+
+                    if (app._idbAvailable) {
+                        for (const d of Object.keys(app.logs || {})) {
+                            const entry = app.logs[d];
+                            if (entry && entry.notesHtml && entry.notesHtml.includes('data:image/')) {
+                                entry.notesHtml = await app.mediaExtractFromHtml(entry.notesHtml);
+                            }
+                        }
+                        for (const d of Object.keys(app._rnDraftCache)) {
+                            const dr = app._rnDraftCache[d];
+                            if (dr && dr.html && dr.html.includes('data:image/')) {
+                                dr.html = await app.mediaExtractFromHtml(dr.html);
+                            }
+                        }
+                        const batch = {
+                            tasks: app.tasks,
+                            logs: app.logs,
+                            markers: app.markers,
+                            visions: app.visions,
+                            goals: app.goals,
+                            trash: app.trash,
+                            finance: app.finance,
+                            pending: app._getPendingPayload(),
+                            meta: app._getMetaPayload(true)
+                        };
+                        Object.keys(app._rnDraftCache).forEach(d => { batch['draft:' + d] = app._rnDraftCache[d]; });
+                        const ok = await app.dbKvPutBatch(batch);
+                        if (ok) {
+                            [
+                                'strict_tasks', 'strict_logs', 'strict_markers', 'strict_visions',
+                                'strict_goals', 'strict_goals_ts', 'strict_finance', 'strict_trash',
+                                'strict_pending_deletes', 'strict_pending_restores', 'strict_pending_purges',
+                                'strict_pending_goal_deletes', 'strict_pending_finance_deletes',
+                                'strict_pending_focus_deletes', 'strict_dirty_visions', 'strict_markers_ts'
+                            ].concat(legacyDraftKeys).forEach(k => {
+                                try { localStorage.removeItem(k); } catch (e) {}
+                            });
+                            app._primePersistedSnapshots();
+                            app._idbReady = true;
+                        }
+                    }
+                }
+
+                try {
+                    if (navigator.storage && typeof navigator.storage.persist === 'function') {
+                        navigator.storage.persist().catch(() => {});
+                    }
+                } catch (e) {}
+
+                app._dataRev++;
+                app._invalidateIndexes();
+            },
+
+            _getPendingPayload: () => ({
+                deletes: app.pendingDeletes || [],
+                restores: app.pendingRestores || [],
+                purges: app.pendingPurges || [],
+                goalDeletes: app.pendingGoalDeletes || [],
+                financeDeletes: app.pendingFinanceDeletes || [],
+                focusDeletes: app.pendingFocusDeletes || [],
+                dirtyVisions: app.dirtyVisionDates || []
+            }),
+
+            _getMetaPayload: (migrated = true) => ({
+                migratedFromLS: migrated,
+                goalsUpdatedAt: app.goalsUpdatedAt || 0,
+                markersUpdatedAt: app.markersUpdatedAt || 0,
+                lastSyncedAt: app.lastSyncedAt || 0,
+                syncProtocolVer: app.syncProtocolVer || 1,
+                updatedAt: Date.now()
+            }),
+
+            _getDomainValue: (dom) => {
+                if (dom === 'tasks') return app.tasks;
+                if (dom === 'logs') return app.logs;
+                if (dom === 'markers') return app.markers;
+                if (dom === 'visions') return app.visions;
+                if (dom === 'goals') return app.goals;
+                if (dom === 'trash') return app.trash;
+                if (dom === 'finance') return app.finance;
+                if (dom === 'pending') return app._getPendingPayload();
+                if (dom === 'meta') return app._getMetaPayload(true);
+                return null;
+            },
+
+            _primePersistedSnapshots: () => {
+                ['tasks', 'logs', 'markers', 'visions', 'goals', 'trash', 'finance', 'pending', 'meta'].forEach(dom => {
+                    try { app._lastPersistedStr[dom] = JSON.stringify(app._getDomainValue(dom)); } catch (e) {}
+                });
+            },
+
+            _invalidateIndexes: () => {
+                app._taskIdxCache = null;
+                app._streakCache = null;
+                app._finIdxCache = null;
+            },
+
+            flushStorageNow: async () => {
+                if (app._saveTimer) {
+                    clearTimeout(app._saveTimer);
+                    app._saveTimer = null;
+                }
+                const candidateDomains = app._dirtyDomains.size > 0
+                    ? Array.from(app._dirtyDomains)
+                    : ['tasks', 'logs', 'markers', 'visions', 'goals', 'trash', 'finance', 'pending', 'meta'];
+                app._dirtyDomains.clear();
+
+                const toWrite = {};
+                let writeCount = 0;
+                for (const dom of candidateDomains) {
+                    const val = app._getDomainValue(dom);
+                    if (val === null || val === undefined) continue;
+                    let str = '';
+                    try { str = JSON.stringify(val); } catch (e) { continue; }
+                    if (dom !== 'meta' && app._lastPersistedStr[dom] === str) continue;
+                    toWrite[dom] = val;
+                    app._lastPersistedStr[dom] = str;
+                    writeCount++;
+                }
+                if (writeCount === 0) return true;
+
+                if (app._idbAvailable) {
+                    const ok = await app.dbKvPutBatch(toWrite);
+                    if (!ok) {
+                        app.showToast('Storage write warning — backup recommended', 2800);
+                    }
+                    return ok;
+                } else {
+                    try {
+                        if (toWrite.tasks) localStorage.setItem('strict_tasks', app._lastPersistedStr.tasks);
+                        if (toWrite.logs) localStorage.setItem('strict_logs', app._lastPersistedStr.logs);
+                        if (toWrite.markers) localStorage.setItem('strict_markers', app._lastPersistedStr.markers);
+                        if (toWrite.visions) localStorage.setItem('strict_visions', app._lastPersistedStr.visions);
+                        if (toWrite.goals) localStorage.setItem('strict_goals', app._lastPersistedStr.goals);
+                        if (toWrite.finance) localStorage.setItem('strict_finance', app._lastPersistedStr.finance);
+                        if (toWrite.trash) localStorage.setItem('strict_trash', app._lastPersistedStr.trash);
+                        if (toWrite.pending) {
+                            const p = toWrite.pending;
+                            localStorage.setItem('strict_pending_deletes', JSON.stringify(p.deletes));
+                            localStorage.setItem('strict_pending_restores', JSON.stringify(p.restores));
+                            localStorage.setItem('strict_pending_purges', JSON.stringify(p.purges));
+                            localStorage.setItem('strict_pending_goal_deletes', JSON.stringify(p.goalDeletes));
+                            localStorage.setItem('strict_pending_finance_deletes', JSON.stringify(p.financeDeletes));
+                            localStorage.setItem('strict_pending_focus_deletes', JSON.stringify(p.focusDeletes));
+                            localStorage.setItem('strict_dirty_visions', JSON.stringify(p.dirtyVisions));
+                        }
+                        if (toWrite.meta) {
+                            localStorage.setItem('strict_goals_ts', String(app.goalsUpdatedAt || 0));
+                            localStorage.setItem('strict_markers_ts', String(app.markersUpdatedAt || 0));
+                        }
+                        return true;
+                    } catch (e) {
+                        app.showToast('Storage full! Export backup or remove large images.', 3500);
+                        return false;
+                    }
+                }
+            },
+
+            // --- O(1) MEMOIZED INDEXES (TASKS, STREAKS, FINANCE) ---
+            getTaskIndexes: () => {
+                if (app._taskIdxCache && app._taskIdxCache.rev === app._dataRev) return app._taskIdxCache;
+                const byDeadline = new Map();
+                const targetsByDeadline = new Map();
+                const failed = [];
+                const tasks = app.tasks || [];
+                for (let i = 0; i < tasks.length; i++) {
+                    const t = tasks[i];
+                    if (!t) continue;
+                    if (t.failed) { failed.push(t); continue; }
+                    const dl = t.deadline;
+                    if (dl) {
+                        let arr = byDeadline.get(dl);
+                        if (!arr) { arr = []; byDeadline.set(dl, arr); }
+                        arr.push(t);
+                        if (t.itemType !== 'event') {
+                            let tarr = targetsByDeadline.get(dl);
+                            if (!tarr) { tarr = []; targetsByDeadline.set(dl, tarr); }
+                            tarr.push(t);
+                        }
+                    }
+                }
+                app._taskIdxCache = { rev: app._dataRev, byDeadline, targetsByDeadline, failed };
+                return app._taskIdxCache;
+            },
+
+            getFinanceIndexes: () => {
+                if (app._finIdxCache && app._finIdxCache.rev === app._dataRev) return app._finIdxCache;
+                const f = app.finance || app.defaultFinanceData();
+                const balances = new Map();
+                const accNames = new Map();
+                (f.accounts || []).forEach(a => {
+                    balances.set(a.id, parseFloat(a.openingBalance) || 0);
+                    accNames.set(a.id, a.name || 'Money Type');
+                });
+                const byMonth = new Map();
+                const txs = f.transactions || [];
+                for (let i = 0; i < txs.length; i++) {
+                    const tx = txs[i];
+                    if (!tx) continue;
+                    const amt = parseFloat(tx.amount) || 0;
+                    if (tx.type === 'income' && balances.has(tx.accountId)) {
+                        balances.set(tx.accountId, balances.get(tx.accountId) + amt);
+                    } else if (tx.type === 'expense' && balances.has(tx.accountId)) {
+                        balances.set(tx.accountId, balances.get(tx.accountId) - amt);
+                    } else if (tx.type === 'transfer') {
+                        if (balances.has(tx.accountId)) balances.set(tx.accountId, balances.get(tx.accountId) - amt);
+                        if (balances.has(tx.toAccountId)) balances.set(tx.toAccountId, balances.get(tx.toAccountId) + amt);
+                    }
+                    const ym = String(tx.date || '').slice(0, 7);
+                    if (ym.length === 7) {
+                        let mArr = byMonth.get(ym);
+                        if (!mArr) { mArr = []; byMonth.set(ym, mArr); }
+                        mArr.push(tx);
+                    }
+                }
+                balances.forEach((v, k) => balances.set(k, parseFloat(v.toFixed(2))));
+                app._finIdxCache = { rev: app._dataRev, balances, accNames, byMonth };
+                return app._finIdxCache;
+            },
+
+            updateStorageHealthUI: async () => {
+                const badge = document.getElementById('storage-engine-badge');
+                const idbEl = document.getElementById('sh-idb');
+                const lsEl = document.getElementById('sh-ls');
+                const recEl = document.getElementById('sh-rec');
+                const syncEl = document.getElementById('sh-sync');
+                if (!idbEl) return;
+
+                if (badge) {
+                    badge.innerText = app._idbAvailable ? 'IndexedDB' : 'LocalStorage';
+                    badge.className = `text-[9px] font-mono uppercase px-2 py-0.5 rounded font-bold ${app._idbAvailable ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'}`;
+                }
+
+                let lsBytes = 0;
+                try {
+                    for (let i = 0; i < localStorage.length; i++) {
+                        const k = localStorage.key(i);
+                        lsBytes += (k ? k.length : 0) + ((localStorage.getItem(k) || '').length);
+                    }
+                } catch (e) {}
+                const fmtKB = (b) => b >= 1048576 ? `${(b / 1048576).toFixed(2)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
+                if (lsEl) lsEl.innerText = fmtKB(lsBytes * 2);
+
+                const mediaList = app._idbAvailable ? await app.dbMediaGetAll() : [];
+                const mediaBytes = mediaList.reduce((a, r) => a + (r.size || 0), 0);
+                const textBytes = Object.values(app._lastPersistedStr || {}).reduce((a, s) => a + (s ? s.length : 0), 0);
+                let quotaStr = fmtKB(mediaBytes + textBytes);
+                try {
+                    if (navigator.storage && navigator.storage.estimate) {
+                        const est = await navigator.storage.estimate();
+                        if (est && est.quota) quotaStr += ` / ${Math.round(est.quota / 1048576)} MB`;
+                    }
+                } catch (e) {}
+                if (idbEl) idbEl.innerText = quotaStr;
+
+                const tCnt = (app.tasks || []).length;
+                const lCnt = Object.keys(app.logs || {}).length;
+                const fCnt = (app.finance && app.finance.transactions ? app.finance.transactions.length : 0);
+                if (recEl) recEl.innerText = `${tCnt}T·${lCnt}L·${fCnt}F·${mediaList.length}M`;
+
+                if (syncEl) {
+                    if (!app.isGCalConnected()) syncEl.innerText = 'Local Only';
+                    else {
+                        const proto = app.syncProtocolVer >= 2 ? 'Delta v2' : 'Full v1';
+                        syncEl.innerText = app._lastSyncPayloadBytes > 0 ? `${proto} (${fmtKB(app._lastSyncPayloadBytes)})` : proto;
+                    }
+                }
+            },
+
+            optimizeStorage: async (showMsg = true) => {
+                let converted = 0;
+                if (app._idbAvailable) {
+                    for (const d of Object.keys(app.logs || {})) {
+                        const e = app.logs[d];
+                        if (e && e.notesHtml && e.notesHtml.includes('data:image/')) {
+                            e.notesHtml = await app.mediaExtractFromHtml(e.notesHtml);
+                            converted++;
+                        }
+                    }
+                }
+                let prunedDrafts = 0;
+                for (const d of Object.keys(app._rnDraftCache || {})) {
+                    const dr = app._rnDraftCache[d];
+                    const savedTs = Number((app.logs[d] && (app.logs[d].journalUpdatedAt || app.logs[d].updatedAt)) || 0);
+                    if (!dr || Number(dr.ts || 0) <= savedTs) {
+                        delete app._rnDraftCache[d];
+                        await app.dbKvDelete('draft:' + d);
+                        prunedDrafts++;
+                    }
+                }
+                const gc = await app.runMediaGC(true);
+                if (converted > 0) app.save(true, ['logs']);
+                await app.flushStorageNow();
+                app._invalidateIndexes();
+                await app.updateStorageHealthUI();
+                if (showMsg) {
+                    const savedKB = Math.round((gc.reclaimedBytes || 0) / 1024);
+                    app.showToast(`Optimized · ${gc.removed} unused media (${savedKB} KB), ${prunedDrafts} old drafts cleaned`, 2800);
+                }
+            },
+
+            init: async () => {
                 if (!app.isNativeApp()) {
                     if ('serviceWorker' in navigator) {
                         navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -6546,23 +7357,7 @@
                         if (btn) { btn.classList.remove('hidden'); btn.classList.add('flex'); }
                     });
                 }
-                try {
-                    app.tasks = JSON.parse(localStorage.getItem('strict_tasks')) || [];
-                    app.logs = JSON.parse(localStorage.getItem('strict_logs')) || {};
-                    app.markers = JSON.parse(localStorage.getItem('strict_markers')) || [];
-                    app.visions = JSON.parse(localStorage.getItem('strict_visions')) || {};
-                    app.goals = JSON.parse(localStorage.getItem('strict_goals')) || [];
-                    app.goalsUpdatedAt = parseInt(localStorage.getItem('strict_goals_ts'), 10) || 0;
-                    app.pendingGoalDeletes = JSON.parse(localStorage.getItem('strict_pending_goal_deletes')) || [];
-                    app.trash = JSON.parse(localStorage.getItem('strict_trash')) || [];
-                    app.pendingDeletes = JSON.parse(localStorage.getItem('strict_pending_deletes')) || [];
-                    app.pendingRestores = JSON.parse(localStorage.getItem('strict_pending_restores')) || [];
-                    app.pendingPurges = JSON.parse(localStorage.getItem('strict_pending_purges')) || [];
-                    app.markersUpdatedAt = parseInt(localStorage.getItem('strict_markers_ts'), 10) || 0;
-                } catch (e) {
-                    app.tasks = []; app.trash = []; app.logs = {}; app.markers = []; app.visions = {}; app.goals = [];
-                    app.pendingDeletes = []; app.pendingRestores = []; app.pendingPurges = []; app.pendingGoalDeletes = [];
-                }
+                await app.dbHydrateAll();
 
                 app.normalizeTasks();
                 app.processRecurring();
@@ -6570,7 +7365,6 @@
                 app.currentLogDate = app.lastActiveDate;
                 app.vrDate = app.lastActiveDate;
                 app.visionPlanDate = localStorage.getItem('strict_vision_plan_date') || app.lastActiveDate;
-                try { app.dirtyVisionDates = JSON.parse(localStorage.getItem('strict_dirty_visions')) || []; } catch (e) { app.dirtyVisionDates = []; }
 
                 document.querySelectorAll('.day-toggle').forEach(btn => {
                     btn.addEventListener('click', () => {
@@ -6587,7 +7381,7 @@
                     jPanel.addEventListener('change', markJDirty);
                 }
 
-                try { app.pendingFocusDeletes = JSON.parse(localStorage.getItem('strict_pending_focus_deletes')) || []; } catch (e) { app.pendingFocusDeletes = []; }
+                if (!Array.isArray(app.pendingFocusDeletes)) app.pendingFocusDeletes = [];
                 app.initPrefs();
                 app.restoreUIStateLocal();
                 if (app._prefsMigrated) {
@@ -6618,6 +7412,7 @@
                 if (typeof window._finishSplash === 'function') window._finishSplash();
 
                 const onBootSettled = () => {
+                    setTimeout(() => app.runMediaGC(false).catch(() => {}), 3500);
                     if (app.isGCalConnected()) {
                         setTimeout(() => app.syncGCal(true, false), 450);
                     }
@@ -6652,14 +7447,18 @@
                     }
                     if (!app.isGCalConnected()) return;
                     const hasDirty = Boolean(app.syncTimer || app.needsResync || localStorage.getItem('strict_pending_sync') === '1');
-                    if (document.visibilityState === 'hidden' && hasDirty) {
-                        if (app.syncTimer) { clearTimeout(app.syncTimer); app.syncTimer = null; }
-                        app.flushSyncOnExit();
+                    if (document.visibilityState === 'hidden') {
+                        app.flushStorageNow();
+                        if (hasDirty) {
+                            if (app.syncTimer) { clearTimeout(app.syncTimer); app.syncTimer = null; }
+                            app.flushSyncOnExit();
+                        }
                     } else if (document.visibilityState === 'visible') {
                         app.syncGCal(true, false);
                     }
                 });
                 window.addEventListener('pagehide', () => {
+                    app.flushStorageNow();
                     if (!app.isGCalConnected()) return;
                     const hasDirty = Boolean(app.syncTimer || app.needsResync || localStorage.getItem('strict_pending_sync') === '1');
                     if (hasDirty) {
@@ -6718,25 +7517,21 @@
                 window.addEventListener('orientationchange', () => setTimeout(onViewportChange, 150));
             },
 
-            save: (skipAutoSync = false) => {
-                try {
-                    localStorage.setItem('strict_tasks', JSON.stringify(app.tasks));
-                    localStorage.setItem('strict_logs', JSON.stringify(app.logs));
-                    localStorage.setItem('strict_markers', JSON.stringify(app.markers));
-                    localStorage.setItem('strict_visions', JSON.stringify(app.visions));
-                    localStorage.setItem('strict_goals', JSON.stringify(app.goals));
-                    localStorage.setItem('strict_goals_ts', String(app.goalsUpdatedAt));
-                    localStorage.setItem('strict_pending_goal_deletes', JSON.stringify(app.pendingGoalDeletes));
-                    if (app.finance) localStorage.setItem('strict_finance', JSON.stringify(app.finance));
-                    localStorage.setItem('strict_pending_finance_deletes', JSON.stringify(app.pendingFinanceDeletes || []));
-                    localStorage.setItem('strict_pending_focus_deletes', JSON.stringify(app.pendingFocusDeletes || []));
-                    localStorage.setItem('strict_trash', JSON.stringify(app.trash));
-                    localStorage.setItem('strict_pending_deletes', JSON.stringify(app.pendingDeletes));
-                    localStorage.setItem('strict_pending_restores', JSON.stringify(app.pendingRestores));
-                    localStorage.setItem('strict_pending_purges', JSON.stringify(app.pendingPurges));
-                    localStorage.setItem('strict_markers_ts', String(app.markersUpdatedAt));
-                } catch (e) {}
-                const tc = app.trash.length;
+            save: (skipAutoSync = false, domains = null) => {
+                app._dataRev++;
+                app._invalidateIndexes();
+                const domList = Array.isArray(domains) && domains.length
+                    ? domains
+                    : ['tasks', 'logs', 'markers', 'visions', 'goals', 'trash', 'finance', 'pending', 'meta'];
+                domList.forEach(d => app._dirtyDomains.add(d));
+                app._dirtyDomains.add('meta');
+                if (app._saveTimer) clearTimeout(app._saveTimer);
+                app._saveTimer = setTimeout(() => {
+                    app._saveTimer = null;
+                    app.flushStorageNow();
+                }, 40);
+
+                const tc = (app.trash || []).length;
                 const sc = document.getElementById('sched-trash-count');
                 const stc = document.getElementById('settings-trash-count');
                 if (sc) sc.innerText = tc;
@@ -7042,27 +7837,35 @@
 
             getStreaks: () => {
                 const today = app.getTodayISO();
+                if (app._streakCache && app._streakCache.rev === app._dataRev && app._streakCache.today === today) {
+                    return app._streakCache.data;
+                }
+                const { targetsByDeadline } = app.getTaskIndexes();
                 const isTaskHit = (iso) => {
-                    const dayTargets = app.tasks.filter(t => t.itemType !== 'event' && t.deadline === iso);
-                    if (dayTargets.length === 0) return false;
-                    const done = dayTargets.filter(t => t.completed).length;
+                    const dayTargets = targetsByDeadline.get(iso);
+                    if (!dayTargets || dayTargets.length === 0) return false;
+                    let done = 0;
+                    for (let i = 0; i < dayTargets.length; i++) if (dayTargets[i].completed) done++;
                     return (done / dayTargets.length) >= 0.8;
                 };
                 const isStudyHit = (iso) => Boolean(app.logs[iso] && parseFloat(app.logs[iso].study) > 3);
                 const isPracticeHit = (iso) => Boolean(app.logs[iso] && parseFloat(app.logs[iso].practice) > 1);
                 const isExerciseHit = (iso) => Boolean(app.logs[iso] && app.logs[iso].exercise === 'Yes');
 
-                const todayTargets = app.tasks.filter(t => t.itemType !== 'event' && t.deadline === today);
-                const todayDone = todayTargets.filter(t => t.completed).length;
+                const todayTargets = targetsByDeadline.get(today) || [];
+                let todayDone = 0;
+                for (let i = 0; i < todayTargets.length; i++) if (todayTargets[i].completed) todayDone++;
                 const todayPct = todayTargets.length ? Math.round((todayDone / todayTargets.length) * 100) : 0;
                 const todayLog = app.logs[today] || {};
 
-                return {
+                const data = {
                     task: { count: app.calcStreak(isTaskHit), hit: isTaskHit(today), progress: `${todayDone}/${todayTargets.length} (${todayPct}%)` },
                     study: { count: app.calcStreak(isStudyHit), hit: isStudyHit(today), progress: `${parseFloat(todayLog.study) || 0}h / >3h` },
                     practice: { count: app.calcStreak(isPracticeHit), hit: isPracticeHit(today), progress: `${parseFloat(todayLog.practice) || 0}h / >1h` },
                     exercise: { count: app.calcStreak(isExerciseHit), hit: isExerciseHit(today), progress: todayLog.exercise === 'Yes' ? 'Done' : 'Not logged' }
                 };
+                app._streakCache = { rev: app._dataRev, today, data };
+                return data;
             },
 
             openStreakModal: (highlightKey = null) => {
@@ -7105,7 +7908,7 @@
 
             updateHeaderMetrics: () => {
                 const today = app.getTodayISO();
-                const todayTasks = app.tasks.filter(t => t.itemType !== 'event' && t.deadline === today);
+                const todayTasks = app.getTaskIndexes().targetsByDeadline.get(today) || [];
                 const doneToday = todayTasks.filter(t => t.completed).length;
                 const pct = todayTasks.length ? Math.round((doneToday / todayTasks.length) * 100) : 0;
                 const bar = document.getElementById('daily-progress-bar');
@@ -7459,6 +8262,7 @@
                     </div>` : '';
 
                 body.innerHTML = mistakesHtml + bioHtml + routineHtml + markersHtml + focusHtml + notesHtml;
+                app.rnHydrateMedia(body);
                 document.getElementById('log-detail-modal').classList.add('open');
             },
 
@@ -8474,10 +9278,17 @@
                 }
             },
 
-            // --- SNAPSHOT UNDO / REDO ENGINE ---
+            // --- SNAPSHOT UNDO / REDO ENGINE (ZERO-BLOAT MEDIA REFERENCES) ---
+            rnSnapshotEditorHtml: (ed) => {
+                if (!ed) return '';
+                const imgRe = new RegExp('<img([^>]*data-rn-media="[^"]+"[^>]*)>', 'gi');
+                const blobSrcRe = new RegExp('\\s+src="blob:[^"]*"', 'gi');
+                return ed.innerHTML.replace(imgRe, (m) => m.replace(blobSrcRe, ''));
+            },
+
             rnResetHistory: () => {
                 const ed = document.getElementById('rn-editor');
-                app.rnUndoStack = [ed ? ed.innerHTML : ''];
+                app.rnUndoStack = [app.rnSnapshotEditorHtml(ed)];
                 app.rnUndoIdx = 0;
                 app.rnUpdateUndoBtns();
             },
@@ -8494,7 +9305,7 @@
                 const pushNow = () => {
                     const ed = document.getElementById('rn-editor');
                     if (!ed) return;
-                    const snap = ed.innerHTML;
+                    const snap = app.rnSnapshotEditorHtml(ed);
                     if (app.rnUndoStack[app.rnUndoIdx] === snap) {
                         app.rnUpdateUndoBtns();
                         return;
@@ -8524,6 +9335,7 @@
                 const ed = document.getElementById('rn-editor');
                 if (ed) {
                     ed.innerHTML = app.rnUndoStack[app.rnUndoIdx] || '';
+                    app.rnHydrateMedia(ed);
                     app.rnPlaceCursor(ed);
                     app.rnSyncTypingFromCaret(ed);
                 }
@@ -8541,6 +9353,7 @@
                 const ed = document.getElementById('rn-editor');
                 if (ed) {
                     ed.innerHTML = app.rnUndoStack[app.rnUndoIdx] || '';
+                    app.rnHydrateMedia(ed);
                     app.rnPlaceCursor(ed);
                     app.rnSyncTypingFromCaret(ed);
                 }
@@ -8642,27 +9455,33 @@
             rnSaveDraft: (immediate = false) => {
                 const doWrite = () => {
                     const d = app.currentLogDate || app.getTodayISO();
-                    try {
-                        localStorage.setItem(app.rnDraftKey(d), JSON.stringify({
-                            html: app.rnGetCleanHtml(),
-                            text: app.rnGetPlainText(),
-                            pinned: Boolean(app.rnPinned),
-                            font: app.rnFont || 'sans',
-                            ts: Date.now()
-                        }));
-                    } catch (e) {
-                        if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
-                            app.showToast('Storage nearly full — remove large images', 2600);
+                    const dr = {
+                        html: app.rnGetCleanHtml(),
+                        text: app.rnGetPlainText(),
+                        pinned: Boolean(app.rnPinned),
+                        font: app.rnFont || 'sans',
+                        ts: Date.now()
+                    };
+                    app._rnDraftCache[d] = dr;
+                    if (app._idbAvailable) {
+                        app.dbKvPutBatch({ ['draft:' + d]: dr });
+                    } else {
+                        try { localStorage.setItem(app.rnDraftKey(d), JSON.stringify(dr)); } catch (e) {
+                            if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
+                                app.showToast('Storage nearly full — remove large images', 2600);
+                            }
                         }
                     }
                 };
                 if (app._rnDraftTimer) { clearTimeout(app._rnDraftTimer); app._rnDraftTimer = null; }
                 if (immediate) doWrite();
-                else app._rnDraftTimer = setTimeout(doWrite, 200);
+                else app._rnDraftTimer = setTimeout(doWrite, 220);
             },
 
             rnClearDraft: (d) => {
                 if (app._rnDraftTimer) { clearTimeout(app._rnDraftTimer); app._rnDraftTimer = null; }
+                if (d && app._rnDraftCache) delete app._rnDraftCache[d];
+                if (app._idbAvailable) app.dbKvDelete('draft:' + d);
                 try { localStorage.removeItem(app.rnDraftKey(d)); } catch (e) {}
             },
 
@@ -8709,14 +9528,14 @@
                                 child.removeAttribute(attr.name);
                                 return;
                             }
-                            if (n === 'class' || n === 'data-checked' || n === 'data-hl' || n === 'data-align' || n === 'contenteditable' || n === 'type' || n === 'data-rn-action') return;
+                            if (n === 'class' || n === 'data-checked' || n === 'data-hl' || n === 'data-align' || n === 'data-rn-media' || n === 'contenteditable' || n === 'type' || n === 'data-rn-action') return;
                             if (n === 'style') {
                                 const safeProps = v.split(';').map(s => s.trim()).filter(s => safeStyleRe.test(s));
                                 if (safeProps.length) child.setAttribute('style', safeProps.join('; '));
                                 else child.removeAttribute('style');
                                 return;
                             }
-                            if (tag === 'IMG' && n === 'src' && safeImgRe.test(v)) return;
+                            if (tag === 'IMG' && n === 'src' && (safeImgRe.test(v) || (v.startsWith('blob:') && !child.hasAttribute('data-rn-media')))) return;
                             child.removeAttribute(attr.name);
                         });
                         if (child.classList && child.classList.contains('rn-live-anchor')) {
@@ -8755,8 +9574,13 @@
                 return `<div class="rn-todo" data-checked="${checked ? '1' : '0'}"><span class="rn-todo-cb" contenteditable="false" data-rn-action="toggle-todo"><i class="fas fa-check"></i></span><span class="rn-todo-txt">${body}</span></div>`;
             },
 
-            rnMediaMarkup: (dataUrl, small = false) => {
-                return `<div class="rn-media-wrap${small ? ' rn-media-sm' : ''}" contenteditable="false"><img src="${dataUrl}" alt="Note media"><div class="rn-media-bar"><button type="button" class="rn-media-chip" data-rn-action="resize-img">${small ? 'Large' : 'Small'}</button><button type="button" class="rn-media-chip" data-rn-action="del-img"><i class="fas fa-times"></i></button></div></div>`;
+            rnMediaMarkup: (mediaIdOrUrl, small = false) => {
+                const isId = String(mediaIdOrUrl || '').startsWith('m_');
+                const cachedUrl = isId ? (app._mediaUrlCache.get(mediaIdOrUrl) || '') : '';
+                const imgTag = isId
+                    ? `<img data-rn-media="${escapeHTML(mediaIdOrUrl)}"${cachedUrl ? ` src="${cachedUrl}"` : ''} alt="Note media">`
+                    : `<img src="${mediaIdOrUrl}" alt="Note media">`;
+                return `<div class="rn-media-wrap${small ? ' rn-media-sm' : ''}" contenteditable="false">${imgTag}<div class="rn-media-bar"><button type="button" class="rn-media-chip" data-rn-action="resize-img">${small ? 'Large' : 'Small'}</button><button type="button" class="rn-media-chip" data-rn-action="del-img"><i class="fas fa-times"></i></button></div></div>`;
             },
 
             rnSpreadsheetMarkup: () => {
@@ -8860,11 +9684,13 @@
                 let restored = false;
 
                 try {
-                    const raw = localStorage.getItem(app.rnDraftKey(dateStr));
-                    if (raw) {
-                        const dr = JSON.parse(raw);
+                    const dr = (app._rnDraftCache && app._rnDraftCache[dateStr]) || (() => {
+                        const raw = localStorage.getItem(app.rnDraftKey(dateStr));
+                        return raw ? JSON.parse(raw) : null;
+                    })();
+                    if (dr) {
                         const savedTs = Number((entry && (entry.journalUpdatedAt || entry.updatedAt)) || 0);
-                        if (dr && Number(dr.ts || 0) > savedTs && dr.html !== htmlVal) {
+                        if (Number(dr.ts || 0) > savedTs && dr.html !== htmlVal) {
                             htmlVal = app.rnSanitizeHtml(dr.html || '');
                             pinned = Boolean(dr.pinned);
                             font = dr.font || font;
@@ -8878,6 +9704,7 @@
                 if (ed) {
                     ed.removeAttribute('inputmode');
                     ed.innerHTML = htmlVal;
+                    app.rnHydrateMedia(ed);
                 }
                 app.rnPinned = pinned;
                 app.rnFont = ['sans', 'serif', 'mono'].includes(font) ? font : 'sans';
@@ -10780,14 +11607,16 @@
                         const ctx = cv.getContext('2d');
                         if (isDocScan) ctx.filter = 'contrast(1.42) brightness(1.08) saturate(0.18)';
                         ctx.drawImage(img, 0, 0, w, h);
-                        const dataUrl = cv.toDataURL('image/jpeg', 0.76);
-                        const ed = document.getElementById('rn-editor');
-                        if (ed) {
-                            app.rnFlushUndoBeforeAction();
-                            ed.insertAdjacentHTML('beforeend', app.rnMediaMarkup(dataUrl, false) + '<div><br></div>');
-                            app.rnOnInput(true);
-                            if (isDocScan) app.showToast('Document scanned into note');
-                        }
+                        app.mediaSaveCanvas(cv, 0.76).then((mediaRef) => {
+                            const ed = document.getElementById('rn-editor');
+                            if (ed && mediaRef) {
+                                app.rnFlushUndoBeforeAction();
+                                ed.insertAdjacentHTML('beforeend', app.rnMediaMarkup(mediaRef, false) + '<div><br></div>');
+                                app.rnHydrateMedia(ed);
+                                app.rnOnInput(true);
+                                if (isDocScan) app.showToast('Document scanned into note');
+                            }
+                        });
                     };
                     img.src = ev.target.result;
                 };
@@ -10933,14 +11762,16 @@
                 octx.fillStyle = document.documentElement.classList.contains('dark') ? '#141414' : '#ffffff';
                 octx.fillRect(0, 0, out.width, out.height);
                 octx.drawImage(cv, 0, 0);
-                const dataUrl = out.toDataURL('image/jpeg', 0.82);
                 app.closeModal('rn-doodle-modal');
-                const ed = document.getElementById('rn-editor');
-                if (ed) {
-                    app.rnFlushUndoBeforeAction();
-                    ed.insertAdjacentHTML('beforeend', app.rnMediaMarkup(dataUrl, false) + '<div><br></div>');
-                    app.rnOnInput(true);
-                }
+                app.mediaSaveCanvas(out, 0.82).then((mediaRef) => {
+                    const ed = document.getElementById('rn-editor');
+                    if (ed && mediaRef) {
+                        app.rnFlushUndoBeforeAction();
+                        ed.insertAdjacentHTML('beforeend', app.rnMediaMarkup(mediaRef, false) + '<div><br></div>');
+                        app.rnHydrateMedia(ed);
+                        app.rnOnInput(true);
+                    }
+                });
             },
 
             // --- VOICE TO TEXT ---
@@ -11108,7 +11939,7 @@
                 app.save();
                 if (app.currentLogDate === dateStr) {
                     const ed = document.getElementById('rn-editor');
-                    if (ed) ed.innerHTML = entry.notesHtml;
+                    if (ed) { ed.innerHTML = entry.notesHtml; app.rnHydrateMedia(ed); }
                     app.rnGetPlainText();
                     app.rnUpdateMeta();
                 }
@@ -11120,6 +11951,7 @@
                 const inp = document.getElementById('rn-search-input');
                 if (inp) inp.value = '';
                 app.rnListFilter = 'all';
+                app.rnListLimit = 30;
                 app.renderRealmeNotesList();
                 const m = document.getElementById('rn-list-modal');
                 if (m) m.classList.add('open');
@@ -11127,6 +11959,7 @@
 
             setRealmeListFilter: (f) => {
                 app.rnListFilter = f;
+                app.rnListLimit = 30;
                 app.renderRealmeNotesList();
             },
 
@@ -11142,6 +11975,7 @@
                 });
 
                 const openTodoRe = new RegExp('^\\s*[-*]\\s+\\[ \\]', 'm');
+                const mediaIdRe = new RegExp('data-rn-media="([^"]+)"');
                 const imgSrcRe = new RegExp('src="(data:image/[^"]+)"');
                 const items = Object.keys(app.logs || {})
                     .sort((a, b) => b.localeCompare(a))
@@ -11149,9 +11983,11 @@
                         const e = app.logs[d];
                         if (!e) return null;
                         if (!e.notes && !e.notesHtml && !e.journalTitle) return null;
-                        const hasOpenTodo = (e.notesHtml && e.notesHtml.includes('data-checked="0"')) || openTodoRe.test(e.notes || '');
-                        const imgMatch = String(e.notesHtml || '').match(imgSrcRe);
-                        return { date: d, entry: e, hasOpenTodo, thumb: imgMatch ? imgMatch[1] : '' };
+                        const htmlStr = String(e.notesHtml || '');
+                        const hasOpenTodo = htmlStr.includes('data-checked="0"') || openTodoRe.test(e.notes || '');
+                        const mMatch = htmlStr.match(mediaIdRe);
+                        const imgMatch = mMatch ? null : htmlStr.match(imgSrcRe);
+                        return { date: d, entry: e, hasOpenTodo, thumbId: mMatch ? mMatch[1] : '', thumb: imgMatch ? imgMatch[1] : '' };
                     })
                     .filter(Boolean)
                     .filter(({ date, entry, hasOpenTodo }) => {
@@ -11170,10 +12006,18 @@
                     return;
                 }
 
-                grid.innerHTML = items.map(({ date, entry, thumb }) => {
+                const visible = items.slice(0, app.rnListLimit || 30);
+                const moreBtn = items.length > visible.length
+                    ? `<button type="button" onclick="app.rnListLimit = (app.rnListLimit || 30) + 30; app.renderRealmeNotesList();" class="col-span-full py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-[11px] font-mono font-bold text-slate-500 hover:text-amber-500">Load more (${items.length - visible.length} remaining)</button>`
+                    : '';
+
+                grid.innerHTML = visible.map(({ date, entry, thumbId, thumb }) => {
                     const [y, mo, day] = date.split('-').map(Number);
                     const niceDate = y ? new Date(y, mo - 1, day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : date;
                     const snippet = String(entry.notes || '').replace(/\s+/g, ' ').trim().slice(0, 95);
+                    const imgHtml = thumbId
+                        ? `<img data-rn-media="${escapeHTML(thumbId)}" class="w-full h-16 object-cover rounded-lg mt-1 bg-slate-200/40 dark:bg-zinc-800/60" alt="">`
+                        : (thumb ? `<img src="${thumb}" class="w-full h-16 object-cover rounded-lg mt-1" alt="">` : '');
                     return `
                     <button type="button" onclick="app.openRealmeNoteDate('${date}')" class="rn-note-tile">
                         <div class="flex items-start justify-between gap-1.5 w-full">
@@ -11181,10 +12025,11 @@
                             ${entry.journalPinned ? '<i class="fas fa-star text-[10px] text-amber-500 shrink-0 mt-0.5"></i>' : ''}
                         </div>
                         ${snippet ? `<p class="text-[11px] text-slate-500 dark:text-zinc-400 leading-snug line-clamp-3 flex-1">${escapeHTML(snippet)}</p>` : '<div class="flex-1"></div>'}
-                        ${thumb ? `<img src="${thumb}" class="w-full h-16 object-cover rounded-lg mt-1">` : ''}
+                        ${imgHtml}
                         <span class="text-[9.5px] font-mono text-slate-400 pt-1">${niceDate}</span>
                     </button>`;
-                }).join('');
+                }).join('') + moreBtn;
+                app.rnHydrateMedia(grid);
             },
 
             openRealmeNoteDate: async (dateStr) => {
@@ -11417,17 +12262,21 @@
                 const navEl = document.getElementById('sched-month-nav');
                 if (navEl) navEl.classList.toggle('hidden', mode !== 'month');
 
+                const { byDeadline } = app.getTaskIndexes();
                 if (mode === 'all') {
-                    const valid = app.tasks.filter(t => t.deadline && !t.failed && t.deadline >= todayISO);
-                    const dates = Array.from(new Set(valid.map(t => t.deadline))).sort();
+                    const dates = Array.from(byDeadline.keys()).filter(iso => iso >= todayISO).sort();
                     if (dates.length === 0) {
                         container.innerHTML = `<div class="text-center py-12 text-xs font-mono text-slate-400">No upcoming targets or events scheduled.</div>`;
                         return;
                     }
-                    container.innerHTML = dates.map(iso => {
+                    const visibleDates = dates.slice(0, app.scheduleAllLimit || 45);
+                    const moreBtn = dates.length > visibleDates.length
+                        ? `<button type="button" onclick="app.scheduleAllLimit = (app.scheduleAllLimit || 45) + 45; app.renderSchedule();" class="col-span-full w-full py-2 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-dashed border-slate-300 dark:border-zinc-700 text-[11px] font-mono font-bold text-slate-500 hover:text-blue-500">Load more dates (${dates.length - visibleDates.length} remaining)</button>`
+                        : '';
+                    container.innerHTML = visibleDates.map(iso => {
                         const [y, m, d] = iso.split('-').map(Number);
                         const dt = new Date(y, m - 1, d);
-                        const dayItems = valid.filter(t => t.deadline === iso).sort((a, b) => (a.itemType === 'event' ? -1 : 1) || (a.startTime || '').localeCompare(b.startTime || ''));
+                        const dayItems = (byDeadline.get(iso) || []).slice().sort((a, b) => (a.itemType === 'event' ? -1 : 1) || (a.startTime || '').localeCompare(b.startTime || ''));
                         const isToday = iso === todayISO;
                         return `
                         <div onclick="app.openScheduleDayModal('${iso}')" class="cursor-pointer hover:border-blue-400 dark:hover:border-blue-600 transition-colors bg-white dark:bg-zinc-900 border ${isToday ? 'border-emerald-500/60 shadow-[0_0_14px_rgba(16,185,129,0.16)]' : 'border-slate-200 dark:border-zinc-800'} rounded-xl px-2.5 py-2 sm:p-3 flex gap-2.5 sm:gap-4 items-center">
@@ -11438,7 +12287,7 @@
                             </div>
                             <div class="flex-1 space-y-1 sm:space-y-1.5 min-w-0">${dayItems.map(app.renderScheduleRowHTML).join('')}</div>
                         </div>`;
-                    }).join('');
+                    }).join('') + moreBtn;
                     return;
                 }
 
@@ -11470,7 +12319,7 @@
                     const isPastDay = iso < todayISO;
                     if (!isViewingPastMonth && isPastDay && !(isViewingCurrentMonth && app.showPastCurrentMonth)) continue;
 
-                    const dayItems = app.tasks.filter(t => t.deadline === iso && !t.failed).sort((a, b) => (a.itemType === 'event' ? -1 : 1) || (a.startTime || '').localeCompare(b.startTime || ''));
+                    const dayItems = (byDeadline.get(iso) || []).slice().sort((a, b) => (a.itemType === 'event' ? -1 : 1) || (a.startTime || '').localeCompare(b.startTime || ''));
                     const isToday = iso === todayISO;
 
                     html += `
@@ -12336,6 +13185,7 @@
                 const animCls = app.skipVRAnim ? '' : 'vr-stagger';
                 app.skipVRAnim = false;
                 container.innerHTML = `<div class="vr-empty-full col-span-full space-y-3.5 ${animCls}">${headerBanner}${bodyHtml}</div>`;
+                app.rnHydrateMedia(container);
             },
 
             renderVisionVsReality: () => {
@@ -13154,11 +14004,15 @@
 
                 // Graveyard
                 const gy = document.getElementById('graveyard-list');
-                const dead = app.tasks.filter(t => t.failed);
+                const dead = app.getTaskIndexes().failed;
                 if (dead.length === 0) {
                     gy.innerHTML = `<p class="text-xs text-slate-400 font-mono">Zero failures logged.</p>`;
                 } else {
-                    gy.innerHTML = dead.map(t => `
+                    const visDead = dead.slice(0, app.graveyardLimit || 40);
+                    const moreDead = dead.length > visDead.length
+                        ? `<button type="button" onclick="app.graveyardLimit = (app.graveyardLimit || 40) + 40; app.renderDetailedStats();" class="w-full py-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-[10px] font-mono font-bold text-slate-500">Show more (${dead.length - visDead.length} more)</button>`
+                        : '';
+                    gy.innerHTML = visDead.map(t => `
                         <div class="p-3 rounded-xl bg-red-50/70 dark:bg-red-950/20 border border-red-100 dark:border-red-900/40 flex justify-between items-start gap-3">
                             <div class="min-w-0">
                                 <div class="text-xs font-bold text-red-700 dark:text-red-400 line-through truncate">${escapeHTML(t.title)}</div>
@@ -13166,7 +14020,7 @@
                             </div>
                             <button onclick="app.reviveTask('${t.id}')" class="text-[10px] font-bold uppercase px-2 py-1 rounded bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shrink-0">Revive</button>
                         </div>
-                    `).join('');
+                    `).join('') + moreDead;
                 }
             },
 
@@ -13261,40 +14115,107 @@
                 app.updateGCalStatusUI(true);
 
                 try {
+                    if (app._idbAvailable) {
+                        for (const d of Object.keys(app.logs || {})) {
+                            const e = app.logs[d];
+                            if (e && e.notesHtml && e.notesHtml.includes('data:image/')) {
+                                e.notesHtml = await app.mediaExtractFromHtml(e.notesHtml);
+                            }
+                        }
+                    }
+                    await app.flushStorageNow();
                     app.processRecurring();
                     const reqVersion = app.syncVersion;
-                    const bodyStr = app.buildSyncPayload(silent, quickPush);
+                    const useDelta = Boolean(app.syncProtocolVer >= 2 && app.lastSyncedAt > 0 && (quickPush || silent));
+                    const bodyStr = app.buildSyncPayload(silent, quickPush, useDelta);
+                    app._lastSyncPayloadBytes = bodyStr.length;
 
-                    const res = await fetch(app.syncUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: bodyStr,
-                        keepalive: bodyStr.length < 60000
-                    });
+                    const ctrl = new AbortController();
+                    const timeoutMs = quickPush ? 25000 : 45000;
+                    const to = setTimeout(() => ctrl.abort(), timeoutMs);
+                    let res;
+                    try {
+                        res = await fetch(app.syncUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: bodyStr,
+                            keepalive: bodyStr.length < 60000,
+                            signal: ctrl.signal
+                        });
+                    } finally {
+                        clearTimeout(to);
+                    }
                     const data = await res.json();
                     if (!data.ok) throw new Error(data.error || 'Sync rejected');
 
-                    if (reqVersion === app.syncVersion) {
-                        app.tasks = data.tasks || [];
-                        app.normalizeTasks();
-                        app.trash = data.trash || [];
+                    if (Number(data.syncProtocol) >= 2) {
+                        app.syncProtocolVer = Number(data.syncProtocol);
+                        try { localStorage.setItem('strict_sync_proto', String(app.syncProtocolVer)); } catch (e) {}
+                    }
 
-                        // Per-field & per-focus-session Logs merge (never clobbers same-day Journal or Focus history)
+                    const isDeltaResp = Boolean(data.delta && app.syncProtocolVer >= 2);
+
+                    if (reqVersion === app.syncVersion) {
+                        if (isDeltaResp) {
+                            const delIds = new Set(data.deletedTaskIds || []);
+                            const taskMap = new Map((app.tasks || []).filter(t => t && !delIds.has(t.id)).map(t => [t.id, t]));
+                            (data.tasks || []).forEach(st => {
+                                if (!st || !st.id || delIds.has(st.id)) return;
+                                const lt = taskMap.get(st.id);
+                                if (!lt || (st.updatedAt || 0) >= (lt.updatedAt || 0)) {
+                                    taskMap.set(st.id, { ...st, dirty: false });
+                                } else {
+                                    if (!lt.gcalId && st.gcalId) lt.gcalId = st.gcalId;
+                                    if (!lt.gtaskId && st.gtaskId) lt.gtaskId = st.gtaskId;
+                                    lt.dirty = false;
+                                }
+                            });
+                            app.tasks = Array.from(taskMap.values());
+                            if (Array.isArray(data.trash)) {
+                                const trashMap = new Map((app.trash || []).map(x => [x.id, x]));
+                                const purgedIds = new Set(data.purgedTaskIds || []);
+                                data.trash.forEach(tr => { if (tr && tr.id) trashMap.set(tr.id, tr); });
+                                purgedIds.forEach(id => trashMap.delete(id));
+                                (data.tasks || []).forEach(st => { if (st && st.id) trashMap.delete(st.id); });
+                                app.trash = Array.from(trashMap.values());
+                            }
+                        } else {
+                            app.tasks = data.tasks || [];
+                            app.trash = data.trash || [];
+                        }
+                        app.normalizeTasks();
+
                         const srvDelFocus = new Set([...(data.deletedFocusIds || []), ...(app.pendingFocusDeletes || [])]);
                         const serverLogs = data.logs || {};
-                        const mergedLogs = { ...serverLogs };
-                        Object.keys(app.logs || {}).forEach(d => {
-                            const loc = app.logs[d];
+                        const mergedLogs = isDeltaResp ? { ...(app.logs || {}) } : { ...serverLogs };
+                        const allLogDates = new Set([...Object.keys(app.logs || {}), ...Object.keys(serverLogs)]);
+                        allLogDates.forEach(d => {
+                            const loc = (app.logs || {})[d];
                             const srv = serverLogs[d];
-                            if (!loc) return;
-                            if (!srv) { mergedLogs[d] = loc; return; }
+                            if (!loc && srv) {
+                                const copy = { ...srv };
+                                if (Array.isArray(copy.focusSessions)) {
+                                    copy.focusSessions = copy.focusSessions.filter(s => s && s.id && !srvDelFocus.has(s.id));
+                                }
+                                mergedLogs[d] = copy;
+                                return;
+                            }
+                            if (loc && !srv) {
+                                if (Array.isArray(loc.focusSessions) && srvDelFocus.size) {
+                                    loc.focusSessions = loc.focusSessions.filter(s => s && s.id && !srvDelFocus.has(s.id));
+                                }
+                                mergedLogs[d] = loc;
+                                return;
+                            }
+                            if (!loc && !srv) return;
                             const locJ = loc.journalUpdatedAt || loc.updatedAt || 0;
                             const srvJ = srv.journalUpdatedAt || srv.updatedAt || 0;
-                            const base = JSON.parse(JSON.stringify(locJ > srvJ ? loc : srv));
+                            const winner = locJ > srvJ ? loc : srv;
                             const other = locJ > srvJ ? srv : loc;
+                            const base = { ...winner };
                             const seen = new Set();
                             const sess = [];
-                            [...(base.focusSessions || []), ...(other.focusSessions || [])].forEach(s => {
+                            [...(winner.focusSessions || []), ...(other.focusSessions || [])].forEach(s => {
                                 if (s && s.id && !srvDelFocus.has(s.id) && !seen.has(s.id)) {
                                     seen.add(s.id);
                                     sess.push(s);
@@ -13308,7 +14229,15 @@
                         app.logs = mergedLogs;
                         app.pendingFocusDeletes = [];
 
-                        // Timestamp-safe Markers merge
+                        if (app._idbAvailable) {
+                            for (const d of Object.keys(serverLogs)) {
+                                const e = app.logs[d];
+                                if (e && e.notesHtml && e.notesHtml.includes('data:image/')) {
+                                    e.notesHtml = await app.mediaExtractFromHtml(e.notesHtml);
+                                }
+                            }
+                        }
+
                         const srvMarkersTs = parseInt(data.markersUpdatedAt, 10) || 0;
                         if (Array.isArray(data.markers) && srvMarkersTs >= (app.markersUpdatedAt || 0)) {
                             app.markers = data.markers;
@@ -13316,34 +14245,90 @@
                         }
 
                         if (Array.isArray(data.goals)) {
-                            app.goals = data.goals;
+                            if (isDeltaResp) {
+                                const delG = new Set(data.deletedGoalIds || []);
+                                const gMap = new Map((app.goals || []).filter(g => g && !delG.has(g.id)).map(g => [g.id, g]));
+                                data.goals.forEach(sg => {
+                                    if (!sg || !sg.id || delG.has(sg.id)) return;
+                                    const lg = gMap.get(sg.id);
+                                    if (!lg || (sg.updatedAt || 0) >= (lg.updatedAt || 0)) gMap.set(sg.id, sg);
+                                });
+                                app.goals = Array.from(gMap.values());
+                            } else {
+                                app.goals = data.goals;
+                            }
                             app.goalsUpdatedAt = parseInt(data.goalsUpdatedAt, 10) || app.goalsUpdatedAt;
                             app.pendingGoalDeletes = [];
                         }
+
                         if (data.finance && typeof data.finance === 'object') {
-                            app.finance = app.normalizeFinanceData(data.finance);
+                            if (isDeltaResp) {
+                                const curF = app.finance || app.defaultFinanceData();
+                                const sf = data.finance;
+                                const delFin = new Set(data.deletedFinanceIds || []);
+                                const txMap = new Map((curF.transactions || []).filter(t => t && !delFin.has(t.id)).map(t => [t.id, t]));
+                                (sf.transactions || []).forEach(stx => {
+                                    if (!stx || !stx.id || delFin.has(stx.id)) return;
+                                    const ltx = txMap.get(stx.id);
+                                    if (!ltx || (stx.updatedAt || 0) >= (ltx.updatedAt || 0)) txMap.set(stx.id, stx);
+                                });
+                                const debtMap = new Map((curF.debts || []).filter(d => d && !delFin.has(d.id)).map(d => [d.id, d]));
+                                (sf.debts || []).forEach(sd => {
+                                    if (!sd || !sd.id || delFin.has(sd.id)) return;
+                                    const ld = debtMap.get(sd.id);
+                                    if (!ld || (sd.updatedAt || 0) >= (ld.updatedAt || 0)) debtMap.set(sd.id, sd);
+                                });
+                                const useSrvSettings = (parseInt(sf.settingsUpdatedAt, 10) || 0) >= (curF.settingsUpdatedAt || 0);
+                                app.finance = app.normalizeFinanceData({
+                                    currency: useSrvSettings && sf.currency ? sf.currency : curF.currency,
+                                    monthlyBudget: useSrvSettings && sf.monthlyBudget !== undefined ? sf.monthlyBudget : curF.monthlyBudget,
+                                    dailyLimit: useSrvSettings && sf.dailyLimit !== undefined ? sf.dailyLimit : curF.dailyLimit,
+                                    categoryBudgets: useSrvSettings && sf.categoryBudgets ? sf.categoryBudgets : curF.categoryBudgets,
+                                    accounts: useSrvSettings && Array.isArray(sf.accounts) && sf.accounts.length ? sf.accounts : curF.accounts,
+                                    transactions: Array.from(txMap.values()),
+                                    debts: Array.from(debtMap.values()),
+                                    updatedAt: Math.max(curF.updatedAt || 0, parseInt(sf.updatedAt, 10) || 0),
+                                    settingsUpdatedAt: Math.max(curF.settingsUpdatedAt || 0, parseInt(sf.settingsUpdatedAt, 10) || 0)
+                                });
+                            } else {
+                                app.finance = app.normalizeFinanceData(data.finance);
+                            }
                             app.pendingFinanceDeletes = [];
                         }
+
                         const gModal = document.getElementById('goals-modal');
                         if (gModal && gModal.classList.contains('open') && !app.editingGoalId) {
                             app.renderGoalsModalList();
                         }
+
                         const serverVisions = data.visions || {};
-                        const mergedVisions = { ...serverVisions };
-                        Object.keys(app.visions || {}).forEach(d => {
-                            const loc = app.visions[d];
+                        const mergedVisions = isDeltaResp ? { ...(app.visions || {}) } : { ...serverVisions };
+                        Object.keys(serverVisions).forEach(d => {
                             const srv = serverVisions[d];
-                            if (loc && (!srv || (loc.updatedAt || 0) > (srv.updatedAt || 0))) {
-                                mergedVisions[d] = loc;
+                            const loc = (app.visions || {})[d];
+                            if (srv && (!loc || (srv.updatedAt || 0) >= (loc.updatedAt || 0))) {
+                                mergedVisions[d] = srv;
                             }
                         });
+                        if (!isDeltaResp) {
+                            Object.keys(app.visions || {}).forEach(d => {
+                                const loc = app.visions[d];
+                                const srv = serverVisions[d];
+                                if (loc && (!srv || (loc.updatedAt || 0) > (srv.updatedAt || 0))) {
+                                    mergedVisions[d] = loc;
+                                }
+                            });
+                        }
                         app.visions = mergedVisions;
                         app.dirtyVisionDates = [];
-                        localStorage.setItem('strict_dirty_visions', '[]');
                         app.pendingDeletes = [];
                         app.pendingRestores = [];
                         app.pendingPurges = [];
-                        localStorage.removeItem('strict_pending_sync');
+                        app.lastSyncedAt = parseInt(data.serverTime, 10) || Date.now();
+                        try {
+                            localStorage.setItem('strict_last_synced_at', String(app.lastSyncedAt));
+                            localStorage.removeItem('strict_pending_sync');
+                        } catch (e) {}
                         app.lastSyncOk = true;
 
                         if (!app.prefs || app.prefs.stateHandoff !== false) {
@@ -13377,9 +14362,15 @@
                         if (app.currentTab === 'focus') app.renderFocus();
                         if (app.currentTab === 'finance') app.renderFinance();
 
+                        if (app.syncProtocolVer >= 2 && app._idbAvailable) {
+                            setTimeout(() => app.syncUnsyncedMedia().catch(() => {}), 300);
+                        }
+
                         if (!silent && data.stats) {
                             const s = data.stats;
-                            alert(`Synced! Pushed ${s.pushed}, pulled ${s.pulledTasks} tasks & ${s.pulledEvents} events, removed ${s.removed}.`);
+                            const modeTag = isDeltaResp ? 'Delta v2' : 'Full';
+                            const kb = Math.max(1, Math.round(app._lastSyncPayloadBytes / 1024));
+                            alert(`Synced (${modeTag} · ${kb} KB)! Pushed ${s.pushed}, pulled ${s.pulledTasks} tasks & ${s.pulledEvents} events, removed ${s.removed}.`);
                         }
                     } else {
                         if (Array.isArray(data.tasks)) {
@@ -13398,7 +14389,10 @@
                 } catch (e) {
                     app.lastSyncOk = false;
                     app.updateGCalStatusUI(false);
-                    if (!silent) alert('Sync failed: ' + (e.message || 'Check your Apps Script URL, Secret Key, and internet connection.'));
+                    const msg = (e && e.name === 'AbortError')
+                        ? 'Sync timed out. Check your internet connection and try again.'
+                        : (e && e.message) || 'Check your Apps Script URL, Secret Key, and internet connection.';
+                    if (!silent) alert('Sync failed: ' + msg);
                 } finally {
                     app.isSyncing = false;
                     if (app.needsResync && navigator.onLine !== false) {
@@ -13410,8 +14404,44 @@
                 }
             },
 
-            buildSyncPayload: (silent = true, quickPush = true) => {
+            syncUnsyncedMedia: async () => {
+                if (app._mediaSyncRunning || !app.isGCalConnected() || app.syncProtocolVer < 2 || !app._idbAvailable) return;
+                app._mediaSyncRunning = true;
+                try {
+                    const all = await app.dbMediaGetAll();
+                    const pending = all.filter(r => r && r.blob && !r.synced && !r.orphanedAt);
+                    for (const rec of pending) {
+                        if (navigator.onLine === false) break;
+                        const b64 = await app.mediaBlobToBase64(rec.blob);
+                        if (!b64) continue;
+                        const ctrl = new AbortController();
+                        const to = setTimeout(() => ctrl.abort(), 25000);
+                        try {
+                            const res = await fetch(app.syncUrl, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                body: JSON.stringify({ secret: app.syncKey, action: 'putMedia', id: rec.id, mime: rec.mime || 'image/webp', b64 }),
+                                signal: ctrl.signal
+                            });
+                            clearTimeout(to);
+                            const data = await res.json();
+                            if (data && data.ok) {
+                                rec.synced = true;
+                                await app.dbMediaPut(rec);
+                            }
+                        } catch (e) {
+                            clearTimeout(to);
+                            break;
+                        }
+                    }
+                } finally {
+                    app._mediaSyncRunning = false;
+                }
+            },
+
+            buildSyncPayload: (silent = true, quickPush = true, deltaMode = false) => {
                 const handoff = !app.prefs || app.prefs.stateHandoff !== false;
+                const since = deltaMode ? Math.max(0, (app.lastSyncedAt || 0) - 2000) : 0;
                 const pendingGraveyardRemovals = [];
                 (app.tasks || []).forEach(t => {
                     if (t && t.failed && (t.gtaskId || t.gcalId)) {
@@ -13424,23 +14454,88 @@
                         });
                     }
                 });
+
+                const inlineDataRe = new RegExp('\\s+src="data:image\\/[^"]+"', 'gi');
+                const cleanLogForSync = (entry) => {
+                    if (!entry || !entry.notesHtml || !entry.notesHtml.includes('data:image/')) return entry;
+                    return {
+                        ...entry,
+                        notesHtml: entry.notesHtml.replace(inlineDataRe, '')
+                    };
+                };
+
+                let tasksOut = app.tasks || [];
+                let trashOut = app.trash || [];
+                let logsOut = {};
+                let visionsOut = {};
+                let goalsOut = app.goals || [];
+                let markersOut = app.markers || [];
+                let financeOut = app.finance;
+
+                if (deltaMode && since > 0) {
+                    tasksOut = (app.tasks || []).filter(t => t && (t.dirty || (t.updatedAt || 0) > since));
+                    trashOut = (app.trash || []).filter(t => t && (t.deletedAt || 0) > since);
+                    Object.keys(app.logs || {}).forEach(d => {
+                        const e = app.logs[d];
+                        if (e && ((e.updatedAt || 0) > since || (e.journalUpdatedAt || 0) > since)) {
+                            logsOut[d] = cleanLogForSync(e);
+                        }
+                    });
+                    const dirtyVSet = new Set(app.dirtyVisionDates || []);
+                    Object.keys(app.visions || {}).forEach(d => {
+                        const v = app.visions[d];
+                        if (v && ((v.updatedAt || 0) > since || dirtyVSet.has(d))) visionsOut[d] = v;
+                    });
+                    goalsOut = (app.goals || []).filter(g => g && (g.updatedAt || 0) > since);
+                    markersOut = (app.markersUpdatedAt || 0) > since ? (app.markers || []) : null;
+                    if (app.finance) {
+                        const f = app.finance;
+                        const changedTx = (f.transactions || []).filter(t => t && (t.updatedAt || 0) > since);
+                        const changedDebts = (f.debts || []).filter(d => d && (d.updatedAt || 0) > since);
+                        const settingsChanged = (f.settingsUpdatedAt || 0) > since;
+                        if (changedTx.length || changedDebts.length || settingsChanged) {
+                            financeOut = {
+                                updatedAt: f.updatedAt || 0,
+                                settingsUpdatedAt: f.settingsUpdatedAt || 0,
+                                transactions: changedTx,
+                                debts: changedDebts
+                            };
+                            if (settingsChanged) {
+                                financeOut.currency = f.currency;
+                                financeOut.monthlyBudget = f.monthlyBudget;
+                                financeOut.dailyLimit = f.dailyLimit;
+                                financeOut.categoryBudgets = f.categoryBudgets;
+                                financeOut.accounts = f.accounts;
+                            }
+                        } else {
+                            financeOut = null;
+                        }
+                    }
+                } else {
+                    Object.keys(app.logs || {}).forEach(d => { logsOut[d] = cleanLogForSync(app.logs[d]); });
+                    visionsOut = app.visions || {};
+                }
+
                 return JSON.stringify({
                     secret: app.syncKey,
+                    syncProtocol: 2,
+                    deltaMode: Boolean(deltaMode && since > 0),
+                    since,
                     manual: !silent,
                     quickPush: Boolean(quickPush),
                     today: app.getTodayISO(),
-                    tasks: app.tasks,
-                    trash: app.trash,
+                    tasks: tasksOut,
+                    trash: trashOut,
                     pendingGraveyardRemovals,
-                    logs: app.logs,
+                    logs: logsOut,
                     pendingFocusDeletes: app.pendingFocusDeletes || [],
-                    markers: app.markers,
+                    markers: markersOut,
                     markersUpdatedAt: app.markersUpdatedAt,
-                    visions: app.visions,
-                    goals: app.goals,
+                    visions: visionsOut,
+                    goals: goalsOut,
                     goalsUpdatedAt: app.goalsUpdatedAt,
                     pendingGoalDeletes: app.pendingGoalDeletes,
-                    finance: app.finance,
+                    finance: financeOut,
                     pendingFinanceDeletes: app.pendingFinanceDeletes,
                     focusState: handoff ? app.getFocusStateSnapshot() : null,
                     uiState: handoff ? app.getUIStateSnapshot() : null,
@@ -13456,7 +14551,8 @@
                     app.syncGCal(true, true);
                     return;
                 }
-                const bodyStr = app.buildSyncPayload(true, true);
+                const useDelta = Boolean(app.syncProtocolVer >= 2 && app.lastSyncedAt > 0);
+                const bodyStr = app.buildSyncPayload(true, true, useDelta);
                 if (navigator.sendBeacon && bodyStr.length < 62000) {
                     try {
                         const ok = navigator.sendBeacon(app.syncUrl, new Blob([bodyStr], { type: 'text/plain;charset=utf-8' }));
@@ -15418,7 +16514,11 @@
                 }
 
                 const fmtM = (m) => m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
-                list.innerHTML = dates.map(d => {
+                const visFocusDates = scope === 'all' ? dates.slice(0, app.focusHistLimit || 30) : dates;
+                const moreFocusBtn = (scope === 'all' && dates.length > visFocusDates.length)
+                    ? `<button type="button" onclick="app.focusHistLimit = (app.focusHistLimit || 30) + 30; app.renderFocusHistory();" class="w-full py-2 mt-1 rounded-xl bg-slate-100 dark:bg-zinc-800 text-[10.5px] font-mono font-bold text-slate-500 hover:text-blue-500">Load older days (${dates.length - visFocusDates.length} remaining)</button>`
+                    : '';
+                list.innerHTML = visFocusDates.map(d => {
                     const daySess = app.logs[d].focusSessions || [];
                     const dayMins = daySess.reduce((a, s) => a + (parseInt(s.mins, 10) || 0), 0);
                     const [yy, mm, dd] = d.split('-').map(Number);
@@ -15443,7 +16543,7 @@
                             <button type="button" onclick="event.stopPropagation(); app.deleteFocusSession('${s.id}', '${d}')" title="Remove Session" class="text-slate-400 hover:text-rose-500 p-1 shrink-0"><i class="fas fa-times text-xs"></i></button>
                         </div>`).join('');
                     return `<div class="space-y-1.5">${headerHtml}${rowsHtml}</div>`;
-                }).join('');
+                }).join('') + moreFocusBtn;
             },
 
             openFocusSessionModal: (dateStr, sessionId) => {
@@ -15886,6 +16986,11 @@
             },
 
             initFinance: () => {
+                if (app.finance && typeof app.finance === 'object' && Array.isArray(app.finance.accounts)) {
+                    app.finance = app.normalizeFinanceData(app.finance);
+                    if (!Array.isArray(app.pendingFinanceDeletes)) app.pendingFinanceDeletes = [];
+                    return;
+                }
                 try {
                     app.finance = app.normalizeFinanceData(JSON.parse(localStorage.getItem('strict_finance')));
                     app.pendingFinanceDeletes = JSON.parse(localStorage.getItem('strict_pending_finance_deletes')) || [];
@@ -15912,19 +17017,8 @@
             },
 
             getAccountBalance: (accId) => {
-                const f = app.finance || app.defaultFinanceData();
-                const acc = f.accounts.find(a => a.id === accId);
-                let bal = acc ? (parseFloat(acc.openingBalance) || 0) : 0;
-                (f.transactions || []).forEach(tx => {
-                    const amt = parseFloat(tx.amount) || 0;
-                    if (tx.type === 'income' && tx.accountId === accId) bal += amt;
-                    else if (tx.type === 'expense' && tx.accountId === accId) bal -= amt;
-                    else if (tx.type === 'transfer') {
-                        if (tx.accountId === accId) bal -= amt;
-                        if (tx.toAccountId === accId) bal += amt;
-                    }
-                });
-                return parseFloat(bal.toFixed(2));
+                const idx = app.getFinanceIndexes();
+                return idx.balances.has(accId) ? idx.balances.get(accId) : 0;
             },
 
             shiftFinanceMonth: (delta) => {
@@ -15957,7 +17051,12 @@
 
             setFinanceSearch: (q) => {
                 app.financeSearch = String(q || '').trim().toLowerCase();
-                app.renderFinanceLedger();
+                app.financeLedgerLimit = 60;
+                if (app._finSearchTimer) clearTimeout(app._finSearchTimer);
+                app._finSearchTimer = setTimeout(() => {
+                    app._finSearchTimer = null;
+                    app.renderFinanceLedger();
+                }, 120);
             },
 
             renderFinance: () => {
@@ -16001,7 +17100,7 @@
                 }
 
                 // 2. Monthly Cashflow & Budget
-                const monthTxs = (f.transactions || []).filter(t => String(t.date || '').startsWith(ym));
+                const monthTxs = app.getFinanceIndexes().byMonth.get(ym) || [];
                 const mIncome = monthTxs.filter(t => t.type === 'income').reduce((a, t) => a + (parseFloat(t.amount) || 0), 0);
                 const mExpense = monthTxs.filter(t => t.type === 'expense').reduce((a, t) => a + (parseFloat(t.amount) || 0), 0);
                 const mNet = mIncome - mExpense;
@@ -16264,13 +17363,10 @@
                     if (b) b.className = `px-2 py-1 rounded-md transition-colors ${app.financeTypeFilter === tp ? 'bg-white dark:bg-zinc-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500'}`;
                 });
 
-                const accName = (id) => {
-                    const a = (f.accounts || []).find(x => x.id === id);
-                    return a ? a.name : 'Money Type';
-                };
+                const finIdx = app.getFinanceIndexes();
+                const accName = (id) => finIdx.accNames.get(id) || 'Money Type';
 
-                const filtered = (f.transactions || [])
-                    .filter(t => String(t.date || '').startsWith(ym))
+                const filtered = (finIdx.byMonth.get(ym) || [])
                     .filter(t => app.financeTypeFilter === 'all' || t.type === app.financeTypeFilter)
                     .filter(t => app.financeCatFilter === 'all' || t.category === app.financeCatFilter)
                     .filter(t => {
@@ -16287,8 +17383,13 @@
                     return;
                 }
 
+                const visTxs = filtered.slice(0, app.financeLedgerLimit || 60);
+                const moreTxBtn = filtered.length > visTxs.length
+                    ? `<button type="button" onclick="app.financeLedgerLimit = (app.financeLedgerLimit || 60) + 60; app.renderFinanceLedger();" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-[11px] font-mono font-bold text-slate-500 hover:text-emerald-500">Load more transactions (${filtered.length - visTxs.length} remaining)</button>`
+                    : '';
+
                 const grouped = {};
-                filtered.forEach(tx => {
+                visTxs.forEach(tx => {
                     const d = tx.date || todayISO;
                     if (!grouped[d]) grouped[d] = [];
                     grouped[d].push(tx);
@@ -16326,7 +17427,7 @@
                             </div>`;
                         }).join('')}
                     </div>`;
-                }).join('');
+                }).join('') + moreTxBtn;
             },
 
             setFinanceTxMode: (mode, presetCat = null) => {
@@ -17558,6 +18659,7 @@
                 app.updateGCalStatusUI(false);
                 const verEl = document.getElementById('settings-app-ver');
                 if (verEl) verEl.innerText = 'v' + app.getCurrentAppVersion();
+                app.updateStorageHealthUI();
                 document.getElementById('settings-modal').classList.add('open');
             },
 
@@ -17653,8 +18755,22 @@
                 if (typeof app.saveUIState === 'function') app.saveUIState(true);
             },
 
-            exportData: () => {
+            exportData: async () => {
+                await app.flushStorageNow();
+                const mediaOut = {};
+                if (app._idbAvailable) {
+                    const usedIds = app.collectReferencedMediaIds();
+                    for (const id of usedIds) {
+                        const rec = await app.dbMediaGet(id);
+                        if (rec && rec.blob) {
+                            const b64 = await app.mediaBlobToBase64(rec.blob);
+                            if (b64) mediaOut[id] = { mime: rec.mime || 'image/webp', b64 };
+                        }
+                    }
+                }
                 const payload = {
+                    backupVersion: 2,
+                    exportedAt: Date.now(),
                     tasks: app.tasks,
                     logs: app.logs,
                     markers: app.markers,
@@ -17666,46 +18782,44 @@
                     trash: app.trash,
                     pendingDeletes: app.pendingDeletes,
                     pendingRestores: app.pendingRestores,
-                    pendingPurges: app.pendingPurges
+                    pendingPurges: app.pendingPurges,
+                    media: mediaOut
                 };
-                const jsonStr = JSON.stringify(payload, null, 2);
+                const jsonStr = JSON.stringify(payload);
                 const fileName = `strict_tracker_backup_${app.getTodayISO()}.json`;
 
-                // Native Android APK Export via Capacitor Filesystem + Share Sheet
                 if (app.isNativeApp()) {
                     const Filesystem = app.getNativePlugin('Filesystem');
                     const Share = app.getNativePlugin('Share');
                     if (Filesystem && typeof Filesystem.writeFile === 'function') {
-                        (async () => {
-                            try {
-                                const res = await Filesystem.writeFile({
-                                    path: fileName,
-                                    data: jsonStr,
-                                    directory: 'CACHE',
-                                    encoding: 'utf8'
+                        try {
+                            const res = await Filesystem.writeFile({
+                                path: fileName,
+                                data: jsonStr,
+                                directory: 'CACHE',
+                                encoding: 'utf8'
+                            });
+                            if (Share && typeof Share.share === 'function' && res && res.uri) {
+                                await Share.share({
+                                    title: '21 Backup JSON',
+                                    text: `Backup (${app.getTodayISO()})`,
+                                    url: res.uri,
+                                    dialogTitle: 'Save or Share 21 Backup'
                                 });
-                                if (Share && typeof Share.share === 'function' && res && res.uri) {
-                                    await Share.share({
-                                        title: '21 Backup JSON',
-                                        text: `Backup (${app.getTodayISO()})`,
-                                        url: res.uri,
-                                        dialogTitle: 'Save or Share 21 Backup'
-                                    });
-                                    return;
-                                }
-                            } catch (e) {}
-                            try {
-                                await Filesystem.writeFile({
-                                    path: fileName,
-                                    data: jsonStr,
-                                    directory: 'DOCUMENTS',
-                                    encoding: 'utf8'
-                                });
-                                app.showNotice(`Backup saved to Documents/${fileName}`, 'Backup Exported');
-                            } catch (err) {
-                                app.showNotice('Could not write backup file to device storage.', 'Export Failed');
+                                return;
                             }
-                        })();
+                        } catch (e) {}
+                        try {
+                            await Filesystem.writeFile({
+                                path: fileName,
+                                data: jsonStr,
+                                directory: 'DOCUMENTS',
+                                encoding: 'utf8'
+                            });
+                            app.showNotice(`Backup saved to Documents/${fileName}`, 'Backup Exported');
+                        } catch (err) {
+                            app.showNotice('Could not write backup file to device storage.', 'Export Failed');
+                        }
                         return;
                     }
                 }
@@ -17722,16 +18836,28 @@
             importData: (input) => {
                 if (!input.files || !input.files[0]) return;
                 const reader = new FileReader();
-                reader.onload = (e) => {
+                reader.onload = async (e) => {
                     try {
                         const parsed = JSON.parse(e.target.result);
                         const nowMs = Date.now();
+                        if (parsed.media && typeof parsed.media === 'object' && app._idbAvailable) {
+                            for (const id of Object.keys(parsed.media)) {
+                                const m = parsed.media[id];
+                                if (m && m.b64) {
+                                    const conv = app.mediaDataUrlToBlob(`data:${m.mime || 'image/webp'};base64,${m.b64}`);
+                                    if (conv && conv.blob) await app.mediaSaveBlob(conv.blob, id, false);
+                                }
+                            }
+                        }
                         if (Array.isArray(parsed.tasks)) app.tasks = parsed.tasks.map(t => ({ ...t, dirty: true, updatedAt: nowMs }));
                         if (parsed.logs && typeof parsed.logs === 'object') {
-                            Object.keys(parsed.logs).forEach(d => {
+                            for (const d of Object.keys(parsed.logs)) {
                                 parsed.logs[d].updatedAt = nowMs;
                                 parsed.logs[d].journalUpdatedAt = nowMs;
-                            });
+                                if (app._idbAvailable && parsed.logs[d].notesHtml && parsed.logs[d].notesHtml.includes('data:image/')) {
+                                    parsed.logs[d].notesHtml = await app.mediaExtractFromHtml(parsed.logs[d].notesHtml);
+                                }
+                            }
                             app.logs = parsed.logs;
                         }
                         if (Array.isArray(parsed.markers)) {
@@ -17742,7 +18868,6 @@
                             Object.keys(parsed.visions).forEach(d => { parsed.visions[d].updatedAt = nowMs; });
                             app.visions = parsed.visions;
                             app.dirtyVisionDates = Object.keys(parsed.visions);
-                            localStorage.setItem('strict_dirty_visions', JSON.stringify(app.dirtyVisionDates));
                         }
                         if (Array.isArray(parsed.goals)) {
                             app.goals = parsed.goals.map(g => ({ ...g, updatedAt: nowMs }));
@@ -17762,11 +18887,14 @@
                         if (Array.isArray(parsed.pendingDeletes)) app.pendingDeletes = parsed.pendingDeletes;
                         if (Array.isArray(parsed.pendingRestores)) app.pendingRestores = parsed.pendingRestores;
                         if (Array.isArray(parsed.pendingPurges)) app.pendingPurges = parsed.pendingPurges;
+                        app.lastSyncedAt = 0;
+                        try { localStorage.removeItem('strict_last_synced_at'); } catch (e) {}
                         app.normalizeTasks();
                         app.save();
+                        await app.flushStorageNow();
                         app.closeModal('settings-modal');
                         app.switchTab(app.currentTab);
-                        alert('Backup restored.');
+                        alert('Backup restored (including note media).');
                     } catch (err) {
                         alert('Invalid JSON backup file.');
                     }
@@ -17778,9 +18906,15 @@
             factoryReset: async () => {
                 if (!(await app.askConfirm('Erase ALL local data, settings, and disconnect Cloud Sync? This cannot be undone.', 'Erase All', 'Factory Reset'))) return;
                 if (app.syncTimer) { clearTimeout(app.syncTimer); app.syncTimer = null; }
+                if (app._saveTimer) { clearTimeout(app._saveTimer); app._saveTimer = null; }
                 app.needsResync = false;
                 app.syncUrl = '';
                 app.syncKey = '';
+                await app.dbClearAll();
+                try {
+                    if (app._idb) { app._idb.close(); app._idb = null; }
+                    indexedDB.deleteDatabase('strict_21_db');
+                } catch (e) {}
                 Object.keys(localStorage).forEach(k => {
                     if (k.startsWith('strict_')) localStorage.removeItem(k);
                 });
