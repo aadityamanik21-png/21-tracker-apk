@@ -1,5 +1,5 @@
 {
-  "version": "1.2.8",
-  "title": "Triangle Nav Fit, Neon Glow & Always-Visible Default",
-  "notes": "Fixed bottom navigation bar going out of bounds on mobile screens, restored the luminous triangle & wing glow at 120Hz, and turned Auto-Hide Bottom Nav off by default."
+  "version": "1.2.9",
+  "title": "Original Triangle Glow Restored",
+  "notes": "Removed the extra outer triangle border and clipped oval halo, restoring the exact soft glowing triangle look from previous versions while keeping fluid mobile bounds."
 }

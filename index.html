@@ -802,57 +802,48 @@
             height: clamp(82px, 24vw, 96px);
             flex-shrink: 0; pointer-events: auto;
         }
-        /* Pure-GPU Neon Radial Glow Halo Behind Triangle (Zero blur/drop-shadow jank!) */
-        .tri-core::before {
-            content: '';
-            position: absolute;
-            inset: -18px -22px -12px;
-            z-index: 0;
-            pointer-events: none;
-            border-radius: 50%;
-            opacity: 0.95;
-            transform: translateZ(0);
-            transition: opacity 0.22s ease;
-        }
-        .tri-nav-dock[data-tri-tab="prod"] .tri-core::before {
-            background: radial-gradient(ellipse 68% 64% at 50% 42%, rgba(56, 189, 248, 0.58) 0%, rgba(37, 99, 235, 0.26) 46%, transparent 74%);
-        }
-        .tri-nav-dock[data-tri-tab="finance"] .tri-core::before {
-            background: radial-gradient(ellipse 68% 64% at 30% 72%, rgba(52, 211, 153, 0.6) 0%, rgba(16, 185, 129, 0.28) 46%, transparent 74%);
-        }
-        .tri-nav-dock[data-tri-tab="focus"] .tri-core::before {
-            background: radial-gradient(ellipse 68% 64% at 70% 72%, rgba(192, 132, 252, 0.62) 0%, rgba(124, 58, 237, 0.28) 46%, transparent 74%);
-        }
         .tri-shell-svg {
-            position: absolute; inset: 0; z-index: 1;
-            width: 100%; height: 100%;
+            position: absolute; inset: 0; width: 100%; height: 100%;
             overflow: visible; pointer-events: none;
+            transition: filter 0.3s ease;
+            transform: translateZ(0);
         }
-        .tri-shell-glow {
-            fill: none; stroke: transparent;
-            stroke-width: 9; stroke-linejoin: round;
-            opacity: 0.36;
-            transition: stroke 0.22s ease, opacity 0.22s ease;
-        }
-        .tri-shell-bg { fill: rgba(255, 255, 255, 0.96); }
-        html.dark .tri-shell-bg { fill: rgba(16, 16, 22, 0.96); }
-        .tri-shell-border { fill: none; stroke: rgba(15, 23, 42, 0.14); stroke-width: 1.9; transition: stroke 0.2s ease; }
-        html.dark .tri-shell-border { stroke: rgba(255, 255, 255, 0.16); }
+        .tri-shell-bg { fill: rgba(255, 255, 255, 0.94); transition: fill 0.25s ease; }
+        html.dark .tri-shell-bg { fill: rgba(16, 16, 22, 0.95); }
+        .tri-shell-border { fill: none; stroke: rgba(15, 23, 42, 0.14); stroke-width: 1.6; transition: stroke 0.28s ease; }
+        html.dark .tri-shell-border { stroke: rgba(255, 255, 255, 0.15); }
         .tri-dividers { fill: none; stroke: rgba(15, 23, 42, 0.09); stroke-width: 1.1; }
         html.dark .tri-dividers { stroke: rgba(255, 255, 255, 0.1); }
-        .tri-seg { fill: transparent; transition: fill 0.2s ease; }
+        .tri-seg { fill: transparent; transition: fill 0.25s ease, filter 0.25s ease; }
 
-        /* Vibrant Glowing Main Tab Themes */
-        #tri-seg-prod.tri-seg-active { fill: url(#tri-grad-prod); }
-        #tri-seg-finance.tri-seg-active { fill: url(#tri-grad-finance); }
-        #tri-seg-focus.tri-seg-active { fill: url(#tri-grad-focus); }
+        /* 3 Punchy Glowing Main Tab Themes (Original Clean Triangle Glow) */
+        #tri-seg-prod.tri-seg-active {
+            fill: url(#tri-grad-prod);
+            filter: drop-shadow(0 0 11px rgba(56, 189, 248, 0.9));
+        }
+        #tri-seg-finance.tri-seg-active {
+            fill: url(#tri-grad-finance);
+            filter: drop-shadow(0 0 11px rgba(16, 185, 129, 0.9));
+        }
+        #tri-seg-focus.tri-seg-active {
+            fill: url(#tri-grad-focus);
+            filter: drop-shadow(0 0 11px rgba(192, 132, 252, 0.92));
+        }
 
-        .tri-nav-dock[data-tri-tab="prod"] .tri-shell-glow { stroke: #38bdf8; }
-        .tri-nav-dock[data-tri-tab="prod"] .tri-shell-border { stroke: rgba(56, 189, 248, 0.88); }
-        .tri-nav-dock[data-tri-tab="finance"] .tri-shell-glow { stroke: #34d399; }
-        .tri-nav-dock[data-tri-tab="finance"] .tri-shell-border { stroke: rgba(52, 211, 153, 0.9); }
-        .tri-nav-dock[data-tri-tab="focus"] .tri-shell-glow { stroke: #c084fc; }
-        .tri-nav-dock[data-tri-tab="focus"] .tri-shell-border { stroke: rgba(192, 132, 252, 0.9); }
+        .tri-nav-dock[data-tri-tab="prod"] .tri-shell-svg {
+            filter: drop-shadow(0 10px 26px rgba(37, 99, 235, 0.36)) drop-shadow(0 0 14px rgba(56, 189, 248, 0.3));
+        }
+        .tri-nav-dock[data-tri-tab="prod"] .tri-shell-border { stroke: rgba(56, 189, 248, 0.62); }
+
+        .tri-nav-dock[data-tri-tab="finance"] .tri-shell-svg {
+            filter: drop-shadow(0 10px 26px rgba(16, 185, 129, 0.38)) drop-shadow(0 0 14px rgba(52, 211, 153, 0.34));
+        }
+        .tri-nav-dock[data-tri-tab="finance"] .tri-shell-border { stroke: rgba(52, 211, 153, 0.68); }
+
+        .tri-nav-dock[data-tri-tab="focus"] .tri-shell-svg {
+            filter: drop-shadow(0 10px 26px rgba(139, 92, 246, 0.4)) drop-shadow(0 0 14px rgba(192, 132, 252, 0.36));
+        }
+        .tri-nav-dock[data-tri-tab="focus"] .tri-shell-border { stroke: rgba(192, 132, 252, 0.68); }
 
         /* Immersive Auto-Minimized State & Glowing Restore Pill */
         .tri-nav-dock.tri-minimized .tri-nav-row {
@@ -922,8 +913,9 @@
         .tri-br { top: 75%; left: 71%; width: 42%; height: 42%; }
         .tri-node.tri-active {
             color: #ffffff !important;
-            text-shadow: 0 0 10px rgba(255, 255, 255, 0.85), 0 1px 4px rgba(0, 0, 0, 0.35);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.78), 0 1px 4px rgba(0, 0, 0, 0.32);
         }
+        .tri-node.tri-active i { filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.88)); }
 
         .tri-wing {
             flex: 1 1 0; min-width: 0;
@@ -1254,8 +1246,6 @@
 
         /* Advanced Settings Preference Overrides */
         body.no-nav-backdrop .tri-nav-dock::before { display: none !important; }
-        body.no-nav-glow .tri-core::before,
-        body.no-nav-glow .tri-shell-glow { opacity: 0 !important; }
         body.no-nav-glow .tri-shell-svg,
         body.no-nav-glow .tri-seg,
         body.no-nav-glow .tri-node.tri-active i,
@@ -3328,7 +3318,6 @@
                             <stop offset="100%" stop-color="#7c3aed"/>
                         </linearGradient>
                     </defs>
-                    <path class="tri-shell-glow" d="M 78 3 Q 97 3 107 19 L 147 72 Q 155 84 148 94 Q 142 103 128 103 L 28 103 Q 14 103 8 94 Q 1 84 9 72 L 49 19 Q 59 3 78 3 Z"/>
                     <path class="tri-shell-bg" d="M 78 3 Q 97 3 107 19 L 147 72 Q 155 84 148 94 Q 142 103 128 103 L 28 103 Q 14 103 8 94 Q 1 84 9 72 L 49 19 Q 59 3 78 3 Z"/>
                     <g clip-path="url(#tri-clip)">
                         <path id="tri-seg-prod" class="tri-seg tri-seg-active" d="M 78 56 L 0 43.7 L 0 0 L 156 0 L 156 43.7 Z"/>
@@ -3744,7 +3733,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.8</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.9</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -4963,7 +4952,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.2.8',
+            APP_BUILD_VERSION: '1.2.9',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
