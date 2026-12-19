@@ -1,5 +1,5 @@
 {
-  "version": "1.3.1",
-  "title": "Year-Sharded Storage, Zero Clock-Skew Delta & In-App Cloud Recovery",
-  "notes": "Closed every remaining data & sync edge case: added year-sharded IndexedDB & Drive storage (logs:YYYY, visions:YYYY), bounded LRU Blob URL cache (max 40 active URLs for GB-scale media with zero RAM leaks), dual-clock serverUpdatedAt Delta Sync immune to device clock skew, clean Replace-Cloud vs Merge backup restore with child timestamps, automatic remote media pull & >25 MB guard on export, recurring Google Calendar occurrence sync, and an in-app Cloud Backups & Recovery manager."
+  "version": "1.3.2",
+  "title": "Zero-Duplicate Bidirectional Sync & 1-Tap Deduplicator",
+  "notes": "Fixed sync duplication when switching script URLs or syncing existing Google Calendar/Tasks: added normalized gcalId matching (with/without @google.com), IST-safe Google Tasks due-date parsing, title-tag stripping, pull-aware push deduplication so new remote duplicates are never inserted, automatic client & server canonical deduplication preserving original task IDs, delta-clock reset on URL change, and a 1-tap Dedup tool in Settings to clean existing duplicates across the app, Drive, Google Calendar, and Google Tasks."
 }

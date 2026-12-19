@@ -4499,12 +4499,15 @@
                     <div class="px-2 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-emerald-200/60 dark:border-zinc-800">Records: <b id="sh-rec">--</b></div>
                     <div class="px-2 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-emerald-200/60 dark:border-zinc-800">Sync: <b id="sh-sync">--</b></div>
                 </div>
-                <div class="grid grid-cols-2 gap-1.5">
-                    <button type="button" onclick="app.optimizeStorage(true)" class="py-1.5 px-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-emerald-100/60 dark:hover:bg-zinc-800 border border-emerald-200 dark:border-zinc-700 text-emerald-700 dark:text-emerald-400 text-[10.5px] font-bold uppercase tracking-wider transition-colors">
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" onclick="app.optimizeStorage(true)" class="py-1.5 px-1.5 rounded-lg bg-white dark:bg-zinc-900 hover:bg-emerald-100/60 dark:hover:bg-zinc-800 border border-emerald-200 dark:border-zinc-700 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold uppercase tracking-tight transition-colors">
                         <i class="fas fa-broom mr-1"></i>Optimize
                     </button>
-                    <button type="button" onclick="app.openCloudRecoveryModal()" class="py-1.5 px-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-blue-100/60 dark:hover:bg-zinc-800 border border-blue-200 dark:border-zinc-700 text-blue-700 dark:text-blue-400 text-[10.5px] font-bold uppercase tracking-wider transition-colors">
-                        <i class="fas fa-history mr-1"></i>Cloud Backups
+                    <button type="button" onclick="app.cleanupDuplicatesAll()" class="py-1.5 px-1.5 rounded-lg bg-white dark:bg-zinc-900 hover:bg-amber-100/60 dark:hover:bg-zinc-800 border border-amber-200 dark:border-zinc-700 text-amber-700 dark:text-amber-400 text-[10px] font-bold uppercase tracking-tight transition-colors">
+                        <i class="fas fa-clone mr-1"></i>Dedup
+                    </button>
+                    <button type="button" onclick="app.openCloudRecoveryModal()" class="py-1.5 px-1.5 rounded-lg bg-white dark:bg-zinc-900 hover:bg-blue-100/60 dark:hover:bg-zinc-800 border border-blue-200 dark:border-zinc-700 text-blue-700 dark:text-blue-400 text-[10px] font-bold uppercase tracking-tight transition-colors">
+                        <i class="fas fa-history mr-1"></i>Backups
                     </button>
                 </div>
             </div>
@@ -4524,7 +4527,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.1</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.2</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -5611,12 +5614,219 @@
                 return app.formatISO(new Date(y, m - 1, d + days));
             },
             normISO: (val) => String(val || '').slice(0, 10),
+            _cleanTitleKey: (title) => {
+                return String(title || '')
+                    .replace(/^\s*(?:\[(?:study|practice|exercise|work|event|high|medium|low)\]\s*)+/i, '')
+                    .replace(/\s+/g, ' ')
+                    .trim()
+                    .toLowerCase();
+            },
+
+            _normGcalId: (gid) => String(gid || '').trim().replace(/@google\.com$/i, '').toLowerCase(),
+
+            _mergeTaskPair: (a, b) => {
+                // Prefer original user task (`t_...`) over imported (`gt_...`/`ev_...`), then richer fields, then newer updatedAt
+                const score = (x) => {
+                    let s = 0;
+                    if (!x) return -999;
+                    const id = String(x.id || '');
+                    if (id.startsWith('t_')) s += 40;
+                    else if (!id.startsWith('gt_') && !id.startsWith('ev_')) s += 20;
+                    if (x.identity || x.trigger || x.minAction || x.safetyNet) s += 25;
+                    if (x.recurring) s += 15;
+                    if (x.colorId) s += 8;
+                    if (x.eventNotes) s += 8;
+                    if (x.category && x.category !== 'Work' && x.category !== 'Event') s += 6;
+                    if (x.completed) s += 4;
+                    return s;
+                };
+                const sa = score(a), sb = score(b);
+                const primary = (sa > sb || (sa === sb && (a.updatedAt || 0) >= (b.updatedAt || 0))) ? a : b;
+                const secondary = primary === a ? b : a;
+                const merged = {
+                    ...secondary,
+                    ...primary,
+                    id: primary.id,
+                    title: primary.title || secondary.title || '',
+                    deadline: primary.deadline || secondary.deadline || '',
+                    gcalId: primary.gcalId || secondary.gcalId || null,
+                    gcalOccKey: primary.gcalOccKey || secondary.gcalOccKey || '',
+                    gtaskId: primary.gtaskId || secondary.gtaskId || null,
+                    colorId: primary.colorId || secondary.colorId || '',
+                    eventNotes: primary.eventNotes || secondary.eventNotes || '',
+                    identity: primary.identity || secondary.identity || '',
+                    trigger: primary.trigger || secondary.trigger || '',
+                    minAction: primary.minAction || secondary.minAction || '',
+                    safetyNet: primary.safetyNet || secondary.safetyNet || '',
+                    recurring: Boolean(primary.recurring || secondary.recurring),
+                    recurringDays: (Array.isArray(primary.recurringDays) && primary.recurringDays.length) ? primary.recurringDays : (secondary.recurringDays || []),
+                    completed: Boolean(primary.completed || secondary.completed),
+                    completedAt: primary.completedAt || secondary.completedAt || null,
+                    failed: Boolean(primary.failed && secondary.failed),
+                    failReason: primary.failReason || secondary.failReason || '',
+                    updatedAt: Math.max(Number(primary.updatedAt) || 0, Number(secondary.updatedAt) || 0)
+                };
+                return { merged, droppedId: secondary.id };
+            },
+
+            dedupeAllLocalData: () => {
+                let removed = 0;
+                const droppedTaskIds = [];
+
+                // 1. Dedupe Tasks & Events
+                if (Array.isArray(app.tasks)) {
+                    const byId = new Map();
+                    const byGtask = new Map();
+                    const byGcal = new Map();
+                    const bySig = new Map();
+                    const result = [];
+
+                    const putOrMerge = (t) => {
+                        if (!t || !t.id) { removed++; return; }
+                        if (t.deadline) t.deadline = app.normISO(t.deadline);
+                        if (t.completedAt) t.completedAt = app.normISO(t.completedAt);
+                        const isEv = t.itemType === 'event';
+                        const normGid = app._normGcalId(t.gcalId);
+                        const occKey = t.gcalOccKey ? (app._normGcalId(t.gcalOccKey.split('|')[0]) + '|' + (t.gcalOccKey.split('|')[1] || t.deadline || '')) : '';
+                        const cleanT = app._cleanTitleKey(t.title);
+                        const sig = cleanT && t.deadline
+                            ? `${isEv ? 'ev' : 'tk'}|${cleanT}|${t.deadline}|${isEv ? (t.startTime || '') : ''}`
+                            : '';
+
+                        let matchIdx = -1;
+                        if (byId.has(t.id)) matchIdx = byId.get(t.id);
+                        else if (t.gtaskId && byGtask.has(t.gtaskId)) matchIdx = byGtask.get(t.gtaskId);
+                        else if (occKey && byGcal.has('occ:' + occKey)) matchIdx = byGcal.get('occ:' + occKey);
+                        else if (normGid && !occKey && byGcal.has('gid:' + normGid)) matchIdx = byGcal.get('gid:' + normGid);
+                        else if (sig && !t.failed && bySig.has(sig)) matchIdx = bySig.get(sig);
+                        else if (!isEv && !t.failed && cleanT && t.deadline) {
+                            // Catch 1-day UTC/IST shifted `gt_...` duplicate twin
+                            const prevDay = app.addDaysISO(t.deadline, -1);
+                            const nextDay = app.addDaysISO(t.deadline, 1);
+                            for (const altD of [prevDay, nextDay]) {
+                                const altSig = `tk|${cleanT}|${altD}|`;
+                                if (bySig.has(altSig)) {
+                                    const cand = result[bySig.get(altSig)];
+                                    const oneIsGt = String(t.id).startsWith('gt_') !== String(cand.id).startsWith('gt_');
+                                    if (cand && oneIsGt && (!cand.gtaskId || !t.gtaskId || cand.gtaskId === t.gtaskId)) {
+                                        matchIdx = bySig.get(altSig);
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+
+                        if (matchIdx >= 0) {
+                            const { merged, droppedId } = app._mergeTaskPair(result[matchIdx], t);
+                            result[matchIdx] = merged;
+                            byId.set(merged.id, matchIdx);
+                            if (merged.gtaskId) byGtask.set(merged.gtaskId, matchIdx);
+                            const mGid = app._normGcalId(merged.gcalId);
+                            const mOcc = merged.gcalOccKey ? (app._normGcalId(merged.gcalOccKey.split('|')[0]) + '|' + (merged.gcalOccKey.split('|')[1] || merged.deadline || '')) : '';
+                            if (mOcc) byGcal.set('occ:' + mOcc, matchIdx);
+                            else if (mGid) byGcal.set('gid:' + mGid, matchIdx);
+                            const mSig = app._cleanTitleKey(merged.title) && merged.deadline
+                                ? `${merged.itemType === 'event' ? 'ev' : 'tk'}|${app._cleanTitleKey(merged.title)}|${merged.deadline}|${merged.itemType === 'event' ? (merged.startTime || '') : ''}`
+                                : '';
+                            if (mSig && !merged.failed) bySig.set(mSig, matchIdx);
+                            if (droppedId && droppedId !== merged.id) droppedTaskIds.push(droppedId);
+                            removed++;
+                            return;
+                        }
+
+                        const idx = result.length;
+                        result.push(t);
+                        byId.set(t.id, idx);
+                        if (t.gtaskId) byGtask.set(t.gtaskId, idx);
+                        if (occKey) byGcal.set('occ:' + occKey, idx);
+                        else if (normGid) byGcal.set('gid:' + normGid, idx);
+                        if (sig && !t.failed) bySig.set(sig, idx);
+                    };
+
+                    // Process original `t_...` items first so their canonical IDs & dates win cleanly
+                    const ordered = app.tasks.slice().sort((a, b) => {
+                        const pa = a && String(a.id || '').startsWith('t_') ? 0 : 1;
+                        const pb = b && String(b.id || '').startsWith('t_') ? 0 : 1;
+                        return pa - pb;
+                    });
+                    ordered.forEach(putOrMerge);
+                    app.tasks = result;
+                }
+
+                // 2. Dedupe Trash & remove anything that already exists in active Tasks
+                if (Array.isArray(app.trash)) {
+                    const activeIds = new Set((app.tasks || []).map(t => t && t.id));
+                    const activeSigs = new Set((app.tasks || []).map(t => t && `${t.itemType === 'event' ? 'ev' : 'tk'}|${app._cleanTitleKey(t.title)}|${t.deadline || ''}`));
+                    const seenTrash = new Set();
+                    const cleanTrash = [];
+                    app.trash.forEach(tr => {
+                        if (!tr || !tr.id) { removed++; return; }
+                        const sig = `${tr.itemType === 'event' ? 'ev' : 'tk'}|${app._cleanTitleKey(tr.title)}|${tr.deadline || ''}`;
+                        if (activeIds.has(tr.id) || activeSigs.has(sig) || seenTrash.has(tr.id) || seenTrash.has(sig)) {
+                            removed++;
+                            return;
+                        }
+                        seenTrash.add(tr.id);
+                        seenTrash.add(sig);
+                        cleanTrash.push(tr);
+                    });
+                    app.trash = cleanTrash;
+                }
+
+                // 3. Dedupe Goals & Markers
+                if (Array.isArray(app.goals)) {
+                    const gMap = new Map();
+                    app.goals.forEach(g => {
+                        if (!g || !g.id) { removed++; return; }
+                        const key = `${app._cleanTitleKey(g.title)}|${g.deadline || ''}`;
+                        const prev = gMap.get(key);
+                        if (!prev || (g.updatedAt || 0) >= (prev.updatedAt || 0)) {
+                            if (prev) removed++;
+                            gMap.set(key, g);
+                        } else {
+                            removed++;
+                        }
+                    });
+                    app.goals = Array.from(gMap.values());
+                }
+
+                if (Array.isArray(app.markers)) {
+                    const mMap = new Map();
+                    app.markers.forEach(m => {
+                        if (!m || !m.id) { removed++; return; }
+                        const key = `${app._cleanTitleKey(m.label)}|${m.nature || ''}`;
+                        if (!mMap.has(key)) mMap.set(key, m);
+                        else removed++;
+                    });
+                    app.markers = Array.from(mMap.values());
+                }
+
+                // 4. Dedupe Focus Sessions inside Logs
+                Object.values(app.logs || {}).forEach(entry => {
+                    if (!entry || !Array.isArray(entry.focusSessions)) return;
+                    const seenS = new Set();
+                    const cleanS = [];
+                    entry.focusSessions.forEach(s => {
+                        if (!s || !s.id) { removed++; return; }
+                        const sig = `${s.endedAt || ''}|${s.mins || 0}|${s.category || ''}|${app._cleanTitleKey(s.label)}`;
+                        if (seenS.has(s.id) || (s.endedAt && seenS.has(sig))) { removed++; return; }
+                        seenS.add(s.id);
+                        if (s.endedAt) seenS.add(sig);
+                        cleanS.push(s);
+                    });
+                    entry.focusSessions = cleanS;
+                });
+
+                return { removed, droppedTaskIds };
+            },
+
             normalizeTasks: () => {
                 if (!Array.isArray(app.tasks)) app.tasks = [];
                 app.tasks.forEach(t => {
                     if (t && t.deadline) t.deadline = app.normISO(t.deadline);
                     if (t && t.completedAt) t.completedAt = app.normISO(t.completedAt);
                 });
+                app.dedupeAllLocalData();
             },
 
             updateDateIndicator: (dateStr, { inputId, barId, badgeId, todayBtnId, showDateInBadge = false }) => {
@@ -5778,7 +5988,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.1',
+            APP_BUILD_VERSION: '1.3.2',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -14162,10 +14372,24 @@
             saveSyncConfig: () => {
                 const u = document.getElementById('sync-url-input');
                 const k = document.getElementById('sync-key-input');
-                app.syncUrl = u ? u.value.trim() : app.syncUrl;
-                app.syncKey = k ? k.value.trim() : app.syncKey;
+                const nextUrl = u ? u.value.trim() : app.syncUrl;
+                const nextKey = k ? k.value.trim() : app.syncKey;
+                const urlChanged = nextUrl !== app.syncUrl;
+                app.syncUrl = nextUrl;
+                app.syncKey = nextKey;
                 localStorage.setItem('strict_sync_url', app.syncUrl);
                 localStorage.setItem('strict_sync_key', app.syncKey);
+                if (urlChanged) {
+                    app.lastSyncedAt = 0;
+                    app.lastLocalSyncAt = 0;
+                    app.syncProtocolVer = 1;
+                    app.lastSyncOk = false;
+                    try {
+                        localStorage.removeItem('strict_last_synced_at');
+                        localStorage.removeItem('strict_last_local_sync_at');
+                        localStorage.removeItem('strict_sync_proto');
+                    } catch (e) {}
+                }
                 app.updateGCalStatusUI(false);
             },
 
@@ -14814,6 +15038,71 @@
                 } catch (e) {
                     alert('Restore failed: ' + (e.message || 'Unknown error'));
                 }
+            },
+
+            cleanupDuplicatesAll: async () => {
+                const isCloud = app.isGCalConnected();
+                const msg = isCloud
+                    ? 'Scan and remove duplicate targets, events, goals, and focus entries across this device, Google Drive, Google Calendar, and Google Tasks?\n\nA safety backup will be saved in 21_Backups/ first.'
+                    : 'Scan and remove any duplicate targets, events, goals, and focus entries stored on this device?';
+                if (!(await app.askConfirm(msg, 'Clean Duplicates', 'Remove Duplicates'))) return;
+
+                const locRes = app.dedupeAllLocalData();
+                if (locRes.droppedTaskIds.length > 0) {
+                    locRes.droppedTaskIds.forEach(id => {
+                        if (!app.pendingDeletes.some(d => d && d.id === id)) {
+                            app.pendingDeletes.push({ id, gtaskId: null, gcalId: null, itemType: 'task' });
+                        }
+                    });
+                }
+                app.save(true);
+                await app.flushStorageNow();
+
+                if (isCloud) {
+                    app.showToast('Cleaning Cloud, Calendar & Tasks duplicates...', 3500);
+                    try {
+                        // First push any local data so server has complete state, then run full server+Google dedupe
+                        const data = await app._callCloudAction({
+                            action: 'cleanupDuplicates',
+                            today: app.getTodayISO(),
+                            tasks: app.tasks,
+                            trash: app.trash,
+                            goals: app.goals,
+                            markers: app.markers
+                        }, 55000);
+                        app.tasks = Array.isArray(data.tasks) ? data.tasks : app.tasks;
+                        app.trash = Array.isArray(data.trash) ? data.trash : app.trash;
+                        if (Array.isArray(data.goals)) app.goals = data.goals;
+                        if (Array.isArray(data.markers)) app.markers = data.markers;
+                        if (data.logs && typeof data.logs === 'object') app.logs = data.logs;
+                        app.pendingDeletes = [];
+                        app.pendingRestores = [];
+                        app.pendingPurges = [];
+                        app.lastSyncedAt = parseInt(data.serverTime, 10) || Date.now();
+                        app.lastLocalSyncAt = Date.now();
+                        try {
+                            localStorage.setItem('strict_last_synced_at', String(app.lastSyncedAt));
+                            localStorage.setItem('strict_last_local_sync_at', String(app.lastLocalSyncAt));
+                            localStorage.removeItem('strict_pending_sync');
+                        } catch (e) {}
+                        app.normalizeTasks();
+                        app.save(true);
+                        await app.flushStorageNow();
+                        app.updateStorageHealthUI();
+                        app.switchTab(app.currentTab);
+                        const c = data.cleaned || {};
+                        alert(`Duplicates Cleaned!\n\n• App & Cloud items merged: ${(c.appItems || 0) + locRes.removed}\n• Google Calendar dupes removed: ${c.calendarEvents || 0}\n• Google Tasks dupes removed: ${c.googleTasks || 0}`);
+                        return;
+                    } catch (e) {
+                        app.switchTab(app.currentTab);
+                        alert(`Cleaned ${locRes.removed} local duplicate(s). Cloud/Calendar cleanup requires Code.gs v1.3.2 (${e.message || 'offline'}).`);
+                        return;
+                    }
+                }
+
+                app.updateStorageHealthUI();
+                app.switchTab(app.currentTab);
+                app.showToast(`Cleaned ${locRes.removed} local duplicate(s)`, 2600);
             },
 
             archiveAndResetCloud: async () => {
