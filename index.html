@@ -2037,139 +2037,182 @@
             background: rgba(245, 158, 11, 0.06) !important;
             color: #f8f1e5 !important;
         }
-        /* Realme UI 7.0 Flagship Notes Editor (Clean, Tactile, WYSIWYG) */
+        /* Realme Notes App (1:1 Screen Recording Faithful UI — Light & Dark) */
         .rn-card {
             border-radius: 22px;
             background: #ffffff;
-            border: 1px solid #ece4d4;
-            box-shadow: 0 8px 24px -14px rgba(120, 74, 24, 0.14);
+            border: 1px solid #ececec;
+            box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.12);
             display: flex; flex-direction: column;
             overflow: hidden;
             position: relative;
+            font-family: Inter, system-ui, -apple-system, sans-serif;
         }
         html.dark .rn-card {
-            background: #171513;
-            border-color: #2d2720;
-            box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.7);
+            background: #121212;
+            border-color: #262626;
+            box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.75);
+        }
+        html.rn-standalone-lock,
+        body.rn-standalone-open {
+            overflow: hidden !important;
+            overscroll-behavior: none !important;
+        }
+        body.rn-standalone-open #app-header,
+        body.rn-standalone-open #tri-nav,
+        body.rn-standalone-open .side-rail {
+            display: none !important;
         }
         .rn-card.rn-fullscreen {
-            position: fixed !important; inset: 0 !important; z-index: 96 !important;
+            position: fixed !important;
+            top: 0 !important; right: 0 !important; bottom: 0 !important; left: 0 !important;
+            width: 100vw !important; height: 100dvh !important; max-height: 100dvh !important;
+            z-index: 98 !important;
             border-radius: 0 !important; border: 0 !important; box-shadow: none !important;
-            height: 100dvh; max-height: 100dvh;
             padding-top: env(safe-area-inset-top);
-            padding-bottom: env(safe-area-inset-bottom);
-            background: #fcfaf5 !important;
+            background: #ffffff !important;
+            animation: rnStandaloneIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        html.dark .rn-card.rn-fullscreen { background: #100e0c !important; }
+        html.dark .rn-card.rn-fullscreen { background: #0e0e0e !important; }
+        body.phone-framed #phone-screen > .rn-card.rn-fullscreen {
+            position: absolute !important; inset: 0 !important;
+            width: 100% !important; height: 100% !important; max-height: 100% !important;
+            padding-top: 4px !important; border-radius: inherit !important;
+        }
+        @keyframes rnStandaloneIn {
+            from { opacity: 0.78; transform: translate3d(0, 12px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
         .rn-fs-only { display: none !important; }
         .rn-card.rn-fullscreen .rn-fs-only { display: inline-flex !important; }
         .rn-card.rn-fullscreen .rn-inline-only { display: none !important; }
 
+        /* Top Bar (Back | Undo Redo Share ⋮ / Done) */
         .rn-topbar {
             display: flex; align-items: center; justify-content: space-between;
-            padding: 10px 12px 6px; gap: 8px; flex-shrink: 0;
+            padding: 10px 14px 6px; gap: 8px; flex-shrink: 0; position: relative;
         }
+        .rn-card.rn-fullscreen .rn-topbar { max-width: 760px; width: 100%; margin: 0 auto; padding: 12px 16px 8px; }
         .rn-icon-btn {
-            width: 34px; height: 34px; border-radius: 9999px;
+            width: 36px; height: 36px; border-radius: 9999px;
             display: inline-flex; align-items: center; justify-content: center;
-            color: #57534e; background: transparent; border: 0; flex-shrink: 0;
+            color: #1c1917; background: transparent; border: 0; flex-shrink: 0;
         }
-        .rn-icon-btn:hover { background: rgba(245, 158, 11, 0.12); color: #b45309; }
-        html.dark .rn-icon-btn { color: #a8a29e; }
-        html.dark .rn-icon-btn:hover { background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
-        .rn-icon-btn.rn-active { color: #d97706 !important; background: rgba(245, 158, 11, 0.15) !important; }
-        html.dark .rn-icon-btn.rn-active { color: #fbbf24 !important; background: rgba(245, 158, 11, 0.2) !important; }
+        .rn-icon-btn:hover { background: rgba(0, 0, 0, 0.05); }
+        html.dark .rn-icon-btn { color: #f5f5f5; }
+        html.dark .rn-icon-btn:hover { background: rgba(255, 255, 255, 0.08); }
+        .rn-icon-btn.rn-muted { color: #a3a3a3; }
+        html.dark .rn-icon-btn.rn-muted { color: #525252; }
+        .rn-done-btn {
+            padding: 6px 10px; border-radius: 10px; border: 0; background: transparent;
+            font-size: 15px; font-weight: 700; color: #171717; cursor: pointer;
+        }
+        html.dark .rn-done-btn { color: #fafafa; }
 
+        /* Top-Right 3-dot Overflow Menu */
+        .rn-more-pop {
+            position: absolute; top: 48px; right: 14px; z-index: 40;
+            width: 190px; border-radius: 18px; padding: 6px;
+            background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 14px 36px -6px rgba(0, 0, 0, 0.18);
+        }
+        html.dark .rn-more-pop {
+            background: #1f1f1f; border-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 18px 40px -6px rgba(0, 0, 0, 0.8);
+        }
+        .rn-more-item {
+            width: 100%; padding: 9px 12px; border-radius: 12px; border: 0; background: transparent;
+            display: flex; align-items: center; gap: 10px;
+            font-size: 13px; font-weight: 600; color: #171717; text-align: left;
+        }
+        .rn-more-item:hover { background: #f5f5f5; }
+        html.dark .rn-more-item { color: #f5f5f5; }
+        html.dark .rn-more-item:hover { background: #2c2c2c; }
+
+        /* Body & Metadata Line */
         .rn-body-scroll {
-            flex: 1; min-height: 0; overflow-y: auto;
-            padding: 4px 16px 14px;
+            flex: 1; min-height: 0; overflow-y: auto; position: relative;
+            padding: 4px 18px 74px;
             -webkit-overflow-scrolling: touch;
         }
-        .rn-title-input {
-            width: 100%; background: transparent; border: 0; outline: none;
-            font-size: 20px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.3;
-            color: #1c1917; padding: 2px 0;
+        .rn-card.rn-fullscreen .rn-body-scroll {
+            max-width: 760px; width: 100%; margin: 0 auto; padding: 6px 22px 86px;
         }
-        html.dark .rn-title-input { color: #fafaf9; }
-        .rn-title-input::placeholder { color: #a8a29e; font-weight: 700; }
-        html.dark .rn-title-input::placeholder { color: #57534e; }
-
         .rn-meta-line {
-            font-size: 11px; color: #a8a29e; margin: 4px 0 12px;
-            display: flex; align-items: center; gap: 6px;
+            font-size: 12px; color: #9ca3af; margin: 2px 0 14px;
+            display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
             font-variant-numeric: tabular-nums;
         }
-        html.dark .rn-meta-line { color: #78716c; }
+        html.dark .rn-meta-line { color: #737373; }
+        .rn-meta-sep { opacity: 0.45; }
 
+        /* Open WYSIWYG Canvas with Realme Golden-Yellow Caret */
         .rn-editor {
-            min-height: 170px; outline: none;
-            font-size: 14.5px; line-height: 1.72; color: #292524;
+            min-height: 185px; outline: none;
+            font-size: var(--rn-fs, 16px); line-height: 1.68; color: #171717;
+            caret-color: #eab308;
             word-break: break-word;
         }
-        html.dark .rn-editor { color: #e7e5e4; }
-        .rn-card.rn-fullscreen .rn-editor { min-height: 56dvh; font-size: 15.5px; }
+        html.dark .rn-editor { color: #f2f2f2; caret-color: #facc15; }
+        .rn-card.rn-fullscreen .rn-editor { min-height: 60dvh; }
         .rn-editor:empty::before {
             content: attr(data-placeholder);
-            color: #a8a29e; pointer-events: none;
+            color: #bdbdbd; pointer-events: none;
         }
-        html.dark .rn-editor:empty::before { color: #57534e; }
+        html.dark .rn-editor:empty::before { color: #525252; }
 
-        .rn-font-serif .rn-editor, .rn-font-serif .rn-title-input, .rn-font-serif.rn-view-rich { font-family: Georgia, 'Times New Roman', serif; }
-        .rn-font-mono .rn-editor, .rn-font-mono .rn-title-input, .rn-font-mono.rn-view-rich { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13.5px; }
+        .rn-font-serif .rn-editor, .rn-font-serif.rn-view-rich { font-family: Georgia, 'Times New Roman', serif; }
+        .rn-font-mono .rn-editor, .rn-font-mono.rn-view-rich { font-family: 'JetBrains Mono', ui-monospace, monospace; }
 
-        .rn-editor h1, .rn-view-rich h1 { font-size: 1.38em; font-weight: 800; letter-spacing: -0.02em; margin: 10px 0 4px; line-height: 1.3; }
-        .rn-editor h2, .rn-view-rich h2 { font-size: 1.18em; font-weight: 800; letter-spacing: -0.015em; margin: 8px 0 3px; line-height: 1.35; }
-        .rn-editor h3, .rn-view-rich h3 { font-size: 1.04em; font-weight: 700; margin: 6px 0 2px; color: #b45309; }
-        html.dark .rn-editor h3, html.dark .rn-view-rich h3 { color: #fbbf24; }
+        /* Realme Text Styles: Title / Subtitle / Heading / Body / Note */
+        .rn-editor h1, .rn-view-rich h1 { font-size: 1.5em; font-weight: 800; letter-spacing: -0.025em; margin: 8px 0 6px; line-height: 1.3; }
+        .rn-editor h2, .rn-view-rich h2 { font-size: 1.24em; font-weight: 800; letter-spacing: -0.015em; margin: 7px 0 4px; line-height: 1.35; }
+        .rn-editor h3, .rn-view-rich h3 { font-size: 1.06em; font-weight: 700; margin: 6px 0 3px; line-height: 1.4; }
+        .rn-note-text { font-size: 0.85em; color: #737373; }
+        html.dark .rn-note-text { color: #a3a3a3; }
         .rn-editor hr, .rn-view-rich hr {
-            border: 0; height: 1px; margin: 12px 0;
-            background: linear-gradient(90deg, transparent, #d6ccb8 15%, #d6ccb8 85%, transparent);
+            border: 0; height: 1px; margin: 14px 0; background: #e5e5e5;
         }
-        html.dark .rn-editor hr, html.dark .rn-view-rich hr {
-            background: linear-gradient(90deg, transparent, #3f362c 15%, #3f362c 85%, transparent);
-        }
-        .rn-editor ul, .rn-view-rich ul { padding-left: 20px; margin: 4px 0; list-style-type: disc; }
+        html.dark .rn-editor hr, html.dark .rn-view-rich hr { background: #2e2e2e; }
+        .rn-editor ul, .rn-view-rich ul { padding-left: 22px; margin: 4px 0; list-style-type: disc; }
         .rn-editor ul ul, .rn-view-rich ul ul { list-style-type: circle; }
         .rn-editor ul ul ul, .rn-view-rich ul ul ul { list-style-type: square; }
         .rn-editor ol, .rn-view-rich ol { padding-left: 22px; margin: 4px 0; list-style-type: decimal; }
         .rn-editor li, .rn-view-rich li { margin: 2px 0; }
-        .rn-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-decoration-thickness: 1.6px; text-underline-offset: 3px; }
+        .rn-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-decoration-thickness: 1.6px; text-underline-offset: 3px; text-decoration-color: #eab308; }
+        .rn-ul-blue { text-decoration-line: underline; text-decoration-thickness: 1.6px; text-underline-offset: 3px; text-decoration-color: #3b82f6; }
 
+        /* Exact Realme Circular To-Do Checkbox (Thin Light Circle -> Warm Amber Check) */
         .rn-todo {
-            display: flex; align-items: flex-start; gap: 9px;
+            display: flex; align-items: flex-start; gap: 10px;
             margin: 5px 0; min-height: 24px;
         }
         .rn-todo-cb {
             width: 19px; height: 19px; margin-top: 3px; border-radius: 9999px;
-            border: 1.8px solid #d97706; background: transparent;
+            border: 1.6px solid #c7c7cc; background: transparent;
             display: inline-flex; align-items: center; justify-content: center;
             flex-shrink: 0; cursor: pointer; user-select: none;
             color: transparent; font-size: 9px;
         }
+        html.dark .rn-todo-cb { border-color: #636366; }
         .rn-todo[data-checked="1"] .rn-todo-cb {
-            background: #f59e0b; border-color: #f59e0b; color: #ffffff;
+            background: #eab308; border-color: #eab308; color: #ffffff;
         }
         .rn-todo-txt { flex: 1; min-width: 0; outline: none; }
-        .rn-todo[data-checked="1"] .rn-todo-txt {
-            text-decoration: line-through; opacity: 0.5;
-        }
+        .rn-todo[data-checked="1"] .rn-todo-txt { text-decoration: line-through; opacity: 0.48; }
 
+        /* Inline Images, Scanned Docs, Inline Spreadsheets & File Chips */
         .rn-media-wrap {
             display: block; position: relative; margin: 10px 0;
             border-radius: 14px; overflow: hidden;
-            border: 1px solid rgba(120, 113, 108, 0.2);
-            background: #f5f5f4; user-select: none;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            background: #f5f5f5; user-select: none;
         }
-        html.dark .rn-media-wrap { background: #1c1917; border-color: rgba(255, 255, 255, 0.1); }
+        html.dark .rn-media-wrap { background: #1c1c1c; border-color: rgba(255, 255, 255, 0.1); }
         .rn-media-wrap img { display: block; width: 100%; height: auto; max-height: 360px; object-fit: contain; }
-        .rn-media-wrap.rn-media-sm {
-            display: inline-block; width: calc(50% - 5px); margin: 5px 4px 5px 0; vertical-align: top;
-        }
+        .rn-media-wrap.rn-media-sm { display: inline-block; width: calc(50% - 5px); margin: 5px 4px 5px 0; vertical-align: top; }
         .rn-media-wrap.rn-media-sm img { height: 138px; object-fit: cover; }
-        .rn-media-bar {
-            position: absolute; top: 6px; right: 6px;
-            display: flex; align-items: center; gap: 4px;
-        }
+        .rn-media-bar { position: absolute; top: 6px; right: 6px; display: flex; align-items: center; gap: 4px; }
         .rn-media-chip {
             height: 24px; padding: 0 8px; border-radius: 9999px; border: 0;
             background: rgba(15, 23, 42, 0.76); color: #ffffff;
@@ -2177,76 +2220,213 @@
             display: inline-flex; align-items: center; gap: 4px;
         }
 
-        .rn-fmt-sheet {
-            border-top: 1px solid #ece4d4;
-            background: #faf6ee;
-            padding: 10px 12px;
+        .rn-table-wrap {
+            margin: 10px 0; border-radius: 12px; overflow: hidden;
+            border: 1px solid #e5e5e5; background: #fafafa;
+        }
+        html.dark .rn-table-wrap { border-color: #2e2e2e; background: #191919; }
+        .rn-table-bar {
+            display: flex; align-items: center; justify-content: flex-end; gap: 4px;
+            padding: 4px 6px; border-bottom: 1px solid #ececec; background: #f5f5f5;
+        }
+        html.dark .rn-table-bar { border-bottom-color: #2a2a2a; background: #222222; }
+        .rn-table-btn {
+            font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+            background: #ffffff; color: #404040; border: 1px solid #e5e5e5;
+        }
+        html.dark .rn-table-btn { background: #2c2c2c; color: #e5e5e5; border-color: #3a3a3a; }
+        .rn-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .rn-table td {
+            border: 1px solid #e5e5e5; padding: 6px 8px; min-width: 56px; outline: none;
+            vertical-align: top;
+        }
+        html.dark .rn-table td { border-color: #2e2e2e; }
+
+        .rn-file-chip {
+            display: inline-flex; align-items: center; gap: 9px;
+            margin: 8px 0; padding: 9px 12px; border-radius: 14px; max-width: 100%;
+            background: #f5f5f5; border: 1px solid #e5e5e5; user-select: none;
+        }
+        html.dark .rn-file-chip { background: #1e1e1e; border-color: #333333; }
+
+        /* Exact '/' Slash Command Floating Card (00:04 – 00:08) */
+        .rn-slash-card {
+            position: absolute; left: 14px; top: 34px; z-index: 35;
+            width: min(260px, calc(100% - 28px)); max-height: 290px; overflow-y: auto;
+            border-radius: 20px; padding: 10px 8px;
+            background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 14px 38px -6px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+        html.dark .rn-slash-card {
+            background: #1e1e1e; border-color: rgba(255, 255, 255, 0.09);
+            box-shadow: 0 18px 42px -6px rgba(0, 0, 0, 0.85);
+        }
+        .rn-slash-lbl {
+            font-size: 11px; font-weight: 600; color: #9ca3af;
+            padding: 4px 10px 6px;
+        }
+        .rn-slash-row {
+            width: 100%; padding: 7px 10px; border-radius: 12px; border: 0; background: transparent;
+            display: flex; align-items: center; gap: 11px; text-align: left;
+            font-size: 13.5px; font-weight: 500; color: #171717;
+        }
+        .rn-slash-row:hover { background: #f5f5f5; }
+        html.dark .rn-slash-row { color: #f5f5f5; }
+        html.dark .rn-slash-row:hover { background: #2a2a2a; }
+        .rn-slash-ic {
+            width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 11.5px; font-weight: 800;
+        }
+        .rnic-amber { background: #fef3c7; color: #b45309; }
+        .rnic-blue { background: #e0f2fe; color: #2563eb; }
+        .rnic-peach { background: #ffedd5; color: #ea580c; }
+        .rnic-green { background: #dcfce7; color: #16a34a; }
+        html.dark .rnic-amber { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        html.dark .rnic-blue { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        html.dark .rnic-peach { background: rgba(249, 115, 22, 0.2); color: #fb923c; }
+        html.dark .rnic-green { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+
+        /* Exact Idle 3-Icon Floating Pill (00:00 & 00:26) */
+        .rn-idle-dock {
+            position: absolute; left: 0; right: 0; bottom: 14px;
+            display: flex; justify-content: center; pointer-events: none; z-index: 10;
+        }
+        .rn-card.rn-fullscreen .rn-idle-dock { bottom: max(18px, env(safe-area-inset-bottom)); }
+        .rn-idle-pill {
+            pointer-events: auto;
+            height: 48px; padding: 0 14px; border-radius: 9999px;
+            background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
+            display: inline-flex; align-items: center; gap: 18px;
+        }
+        html.dark .rn-idle-pill {
+            background: #222222; border-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.85);
+        }
+
+        /* Exact Active Editing 5-Icon Bar (00:02, 00:09, 00:20, 00:24) */
+        .rn-edit-bar {
+            border-top: 1px solid #f0f0f0;
+            background: #ffffff;
+            padding: 6px 10px max(8px, env(safe-area-inset-bottom));
             flex-shrink: 0;
-            display: flex; flex-direction: column; gap: 9px;
         }
-        html.dark .rn-fmt-sheet {
-            border-top-color: #2d2720;
-            background: #1c1916;
+        html.dark .rn-edit-bar { border-top-color: #242424; background: #141414; }
+        .rn-edit-bar-inner {
+            max-width: 440px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
         }
-        .rn-fmt-pill {
-            height: 32px; padding: 0 11px; border-radius: 10px;
-            font-size: 12px; font-weight: 800; flex-shrink: 0;
-            background: #ffffff; color: #44403c; border: 1px solid #e7e0d2;
-            display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+        .rn-bar-btn {
+            height: 38px; border-radius: 12px; border: 0; background: transparent;
+            color: #1f1f1f; font-size: 16px; font-weight: 600;
+            display: inline-flex; align-items: center; justify-content: center;
         }
-        html.dark .rn-fmt-pill { background: #26221e; color: #e7e5e4; border-color: #3a332b; }
-        .rn-fmt-pill.rn-on { background: #f59e0b !important; color: #ffffff !important; border-color: #f59e0b !important; }
+        html.dark .rn-bar-btn { color: #f0f0f0; }
+        .rn-bar-btn.rn-on { color: #d97706 !important; background: rgba(234, 179, 8, 0.14); }
+        .rn-bar-btn.rn-rec { color: #ef4444 !important; background: rgba(239, 68, 68, 0.14); }
+
+        /* Exact Format & Add Bottom Sheets (00:14–00:19 & 00:22–00:23) */
+        .rn-sheet {
+            border-top: 1px solid rgba(0, 0, 0, 0.06);
+            border-radius: 26px 26px 0 0;
+            background: #ffffff;
+            box-shadow: 0 -10px 32px -8px rgba(0, 0, 0, 0.12);
+            padding: 16px 16px max(18px, env(safe-area-inset-bottom));
+            flex-shrink: 0;
+        }
+        html.dark .rn-sheet {
+            border-top-color: rgba(255, 255, 255, 0.08);
+            background: #1a1a1a;
+            box-shadow: 0 -14px 36px -6px rgba(0, 0, 0, 0.8);
+        }
+        .rn-card.rn-fullscreen .rn-sheet { max-width: 760px; width: 100%; margin: 0 auto; }
+        .rn-sheet-hdr {
+            display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+        }
+        .rn-sheet-title { font-size: 16px; font-weight: 700; color: #171717; }
+        html.dark .rn-sheet-title { color: #fafafa; }
+        .rn-sheet-x {
+            width: 30px; height: 30px; border-radius: 9999px; border: 0;
+            background: #f3f4f6; color: #525252;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        html.dark .rn-sheet-x { background: #2c2c2c; color: #d4d4d4; }
+
+        /* Format Sheet Style Tabs (Title / Subtitle / Heading / Body / Note) */
+        .rn-style-tab {
+            padding: 6px 12px; border-radius: 12px; border: 0; background: transparent;
+            color: #171717; white-space: nowrap; flex-shrink: 0; line-height: 1.2;
+        }
+        html.dark .rn-style-tab { color: #f0f0f0; }
+        .rn-style-tab.rn-active {
+            background: #fdf6e3; color: #b45309;
+        }
+        html.dark .rn-style-tab.rn-active {
+            background: rgba(234, 179, 8, 0.2); color: #facc15;
+        }
+
+        /* Format Sheet Tactile Square-Rounded Buttons (6-Col Grid) */
+        .rn-fbtn {
+            height: 42px; border-radius: 12px; border: 0;
+            background: #f5f5f5; color: #1f1f1f;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 16px; font-weight: 700;
+        }
+        .rn-fbtn:active { transform: scale(0.95); }
+        html.dark .rn-fbtn { background: #262626; color: #f0f0f0; }
+        .rn-fbtn.rn-on { background: #fef3c7 !important; color: #b45309 !important; }
+        html.dark .rn-fbtn.rn-on { background: rgba(234, 179, 8, 0.24) !important; color: #facc15 !important; }
+        .rn-color-ring {
+            width: 24px; height: 24px; border-radius: 9999px;
+            background: conic-gradient(#ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ec4899, #ef4444);
+            padding: 3px; display: inline-flex; align-items: center; justify-content: center;
+        }
+        .rn-color-ring > span {
+            width: 100%; height: 100%; border-radius: 9999px;
+            background: #171717; border: 2px solid #ffffff;
+        }
+        html.dark .rn-color-ring > span { background: #f5f5f5; border-color: #1a1a1a; }
+
         .rn-color-dot {
-            width: 22px; height: 22px; border-radius: 9999px; flex-shrink: 0;
-            border: 2px solid rgba(255, 255, 255, 0.85);
+            width: 24px; height: 24px; border-radius: 9999px; flex-shrink: 0;
+            border: 2px solid rgba(255, 255, 255, 0.9);
             box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.16);
             display: inline-flex; align-items: center; justify-content: center;
         }
-        html.dark .rn-color-dot { border-color: rgba(24, 24, 27, 0.9); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22); }
+        html.dark .rn-color-dot { border-color: #1a1a1a; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25); }
 
-        .rn-bottom-dock {
-            padding: 8px 12px 10px;
-            background: linear-gradient(to top, rgba(252, 250, 245, 0.98) 70%, transparent);
-            flex-shrink: 0;
+        /* Add Sheet 3x2 Tile Grid (00:22 – 00:23) */
+        .rn-add-tile {
+            display: flex; flex-direction: column; align-items: center; gap: 7px;
+            border: 0; background: transparent; cursor: pointer; padding: 2px;
         }
-        html.dark .rn-bottom-dock {
-            background: linear-gradient(to top, rgba(23, 21, 19, 0.98) 70%, transparent);
-        }
-        .rn-bottom-pill {
-            max-width: 340px; margin: 0 auto;
-            height: 46px; border-radius: 9999px;
-            background: #f5f0e4; border: 1px solid #e7decb;
-            display: grid; grid-template-columns: repeat(5, 1fr);
-            align-items: center; padding: 0 6px;
-        }
-        html.dark .rn-bottom-pill {
-            background: #231f1b; border-color: #363029;
-        }
-        .rn-dock-btn {
-            height: 36px; border-radius: 9999px; border: 0; background: transparent;
-            color: #44403c; font-size: 15px; font-weight: 800;
+        .rn-add-box {
+            width: 64px; height: 64px; border-radius: 18px;
+            background: #f5f5f5; color: #171717;
             display: flex; align-items: center; justify-content: center;
+            font-size: 21px;
         }
-        html.dark .rn-dock-btn { color: #d6d3d1; }
-        .rn-dock-btn.rn-on { background: #f59e0b; color: #ffffff !important; }
-        .rn-dock-btn.rn-rec { background: #ef4444; color: #ffffff !important; }
+        html.dark .rn-add-box { background: #262626; color: #f5f5f5; }
+        .rn-add-lbl { font-size: 11.5px; font-weight: 500; color: #525252; }
+        html.dark .rn-add-lbl { color: #a3a3a3; }
 
+        /* All Notes Card Grid & Doodle Pad */
         .rn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
         @media (min-width: 640px) { .rn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
         .rn-note-tile {
             border-radius: 18px; padding: 12px; text-align: left;
-            background: #faf7f0; border: 1px solid #ebe3d3;
+            background: #f8f8f8; border: 1px solid #eaeaea;
             display: flex; flex-direction: column; gap: 5px; min-height: 112px;
         }
-        html.dark .rn-note-tile { background: #1a1714; border-color: #2f2821; }
-        .rn-note-tile:hover { border-color: #f59e0b; }
-
+        html.dark .rn-note-tile { background: #1a1a1a; border-color: #2b2b2b; }
+        .rn-note-tile:hover { border-color: #eab308; }
         #rn-doodle-canvas {
             width: 100%; height: min(360px, 52dvh);
             border-radius: 16px; touch-action: none; cursor: crosshair;
-            background: #ffffff; border: 1px solid #e2e8f0; display: block;
+            background: #ffffff; border: 1px solid #e5e5e5; display: block;
         }
-        html.dark #rn-doodle-canvas { background: #141210; border-color: #332c24; }
+        html.dark #rn-doodle-canvas { background: #141414; border-color: #2e2e2e; }
         #btn-save-log {
             background: #b45309 !important; color: #ffffff !important;
             border-radius: 9999px !important;
@@ -3125,101 +3305,200 @@
                         </div>
                     </div>
 
-                    <!-- Realme Flagship Notes Editor -->
-                    <div class="pt-2 border-t border-slate-100 dark:border-zinc-800">
+                    <!-- Realme Notes App (1:1 Screen Recording Faithful) -->
+                    <div id="rn-notes-anchor" class="pt-2 border-t border-slate-100 dark:border-zinc-800">
                         <div id="rn-notes-card" class="rn-card">
-                            <!-- Clean Minimal Top Bar -->
+                            <!-- Top Bar (Back | Undo Redo Share ⋮ / Done) -->
                             <div class="rn-topbar">
-                                <div class="flex items-center gap-1.5 min-w-0">
-                                    <button type="button" onclick="app.toggleRealmeNotesFull(false)" title="Back" class="rn-fs-only rn-icon-btn"><i class="fas fa-arrow-left text-sm"></i></button>
-                                    <span class="rn-inline-only inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
-                                        <i class="fas fa-sticky-note text-[11px]"></i><span>Notes</span>
-                                    </span>
-                                    <span id="rn-unsaved-dot" class="hidden w-2 h-2 rounded-full bg-amber-500" title="Unsaved changes"></span>
+                                <div class="flex items-center gap-1 min-w-0">
+                                    <button type="button" onclick="app.toggleRealmeNotesFull(false)" title="Back" class="rn-fs-only rn-icon-btn">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+                                    </button>
+                                    <button type="button" onclick="app.toggleRealmeNotesFull(true)" title="Open Fullscreen Notes" class="rn-inline-only inline-flex items-center gap-1.5 px-2 py-1 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 text-xs font-extrabold text-stone-700 dark:text-stone-200">
+                                        <span>Notes</span>
+                                        <i class="fas fa-expand-alt text-[10px] opacity-60"></i>
+                                    </button>
                                 </div>
                                 <div class="flex items-center gap-0.5 shrink-0">
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('undo')" title="Undo" class="rn-icon-btn"><i class="fas fa-undo text-xs"></i></button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('redo')" title="Redo" class="rn-icon-btn"><i class="fas fa-redo text-xs"></i></button>
-                                    <button type="button" id="rn-pin-btn" onclick="app.rnTogglePin()" title="Pin Note" class="rn-icon-btn"><i class="far fa-star text-xs"></i></button>
-                                    <button type="button" onclick="app.openRealmeNotesList()" title="All Notes" class="rn-icon-btn"><i class="fas fa-search text-xs"></i></button>
-                                    <button type="button" onclick="app.toggleRealmeNotesFull(true)" title="Fullscreen" class="rn-inline-only rn-icon-btn"><i class="fas fa-expand-alt text-xs"></i></button>
-                                    <button type="button" onclick="app.saveLog(); app.toggleRealmeNotesFull(false);" title="Save Note" class="rn-fs-only rn-icon-btn text-amber-600 dark:text-amber-400"><i class="fas fa-check text-sm"></i></button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('undo')" title="Undo" class="rn-icon-btn">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+                                    </button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('redo')" title="Redo" class="rn-icon-btn">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+                                    </button>
+                                    <button type="button" id="rn-top-share" onclick="app.rnShareNote()" title="Share" class="rn-icon-btn">
+                                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                                    </button>
+                                    <button type="button" onclick="app.rnToggleMoreMenu()" title="More" class="rn-icon-btn">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+                                    </button>
+                                    <button type="button" id="rn-top-done" onclick="app.rnDoneEditing()" class="hidden rn-done-btn">Done</button>
+                                </div>
+
+                                <!-- 3-Dot Overflow Menu -->
+                                <div id="rn-more-menu" class="hidden rn-more-pop space-y-0.5">
+                                    <button type="button" id="rn-more-pin" onclick="app.rnTogglePin(); app.rnToggleMoreMenu(false);" class="rn-more-item"><i class="far fa-star w-4 text-center text-amber-500"></i><span>Pin note</span></button>
+                                    <button type="button" onclick="app.rnToggleMoreMenu(false); app.openRealmeNotesList();" class="rn-more-item"><i class="fas fa-th-large w-4 text-center text-slate-400"></i><span>All notes</span></button>
+                                    <button type="button" id="rn-more-fs" onclick="app.rnToggleMoreMenu(false); app.toggleRealmeNotesFull();" class="rn-more-item"><i class="fas fa-expand-alt w-4 text-center text-slate-400"></i><span>Fullscreen</span></button>
+                                    <button type="button" onclick="app.rnToggleMoreMenu(false); app.rnCopyText();" class="rn-more-item"><i class="far fa-copy w-4 text-center text-slate-400"></i><span>Copy text</span></button>
+                                    <button type="button" onclick="app.rnToggleMoreMenu(false); app.rnExportMd();" class="rn-more-item"><i class="fas fa-download w-4 text-center text-slate-400"></i><span>Export .md</span></button>
                                 </div>
                             </div>
 
-                            <!-- Clean Title + Realme Date/Char Meta + Live WYSIWYG Canvas -->
-                            <div class="rn-body-scroll">
-                                <input type="text" id="rn-title" oninput="app.rnOnInput()" placeholder="Title" class="rn-title-input">
+                            <!-- Metadata Row + Open WYSIWYG Canvas + '/' Floating Command Card -->
+                            <div class="rn-body-scroll" onclick="if(event.target===this){app.rnFocusEditor();}">
                                 <div class="rn-meta-line">
-                                    <span id="rn-meta-date">Today</span>
-                                    <span>|</span>
-                                    <span id="rn-meta-chars">0 characters</span>
+                                    <span id="rn-meta-date">19/12/2026, 18:26</span>
+                                    <span id="rn-meta-count-wrap" class="hidden inline-flex items-center gap-2"><span class="rn-meta-sep">|</span><span id="rn-meta-chars">0</span></span>
+                                    <span class="rn-meta-sep">|</span>
+                                    <span>Journal</span>
+                                    <i id="rn-pin-badge" class="hidden fas fa-star text-[10px] text-amber-500 ml-0.5"></i>
                                 </div>
-                                <div id="rn-editor" class="rn-editor" contenteditable="true" spellcheck="true" data-placeholder="Start typing... (type / for format tools)" oninput="app.rnOnInput()" onkeydown="app.rnOnKeydown(event)" onclick="app.rnOnEditorClick(event)" onpaste="app.rnOnPaste(event)"></div>
+
+                                <!-- Floating '/' Slash Menu Card (Exact Realme Order & Icons) -->
+                                <div id="rn-slash-menu" class="hidden rn-slash-card"></div>
+
+                                <div id="rn-editor" class="rn-editor" contenteditable="true" spellcheck="true" data-placeholder="Start writing... (type / for tools)" onfocus="app.rnSetEditing(true)" oninput="app.rnOnInput()" onkeydown="app.rnOnKeydown(event)" onclick="app.rnOnEditorClick(event)" onpaste="app.rnOnPaste(event)"></div>
                                 <textarea id="log-notes" class="hidden" aria-hidden="true"></textarea>
                             </div>
 
-                            <!-- Slide-Up Format Sheet (Opens when tapping 'Aa' or typing '/') -->
-                            <div id="rn-fmt-sheet" class="hidden rn-fmt-sheet">
-                                <!-- Row 1: Headings & Font -->
-                                <div class="flex items-center justify-between gap-1.5 overflow-x-auto scroller">
-                                    <div class="flex items-center gap-1.5">
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHeading('H1')" class="rn-fmt-pill">H1</button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHeading('H2')" class="rn-fmt-pill">H2</button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHeading('H3')" class="rn-fmt-pill">H3</button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHeading('DIV')" class="rn-fmt-pill">Body</button>
-                                    </div>
-                                    <button type="button" id="rn-font-pill" onclick="app.rnCycleFont()" class="rn-fmt-pill font-serif">Sans</button>
-                                </div>
-                                <!-- Row 2: Text Styles, Wavy Underline, Lists, Indent & Divider -->
-                                <div class="flex items-center gap-1.5 overflow-x-auto scroller">
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('bold')" class="rn-fmt-pill font-black">B</button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('italic')" class="rn-fmt-pill italic font-serif">I</button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('underline')" class="rn-fmt-pill underline">U</button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnWavyUnderline()" title="Wavy Underline" class="rn-fmt-pill"><span class="rn-wavy" style="text-decoration-color:#f59e0b;">U</span></button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('strikeThrough')" class="rn-fmt-pill line-through">S</button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('insertUnorderedList')" title="Bullet List" class="rn-fmt-pill"><i class="fas fa-list-ul text-[11px]"></i></button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('insertOrderedList')" title="Numbered List" class="rn-fmt-pill"><i class="fas fa-list-ol text-[11px]"></i></button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('outdent')" title="Outdent" class="rn-fmt-pill"><i class="fas fa-outdent text-[11px]"></i></button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('indent')" title="Indent" class="rn-fmt-pill"><i class="fas fa-indent text-[11px]"></i></button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnInsertDivider()" title="Divider" class="rn-fmt-pill"><i class="fas fa-minus text-[11px]"></i></button>
-                                </div>
-                                <!-- Row 3: Highlight Colors & Text Colors + Block Reorder -->
-                                <div class="flex items-center justify-between gap-2 overflow-x-auto scroller">
-                                    <div class="flex items-center gap-1.5">
-                                        <span class="text-[9.5px] font-bold uppercase text-slate-400 mr-0.5"><i class="fas fa-highlighter"></i></span>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('transparent')" title="No Highlight" class="rn-color-dot bg-transparent text-[9px] text-slate-400"><i class="fas fa-ban"></i></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#fef08a')" title="Yellow" class="rn-color-dot" style="background:#facc15;"></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#fed7aa')" title="Amber" class="rn-color-dot" style="background:#fb923c;"></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#bbf7d0')" title="Mint" class="rn-color-dot" style="background:#4ade80;"></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#bae6fd')" title="Sky" class="rn-color-dot" style="background:#38bdf8;"></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#fecdd3')" title="Rose" class="rn-color-dot" style="background:#fb7185;"></button>
-                                        <span class="w-px h-4 bg-slate-300 dark:bg-zinc-700 mx-1"></span>
-                                        <span class="text-[9.5px] font-bold uppercase text-slate-400">A</span>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('')" title="Default Text" class="rn-color-dot bg-slate-800 dark:bg-zinc-200"></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#d97706')" title="Amber Text" class="rn-color-dot" style="background:#d97706;"></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#e11d48')" title="Red Text" class="rn-color-dot" style="background:#e11d48;"></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#059669')" title="Green Text" class="rn-color-dot" style="background:#059669;"></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#2563eb')" title="Blue Text" class="rn-color-dot" style="background:#2563eb;"></button>
-                                    </div>
-                                    <div class="flex items-center gap-1 shrink-0">
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnMoveBlock(-1)" title="Move Block Up" class="rn-fmt-pill px-2"><i class="fas fa-arrow-up text-[10px]"></i></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnMoveBlock(1)" title="Move Block Down" class="rn-fmt-pill px-2"><i class="fas fa-arrow-down text-[10px]"></i></button>
-                                    </div>
+                            <!-- Hidden File Pickers for Photos / Camera / Files / Scan -->
+                            <input type="file" id="rn-file-photo" accept="image/*" onchange="app.rnAddImage(this, false)" class="hidden">
+                            <input type="file" id="rn-file-camera" accept="image/*" capture="environment" onchange="app.rnAddImage(this, false)" class="hidden">
+                            <input type="file" id="rn-file-scan" accept="image/*" capture="environment" onchange="app.rnAddImage(this, true)" class="hidden">
+                            <input type="file" id="rn-file-any" onchange="app.rnAttachFile(this)" class="hidden">
+
+                            <!-- IDLE FLOATING 3-ICON PILL (To-Do | Voice-A | Add+) -->
+                            <div id="rn-idle-dock" class="rn-idle-dock">
+                                <div class="rn-idle-pill">
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnSetEditing(true); app.rnInsertTodo();" title="To-dos" class="rn-bar-btn w-9">
+                                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8"/></svg>
+                                    </button>
+                                    <button type="button" id="rn-idle-mic" onclick="app.rnSetEditing(true); app.rnToggleVoice();" title="Voice to text" class="rn-bar-btn w-9">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="6" height="10" rx="3"/><path d="M4.5 10.5a5.5 5.5 0 0 0 11 0"/><path d="M10 16v3.5"/><path d="M7.5 19.5h5"/><text x="15.5" y="19.5" font-size="8.5" font-weight="800" fill="currentColor" stroke="none" font-family="Inter,sans-serif">A</text></svg>
+                                    </button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnSetEditing(true); app.rnOpenSheet('add');" title="Add" class="rn-bar-btn w-9">
+                                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                                    </button>
                                 </div>
                             </div>
 
-                            <!-- Signature Realme 5-Icon Floating Pill Toolbar -->
-                            <div class="rn-bottom-dock">
-                                <div class="rn-bottom-pill">
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnInsertTodo()" title="To-Do Checklist" class="rn-dock-btn"><i class="far fa-check-circle"></i></button>
-                                    <button type="button" id="rn-btn-fmt" onmousedown="event.preventDefault()" onclick="app.rnToggleFormatSheet()" title="Format Text" class="rn-dock-btn font-sans text-sm">Aa</button>
-                                    <label title="Insert Image" class="rn-dock-btn cursor-pointer">
-                                        <i class="far fa-image"></i>
-                                        <input type="file" accept="image/*" onchange="app.rnAddImage(this)" class="hidden">
-                                    </label>
-                                    <button type="button" onclick="app.openRealmeDoodle()" title="Doodle / Sketch" class="rn-dock-btn"><i class="fas fa-pen-nib text-sm"></i></button>
-                                    <button type="button" id="rn-btn-mic" onclick="app.rnToggleVoice()" title="Voice Note" class="rn-dock-btn"><i class="fas fa-microphone text-sm"></i></button>
+                            <!-- ACTIVE EDITING 5-ICON BAR (Doodle | To-Do | Aa | Voice-A | Add+) -->
+                            <div id="rn-edit-bar" class="hidden rn-edit-bar">
+                                <div class="rn-edit-bar-inner">
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.openRealmeDoodle()" title="Doodle" class="rn-bar-btn">
+                                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 2.5 2.5-7 7L11 22l1-3z"/><path d="M3 17c1.5-2 3.5-2 5 0s3.5 2 5 0"/><path d="M15.5 6.5l2 2"/></svg>
+                                    </button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnInsertTodo()" title="To-dos" class="rn-bar-btn">
+                                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8"/></svg>
+                                    </button>
+                                    <button type="button" id="rn-btn-fmt" onmousedown="event.preventDefault()" onclick="app.rnToggleSheet('format')" title="Format" class="rn-bar-btn text-[17px] tracking-tight">Aa</button>
+                                    <button type="button" id="rn-btn-mic" onclick="app.rnToggleVoice()" title="Voice to text" class="rn-bar-btn">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="6" height="10" rx="3"/><path d="M4.5 10.5a5.5 5.5 0 0 0 11 0"/><path d="M10 16v3.5"/><path d="M7.5 19.5h5"/><text x="15.5" y="19.5" font-size="8.5" font-weight="800" fill="currentColor" stroke="none" font-family="Inter,sans-serif">A</text></svg>
+                                    </button>
+                                    <button type="button" id="rn-btn-add" onmousedown="event.preventDefault()" onclick="app.rnToggleSheet('add')" title="Add" class="rn-bar-btn">
+                                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- EXACT REALME 'Format' BOTTOM SHEET (00:14 – 00:19) -->
+                            <div id="rn-sheet-format" class="hidden rn-sheet space-y-3">
+                                <div class="rn-sheet-hdr">
+                                    <span class="rn-sheet-title">Format</span>
+                                    <button type="button" onclick="app.rnCloseSheets()" class="rn-sheet-x"><i class="fas fa-times text-xs"></i></button>
+                                </div>
+
+                                <!-- Row 1: Title / Subtitle / Heading / Body / Note -->
+                                <div class="flex items-center gap-1.5 overflow-x-auto scroller pb-0.5">
+                                    <button type="button" id="rn-st-H1" onmousedown="event.preventDefault()" onclick="app.rnSetBlockStyle('H1')" class="rn-style-tab text-[22px] font-extrabold">Title</button>
+                                    <button type="button" id="rn-st-H2" onmousedown="event.preventDefault()" onclick="app.rnSetBlockStyle('H2')" class="rn-style-tab text-[18px] font-bold">Subtitle</button>
+                                    <button type="button" id="rn-st-H3" onmousedown="event.preventDefault()" onclick="app.rnSetBlockStyle('H3')" class="rn-style-tab text-[15px] font-bold">Heading</button>
+                                    <button type="button" id="rn-st-DIV" onmousedown="event.preventDefault()" onclick="app.rnSetBlockStyle('DIV')" class="rn-style-tab rn-active text-[15px] font-medium">Body</button>
+                                    <button type="button" id="rn-st-NOTE" onmousedown="event.preventDefault()" onclick="app.rnSetBlockStyle('NOTE')" class="rn-style-tab text-[13.5px] font-normal opacity-75">Note</button>
+                                </div>
+
+                                <!-- Row 2: B | I | S | Yellow Highlight A | Blue Underline A | Wavy A -->
+                                <div class="grid grid-cols-6 gap-2">
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('bold')" title="Bold" class="rn-fbtn font-black">B</button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('italic')" title="Italic" class="rn-fbtn italic font-serif">I</button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('strikeThrough')" title="Strikethrough" class="rn-fbtn line-through">S</button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnToggleHighlight()" title="Highlight" class="rn-fbtn"><span class="px-1.5 py-0.5 rounded bg-yellow-300/85 text-stone-900 text-sm font-bold leading-none">A</span></button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnToggleBlueUnderline()" title="Underline" class="rn-fbtn"><span class="rn-ul-blue text-sm font-semibold">A</span></button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnWavyUnderline()" title="Wavy Underline" class="rn-fbtn"><span class="rn-wavy text-sm font-semibold">A</span></button>
+                                </div>
+
+                                <!-- Row 3: Bullet | Numbered | Indent+ | Indent- | Align Center | Align Right -->
+                                <div class="grid grid-cols-6 gap-2">
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('insertUnorderedList')" title="Bulleted list" class="rn-fbtn"><i class="fas fa-list-ul text-sm"></i></button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('insertOrderedList')" title="Numbered list" class="rn-fbtn"><i class="fas fa-list-ol text-sm"></i></button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('indent')" title="Increase indent" class="rn-fbtn"><i class="fas fa-indent text-sm"></i></button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('outdent')" title="Decrease indent" class="rn-fbtn"><i class="fas fa-outdent text-sm"></i></button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnAlign('justifyCenter')" title="Align centre" class="rn-fbtn"><i class="fas fa-align-center text-sm"></i></button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnAlign('justifyRight')" title="Align right" class="rn-fbtn"><i class="fas fa-align-right text-sm"></i></button>
+                                </div>
+
+                                <!-- Optional Color Swatch Drawer (Toggled by Rainbow Wheel) -->
+                                <div id="rn-color-drawer" class="hidden flex items-center justify-between gap-2 px-1 py-1 overflow-x-auto scroller">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-[10px] font-bold uppercase text-slate-400">Text</span>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('')" class="rn-color-dot bg-stone-900 dark:bg-stone-100" title="Default"></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#d97706')" class="rn-color-dot" style="background:#d97706;"></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#ef4444')" class="rn-color-dot" style="background:#ef4444;"></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#16a34a')" class="rn-color-dot" style="background:#16a34a;"></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#2563eb')" class="rn-color-dot" style="background:#2563eb;"></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#9333ea')" class="rn-color-dot" style="background:#9333ea;"></button>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-[10px] font-bold uppercase text-slate-400">Mark</span>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('transparent')" class="rn-color-dot bg-transparent text-[9px] text-slate-400"><i class="fas fa-ban"></i></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#fef08a')" class="rn-color-dot" style="background:#facc15;"></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#bbf7d0')" class="rn-color-dot" style="background:#4ade80;"></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#bae6fd')" class="rn-color-dot" style="background:#38bdf8;"></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#fecdd3')" class="rn-color-dot" style="background:#fb7185;"></button>
+                                    </div>
+                                </div>
+
+                                <!-- Row 4: Divider | System font | 16 | Rainbow Color Wheel -->
+                                <div class="grid grid-cols-6 gap-2">
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnInsertDivider()" title="Divider" class="rn-fbtn"><span class="w-5 h-0.5 bg-current rounded-full"></span></button>
+                                    <button type="button" id="rn-font-pill" onmousedown="event.preventDefault()" onclick="app.rnCycleFont()" class="rn-fbtn col-span-3 text-[13.5px] font-semibold">System font</button>
+                                    <button type="button" id="rn-size-pill" onmousedown="event.preventDefault()" onclick="app.rnCycleSize()" class="rn-fbtn text-[14px] font-semibold">16</button>
+                                    <button type="button" id="rn-color-btn" onmousedown="event.preventDefault()" onclick="app.rnToggleColorDrawer()" title="Colors" class="rn-fbtn"><span class="rn-color-ring"><span></span></span></button>
+                                </div>
+                            </div>
+
+                            <!-- EXACT REALME 'Add' 3x2 BOTTOM SHEET (00:22 – 00:23) -->
+                            <div id="rn-sheet-add" class="hidden rn-sheet">
+                                <div class="rn-sheet-hdr">
+                                    <span class="rn-sheet-title">Add</span>
+                                    <button type="button" onclick="app.rnCloseSheets()" class="rn-sheet-x"><i class="fas fa-times text-xs"></i></button>
+                                </div>
+                                <div class="grid grid-cols-3 gap-y-4 gap-x-2 py-1">
+                                    <button type="button" onclick="app.rnTriggerAdd('photo')" class="rn-add-tile">
+                                        <span class="rn-add-box"><i class="far fa-image"></i></span>
+                                        <span class="rn-add-lbl">Photos</span>
+                                    </button>
+                                    <button type="button" onclick="app.rnTriggerAdd('camera')" class="rn-add-tile">
+                                        <span class="rn-add-box"><i class="fas fa-camera"></i></span>
+                                        <span class="rn-add-lbl">Camera</span>
+                                    </button>
+                                    <button type="button" onclick="app.rnTriggerAdd('doodle')" class="rn-add-tile">
+                                        <span class="rn-add-box"><i class="fas fa-pen-nib"></i></span>
+                                        <span class="rn-add-lbl">Doodle</span>
+                                    </button>
+                                    <button type="button" onclick="app.rnTriggerAdd('spreadsheet')" class="rn-add-tile">
+                                        <span class="rn-add-box"><i class="fas fa-table"></i></span>
+                                        <span class="rn-add-lbl">Spreadsheet</span>
+                                    </button>
+                                    <button type="button" onclick="app.rnTriggerAdd('files')" class="rn-add-tile">
+                                        <span class="rn-add-box"><i class="fas fa-folder"></i></span>
+                                        <span class="rn-add-lbl">Files</span>
+                                    </button>
+                                    <button type="button" onclick="app.rnTriggerAdd('scan')" class="rn-add-tile">
+                                        <span class="rn-add-box"><i class="fas fa-expand"></i></span>
+                                        <span class="rn-add-lbl">Scan documents</span>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -4086,7 +4365,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.13</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.15</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -4458,9 +4737,14 @@
                     </div>
                 </div>
 
-                <div id="fn-tx-cat-wrap">
-                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Category</label>
-                    <select id="fn-tx-cat" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none"></select>
+                <div id="fn-tx-cat-wrap" class="space-y-2">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Category</label>
+                        <select id="fn-tx-cat" onchange="app.onFinanceCatChange()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none"></select>
+                    </div>
+                    <div id="fn-tx-custom-cat-wrap" class="hidden">
+                        <input type="text" id="fn-tx-custom-cat" maxlength="32" enterkeyhint="next" placeholder="Specify other category (optional)" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-semibold outline-none">
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -5240,7 +5524,9 @@
                 try {
                     const isFramed = document.body.classList.contains('phone-framed');
                     const isDark = document.documentElement.classList.contains('dark');
-                    const bg = isFramed ? (app.phoneFrameBg || '#050507') : (isDark ? '#09090b' : '#f8fafc');
+                    const bg = isFramed
+                        ? (app.phoneFrameBg || '#050507')
+                        : (app.rnFullOpen ? (isDark ? '#0e0e0e' : '#ffffff') : (isDark ? '#09090b' : '#f8fafc'));
                     const useDarkIcons = !isFramed && !isDark;
                     if (typeof StatusBar.setOverlaysWebView === 'function') {
                         await StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
@@ -5305,7 +5591,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.2.13',
+            APP_BUILD_VERSION: '1.2.15',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -7730,7 +8016,7 @@
                     sleep: document.getElementById('log-sleep').value,
                     notes: app.rnGetPlainText(),
                     notesHtml: app.rnGetCleanHtml(),
-                    journalTitle: (document.getElementById('rn-title') ? document.getElementById('rn-title').value.trim() : ''),
+                    journalTitle: app.rnExtractTitle(),
                     journalPinned: Boolean(app.rnPinned),
                     journalFont: app.rnFont || 'sans',
                     custom
@@ -7751,28 +8037,55 @@
                 }
             },
 
-            // --- REALME UI 7.0 FLAGSHIP NOTES ENGINE (WYSIWYG · SIMPLE · FAST) ---
+            // --- REALME NOTES ENGINE (1:1 SCREEN RECORDING FAITHFUL) ---
             rnPinned: false,
             rnFullOpen: false,
-            rnFormatOpen: false,
+            rnEditing: false,
+            rnActiveSheet: null, // null | 'format' | 'add'
             rnFont: localStorage.getItem('strict_rn_font') || 'sans',
+            rnFontSize: parseInt(localStorage.getItem('strict_rn_size'), 10) || 16,
+            rnRecentSlash: (() => {
+                try {
+                    const arr = JSON.parse(localStorage.getItem('strict_rn_recent_slash') || '[]');
+                    return Array.isArray(arr) && arr.length ? arr : ['h2', 'ul'];
+                } catch (e) { return ['h2', 'ul']; }
+            })(),
             rnListFilter: 'all',
             rnVoiceRec: null,
             rnVoiceActive: false,
             rnDoodleCtx: null,
             rnDoodleDrawing: false,
             rnDoodleMode: 'pen',
-            rnDoodleInk: '#f59e0b',
+            rnDoodleInk: '#18181b',
             rnDoodleHistory: [],
+
+            RN_SLASH_COMMANDS: [
+                { id: 'h1', cls: 'rnic-amber', icon: 'H1', label: 'Title', run: () => app.rnSetBlockStyle('H1') },
+                { id: 'h2', cls: 'rnic-amber', icon: 'H2', label: 'Subtitle', run: () => app.rnSetBlockStyle('H2') },
+                { id: 'h3', cls: 'rnic-amber', icon: 'H3', label: 'Heading', run: () => app.rnSetBlockStyle('H3') },
+                { id: 'ul', cls: 'rnic-blue', icon: '<i class="fas fa-list-ul"></i>', label: 'Bulleted list', run: () => app.rnExec('insertUnorderedList') },
+                { id: 'ol', cls: 'rnic-blue', icon: '<i class="fas fa-list-ol"></i>', label: 'Numbered list', run: () => app.rnExec('insertOrderedList') },
+                { id: 'todo', cls: 'rnic-blue', icon: '<i class="far fa-check-circle"></i>', label: 'To-dos', run: () => app.rnInsertTodo() },
+                { id: 'indent', cls: 'rnic-blue', icon: '<i class="fas fa-indent"></i>', label: 'Increase indent', run: () => app.rnExec('indent') },
+                { id: 'outdent', cls: 'rnic-blue', icon: '<i class="fas fa-outdent"></i>', label: 'Decrease indent', run: () => app.rnExec('outdent') },
+                { id: 'left', cls: 'rnic-peach', icon: '<i class="fas fa-align-left"></i>', label: 'Align text left', run: () => app.rnExec('justifyLeft') },
+                { id: 'center', cls: 'rnic-peach', icon: '<i class="fas fa-align-center"></i>', label: 'Align text centre', run: () => app.rnExec('justifyCenter') },
+                { id: 'right', cls: 'rnic-peach', icon: '<i class="fas fa-align-right"></i>', label: 'Align text right', run: () => app.rnExec('justifyRight') },
+                { id: 'divider', cls: 'rnic-green', icon: '<i class="fas fa-minus"></i>', label: 'Divider', run: () => app.rnInsertDivider() },
+                { id: 'photo', cls: 'rnic-green', icon: '<i class="far fa-image"></i>', label: 'Photos', run: () => app.rnTriggerAdd('photo') },
+                { id: 'camera', cls: 'rnic-green', icon: '<i class="fas fa-camera"></i>', label: 'Take photo', run: () => app.rnTriggerAdd('camera') },
+                { id: 'doodle', cls: 'rnic-green', icon: '<i class="fas fa-pen-nib"></i>', label: 'Doodle', run: () => app.rnTriggerAdd('doodle') },
+                { id: 'spreadsheet', cls: 'rnic-green', icon: '<i class="fas fa-table"></i>', label: 'Spreadsheet', run: () => app.rnTriggerAdd('spreadsheet') },
+                { id: 'files', cls: 'rnic-green', icon: '<i class="fas fa-folder"></i>', label: 'Files', run: () => app.rnTriggerAdd('files') },
+                { id: 'scan', cls: 'rnic-green', icon: '<i class="fas fa-expand"></i>', label: 'Scan documents', run: () => app.rnTriggerAdd('scan') }
+            ],
 
             rnDraftKey: (d) => 'strict_rn_draft_' + (d || app.currentLogDate || app.getTodayISO()),
 
             rnSaveDraft: () => {
                 const d = app.currentLogDate || app.getTodayISO();
-                const ti = document.getElementById('rn-title');
                 try {
                     localStorage.setItem(app.rnDraftKey(d), JSON.stringify({
-                        title: ti ? ti.value : '',
                         html: app.rnGetCleanHtml(),
                         text: app.rnGetPlainText(),
                         pinned: Boolean(app.rnPinned),
@@ -7786,12 +8099,21 @@
                 try { localStorage.removeItem(app.rnDraftKey(d)); } catch (e) {}
             },
 
+            rnExtractTitle: () => {
+                const ed = document.getElementById('rn-editor');
+                if (!ed) return '';
+                const h = ed.querySelector('h1, h2');
+                if (h && h.innerText.trim()) return h.innerText.trim().slice(0, 60);
+                const firstLine = app.rnGetPlainText().split('\n').map(s => s.trim()).find(Boolean) || '';
+                return firstLine.replace(/^[-*]\s+\[[ xX]\]\s*/, '').slice(0, 50);
+            },
+
             rnSanitizeHtml: (rawHtml) => {
                 if (!rawHtml) return '';
                 const tpl = document.createElement('template');
                 tpl.innerHTML = String(rawHtml);
-                const ALLOWED = new Set(['DIV','P','BR','H1','H2','H3','STRONG','B','EM','I','U','S','STRIKE','SPAN','UL','OL','LI','HR','IMG','BUTTON']);
-                const safeStyleRe = new RegExp('^(color|background-color|text-decoration|text-decoration-color)\\s*:', 'i');
+                const ALLOWED = new Set(['DIV','P','BR','H1','H2','H3','STRONG','B','EM','I','U','S','STRIKE','SPAN','UL','OL','LI','HR','IMG','BUTTON','TABLE','TBODY','TR','TD']);
+                const safeStyleRe = new RegExp('^(color|background-color|text-decoration|text-decoration-color|text-align|font-size)\\s*:', 'i');
                 const safeImgRe = new RegExp('^data:image/(png|jpeg|jpg|webp);base64,', 'i');
                 const walk = (node) => {
                     Array.from(node.childNodes).forEach(child => {
@@ -7833,10 +8155,7 @@
                 const hRe = new RegExp('^(#{1,3})\\s+(.+)$');
                 return txt.split(/\r?\n/).map(line => {
                     const chk = line.match(chkRe);
-                    if (chk) {
-                        const isDone = chk[1].toLowerCase() === 'x';
-                        return app.rnTodoMarkup(chk[2], isDone);
-                    }
+                    if (chk) return app.rnTodoMarkup(chk[2], chk[1].toLowerCase() === 'x');
                     if (hrRe.test(line)) return '<hr>';
                     const h = line.match(hRe);
                     if (h) return `<h${h[1].length}>${escapeHTML(h[2])}</h${h[1].length}>`;
@@ -7849,7 +8168,11 @@
             },
 
             rnMediaMarkup: (dataUrl, small = false) => {
-                return `<div class="rn-media-wrap${small ? ' rn-media-sm' : ''}" contenteditable="false"><img src="${dataUrl}" alt="Note attachment"><div class="rn-media-bar"><button type="button" class="rn-media-chip" data-rn-action="resize-img">${small ? 'Large' : 'Small'}</button><button type="button" class="rn-media-chip" data-rn-action="del-img"><i class="fas fa-times"></i></button></div></div>`;
+                return `<div class="rn-media-wrap${small ? ' rn-media-sm' : ''}" contenteditable="false"><img src="${dataUrl}" alt="Note media"><div class="rn-media-bar"><button type="button" class="rn-media-chip" data-rn-action="resize-img">${small ? 'Large' : 'Small'}</button><button type="button" class="rn-media-chip" data-rn-action="del-img"><i class="fas fa-times"></i></button></div></div>`;
+            },
+
+            rnSpreadsheetMarkup: () => {
+                return `<div class="rn-table-wrap" contenteditable="false"><div class="rn-table-bar"><button type="button" class="rn-table-btn" data-rn-action="tbl-row">+ Row</button><button type="button" class="rn-table-btn" data-rn-action="tbl-col">+ Col</button><button type="button" class="rn-table-btn text-rose-500" data-rn-action="tbl-del"><i class="fas fa-times"></i></button></div><table class="rn-table"><tbody><tr><td contenteditable="true">Header 1</td><td contenteditable="true">Header 2</td><td contenteditable="true">Header 3</td></tr><tr><td contenteditable="true"><br></td><td contenteditable="true"><br></td><td contenteditable="true"><br></td></tr><tr><td contenteditable="true"><br></td><td contenteditable="true"><br></td><td contenteditable="true"><br></td></tr></tbody></table></div><div><br></div>`;
             },
 
             rnGetCleanHtml: () => {
@@ -7876,7 +8199,15 @@
                         const txt = (n.querySelector('.rn-todo-txt')?.innerText || '').trim();
                         if (txt) lines.push(`- [${done ? 'x' : ' '}] ${txt}`);
                     } else if (n.classList.contains('rn-media-wrap')) {
-                        lines.push('[Image]');
+                        lines.push('[Photo]');
+                    } else if (n.classList.contains('rn-table-wrap')) {
+                        const rows = Array.from(n.querySelectorAll('tr')).map(r =>
+                            Array.from(r.querySelectorAll('td')).map(c => c.innerText.trim()).join(' | ')
+                        ).filter(Boolean);
+                        if (rows.length) lines.push(rows.join('\n'));
+                    } else if (n.classList.contains('rn-file-chip')) {
+                        const nm = n.querySelector('.rn-file-name')?.innerText || 'File';
+                        lines.push(`[File: ${nm}]`);
                     } else if (n.tagName === 'HR') {
                         lines.push('---');
                     } else {
@@ -7892,9 +8223,11 @@
 
             rnLoadForDate: (dateStr, entry) => {
                 const ed = document.getElementById('rn-editor');
-                const ti = document.getElementById('rn-title');
-                let title = (entry && entry.journalTitle) || '';
                 let htmlVal = (entry && entry.notesHtml) ? app.rnSanitizeHtml(entry.notesHtml) : app.rnPlainToHtml((entry && entry.notes) || '');
+                // Preserve any legacy journalTitle if not already present inside htmlVal
+                if (entry && entry.journalTitle && !htmlVal.toLowerCase().includes(entry.journalTitle.toLowerCase().slice(0, 16))) {
+                    htmlVal = `<h1>${escapeHTML(entry.journalTitle)}</h1>` + htmlVal;
+                }
                 let pinned = Boolean(entry && entry.journalPinned);
                 let font = (entry && entry.journalFont) || app.rnFont || 'sans';
                 let restored = false;
@@ -7904,8 +8237,7 @@
                     if (raw) {
                         const dr = JSON.parse(raw);
                         const savedTs = Number((entry && (entry.journalUpdatedAt || entry.updatedAt)) || 0);
-                        if (dr && Number(dr.ts || 0) > savedTs && (dr.html !== htmlVal || dr.title !== title)) {
-                            title = dr.title || '';
+                        if (dr && Number(dr.ts || 0) > savedTs && dr.html !== htmlVal) {
                             htmlVal = app.rnSanitizeHtml(dr.html || '');
                             pinned = Boolean(dr.pinned);
                             font = dr.font || font;
@@ -7916,15 +8248,16 @@
                     }
                 } catch (e) {}
 
-                if (ti) ti.value = title;
                 if (ed) ed.innerHTML = htmlVal;
                 app.rnPinned = pinned;
                 app.rnFont = ['sans', 'serif', 'mono'].includes(font) ? font : 'sans';
                 if (restored) app.journalDirty = true;
 
                 app.rnGetPlainText();
-                app.rnApplyFont();
-                app.rnToggleFormatSheet(false);
+                app.rnApplyTypography();
+                app.rnCloseSlashMenu();
+                app.rnToggleMoreMenu(false);
+                app.rnSetEditing(false);
                 app.rnUpdateMeta();
             },
 
@@ -7932,25 +8265,161 @@
                 const d = app.currentLogDate || app.getTodayISO();
                 const [y, m, day] = d.split('-').map(Number);
                 const now = new Date();
-                const dLabel = y ? new Date(y, m - 1, day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : d;
-                const tLabel = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+                const dd = String(day || now.getDate()).padStart(2, '0');
+                const mm = String(m || (now.getMonth() + 1)).padStart(2, '0');
+                const yyyy = y || now.getFullYear();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mi = String(now.getMinutes()).padStart(2, '0');
                 const dm = document.getElementById('rn-meta-date');
-                if (dm) dm.innerText = d === app.getTodayISO() ? `${dLabel}, ${tLabel}` : `${dLabel}, ${y}`;
+                if (dm) dm.innerText = `${dd}/${mm}/${yyyy}, ${hh}:${mi}`;
 
                 const ed = document.getElementById('rn-editor');
-                const ti = document.getElementById('rn-title');
-                const chars = ((ti ? ti.value : '') + (ed ? ed.innerText : '')).replace(/\s+/g, '').length;
+                const chars = (ed ? ed.innerText : '').replace(/\s+/g, '').length;
+                const cw = document.getElementById('rn-meta-count-wrap');
                 const cm = document.getElementById('rn-meta-chars');
-                if (cm) cm.innerText = `${chars} ${chars === 1 ? 'character' : 'characters'}`;
+                if (cm) cm.innerText = String(chars);
+                if (cw) cw.classList.toggle('hidden', chars === 0);
 
-                const dot = document.getElementById('rn-unsaved-dot');
-                if (dot) dot.classList.toggle('hidden', !app.journalDirty);
+                const pb = document.getElementById('rn-pin-badge');
+                if (pb) pb.classList.toggle('hidden', !app.rnPinned);
+                const mp = document.getElementById('rn-more-pin');
+                if (mp) mp.innerHTML = app.rnPinned
+                    ? '<i class="fas fa-star w-4 text-center text-amber-500"></i><span>Unpin note</span>'
+                    : '<i class="far fa-star w-4 text-center text-amber-500"></i><span>Pin note</span>';
+                const mf = document.getElementById('rn-more-fs');
+                if (mf) mf.innerHTML = app.rnFullOpen
+                    ? '<i class="fas fa-compress-alt w-4 text-center text-slate-400"></i><span>Exit fullscreen</span>'
+                    : '<i class="fas fa-expand-alt w-4 text-center text-slate-400"></i><span>Fullscreen</span>';
+            },
 
-                const pinBtn = document.getElementById('rn-pin-btn');
-                if (pinBtn) {
-                    pinBtn.classList.toggle('rn-active', Boolean(app.rnPinned));
-                    pinBtn.innerHTML = app.rnPinned ? '<i class="fas fa-star text-xs"></i>' : '<i class="far fa-star text-xs"></i>';
+            rnSetEditing: (active) => {
+                app.rnEditing = Boolean(active);
+                const idleDock = document.getElementById('rn-idle-dock');
+                const editBar = document.getElementById('rn-edit-bar');
+                const shareBtn = document.getElementById('rn-top-share');
+                const doneBtn = document.getElementById('rn-top-done');
+                if (idleDock) idleDock.classList.toggle('hidden', app.rnEditing);
+                if (editBar) editBar.classList.toggle('hidden', !app.rnEditing || Boolean(app.rnActiveSheet));
+                if (shareBtn) shareBtn.classList.toggle('hidden', app.rnEditing);
+                if (doneBtn) doneBtn.classList.toggle('hidden', !app.rnEditing);
+                if (!app.rnEditing) app.rnCloseSheets();
+            },
+
+            rnDoneEditing: () => {
+                const ed = document.getElementById('rn-editor');
+                if (ed) ed.blur();
+                app.rnCloseSlashMenu();
+                app.rnCloseSheets();
+                app.rnSetEditing(false);
+                if (app.journalDirty) app.saveLog();
+            },
+
+            rnToggleMoreMenu: (force = null) => {
+                const m = document.getElementById('rn-more-menu');
+                if (!m) return;
+                const willOpen = force !== null ? Boolean(force) : m.classList.contains('hidden');
+                m.classList.toggle('hidden', !willOpen);
+            },
+
+            rnToggleSheet: (name) => {
+                if (app.rnActiveSheet === name) app.rnCloseSheets();
+                else app.rnOpenSheet(name);
+            },
+
+            rnOpenSheet: (name) => {
+                app.rnCloseSlashMenu();
+                app.rnActiveSheet = name;
+                const shFmt = document.getElementById('rn-sheet-format');
+                const shAdd = document.getElementById('rn-sheet-add');
+                const editBar = document.getElementById('rn-edit-bar');
+                const idleDock = document.getElementById('rn-idle-dock');
+                if (shFmt) shFmt.classList.toggle('hidden', name !== 'format');
+                if (shAdd) shAdd.classList.toggle('hidden', name !== 'add');
+                if (editBar) editBar.classList.add('hidden');
+                if (idleDock) idleDock.classList.add('hidden');
+                if (name === 'format') app.rnSyncFormatStyleTabs();
+            },
+
+            rnCloseSheets: () => {
+                app.rnActiveSheet = null;
+                const shFmt = document.getElementById('rn-sheet-format');
+                const shAdd = document.getElementById('rn-sheet-add');
+                const editBar = document.getElementById('rn-edit-bar');
+                const idleDock = document.getElementById('rn-idle-dock');
+                if (shFmt) shFmt.classList.add('hidden');
+                if (shAdd) shAdd.classList.add('hidden');
+                if (editBar) editBar.classList.toggle('hidden', !app.rnEditing);
+                if (idleDock) idleDock.classList.toggle('hidden', app.rnEditing);
+            },
+
+            // --- SLASH '/' FLOATING COMMAND CARD (00:04 – 00:08) ---
+            rnCheckSlashTrigger: () => {
+                const sel = window.getSelection();
+                if (!sel || !sel.rangeCount || !sel.isCollapsed) { app.rnCloseSlashMenu(); return; }
+                const node = sel.anchorNode;
+                if (!node || node.nodeType !== 3) { app.rnCloseSlashMenu(); return; }
+                const txt = node.textContent.slice(0, sel.anchorOffset);
+                const m = txt.match(/(?:^|\s)\/([a-zA-Z0-9]*)$/);
+                if (m) app.rnRenderSlashMenu(m[1].toLowerCase());
+                else app.rnCloseSlashMenu();
+            },
+
+            rnRenderSlashMenu: (query = '') => {
+                const menu = document.getElementById('rn-slash-menu');
+                if (!menu) return;
+                const cmds = app.RN_SLASH_COMMANDS;
+                const filtered = query
+                    ? cmds.filter(c => c.label.toLowerCase().includes(query) || c.id.includes(query))
+                    : cmds;
+                if (!filtered.length) { menu.classList.add('hidden'); return; }
+                app._rnSlashFiltered = filtered;
+
+                let htmlStr = '';
+                if (!query && app.rnRecentSlash.length) {
+                    const recItems = app.rnRecentSlash.map(id => cmds.find(c => c.id === id)).filter(Boolean);
+                    if (recItems.length) {
+                        htmlStr += `<div class="rn-slash-lbl">Recently used</div>`;
+                        htmlStr += recItems.map(c => `<button type="button" onmousedown="event.preventDefault(); app.rnRunSlashCmd('${c.id}')" class="rn-slash-row"><span class="rn-slash-ic ${c.cls}">${c.icon}</span><span>${c.label}</span></button>`).join('');
+                        htmlStr += `<div class="h-px bg-black/5 dark:bg-white/10 my-1.5 mx-2"></div>`;
+                    }
                 }
+                htmlStr += filtered.map(c => `<button type="button" onmousedown="event.preventDefault(); app.rnRunSlashCmd('${c.id}')" class="rn-slash-row"><span class="rn-slash-ic ${c.cls}">${c.icon}</span><span>${c.label}</span></button>`).join('');
+                menu.innerHTML = htmlStr;
+                menu.classList.remove('hidden');
+            },
+
+            rnCloseSlashMenu: () => {
+                const menu = document.getElementById('rn-slash-menu');
+                if (menu) menu.classList.add('hidden');
+            },
+
+            rnStripSlashToken: () => {
+                const sel = window.getSelection();
+                if (!sel || !sel.rangeCount || !sel.isCollapsed) return;
+                const node = sel.anchorNode;
+                if (!node || node.nodeType !== 3) return;
+                const off = sel.anchorOffset;
+                const before = node.textContent.slice(0, off);
+                const m = before.match(/(\/[a-zA-Z0-9]*)$/);
+                if (m) {
+                    const cut = m[1].length;
+                    node.textContent = node.textContent.slice(0, off - cut) + node.textContent.slice(off);
+                    const r = document.createRange();
+                    r.setStart(node, off - cut);
+                    r.collapse(true);
+                    sel.removeAllRanges();
+                    sel.addRange(r);
+                }
+            },
+
+            rnRunSlashCmd: (id) => {
+                const cmd = app.RN_SLASH_COMMANDS.find(c => c.id === id);
+                app.rnStripSlashToken();
+                app.rnCloseSlashMenu();
+                if (!cmd) return;
+                app.rnRecentSlash = [id, ...app.rnRecentSlash.filter(x => x !== id)].slice(0, 2);
+                try { localStorage.setItem('strict_rn_recent_slash', JSON.stringify(app.rnRecentSlash)); } catch (e) {}
+                cmd.run();
             },
 
             rnOnInput: () => {
@@ -7958,14 +8427,7 @@
                 app.rnGetPlainText();
                 app.rnSaveDraft();
                 app.rnUpdateMeta();
-                const sel = window.getSelection();
-                if (sel && sel.rangeCount && sel.isCollapsed) {
-                    const node = sel.anchorNode;
-                    if (node && node.nodeType === 3 && node.textContent === '/') {
-                        node.textContent = '';
-                        app.rnToggleFormatSheet(true);
-                    }
-                }
+                app.rnCheckSlashTrigger();
             },
 
             rnOnPaste: (e) => {
@@ -7975,15 +8437,18 @@
             },
 
             rnOnEditorClick: (e) => {
+                app.rnToggleMoreMenu(false);
                 const actEl = e.target.closest('[data-rn-action]');
-                if (!actEl) return;
+                if (!actEl) {
+                    if (app.rnActiveSheet) app.rnCloseSheets();
+                    return;
+                }
                 const act = actEl.getAttribute('data-rn-action');
                 if (act === 'toggle-todo') {
                     e.preventDefault();
                     const row = actEl.closest('.rn-todo');
                     if (row) {
-                        const next = row.getAttribute('data-checked') === '1' ? '0' : '1';
-                        row.setAttribute('data-checked', next);
+                        row.setAttribute('data-checked', row.getAttribute('data-checked') === '1' ? '0' : '1');
                         app.rnOnInput();
                     }
                 } else if (act === 'resize-img') {
@@ -7997,22 +8462,61 @@
                 } else if (act === 'del-img') {
                     e.preventDefault();
                     const wrap = actEl.closest('.rn-media-wrap');
-                    if (wrap) {
-                        wrap.remove();
+                    if (wrap) { wrap.remove(); app.rnOnInput(); }
+                } else if (act === 'tbl-row') {
+                    e.preventDefault();
+                    const tb = actEl.closest('.rn-table-wrap')?.querySelector('tbody');
+                    if (tb && tb.rows.length) {
+                        const cols = tb.rows[0].cells.length;
+                        const tr = document.createElement('tr');
+                        for (let i = 0; i < cols; i++) {
+                            const td = document.createElement('td');
+                            td.contentEditable = 'true';
+                            td.innerHTML = '<br>';
+                            tr.appendChild(td);
+                        }
+                        tb.appendChild(tr);
                         app.rnOnInput();
                     }
+                } else if (act === 'tbl-col') {
+                    e.preventDefault();
+                    const tb = actEl.closest('.rn-table-wrap')?.querySelector('tbody');
+                    if (tb) {
+                        Array.from(tb.rows).forEach(r => {
+                            const td = document.createElement('td');
+                            td.contentEditable = 'true';
+                            td.innerHTML = '<br>';
+                            r.appendChild(td);
+                        });
+                        app.rnOnInput();
+                    }
+                } else if (act === 'tbl-del') {
+                    e.preventDefault();
+                    const wrap = actEl.closest('.rn-table-wrap');
+                    if (wrap) { wrap.remove(); app.rnOnInput(); }
+                } else if (act === 'del-file') {
+                    e.preventDefault();
+                    const chip = actEl.closest('.rn-file-chip');
+                    if (chip) { chip.remove(); app.rnOnInput(); }
                 }
             },
 
             rnOnKeydown: (e) => {
+                const menu = document.getElementById('rn-slash-menu');
+                const slashOpen = menu && !menu.classList.contains('hidden');
+                if (slashOpen && e.key === 'Escape') {
+                    e.preventDefault(); app.rnCloseSlashMenu(); return;
+                }
+                if (slashOpen && e.key === 'Enter' && app._rnSlashFiltered && app._rnSlashFiltered[0]) {
+                    e.preventDefault(); app.rnRunSlashCmd(app._rnSlashFiltered[0].id); return;
+                }
+
                 const sel = window.getSelection();
                 if (!sel || !sel.rangeCount) return;
                 const ed = document.getElementById('rn-editor');
 
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-                    e.preventDefault();
-                    app.saveLog();
-                    return;
+                    e.preventDefault(); app.saveLog(); return;
                 }
 
                 if (e.key === 'Enter' && !e.shiftKey) {
@@ -8044,8 +8548,7 @@
                     const cur = sel.anchorNode;
                     const todo = cur && (cur.nodeType === 1 ? cur : cur.parentElement)?.closest('.rn-todo');
                     if (todo && ed && ed.contains(todo)) {
-                        const txtEl = todo.querySelector('.rn-todo-txt');
-                        const txt = txtEl ? txtEl.innerText : '';
+                        const txt = todo.querySelector('.rn-todo-txt')?.innerText || '';
                         if (!txt.trim()) {
                             e.preventDefault();
                             const div = document.createElement('div');
@@ -8082,29 +8585,84 @@
                 app.rnOnInput();
             },
 
-            rnHeading: (tag) => {
-                app.rnExec('formatBlock', tag);
+            rnSetBlockStyle: (styleKey) => {
+                const ed = app.rnFocusEditor();
+                if (!ed) return;
+                if (styleKey === 'NOTE') {
+                    try { document.execCommand('formatBlock', false, 'DIV'); } catch (e) {}
+                    const sel = window.getSelection();
+                    let blk = sel && sel.rangeCount ? sel.anchorNode : null;
+                    while (blk && blk !== ed && blk.parentNode !== ed) blk = blk.parentNode;
+                    if (blk && blk.nodeType === 1) blk.classList.add('rn-note-text');
+                } else {
+                    try { document.execCommand('formatBlock', false, styleKey); } catch (e) {}
+                    const sel = window.getSelection();
+                    let blk = sel && sel.rangeCount ? sel.anchorNode : null;
+                    while (blk && blk !== ed && blk.parentNode !== ed) blk = blk.parentNode;
+                    if (blk && blk.nodeType === 1) blk.classList.remove('rn-note-text');
+                }
+                ['H1', 'H2', 'H3', 'DIV', 'NOTE'].forEach(k => {
+                    const b = document.getElementById('rn-st-' + k);
+                    if (b) b.classList.toggle('rn-active', k === styleKey);
+                });
+                app.rnOnInput();
+            },
+
+            rnSyncFormatStyleTabs: () => {
+                const sel = window.getSelection();
+                const ed = document.getElementById('rn-editor');
+                let active = 'DIV';
+                if (sel && sel.rangeCount && ed) {
+                    let n = sel.anchorNode;
+                    while (n && n !== ed && n.parentNode !== ed) n = n.parentNode;
+                    if (n && n.nodeType === 1) {
+                        if (['H1', 'H2', 'H3'].includes(n.tagName)) active = n.tagName;
+                        else if (n.classList.contains('rn-note-text')) active = 'NOTE';
+                    }
+                }
+                ['H1', 'H2', 'H3', 'DIV', 'NOTE'].forEach(k => {
+                    const b = document.getElementById('rn-st-' + k);
+                    if (b) b.classList.toggle('rn-active', k === active);
+                });
+            },
+
+            rnAlign: (cmd) => {
+                const ed = app.rnFocusEditor();
+                if (!ed) return;
+                const isAlready = document.queryCommandState && document.queryCommandState(cmd);
+                try { document.execCommand(isAlready ? 'justifyLeft' : cmd, false, null); } catch (e) {}
+                app.rnOnInput();
+            },
+
+            rnToggleHighlight: () => {
+                app.rnHighlight('#fef08a');
+            },
+
+            rnToggleBlueUnderline: () => {
+                app.rnWrapInlineClass('rn-ul-blue');
             },
 
             rnWavyUnderline: () => {
+                app.rnWrapInlineClass('rn-wavy');
+            },
+
+            rnWrapInlineClass: (clsName) => {
                 const ed = app.rnFocusEditor();
                 if (!ed) return;
                 const sel = window.getSelection();
                 if (!sel || !sel.rangeCount || sel.isCollapsed) {
-                    app.showToast('Select text first to add wavy underline', 2000);
+                    if (clsName === 'rn-ul-blue') { app.rnExec('underline'); return; }
+                    app.showToast('Select text to apply style', 1800);
                     return;
                 }
                 const range = sel.getRangeAt(0);
-                const parentWavy = (range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement)?.closest('.rn-wavy');
-                if (parentWavy && ed.contains(parentWavy)) {
-                    parentWavy.replaceWith(document.createTextNode(parentWavy.textContent || ''));
+                const parentSpan = (range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement)?.closest('.' + clsName);
+                if (parentSpan && ed.contains(parentSpan)) {
+                    parentSpan.replaceWith(document.createTextNode(parentSpan.textContent || ''));
                 } else {
                     const span = document.createElement('span');
-                    span.className = 'rn-wavy';
-                    span.style.textDecorationColor = '#f59e0b';
-                    try {
-                        range.surroundContents(span);
-                    } catch (e) {
+                    span.className = clsName;
+                    try { range.surroundContents(span); } catch (e) {
                         const frag = range.extractContents();
                         span.appendChild(frag);
                         range.insertNode(span);
@@ -8125,13 +8683,14 @@
             rnTextColor: (hex) => {
                 const ed = app.rnFocusEditor();
                 if (!ed) return;
-                if (!hex) {
-                    const isDark = document.documentElement.classList.contains('dark');
-                    try { document.execCommand('foreColor', false, isDark ? '#e7e5e4' : '#292524'); } catch (e) {}
-                } else {
-                    try { document.execCommand('foreColor', false, hex); } catch (e) {}
-                }
+                const col = hex || (document.documentElement.classList.contains('dark') ? '#f2f2f2' : '#171717');
+                try { document.execCommand('foreColor', false, col); } catch (e) {}
                 app.rnOnInput();
+            },
+
+            rnToggleColorDrawer: () => {
+                const d = document.getElementById('rn-color-drawer');
+                if (d) d.classList.toggle('hidden');
             },
 
             rnInsertTodo: () => {
@@ -8156,7 +8715,7 @@
                     const tmp = document.createElement('div');
                     tmp.innerHTML = app.rnTodoMarkup(existing, false);
                     const todoEl = tmp.firstElementChild;
-                    if (block && !block.classList?.contains('rn-media-wrap')) {
+                    if (block && !block.classList?.contains('rn-media-wrap') && !block.classList?.contains('rn-table-wrap')) {
                         block.replaceWith(todoEl);
                     } else {
                         ed.appendChild(todoEl);
@@ -8170,37 +8729,25 @@
             rnInsertDivider: () => {
                 const ed = app.rnFocusEditor();
                 if (!ed) return;
-                try {
-                    document.execCommand('insertHTML', false, '<hr><div><br></div>');
-                } catch (e) {
-                    ed.insertAdjacentHTML('beforeend', '<hr><div><br></div>');
-                }
+                try { document.execCommand('insertHTML', false, '<hr><div><br></div>'); }
+                catch (e) { ed.insertAdjacentHTML('beforeend', '<hr><div><br></div>'); }
                 app.rnOnInput();
             },
 
-            rnMoveBlock: (dir) => {
-                const ed = document.getElementById('rn-editor');
-                const sel = window.getSelection();
-                if (!ed || !sel || !sel.rangeCount) return;
-                let block = sel.anchorNode;
-                while (block && block !== ed && block.parentNode !== ed) block = block.parentNode;
-                if (!block || block === ed) return;
-                if (dir < 0 && block.previousElementSibling) {
-                    block.parentNode.insertBefore(block, block.previousElementSibling);
-                    app.rnOnInput();
-                } else if (dir > 0 && block.nextElementSibling) {
-                    block.parentNode.insertBefore(block.nextElementSibling, block);
-                    app.rnOnInput();
+            rnTriggerAdd: (kind) => {
+                app.rnCloseSheets();
+                if (kind === 'photo') document.getElementById('rn-file-photo')?.click();
+                else if (kind === 'camera') document.getElementById('rn-file-camera')?.click();
+                else if (kind === 'scan') document.getElementById('rn-file-scan')?.click();
+                else if (kind === 'files') document.getElementById('rn-file-any')?.click();
+                else if (kind === 'doodle') app.openRealmeDoodle();
+                else if (kind === 'spreadsheet') {
+                    const ed = app.rnFocusEditor();
+                    if (ed) {
+                        ed.insertAdjacentHTML('beforeend', app.rnSpreadsheetMarkup());
+                        app.rnOnInput();
+                    }
                 }
-            },
-
-            rnToggleFormatSheet: (force = null) => {
-                const sh = document.getElementById('rn-fmt-sheet');
-                const btn = document.getElementById('rn-btn-fmt');
-                if (!sh) return;
-                app.rnFormatOpen = force !== null ? Boolean(force) : sh.classList.contains('hidden');
-                sh.classList.toggle('hidden', !app.rnFormatOpen);
-                if (btn) btn.classList.toggle('rn-on', app.rnFormatOpen);
             },
 
             rnTogglePin: () => {
@@ -8208,39 +8755,68 @@
                 app.journalDirty = true;
                 app.rnSaveDraft();
                 app.rnUpdateMeta();
+                app.showToast(app.rnPinned ? 'Note pinned' : 'Note unpinned', 1500);
             },
 
-            rnApplyFont: () => {
+            rnApplyTypography: () => {
                 const card = document.getElementById('rn-notes-card');
-                const pill = document.getElementById('rn-font-pill');
+                const ed = document.getElementById('rn-editor');
+                const fp = document.getElementById('rn-font-pill');
+                const sp = document.getElementById('rn-size-pill');
                 if (card) {
                     card.classList.remove('rn-font-serif', 'rn-font-mono');
                     if (app.rnFont === 'serif') card.classList.add('rn-font-serif');
                     else if (app.rnFont === 'mono') card.classList.add('rn-font-mono');
                 }
-                if (pill) pill.innerText = app.rnFont === 'serif' ? 'Real Serif' : app.rnFont === 'mono' ? 'Mono' : 'Sans';
+                if (ed) ed.style.setProperty('--rn-fs', (app.rnFontSize || 16) + 'px');
+                if (fp) fp.innerText = app.rnFont === 'serif' ? 'Serif' : app.rnFont === 'mono' ? 'Monospace' : 'System font';
+                if (sp) sp.innerText = String(app.rnFontSize || 16);
             },
 
             rnCycleFont: () => {
                 const order = ['sans', 'serif', 'mono'];
                 app.rnFont = order[(order.indexOf(app.rnFont) + 1) % order.length];
                 try { localStorage.setItem('strict_rn_font', app.rnFont); } catch (e) {}
-                app.rnApplyFont();
+                app.rnApplyTypography();
                 app.rnOnInput();
+            },
+
+            rnCycleSize: () => {
+                const sizes = [14, 16, 18, 20, 24];
+                const idx = sizes.indexOf(app.rnFontSize);
+                app.rnFontSize = sizes[(idx + 1) % sizes.length];
+                try { localStorage.setItem('strict_rn_size', String(app.rnFontSize)); } catch (e) {}
+                app.rnApplyTypography();
             },
 
             toggleRealmeNotesFull: (force = null) => {
                 const card = document.getElementById('rn-notes-card');
+                const anchor = document.getElementById('rn-notes-anchor');
                 if (!card) return;
-                app.rnFullOpen = force !== null ? Boolean(force) : !app.rnFullOpen;
-                card.classList.toggle('rn-fullscreen', app.rnFullOpen);
-                if (app.rnFullOpen) {
-                    const ed = document.getElementById('rn-editor');
-                    if (ed) setTimeout(() => ed.focus(), 60);
+                const next = force !== null ? Boolean(force) : !app.rnFullOpen;
+                app.rnFullOpen = next;
+                app.rnToggleMoreMenu(false);
+                if (next) {
+                    const isFramed = document.body.classList.contains('phone-framed');
+                    const host = isFramed ? (document.getElementById('phone-screen') || document.body) : document.body;
+                    if (card.parentNode !== host) host.appendChild(card);
+                    card.classList.add('rn-fullscreen');
+                    document.body.classList.add('rn-standalone-open');
+                    document.documentElement.classList.add('rn-standalone-lock');
+                } else {
+                    app.rnCloseSheets();
+                    app.rnCloseSlashMenu();
+                    card.classList.remove('rn-fullscreen');
+                    document.body.classList.remove('rn-standalone-open');
+                    document.documentElement.classList.remove('rn-standalone-lock');
+                    if (anchor && card.parentNode !== anchor) anchor.appendChild(card);
                 }
+                app.rnUpdateMeta();
+                if (typeof app.syncNativeStatusBar === 'function') app.syncNativeStatusBar();
             },
 
-            rnAddImage: (input) => {
+            // --- PHOTOS, CAMERA & DOCUMENT SCANNER (AUTO-COMPRESSED + CONTRAST SCAN) ---
+            rnAddImage: (input, isDocScan = false) => {
                 const file = input && input.files && input.files[0];
                 if (input) input.value = '';
                 if (!file) return;
@@ -8248,7 +8824,7 @@
                 reader.onload = (ev) => {
                     const img = new Image();
                     img.onload = () => {
-                        const maxDim = 880;
+                        const maxDim = 920;
                         let w = img.width, h = img.height;
                         if (w > maxDim || h > maxDim) {
                             const ratio = Math.min(maxDim / w, maxDim / h);
@@ -8258,12 +8834,14 @@
                         const cv = document.createElement('canvas');
                         cv.width = w; cv.height = h;
                         const ctx = cv.getContext('2d');
+                        if (isDocScan) ctx.filter = 'contrast(1.42) brightness(1.08) saturate(0.18)';
                         ctx.drawImage(img, 0, 0, w, h);
-                        const dataUrl = cv.toDataURL('image/jpeg', 0.78);
+                        const dataUrl = cv.toDataURL('image/jpeg', 0.8);
                         const ed = app.rnFocusEditor();
                         if (ed) {
                             ed.insertAdjacentHTML('beforeend', app.rnMediaMarkup(dataUrl, false) + '<div><br></div>');
                             app.rnOnInput();
+                            if (isDocScan) app.showToast('Document scanned into note');
                         }
                     };
                     img.src = ev.target.result;
@@ -8271,7 +8849,21 @@
                 reader.readAsDataURL(file);
             },
 
+            rnAttachFile: (input) => {
+                const file = input && input.files && input.files[0];
+                if (input) input.value = '';
+                if (!file) return;
+                const kb = file.size > 1048576 ? `${(file.size / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+                const ed = app.rnFocusEditor();
+                if (!ed) return;
+                const chip = `<div class="rn-file-chip" contenteditable="false"><i class="fas fa-file-alt text-amber-500 text-base"></i><div class="min-w-0"><div class="rn-file-name text-xs font-bold truncate max-w-[200px]">${escapeHTML(file.name)}</div><div class="text-[10px] text-slate-400">${kb}</div></div><button type="button" class="ml-1 text-slate-400 hover:text-rose-500" data-rn-action="del-file"><i class="fas fa-times text-xs"></i></button></div><div><br></div>`;
+                ed.insertAdjacentHTML('beforeend', chip);
+                app.rnOnInput();
+            },
+
+            // --- DOODLE / SKETCH PAD ---
             openRealmeDoodle: () => {
+                app.rnCloseSheets();
                 const m = document.getElementById('rn-doodle-modal');
                 if (!m) return;
                 m.classList.add('open');
@@ -8288,6 +8880,7 @@
                     ctx.lineJoin = 'round';
                     app.rnDoodleCtx = ctx;
                     app.rnDoodleHistory = [];
+                    app.rnDoodleInk = document.documentElement.classList.contains('dark') ? '#facc15' : '#18181b';
                     app.rnDoodleTool('pen');
                     if (!cv.dataset.bound) {
                         cv.dataset.bound = '1';
@@ -8307,19 +8900,11 @@
                             c.beginPath();
                             c.moveTo(pt.x, pt.y);
                             if (app.rnDoodleMode === 'eraser') {
-                                c.globalCompositeOperation = 'destination-out';
-                                c.lineWidth = 18;
-                                c.globalAlpha = 1;
+                                c.globalCompositeOperation = 'destination-out'; c.lineWidth = 18; c.globalAlpha = 1;
                             } else if (app.rnDoodleMode === 'hl') {
-                                c.globalCompositeOperation = 'source-over';
-                                c.strokeStyle = app.rnDoodleInk;
-                                c.lineWidth = 14;
-                                c.globalAlpha = 0.28;
+                                c.globalCompositeOperation = 'source-over'; c.strokeStyle = app.rnDoodleInk; c.lineWidth = 14; c.globalAlpha = 0.28;
                             } else {
-                                c.globalCompositeOperation = 'source-over';
-                                c.strokeStyle = app.rnDoodleInk;
-                                c.lineWidth = 3;
-                                c.globalAlpha = 1;
+                                c.globalCompositeOperation = 'source-over'; c.strokeStyle = app.rnDoodleInk; c.lineWidth = 3; c.globalAlpha = 1;
                             }
                         };
                         const move = (e) => {
@@ -8381,7 +8966,7 @@
                 const out = document.createElement('canvas');
                 out.width = cv.width; out.height = cv.height;
                 const octx = out.getContext('2d');
-                octx.fillStyle = document.documentElement.classList.contains('dark') ? '#141210' : '#ffffff';
+                octx.fillStyle = document.documentElement.classList.contains('dark') ? '#141414' : '#ffffff';
                 octx.fillRect(0, 0, out.width, out.height);
                 octx.drawImage(cv, 0, 0);
                 const dataUrl = out.toDataURL('image/png');
@@ -8393,12 +8978,15 @@
                 }
             },
 
+            // --- VOICE TO TEXT ---
             rnToggleVoice: () => {
-                const btn = document.getElementById('rn-btn-mic');
+                const b1 = document.getElementById('rn-btn-mic');
+                const b2 = document.getElementById('rn-idle-mic');
                 if (app.rnVoiceActive && app.rnVoiceRec) {
                     try { app.rnVoiceRec.stop(); } catch (e) {}
                     app.rnVoiceActive = false;
-                    if (btn) btn.classList.remove('rn-rec');
+                    if (b1) b1.classList.remove('rn-rec');
+                    if (b2) b2.classList.remove('rn-rec');
                     return;
                 }
                 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -8419,18 +9007,21 @@
                         if (spoken.trim()) {
                             const ed = app.rnFocusEditor();
                             if (ed) {
-                                try { document.execCommand('insertText', false, spoken); } catch (e) { ed.appendChild(document.createTextNode(spoken)); }
+                                try { document.execCommand('insertText', false, spoken); }
+                                catch (e) { ed.appendChild(document.createTextNode(spoken)); }
                                 app.rnOnInput();
                             }
                         }
                     };
                     rec.onerror = rec.onend = () => {
                         app.rnVoiceActive = false;
-                        if (btn) btn.classList.remove('rn-rec');
+                        if (b1) b1.classList.remove('rn-rec');
+                        if (b2) b2.classList.remove('rn-rec');
                     };
                     app.rnVoiceRec = rec;
                     app.rnVoiceActive = true;
-                    if (btn) btn.classList.add('rn-rec');
+                    if (b1) b1.classList.add('rn-rec');
+                    if (b2) b2.classList.add('rn-rec');
                     rec.start();
                     app.showToast('Listening...');
                 } catch (e) {
@@ -8438,12 +9029,48 @@
                 }
             },
 
+            rnShareNote: async () => {
+                const txt = app.rnGetPlainText();
+                if (!txt) { app.showToast('Note is empty'); return; }
+                try {
+                    if (navigator.share) {
+                        await navigator.share({ title: `Note (${app.currentLogDate || app.getTodayISO()})`, text: txt });
+                        return;
+                    }
+                } catch (e) {}
+                app.rnCopyText();
+            },
+
+            rnCopyText: async () => {
+                const txt = app.rnGetPlainText();
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(txt);
+                        app.showToast('Copied note to clipboard');
+                        return;
+                    }
+                } catch (e) {}
+                app.showToast('Copy unavailable');
+            },
+
+            rnExportMd: () => {
+                const d = app.currentLogDate || app.getTodayISO();
+                const txt = app.rnGetPlainText();
+                const blob = new Blob([`# ${d}\n\n${txt}\n`], { type: 'text/markdown;charset=utf-8' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `21-note-${d}.md`;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+            },
+
+            // --- READ-ONLY / DETAIL RENDERER + LIVE CHECKLIST TOGGLE ---
             rnRenderReadOnlyHtml: (entry, dateStr, interactive = false) => {
                 const raw = (entry && entry.notesHtml) ? app.rnSanitizeHtml(entry.notesHtml) : app.rnPlainToHtml((entry && entry.notes) || '');
                 if (!raw) return '';
                 const tpl = document.createElement('template');
                 tpl.innerHTML = raw;
-                tpl.content.querySelectorAll('.rn-media-bar').forEach(b => b.remove());
+                tpl.content.querySelectorAll('.rn-media-bar, .rn-table-bar, [data-rn-action="del-file"]').forEach(b => b.remove());
                 tpl.content.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
                 let idx = 0;
                 tpl.content.querySelectorAll('.rn-todo').forEach(row => {
@@ -8482,6 +9109,7 @@
                 app.openLogDetailModal(dateStr);
             },
 
+            // --- REALME ALL-NOTES CARD GRID ---
             openRealmeNotesList: () => {
                 const inp = document.getElementById('rn-search-input');
                 if (inp) inp.value = '';
@@ -10736,7 +11364,8 @@
                         }
                         if (app.currentTab === 'log') {
                             const journalPanel = document.getElementById('log-panel-journal');
-                            const isTypingInJournal = app.logSubTab === 'journal' && (app.journalDirty || (journalPanel && document.activeElement && journalPanel.contains(document.activeElement) && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)));
+                            const rnCardEl = document.getElementById('rn-notes-card');
+                            const isTypingInJournal = app.rnFullOpen || (app.logSubTab === 'journal' && (app.journalDirty || (journalPanel && document.activeElement && journalPanel.contains(document.activeElement) && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) || (rnCardEl && document.activeElement && rnCardEl.contains(document.activeElement))));
                             if (!isTypingInJournal) app.setLogSubTab(app.logSubTab);
                         }
                         if (app.currentTab === 'focus') app.renderFocus();
@@ -11365,6 +11994,11 @@
             setPhoneFrame: (frame) => {
                 localStorage.setItem('strict_phone_frame', frame);
                 app.applyPhoneFrame(frame, app.phoneFrameBg);
+                if (app.rnFullOpen) {
+                    const card = document.getElementById('rn-notes-card');
+                    const host = document.body.classList.contains('phone-framed') ? (document.getElementById('phone-screen') || document.body) : document.body;
+                    if (card && card.parentNode !== host) host.appendChild(card);
+                }
             },
 
             setPhoneFrameBg: (hex) => {
@@ -13203,6 +13837,7 @@
                     { name: 'Other', icon: 'fa-receipt', color: '#64748b' }
                 ],
                 income: [
+                    { name: 'Pocket Money', icon: 'fa-wallet', color: '#10b981' },
                     { name: 'Allowance', icon: 'fa-hand-holding-usd', color: '#10b981' },
                     { name: 'Salary', icon: 'fa-briefcase', color: '#10b981' },
                     { name: 'Freelance', icon: 'fa-laptop-code', color: '#06b6d4' },
@@ -13267,7 +13902,7 @@
             getFinanceCatMeta: (type, name) => {
                 if (type === 'transfer') return { name: 'Transfer', icon: 'fa-exchange-alt', color: '#6366f1' };
                 const list = app.financeCategories[type] || app.financeCategories.expense;
-                return list.find(c => c.name === name) || { name: name || 'Other', icon: 'fa-receipt', color: '#64748b' };
+                return list.find(c => c.name === name) || { name: name || 'Other', icon: type === 'income' ? 'fa-coins' : 'fa-receipt', color: '#64748b' };
             },
 
             getAccountBalance: (accId) => {
@@ -13704,11 +14339,28 @@
                 document.getElementById('fn-tx-to-acc-wrap').classList.toggle('hidden', !isTr);
                 document.getElementById('fn-tx-acc-lbl').innerText = isTr ? 'From Money Type' : 'Money Type';
 
+                const customInp = document.getElementById('fn-tx-custom-cat');
                 if (!isTr) {
                     const cats = app.financeCategories[mode] || app.financeCategories.expense;
                     const sel = document.getElementById('fn-tx-cat');
                     sel.innerHTML = cats.map(c => `<option value="${escapeHTML(c.name)}">${escapeHTML(c.name)}</option>`).join('');
-                    if (presetCat) sel.value = presetCat;
+                    if (presetCat) {
+                        const isPreset = cats.some(c => c.name === presetCat);
+                        if (isPreset) {
+                            sel.value = presetCat;
+                            if (customInp) customInp.value = '';
+                        } else {
+                            sel.value = 'Other';
+                            if (customInp) customInp.value = presetCat;
+                        }
+                    } else if (customInp) {
+                        customInp.value = '';
+                    }
+                    app.onFinanceCatChange();
+                } else {
+                    const cw = document.getElementById('fn-tx-custom-cat-wrap');
+                    if (cw) cw.classList.add('hidden');
+                    if (customInp) customInp.value = '';
                 }
 
                 const isEdit = Boolean(document.getElementById('fn-tx-id').value);
@@ -13716,6 +14368,16 @@
                 const sub = document.getElementById('fn-tx-submit');
                 sub.innerText = isEdit ? 'Update' : (isInc ? 'Save Income' : isTr ? 'Transfer' : 'Save Expense');
                 sub.className = `flex-1 py-3 text-white font-bold text-sm rounded-xl ${isInc ? 'bg-emerald-600' : isTr ? 'bg-indigo-600' : 'bg-rose-600'}`;
+            },
+
+            onFinanceCatChange: () => {
+                const sel = document.getElementById('fn-tx-cat');
+                const wrap = document.getElementById('fn-tx-custom-cat-wrap');
+                const inp = document.getElementById('fn-tx-custom-cat');
+                if (!sel || !wrap) return;
+                const isOther = sel.value === 'Other';
+                wrap.classList.toggle('hidden', !isOther);
+                if (!isOther && inp) inp.value = '';
             },
 
             openFinanceTxModal: (id = null, forceType = 'expense') => {
@@ -13759,7 +14421,9 @@
                 const date = document.getElementById('fn-tx-date').value || app.getTodayISO();
                 const accountId = document.getElementById('fn-tx-acc').value;
                 const toAccountId = type === 'transfer' ? document.getElementById('fn-tx-to-acc').value : '';
-                const category = type === 'transfer' ? 'Transfer' : document.getElementById('fn-tx-cat').value;
+                const rawCat = document.getElementById('fn-tx-cat').value;
+                const customCat = (document.getElementById('fn-tx-custom-cat')?.value || '').trim();
+                const category = type === 'transfer' ? 'Transfer' : (rawCat === 'Other' && customCat ? customCat : rawCat);
                 const note = document.getElementById('fn-tx-note').value.trim();
 
                 if (!amount || amount <= 0) { alert('Enter a valid amount.'); return; }
