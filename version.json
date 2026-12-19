@@ -1,5 +1,5 @@
 {
-  "version": "1.2.17",
-  "title": "Realme Notes [/] Features & True Color/Highlight",
-  "notes": "Replaced Doodle in the 5-icon pill/bar with the Realme [/] Quick Features button (opens the floating multiple-features menu right above the keyboard/pill with 3 Recently used items and Take video). Fixed text color & highlight picking on Android (live selectionchange tracking, works on both selected text and typing at cursor, dark-mode-safe highlights, custom color picker, and sanitizer preserves all colors/highlights). Restored Doodle tool button styling and fixed active Format state indicators."
+  "version": "1.2.18",
+  "title": "Realme Notes Complete Overhaul & Bug Fix",
+  "notes": "Rebuilt the Realme Notes formatting core for Android WebView: safe multi-line text-node Color/Highlight/Underline/Wavy engine + Gboard IME typing support with live active-style indicator, full 60-step Snapshot Undo/Redo for every action (including images/doodles/tables/colors), fixed block styles/lists/indent/alignment on empty notes, stopped to-do checkboxes from opening the keyboard, added -Row/-Col spreadsheet controls, native Capacitor Share & Markdown file export, and eliminated duplicate note titles."
 }

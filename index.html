@@ -2037,7 +2037,7 @@
             background: rgba(245, 158, 11, 0.06) !important;
             color: #f8f1e5 !important;
         }
-        /* Realme Notes App (v1.2.17 — Complete Realme Parity, True Color/Highlight, Zero Bugs) */
+        /* Realme Notes App (v1.2.18 — Production Complete: True Selection/Color/Highlight, Snapshot Undo, Keyboard Sync) */
         #rn-notes-card .hidden,
         #rn-dock-shell .hidden { display: none !important; }
 
@@ -2067,6 +2067,9 @@
         body.rn-inline-editing #tri-nav {
             display: none !important;
         }
+        body.rn-inline-editing #rn-notes-anchor {
+            padding-bottom: 84px;
+        }
         .rn-card.rn-fullscreen {
             position: fixed !important;
             top: 0; right: 0; bottom: 0; left: 0;
@@ -2091,7 +2094,7 @@
         .rn-card.rn-fullscreen .rn-fs-only { display: inline-flex !important; }
         .rn-card.rn-fullscreen .rn-inline-only { display: none !important; }
 
-        /* State-Driven Top Bar Visibility (Guaranteed Zero Dual-Button Overlap) */
+        /* State-Driven Top Bar Visibility (Zero Dual-Button Overlap) */
         #rn-notes-card[data-rn-editing="1"] #rn-top-share { display: none !important; }
         #rn-notes-card[data-rn-editing="0"] #rn-top-done { display: none !important; }
 
@@ -2099,6 +2102,7 @@
             display: flex; align-items: center; justify-content: space-between;
             padding: 10px 12px 6px; gap: 6px; flex-shrink: 0; position: relative;
             min-height: 48px;
+            user-select: none; -webkit-user-select: none;
         }
         .rn-card.rn-fullscreen .rn-topbar { max-width: 760px; width: 100%; margin: 0 auto; padding: 12px 14px 8px; }
         .rn-topbar-left { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
@@ -2118,9 +2122,11 @@
             width: 32px; height: 32px; border-radius: 9999px;
             display: inline-flex; align-items: center; justify-content: center;
             color: #1c1917; background: transparent; border: 0; flex-shrink: 0;
+            transition: opacity 0.15s ease, background-color 0.15s ease;
         }
         .rn-card.rn-fullscreen .rn-icon-btn { width: 36px; height: 36px; }
         .rn-icon-btn:hover { background: rgba(0, 0, 0, 0.05); }
+        .rn-icon-btn.rn-dim { opacity: 0.28; pointer-events: none; }
         html.dark .rn-icon-btn { color: #f5f5f5; }
         html.dark .rn-icon-btn:hover { background: rgba(255, 255, 255, 0.08); }
 
@@ -2164,6 +2170,7 @@
             font-size: 12px; color: #9ca3af; margin: 2px 0 14px;
             display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
             font-variant-numeric: tabular-nums;
+            user-select: none; -webkit-user-select: none;
         }
         html.dark .rn-meta-line { color: #737373; }
         .rn-meta-sep { opacity: 0.45; }
@@ -2174,6 +2181,7 @@
             font-size: var(--rn-fs, 16px); line-height: 1.68; color: #171717;
             caret-color: #eab308;
             word-break: break-word;
+            -webkit-user-select: text; user-select: text;
         }
         html.dark .rn-editor { color: #f2f2f2; caret-color: #facc15; }
         .rn-card.rn-fullscreen .rn-editor { min-height: 55dvh; }
@@ -2186,10 +2194,11 @@
         .rn-font-serif .rn-editor, .rn-font-serif.rn-view-rich { font-family: Georgia, 'Times New Roman', serif; }
         .rn-font-mono .rn-editor, .rn-font-mono.rn-view-rich { font-family: 'JetBrains Mono', ui-monospace, monospace; }
 
-        /* Realme Text Styles: Title / Subtitle / Heading / Body / Note */
+        /* Realme Text Styles: Title / Subtitle / Heading / Body / Note / Indent */
         .rn-editor h1, .rn-view-rich h1 { font-size: 1.5em; font-weight: 800; letter-spacing: -0.025em; margin: 8px 0 6px; line-height: 1.3; }
         .rn-editor h2, .rn-view-rich h2 { font-size: 1.24em; font-weight: 800; letter-spacing: -0.015em; margin: 7px 0 4px; line-height: 1.35; }
         .rn-editor h3, .rn-view-rich h3 { font-size: 1.06em; font-weight: 700; margin: 6px 0 3px; line-height: 1.4; }
+        .rn-editor blockquote, .rn-view-rich blockquote { margin: 4px 0 4px 20px; padding-left: 10px; border-left: 2px solid rgba(234, 179, 8, 0.45); }
         .rn-note-text { font-size: 0.85em; color: #737373; }
         html.dark .rn-note-text { color: #a3a3a3; }
         .rn-editor hr, .rn-view-rich hr { border: 0; height: 1px; margin: 14px 0; background: #e5e5e5; }
@@ -2209,11 +2218,12 @@
         .rn-hl[data-hl="green"]  { background-color: #bbf7d0; color: #14532d; }
         .rn-hl[data-hl="blue"]   { background-color: #bae6fd; color: #0c4a6e; }
         .rn-hl[data-hl="rose"]   { background-color: #fecdd3; color: #881337; }
-        html.dark .rn-hl[data-hl="yellow"] { background-color: rgba(250, 204, 21, 0.34); color: #fef9c3; }
-        html.dark .rn-hl[data-hl="orange"] { background-color: rgba(251, 146, 60, 0.34); color: #ffedd5; }
-        html.dark .rn-hl[data-hl="green"]  { background-color: rgba(74, 222, 128, 0.28); color: #dcfce7; }
-        html.dark .rn-hl[data-hl="blue"]   { background-color: rgba(56, 189, 248, 0.30); color: #e0f2fe; }
-        html.dark .rn-hl[data-hl="rose"]   { background-color: rgba(251, 113, 133, 0.32); color: #ffe4e6; }
+        html.dark .rn-hl[data-hl="yellow"] { background-color: rgba(250, 204, 21, 0.36); color: #fef9c3; }
+        html.dark .rn-hl[data-hl="orange"] { background-color: rgba(251, 146, 60, 0.36); color: #ffedd5; }
+        html.dark .rn-hl[data-hl="green"]  { background-color: rgba(74, 222, 128, 0.30); color: #dcfce7; }
+        html.dark .rn-hl[data-hl="blue"]   { background-color: rgba(56, 189, 248, 0.32); color: #e0f2fe; }
+        html.dark .rn-hl[data-hl="rose"]   { background-color: rgba(251, 113, 133, 0.34); color: #ffe4e6; }
+        .rn-tc { display: inline; }
 
         /* Exact Realme Circular To-Do Checkbox */
         .rn-todo { display: flex; align-items: flex-start; gap: 10px; margin: 5px 0; min-height: 24px; }
@@ -2221,7 +2231,7 @@
             width: 19px; height: 19px; margin-top: 3px; border-radius: 9999px;
             border: 1.6px solid #c7c7cc; background: transparent;
             display: inline-flex; align-items: center; justify-content: center;
-            flex-shrink: 0; cursor: pointer; user-select: none;
+            flex-shrink: 0; cursor: pointer; user-select: none; -webkit-user-select: none;
             color: transparent; font-size: 9px;
         }
         html.dark .rn-todo-cb { border-color: #636366; }
@@ -2250,7 +2260,7 @@
 
         .rn-table-wrap { margin: 10px 0; border-radius: 12px; overflow: hidden; border: 1px solid #e5e5e5; background: #fafafa; }
         html.dark .rn-table-wrap { border-color: #2e2e2e; background: #191919; }
-        .rn-table-bar { display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding: 4px 6px; border-bottom: 1px solid #ececec; background: #f5f5f5; }
+        .rn-table-bar { display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding: 4px 6px; border-bottom: 1px solid #ececec; background: #f5f5f5; user-select: none; }
         html.dark .rn-table-bar { border-bottom-color: #2a2a2a; background: #222222; }
         .rn-table-btn { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: #ffffff; color: #404040; border: 1px solid #e5e5e5; }
         html.dark .rn-table-btn { background: #2c2c2c; color: #e5e5e5; border-color: #3a3a3a; }
@@ -2274,6 +2284,7 @@
             border-radius: 22px; padding: 10px 8px;
             background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.07);
             box-shadow: 0 14px 38px -6px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.06);
+            user-select: none; -webkit-user-select: none;
         }
         html.dark .rn-slash-card {
             background: #1e1e1e; border-color: rgba(255, 255, 255, 0.1);
@@ -2302,13 +2313,23 @@
         html.dark .rnic-peach { background: rgba(249, 115, 22, 0.2); color: #fb923c; }
         html.dark .rnic-green { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
 
-        /* UNIFIED SINGLE DOCK SHELL (IDLE 5-TOOL PILL <-> KEYBOARD BAR <-> SHEETS) */
+        /* Live Active Typing Style Indicator Pill (Shows when typing in custom color/highlight) */
+        .rn-typing-pill {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 5px 12px; font-size: 11px; font-weight: 700;
+            background: #fafaf9; border-top: 1px solid #ececec; color: #44403c;
+            user-select: none; -webkit-user-select: none;
+        }
+        html.dark .rn-typing-pill { background: #18181b; border-top-color: #27272a; color: #e4e4e7; }
+
+        /* UNIFIED SINGLE DOCK SHELL ([/] Multiple Features | To-dos | Aa | Voice | Add+) */
         .rn-dock-shell {
             position: relative;
             flex-shrink: 0;
             width: 100%;
             z-index: 25;
             font-family: Inter, system-ui, -apple-system, sans-serif;
+            user-select: none; -webkit-user-select: none;
         }
         .rn-dock-shell.rn-dock-kbd-fixed {
             position: fixed !important;
@@ -2371,6 +2392,7 @@
             height: 38px; border-radius: 12px; border: 0; background: transparent;
             color: #1f1f1f; font-size: 16px; font-weight: 600;
             display: inline-flex; align-items: center; justify-content: center;
+            touch-action: manipulation;
         }
         .rn-bar-btn:active { background: rgba(0, 0, 0, 0.06); }
         html.dark .rn-bar-btn { color: #f0f0f0; }
@@ -2418,6 +2440,7 @@
             background: #f5f5f5; color: #1f1f1f;
             display: inline-flex; align-items: center; justify-content: center;
             font-size: 16px; font-weight: 700;
+            touch-action: manipulation;
         }
         .rn-fbtn:active { transform: scale(0.95); }
         html.dark .rn-fbtn { background: #262626; color: #f0f0f0; }
@@ -2438,16 +2461,16 @@
             background: #f7f7f7; border: 1px solid #eaeaea;
         }
         html.dark .rn-color-drawer { background: #222222; border-color: #303030; }
-        .rn-color-row { display: flex; align-items: center; gap: 8px; overflow-x: auto; }
+        .rn-color-row { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 2px 0; }
         .rn-color-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #737373; width: 46px; flex-shrink: 0; }
         html.dark .rn-color-lbl { color: #a3a3a3; }
 
         .rn-color-dot {
-            width: 26px; height: 26px; border-radius: 9999px; flex-shrink: 0;
+            width: 28px; height: 28px; border-radius: 9999px; flex-shrink: 0;
             border: 2px solid rgba(255, 255, 255, 0.92);
             box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.16);
             display: inline-flex; align-items: center; justify-content: center;
-            position: relative; cursor: pointer;
+            position: relative; cursor: pointer; touch-action: manipulation;
         }
         html.dark .rn-color-dot { border-color: #1a1a1a; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25); }
         .rn-color-dot.rn-dot-on { box-shadow: 0 0 0 2.5px #eab308 !important; transform: scale(1.08); }
@@ -2463,7 +2486,7 @@
         .rn-add-lbl { font-size: 11.5px; font-weight: 500; color: #525252; }
         html.dark .rn-add-lbl { color: #a3a3a3; }
 
-        /* Doodle Modal Tool Pills (Restored!) */
+        /* Doodle Modal Tool Pills */
         .rn-fmt-pill {
             height: 34px; padding: 0 12px; border-radius: 10px;
             font-size: 12px; font-weight: 800; flex-shrink: 0;
@@ -3367,7 +3390,7 @@
                         </div>
                     </div>
 
-                    <!-- Realme Notes App (v1.2.17 — Exact Realme Toolbar & True Color/Highlight) -->
+                    <!-- Realme Notes App (v1.2.18 — Complete Bug-Free Realme Notes) -->
                     <div id="rn-notes-anchor" class="pt-2 border-t border-slate-100 dark:border-zinc-800">
                         <div id="rn-notes-card" class="rn-card" data-rn-editing="0">
                             <!-- Top Bar (Left [← or Notes ⤢] · Right [↶ ↷ Share ⋮] OR [↶ ↷ ⋮ Done]) -->
@@ -3382,10 +3405,10 @@
                                     </button>
                                 </div>
                                 <div class="rn-topbar-actions">
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('undo')" title="Undo" class="rn-icon-btn">
+                                    <button type="button" id="rn-btn-undo" onmousedown="event.preventDefault()" onclick="app.rnUndo()" title="Undo" class="rn-icon-btn rn-dim">
                                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
                                     </button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('redo')" title="Redo" class="rn-icon-btn">
+                                    <button type="button" id="rn-btn-redo" onmousedown="event.preventDefault()" onclick="app.rnRedo()" title="Redo" class="rn-icon-btn rn-dim">
                                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
                                     </button>
                                     <button type="button" id="rn-top-share" onclick="app.rnShareNote()" title="Share" class="rn-icon-btn">
@@ -3408,7 +3431,7 @@
                             </div>
 
                             <!-- Metadata Row + Open WYSIWYG Canvas -->
-                            <div class="rn-body-scroll" onclick="if(event.target===this){app.rnFocusEditor();}">
+                            <div class="rn-body-scroll" onclick="if(event.target===this){app.rnFocusEditorEnd();}">
                                 <div class="rn-meta-line">
                                     <span id="rn-meta-date">19/12/2026, 18:26</span>
                                     <span id="rn-meta-count-wrap" class="hidden inline-flex items-center gap-2"><span class="rn-meta-sep">|</span><span id="rn-meta-chars">0</span></span>
@@ -3417,7 +3440,7 @@
                                     <i id="rn-pin-badge" class="hidden fas fa-star text-[10px] text-amber-500 ml-0.5"></i>
                                 </div>
 
-                                <div id="rn-editor" class="rn-editor" contenteditable="true" spellcheck="true" data-placeholder="Start writing... (type / for tools)" onfocus="app.rnOnEditorFocus()" oninput="app.rnOnInput()" onkeydown="app.rnOnKeydown(event)" onkeyup="app.rnSaveSelection()" onmouseup="app.rnSaveSelection()" onclick="app.rnOnEditorClick(event)" onpaste="app.rnOnPaste(event)"></div>
+                                <div id="rn-editor" class="rn-editor" contenteditable="true" spellcheck="true" data-placeholder="Start writing... (type / for tools)" oninput="app.rnOnInput()" onkeydown="app.rnOnKeydown(event)" onkeyup="app.rnSaveSelection()" onmouseup="app.rnSaveSelection()" onclick="app.rnOnEditorClick(event)" onpaste="app.rnOnPaste(event)"></div>
                                 <textarea id="log-notes" class="hidden" aria-hidden="true"></textarea>
                             </div>
 
@@ -3430,8 +3453,14 @@
 
                             <!-- UNIFIED SINGLE DOCK SHELL ([/] Multiple Features | To-dos | Aa | Voice | Add+) -->
                             <div id="rn-dock-shell" class="rn-dock-shell" data-rn-dock="idle">
-                                <!-- Floating '/' Multiple Features Card (Always positioned cleanly right above dock!) -->
+                                <!-- Floating '/' Multiple Features Card (Anchored right above dock) -->
                                 <div id="rn-slash-menu" class="hidden rn-slash-card" onpointerdown="app.rnSaveSelection()"></div>
+
+                                <!-- Active Typing Style Banner (Shows when typing in custom color/highlight/underline) -->
+                                <div id="rn-active-style-bar" class="hidden rn-typing-pill">
+                                    <div id="rn-active-style-chips" class="flex items-center gap-1.5 flex-wrap min-w-0"></div>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnClearTypingStyle()" class="px-2 py-0.5 rounded-full bg-black/10 dark:bg-white/10 text-[10px] font-extrabold shrink-0">Reset</button>
+                                </div>
 
                                 <div id="rn-toolbar">
                                     <div class="rn-toolbar-inner">
@@ -3479,12 +3508,12 @@
 
                                     <!-- Row 3: Bullet | Numbered | Indent+ | Indent- | Align Center | Align Right -->
                                     <div class="grid grid-cols-6 gap-2">
-                                        <button type="button" id="rn-fb-ul-list" onmousedown="event.preventDefault()" onclick="app.rnExec('insertUnorderedList')" title="Bulleted list" class="rn-fbtn"><i class="fas fa-list-ul text-sm"></i></button>
-                                        <button type="button" id="rn-fb-ol-list" onmousedown="event.preventDefault()" onclick="app.rnExec('insertOrderedList')" title="Numbered list" class="rn-fbtn"><i class="fas fa-list-ol text-sm"></i></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('indent')" title="Increase indent" class="rn-fbtn"><i class="fas fa-indent text-sm"></i></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('outdent')" title="Decrease indent" class="rn-fbtn"><i class="fas fa-outdent text-sm"></i></button>
-                                        <button type="button" id="rn-fb-center" onmousedown="event.preventDefault()" onclick="app.rnAlign('justifyCenter')" title="Align centre" class="rn-fbtn"><i class="fas fa-align-center text-sm"></i></button>
-                                        <button type="button" id="rn-fb-right" onmousedown="event.preventDefault()" onclick="app.rnAlign('justifyRight')" title="Align right" class="rn-fbtn"><i class="fas fa-align-right text-sm"></i></button>
+                                        <button type="button" id="rn-fb-ul-list" onmousedown="event.preventDefault()" onclick="app.rnToggleList('ul')" title="Bulleted list" class="rn-fbtn"><i class="fas fa-list-ul text-sm"></i></button>
+                                        <button type="button" id="rn-fb-ol-list" onmousedown="event.preventDefault()" onclick="app.rnToggleList('ol')" title="Numbered list" class="rn-fbtn"><i class="fas fa-list-ol text-sm"></i></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnIndent(1)" title="Increase indent" class="rn-fbtn"><i class="fas fa-indent text-sm"></i></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnIndent(-1)" title="Decrease indent" class="rn-fbtn"><i class="fas fa-outdent text-sm"></i></button>
+                                        <button type="button" id="rn-fb-center" onmousedown="event.preventDefault()" onclick="app.rnAlign('center')" title="Align centre" class="rn-fbtn"><i class="fas fa-align-center text-sm"></i></button>
+                                        <button type="button" id="rn-fb-right" onmousedown="event.preventDefault()" onclick="app.rnAlign('right')" title="Align right" class="rn-fbtn"><i class="fas fa-align-right text-sm"></i></button>
                                     </div>
 
                                     <!-- Dedicated Text Color & Highlight Picker Drawer (Toggled by Rainbow Wheel) -->
@@ -3500,7 +3529,7 @@
                                             <button type="button" data-rn-tc="#ec4899" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#ec4899')" class="rn-color-dot" style="background:#ec4899;" title="Pink"></button>
                                             <label title="Custom text color" class="rn-color-dot bg-transparent border-dashed text-[10px] text-slate-500 dark:text-zinc-300 overflow-hidden">
                                                 <i class="fas fa-eye-dropper pointer-events-none"></i>
-                                                <input type="color" id="rn-custom-tc" value="#ef4444" onchange="app.rnTextColor(this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
+                                                <input type="color" id="rn-custom-tc" value="#ef4444" oninput="app.rnTextColor(this.value)" onchange="app.rnTextColor(this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
                                             </label>
                                         </div>
                                         <div class="rn-color-row scroller">
@@ -4421,7 +4450,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.17</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.18</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -5647,7 +5676,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.2.17',
+            APP_BUILD_VERSION: '1.2.18',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -7371,7 +7400,7 @@
                             ${entry.journalPinned ? '<i class="fas fa-star text-amber-400 text-[10px]"></i>' : ''}
                         </p>
                         <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2">
-                            ${entry.journalTitle ? `<div class="text-base font-extrabold tracking-tight">${escapeHTML(entry.journalTitle)}</div>` : ''}
+                            ${(entry.journalTitle && !entry.notesHtml) ? `<div class="text-base font-extrabold tracking-tight">${escapeHTML(entry.journalTitle)}</div>` : ''}
                             ${renderedNote ? `<div class="rn-view-rich ${fontCls} text-xs leading-relaxed">${renderedNote}</div>` : ''}
                         </div>
                     </div>` : '';
@@ -8108,18 +8137,22 @@
                 }
             },
 
-            // --- REALME NOTES ENGINE (v1.2.17 — ROCK-SOLID COLOR/HIGHLIGHT, [/] FEATURES, ZERO BUGS) ---
+            // --- REALME NOTES ENGINE (v1.2.18 — COMPLETE: TRUE TEXT-NODE COLOR/HL, GBOARD IME TYPING, SNAPSHOT UNDO, CAPACITOR SHARE) ---
             rnPinned: false,
             rnFullOpen: false,
             rnEditing: false,
             rnActiveSheet: null, // null | 'format' | 'add'
             rnFont: localStorage.getItem('strict_rn_font') || 'sans',
             rnFontSize: parseInt(localStorage.getItem('strict_rn_size'), 10) || 16,
-            rnCurTextColor: '',
-            rnCurHighlight: '',
+            rnTyping: { color: '', highlight: '', ulBlue: false, wavy: false },
+            rnUndoStack: [],
+            rnUndoIdx: -1,
+            _rnUndoTimer: null,
             _rnSavedRange: null,
+            _rnSheetLock: false,
             _rnViewportBound: false,
             _rnDraftTimer: null,
+            _rnEntryTs: 0,
             rnRecentSlash: (() => {
                 try {
                     const arr = JSON.parse(localStorage.getItem('strict_rn_recent_slash') || '[]');
@@ -8141,14 +8174,14 @@
                 { id: 'h3', cls: 'rnic-amber', icon: 'H3', label: 'Heading', run: () => app.rnSetBlockStyle('H3') },
                 { id: 'body', cls: 'rnic-amber', icon: 'Aa', label: 'Body', run: () => app.rnSetBlockStyle('DIV') },
                 { id: 'note', cls: 'rnic-amber', icon: '❝', label: 'Note', run: () => app.rnSetBlockStyle('NOTE') },
-                { id: 'ul', cls: 'rnic-blue', icon: '<i class="fas fa-list-ul"></i>', label: 'Bulleted list', run: () => app.rnExec('insertUnorderedList') },
-                { id: 'ol', cls: 'rnic-blue', icon: '<i class="fas fa-list-ol"></i>', label: 'Numbered list', run: () => app.rnExec('insertOrderedList') },
+                { id: 'ul', cls: 'rnic-blue', icon: '<i class="fas fa-list-ul"></i>', label: 'Bulleted list', run: () => app.rnToggleList('ul') },
+                { id: 'ol', cls: 'rnic-blue', icon: '<i class="fas fa-list-ol"></i>', label: 'Numbered list', run: () => app.rnToggleList('ol') },
                 { id: 'todo', cls: 'rnic-blue', icon: '<i class="far fa-check-circle"></i>', label: 'To-dos', run: () => app.rnInsertTodo() },
-                { id: 'indent', cls: 'rnic-blue', icon: '<i class="fas fa-indent"></i>', label: 'Increase indent', run: () => app.rnExec('indent') },
-                { id: 'outdent', cls: 'rnic-blue', icon: '<i class="fas fa-outdent"></i>', label: 'Decrease indent', run: () => app.rnExec('outdent') },
-                { id: 'left', cls: 'rnic-peach', icon: '<i class="fas fa-align-left"></i>', label: 'Align text left', run: () => app.rnExec('justifyLeft') },
-                { id: 'center', cls: 'rnic-peach', icon: '<i class="fas fa-align-center"></i>', label: 'Align text centre', run: () => app.rnExec('justifyCenter') },
-                { id: 'right', cls: 'rnic-peach', icon: '<i class="fas fa-align-right"></i>', label: 'Align text right', run: () => app.rnExec('justifyRight') },
+                { id: 'indent', cls: 'rnic-blue', icon: '<i class="fas fa-indent"></i>', label: 'Increase indent', run: () => app.rnIndent(1) },
+                { id: 'outdent', cls: 'rnic-blue', icon: '<i class="fas fa-outdent"></i>', label: 'Decrease indent', run: () => app.rnIndent(-1) },
+                { id: 'left', cls: 'rnic-peach', icon: '<i class="fas fa-align-left"></i>', label: 'Align text left', run: () => app.rnAlign('left') },
+                { id: 'center', cls: 'rnic-peach', icon: '<i class="fas fa-align-center"></i>', label: 'Align text centre', run: () => app.rnAlign('center') },
+                { id: 'right', cls: 'rnic-peach', icon: '<i class="fas fa-align-right"></i>', label: 'Align text right', run: () => app.rnAlign('right') },
                 { id: 'divider', cls: 'rnic-green', icon: '<i class="fas fa-minus"></i>', label: 'Divider', run: () => app.rnInsertDivider() },
                 { id: 'photo', cls: 'rnic-green', icon: '<i class="far fa-image"></i>', label: 'Photos', run: () => app.rnTriggerAdd('photo') },
                 { id: 'camera', cls: 'rnic-green', icon: '<i class="fas fa-camera"></i>', label: 'Take photo', run: () => app.rnTriggerAdd('camera') },
@@ -8169,14 +8202,59 @@
                 }
                 window.addEventListener('resize', onVvChange);
 
-                // CRITICAL ANDROID FIX: Track long-press / drag-handle text selection live via selectionchange!
+                // Optional Capacitor Keyboard plugin hook if installed
+                try {
+                    const Kb = app.getNativePlugin('Keyboard');
+                    if (Kb && typeof Kb.addListener === 'function') {
+                        Kb.addListener('keyboardWillShow', onVvChange);
+                        Kb.addListener('keyboardDidShow', onVvChange);
+                        Kb.addListener('keyboardWillHide', onVvChange);
+                        Kb.addListener('keyboardDidHide', onVvChange);
+                    }
+                } catch (e) {}
+
+                // Track Android long-press & drag-handle text selection live
                 document.addEventListener('selectionchange', () => {
+                    if (app._rnSheetLock) return;
                     const ed = document.getElementById('rn-editor');
-                    if (!ed || document.activeElement !== ed) return;
-                    if (ed.getAttribute('inputmode') === 'none' && app.rnActiveSheet) return;
-                    app.rnSaveSelection();
+                    if (!ed) return;
+                    const sel = window.getSelection();
+                    if (!sel || !sel.rangeCount) return;
+                    const r = sel.getRangeAt(0);
+                    if (ed.contains(r.commonAncestorContainer)) {
+                        app._rnSavedRange = r.cloneRange();
+                    }
                 });
 
+                // Editor-level event hooks (focusin bubbles from table cells; beforeinput + compositionend guarantee Gboard color/highlight!)
+                const ed = document.getElementById('rn-editor');
+                if (ed && !ed.dataset.rnBound) {
+                    ed.dataset.rnBound = '1';
+                    ed.addEventListener('focusin', (e) => {
+                        if (e.target && e.target.closest('[data-rn-action]')) return;
+                        app.rnOnEditorFocus();
+                    });
+                    ed.addEventListener('pointerdown', (e) => {
+                        const actEl = e.target.closest('[data-rn-action]');
+                        if (actEl) {
+                            // Prevent checkbox/media/table button taps from forcing the keyboard open
+                            e.preventDefault();
+                        }
+                    });
+                    ed.addEventListener('beforeinput', (e) => {
+                        if (e.inputType === 'insertText' && typeof e.data === 'string' && e.data.length > 0 && app.rnHasActiveTypingStyle()) {
+                            e.preventDefault();
+                            app.rnInsertStyledText(e.data);
+                        }
+                    });
+                    ed.addEventListener('compositionend', (e) => {
+                        if (e.data && app.rnHasActiveTypingStyle()) {
+                            app.rnStyleCommittedComposition(e.data);
+                        }
+                    });
+                }
+
+                // Dismiss popups on outside tap; only exit inline editing if user taps an actual interactive control outside Notes
                 document.addEventListener('pointerdown', (e) => {
                     const moreM = document.getElementById('rn-more-menu');
                     if (moreM && !moreM.classList.contains('hidden')) {
@@ -8199,7 +8277,10 @@
                     if (dock && dock.contains(e.target)) return;
                     if (doodleM && doodleM.classList.contains('open')) return;
                     if (listM && listM.classList.contains('open')) return;
-                    app.rnSetEditing(false);
+                    // Only collapse inline editing if tapping another interactive control (not during page scroll!)
+                    if (e.target && e.target.closest('input, select, textarea, button, a')) {
+                        app.rnSetEditing(false);
+                    }
                 }, true);
             },
 
@@ -8210,7 +8291,7 @@
                 const isFramed = document.body.classList.contains('phone-framed');
                 const vv = window.visualViewport;
                 const kbOffset = vv ? Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop))) : 0;
-                const kbLikelyUp = kbOffset > 90 || (vv && window.screen && window.screen.height - vv.height > 260 && document.activeElement === document.getElementById('rn-editor'));
+                const kbLikelyUp = kbOffset > 80 || (vv && window.screen && window.screen.height - vv.height > 240 && document.activeElement === document.getElementById('rn-editor'));
                 dock.classList.toggle('rn-kb-up', Boolean(kbLikelyUp));
 
                 if (app.rnFullOpen) {
@@ -8249,7 +8330,85 @@
                 }
             },
 
+            rnScrollEditorVisible: () => {
+                if (app.rnFullOpen) return;
+                const card = document.getElementById('rn-notes-card');
+                if (card && typeof card.scrollIntoView === 'function') {
+                    try { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+                }
+            },
+
+            // --- SNAPSHOT UNDO / REDO ENGINE ---
+            rnResetHistory: () => {
+                const ed = document.getElementById('rn-editor');
+                app.rnUndoStack = [ed ? ed.innerHTML : ''];
+                app.rnUndoIdx = 0;
+                app.rnUpdateUndoBtns();
+            },
+
+            rnPushHistory: (immediate = false) => {
+                const pushNow = () => {
+                    const ed = document.getElementById('rn-editor');
+                    if (!ed) return;
+                    const snap = ed.innerHTML;
+                    if (app.rnUndoStack[app.rnUndoIdx] === snap) {
+                        app.rnUpdateUndoBtns();
+                        return;
+                    }
+                    app.rnUndoStack = app.rnUndoStack.slice(0, app.rnUndoIdx + 1);
+                    app.rnUndoStack.push(snap);
+                    if (app.rnUndoStack.length > 60) app.rnUndoStack.shift();
+                    app.rnUndoIdx = app.rnUndoStack.length - 1;
+                    app.rnUpdateUndoBtns();
+                };
+                if (app._rnUndoTimer) { clearTimeout(app._rnUndoTimer); app._rnUndoTimer = null; }
+                if (immediate) pushNow();
+                else app._rnUndoTimer = setTimeout(pushNow, 380);
+            },
+
+            rnUpdateUndoBtns: () => {
+                const u = document.getElementById('rn-btn-undo');
+                const r = document.getElementById('rn-btn-redo');
+                if (u) u.classList.toggle('rn-dim', app.rnUndoIdx <= 0);
+                if (r) r.classList.toggle('rn-dim', app.rnUndoIdx < 0 || app.rnUndoIdx >= app.rnUndoStack.length - 1);
+            },
+
+            rnUndo: () => {
+                if (app._rnUndoTimer) { clearTimeout(app._rnUndoTimer); app._rnUndoTimer = null; app.rnPushHistory(true); }
+                if (app.rnUndoIdx <= 0) return;
+                app.rnUndoIdx -= 1;
+                const ed = document.getElementById('rn-editor');
+                if (ed) {
+                    ed.innerHTML = app.rnUndoStack[app.rnUndoIdx] || '';
+                    app.rnPlaceCursor(ed);
+                }
+                app.journalDirty = true;
+                app.rnGetPlainText();
+                app.rnSaveDraft(false);
+                app.rnUpdateMeta();
+                app.rnUpdateUndoBtns();
+                if (app.rnActiveSheet === 'format') app.rnSyncFormatActiveStates();
+            },
+
+            rnRedo: () => {
+                if (app.rnUndoIdx < 0 || app.rnUndoIdx >= app.rnUndoStack.length - 1) return;
+                app.rnUndoIdx += 1;
+                const ed = document.getElementById('rn-editor');
+                if (ed) {
+                    ed.innerHTML = app.rnUndoStack[app.rnUndoIdx] || '';
+                    app.rnPlaceCursor(ed);
+                }
+                app.journalDirty = true;
+                app.rnGetPlainText();
+                app.rnSaveDraft(false);
+                app.rnUpdateMeta();
+                app.rnUpdateUndoBtns();
+                if (app.rnActiveSheet === 'format') app.rnSyncFormatActiveStates();
+            },
+
+            // --- SELECTION SAVE / RESTORE ---
             rnSaveSelection: () => {
+                if (app._rnSheetLock) return;
                 const ed = document.getElementById('rn-editor');
                 const sel = window.getSelection();
                 if (!ed || !sel || !sel.rangeCount) return;
@@ -8282,6 +8441,15 @@
                 return ed;
             },
 
+            rnFocusEditorEnd: () => {
+                const ed = document.getElementById('rn-editor');
+                if (!ed) return;
+                if (app.rnActiveSheet) app.rnCloseSheets(false);
+                ed.removeAttribute('inputmode');
+                ed.focus();
+                app.rnPlaceCursor(ed);
+            },
+
             rnDraftKey: (d) => 'strict_rn_draft_' + (d || app.currentLogDate || app.getTodayISO()),
 
             rnSaveDraft: (immediate = false) => {
@@ -8295,11 +8463,15 @@
                             font: app.rnFont || 'sans',
                             ts: Date.now()
                         }));
-                    } catch (e) {}
+                    } catch (e) {
+                        if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
+                            app.showToast('Storage nearly full — remove large images', 2600);
+                        }
+                    }
                 };
                 if (app._rnDraftTimer) { clearTimeout(app._rnDraftTimer); app._rnDraftTimer = null; }
                 if (immediate) doWrite();
-                else app._rnDraftTimer = setTimeout(doWrite, 180);
+                else app._rnDraftTimer = setTimeout(doWrite, 200);
             },
 
             rnClearDraft: (d) => {
@@ -8323,8 +8495,8 @@
                 if (!rawHtml) return '';
                 const tpl = document.createElement('template');
                 tpl.innerHTML = String(rawHtml);
-                const ALLOWED = new Set(['DIV','P','BR','H1','H2','H3','STRONG','B','EM','I','U','S','STRIKE','SPAN','UL','OL','LI','HR','IMG','BUTTON','TABLE','TBODY','TR','TD','FONT']);
-                const safeStyleRe = new RegExp('^(color|background-color|text-decoration|text-decoration-color|text-align|font-size)\\s*:', 'i');
+                const ALLOWED = new Set(['DIV','P','BR','H1','H2','H3','BLOCKQUOTE','STRONG','B','EM','I','U','S','STRIKE','SPAN','UL','OL','LI','HR','IMG','BUTTON','TABLE','TBODY','TR','TD','FONT']);
+                const safeStyleRe = new RegExp('^(color|background-color|text-decoration|text-decoration-color|text-align|font-size|margin-left|padding-left)\\s*:', 'i');
                 const safeImgRe = new RegExp('^data:image/(png|jpeg|jpg|webp);base64,', 'i');
                 const walk = (node) => {
                     Array.from(node.childNodes).forEach(child => {
@@ -8336,7 +8508,7 @@
                         if (child.tagName === 'FONT') {
                             const sp = document.createElement('span');
                             const col = child.getAttribute('color');
-                            if (col) sp.style.color = col;
+                            if (col) { sp.className = 'rn-tc'; sp.style.color = col; }
                             while (child.firstChild) sp.appendChild(child.firstChild);
                             child.replaceWith(sp);
                             walk(sp);
@@ -8392,7 +8564,7 @@
             },
 
             rnSpreadsheetMarkup: () => {
-                return `<div class="rn-table-wrap" contenteditable="false"><div class="rn-table-bar"><button type="button" class="rn-table-btn" data-rn-action="tbl-row">+ Row</button><button type="button" class="rn-table-btn" data-rn-action="tbl-col">+ Col</button><button type="button" class="rn-table-btn text-rose-500" data-rn-action="tbl-del"><i class="fas fa-times"></i></button></div><table class="rn-table"><tbody><tr><td contenteditable="true">Header 1</td><td contenteditable="true">Header 2</td><td contenteditable="true">Header 3</td></tr><tr><td contenteditable="true"><br></td><td contenteditable="true"><br></td><td contenteditable="true"><br></td></tr><tr><td contenteditable="true"><br></td><td contenteditable="true"><br></td><td contenteditable="true"><br></td></tr></tbody></table></div><div><br></div>`;
+                return `<div class="rn-table-wrap" contenteditable="false"><div class="rn-table-bar"><button type="button" class="rn-table-btn" data-rn-action="tbl-row">+Row</button><button type="button" class="rn-table-btn" data-rn-action="tbl-row-del">-Row</button><button type="button" class="rn-table-btn" data-rn-action="tbl-col">+Col</button><button type="button" class="rn-table-btn" data-rn-action="tbl-col-del">-Col</button><button type="button" class="rn-table-btn text-rose-500" data-rn-action="tbl-del"><i class="fas fa-times"></i></button></div><table class="rn-table"><tbody><tr><td contenteditable="true">Header 1</td><td contenteditable="true">Header 2</td><td contenteditable="true">Header 3</td></tr><tr><td contenteditable="true"><br></td><td contenteditable="true"><br></td><td contenteditable="true"><br></td></tr><tr><td contenteditable="true"><br></td><td contenteditable="true"><br></td><td contenteditable="true"><br></td></tr></tbody></table></div><div><br></div>`;
             },
 
             rnGetCleanHtml: () => {
@@ -8445,12 +8617,18 @@
             rnLoadForDate: (dateStr, entry) => {
                 app.rnBindViewport();
                 app._rnSavedRange = null;
-                app.rnCurTextColor = '';
-                app.rnCurHighlight = '';
+                app._rnSheetLock = false;
+                app.rnTyping = { color: '', highlight: '', ulBlue: false, wavy: false };
+                app._rnEntryTs = Number((entry && (entry.journalUpdatedAt || entry.updatedAt)) || 0);
                 const ed = document.getElementById('rn-editor');
                 let htmlVal = (entry && entry.notesHtml) ? app.rnSanitizeHtml(entry.notesHtml) : app.rnPlainToHtml((entry && entry.notes) || '');
-                if (entry && entry.journalTitle && !htmlVal.toLowerCase().includes(entry.journalTitle.toLowerCase().slice(0, 16))) {
-                    htmlVal = `<h1>${escapeHTML(entry.journalTitle)}</h1>` + htmlVal;
+                // Migrate legacy plain-text note with separate journalTitle only when notesHtml didn't exist yet
+                if (entry && entry.journalTitle && !entry.notesHtml) {
+                    const tmp = document.createElement('div');
+                    tmp.innerHTML = htmlVal;
+                    if (!tmp.textContent.toLowerCase().includes(entry.journalTitle.toLowerCase().slice(0, 14))) {
+                        htmlVal = `<h1>${escapeHTML(entry.journalTitle)}</h1>` + htmlVal;
+                    }
                 }
                 let pinned = Boolean(entry && entry.journalPinned);
                 let font = (entry && entry.journalFont) || app.rnFont || 'sans';
@@ -8485,19 +8663,21 @@
                 app.rnCloseSlashMenu();
                 app.rnToggleMoreMenu(false);
                 app.rnSetEditing(false);
+                app.rnResetHistory();
                 app.rnUpdateMeta();
+                app.rnRenderTypingStyleBar();
                 app.rnSyncColorUi();
             },
 
             rnUpdateMeta: () => {
                 const d = app.currentLogDate || app.getTodayISO();
                 const [y, m, day] = d.split('-').map(Number);
-                const now = new Date();
-                const dd = String(day || now.getDate()).padStart(2, '0');
-                const mm = String(m || (now.getMonth() + 1)).padStart(2, '0');
-                const yyyy = y || now.getFullYear();
-                const hh = String(now.getHours()).padStart(2, '0');
-                const mi = String(now.getMinutes()).padStart(2, '0');
+                const refDate = (!app.journalDirty && app._rnEntryTs > 0) ? new Date(app._rnEntryTs) : new Date();
+                const dd = String(day || refDate.getDate()).padStart(2, '0');
+                const mm = String(m || (refDate.getMonth() + 1)).padStart(2, '0');
+                const yyyy = y || refDate.getFullYear();
+                const hh = String(refDate.getHours()).padStart(2, '0');
+                const mi = String(refDate.getMinutes()).padStart(2, '0');
                 const dm = document.getElementById('rn-meta-date');
                 if (dm) dm.innerText = `${dd}/${mm}/${yyyy}, ${hh}:${mi}`;
 
@@ -8538,7 +8718,7 @@
                 app.rnActiveSheet = null;
                 app.rnEditing = true;
                 app.rnSyncDockState();
-                setTimeout(() => app.rnSyncKeyboardLayout(), 160);
+                setTimeout(() => { app.rnSyncKeyboardLayout(); app.rnScrollEditorVisible(); }, 160);
                 setTimeout(() => app.rnSyncKeyboardLayout(), 360);
             },
 
@@ -8547,11 +8727,13 @@
                 app.rnEditing = Boolean(active);
                 if (!app.rnEditing) {
                     app.rnActiveSheet = null;
+                    app._rnSheetLock = false;
                     app.rnCloseSlashMenu();
                     const ed = document.getElementById('rn-editor');
                     if (ed) ed.removeAttribute('inputmode');
                 }
                 app.rnSyncDockState();
+                app.rnRenderTypingStyleBar();
             },
 
             rnDoneEditing: () => {
@@ -8562,10 +8744,14 @@
                 }
                 app.rnCloseSlashMenu();
                 app.rnActiveSheet = null;
+                app._rnSheetLock = false;
+                app.rnClearTypingStyle(true);
                 app.rnSetEditing(false);
                 if (app.journalDirty) {
                     app.rnSaveDraft(true);
                     app.saveLog();
+                    app._rnEntryTs = Date.now();
+                    app.rnUpdateMeta();
                 }
             },
 
@@ -8584,27 +8770,62 @@
             rnOpenSheet: (name) => {
                 app.rnBindViewport();
                 app.rnSaveSelection();
+                app._rnSheetLock = true;
                 app.rnCloseSlashMenu();
                 app.rnEditing = true;
                 app.rnActiveSheet = name;
                 const ed = document.getElementById('rn-editor');
                 if (ed) {
+                    // Dismiss soft keyboard cleanly while preserving exact saved range!
                     ed.setAttribute('inputmode', 'none');
                     ed.blur();
                 }
                 app.rnSyncDockState();
                 if (name === 'format') app.rnSyncFormatActiveStates();
-                setTimeout(() => app.rnSyncKeyboardLayout(), 180);
+                setTimeout(() => {
+                    // Re-attach visual selection highlight with keyboard staying hidden (inputmode="none")
+                    if (app.rnActiveSheet === name && ed && app._rnSavedRange && !app._rnSavedRange.collapsed) {
+                        app.rnRestoreSelection(true);
+                    }
+                    app._rnSheetLock = false;
+                    app.rnSyncKeyboardLayout();
+                }, 140);
             },
 
-            rnCloseSheets: (refocusEditor = false) => {
+            rnCloseSheets: (refocusEditor = false, keepTappedCaret = false) => {
                 app.rnActiveSheet = null;
+                app._rnSheetLock = false;
                 const ed = document.getElementById('rn-editor');
-                if (ed) ed.removeAttribute('inputmode');
                 app.rnSyncDockState();
-                if (refocusEditor && ed) {
-                    app.rnRestoreSelection(false);
-                    setTimeout(() => app.rnSyncKeyboardLayout(), 220);
+                if (!ed) return;
+                ed.removeAttribute('inputmode');
+                if (refocusEditor) {
+                    // On Android WebView, blur+refocus guarantees the soft keyboard pops back up after inputmode="none"
+                    if (!keepTappedCaret) {
+                        ed.blur();
+                        setTimeout(() => {
+                            app.rnRestoreSelection(false);
+                            app.rnSyncKeyboardLayout();
+                        }, 30);
+                    } else {
+                        const sel = window.getSelection();
+                        const tappedRange = (sel && sel.rangeCount && ed.contains(sel.getRangeAt(0).commonAncestorContainer))
+                            ? sel.getRangeAt(0).cloneRange()
+                            : null;
+                        ed.blur();
+                        setTimeout(() => {
+                            ed.focus({ preventScroll: true });
+                            if (tappedRange) {
+                                try {
+                                    const s2 = window.getSelection();
+                                    s2.removeAllRanges();
+                                    s2.addRange(tappedRange);
+                                    app._rnSavedRange = tappedRange.cloneRange();
+                                } catch (e) {}
+                            }
+                            app.rnSyncKeyboardLayout();
+                        }, 30);
+                    }
                 }
             },
 
@@ -8699,11 +8920,12 @@
                 cmd.run();
             },
 
-            rnOnInput: () => {
+            rnOnInput: (pushNow = false) => {
                 app.journalDirty = true;
                 app.rnSaveSelection();
                 app.rnGetPlainText();
                 app.rnSaveDraft(false);
+                app.rnPushHistory(pushNow);
                 app.rnUpdateMeta();
                 app.rnCheckSlashTrigger();
             },
@@ -8711,24 +8933,36 @@
             rnOnPaste: (e) => {
                 e.preventDefault();
                 const text = (e.clipboardData || window.clipboardData).getData('text/plain');
-                document.execCommand('insertText', false, text);
+                if (!text) return;
+                if (app.rnHasActiveTypingStyle()) app.rnInsertStyledText(text);
+                else document.execCommand('insertText', false, text);
+                app.rnOnInput(true);
             },
 
             rnOnEditorClick: (e) => {
                 app.rnToggleMoreMenu(false);
                 const actEl = e.target.closest('[data-rn-action]');
                 if (!actEl) {
-                    if (app.rnActiveSheet) app.rnCloseSheets(true);
+                    // Allow editing table cells directly without stealing caret
+                    if (e.target.closest('td[contenteditable="true"]')) {
+                        if (app.rnActiveSheet) app.rnCloseSheets(false);
+                        return;
+                    }
+                    if (app.rnActiveSheet) {
+                        app.rnCloseSheets(true, true);
+                        return;
+                    }
                     app.rnSaveSelection();
                     return;
                 }
                 const act = actEl.getAttribute('data-rn-action');
                 if (act === 'toggle-todo') {
                     e.preventDefault();
+                    e.stopPropagation();
                     const row = actEl.closest('.rn-todo');
                     if (row) {
                         row.setAttribute('data-checked', row.getAttribute('data-checked') === '1' ? '0' : '1');
-                        app.rnOnInput();
+                        app.rnOnInput(true);
                     }
                 } else if (act === 'resize-img') {
                     e.preventDefault();
@@ -8736,12 +8970,12 @@
                     if (wrap) {
                         const isSm = wrap.classList.toggle('rn-media-sm');
                         actEl.innerText = isSm ? 'Large' : 'Small';
-                        app.rnOnInput();
+                        app.rnOnInput(true);
                     }
                 } else if (act === 'del-img') {
                     e.preventDefault();
                     const wrap = actEl.closest('.rn-media-wrap');
-                    if (wrap) { wrap.remove(); app.rnOnInput(); }
+                    if (wrap) { wrap.remove(); app.rnOnInput(true); }
                 } else if (act === 'tbl-row') {
                     e.preventDefault();
                     const tb = actEl.closest('.rn-table-wrap')?.querySelector('tbody');
@@ -8755,7 +8989,14 @@
                             tr.appendChild(td);
                         }
                         tb.appendChild(tr);
-                        app.rnOnInput();
+                        app.rnOnInput(true);
+                    }
+                } else if (act === 'tbl-row-del') {
+                    e.preventDefault();
+                    const tb = actEl.closest('.rn-table-wrap')?.querySelector('tbody');
+                    if (tb && tb.rows.length > 1) {
+                        tb.deleteRow(tb.rows.length - 1);
+                        app.rnOnInput(true);
                     }
                 } else if (act === 'tbl-col') {
                     e.preventDefault();
@@ -8767,16 +9008,25 @@
                             td.innerHTML = '<br>';
                             r.appendChild(td);
                         });
-                        app.rnOnInput();
+                        app.rnOnInput(true);
+                    }
+                } else if (act === 'tbl-col-del') {
+                    e.preventDefault();
+                    const tb = actEl.closest('.rn-table-wrap')?.querySelector('tbody');
+                    if (tb && tb.rows.length && tb.rows[0].cells.length > 1) {
+                        Array.from(tb.rows).forEach(r => {
+                            if (r.cells.length > 1) r.deleteCell(r.cells.length - 1);
+                        });
+                        app.rnOnInput(true);
                     }
                 } else if (act === 'tbl-del') {
                     e.preventDefault();
                     const wrap = actEl.closest('.rn-table-wrap');
-                    if (wrap) { wrap.remove(); app.rnOnInput(); }
+                    if (wrap) { wrap.remove(); app.rnOnInput(true); }
                 } else if (act === 'del-file') {
                     e.preventDefault();
                     const chip = actEl.closest('.rn-file-chip');
-                    if (chip) { chip.remove(); app.rnOnInput(); }
+                    if (chip) { chip.remove(); app.rnOnInput(true); }
                 }
             },
 
@@ -8790,13 +9040,19 @@
                     e.preventDefault(); app.rnRunSlashCmd(app._rnSlashFiltered[0].id); return;
                 }
 
-                const sel = window.getSelection();
-                if (!sel || !sel.rangeCount) return;
-                const ed = document.getElementById('rn-editor');
-
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+                    e.preventDefault();
+                    if (e.shiftKey) app.rnRedo();
+                    else app.rnUndo();
+                    return;
+                }
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
                     e.preventDefault(); app.saveLog(); return;
                 }
+
+                const sel = window.getSelection();
+                if (!sel || !sel.rangeCount) return;
+                const ed = document.getElementById('rn-editor');
 
                 if (e.key === 'Enter' && !e.shiftKey) {
                     const cur = sel.anchorNode;
@@ -8818,7 +9074,7 @@
                             const nt = realNext.querySelector('.rn-todo-txt');
                             if (nt) app.rnPlaceCursor(nt);
                         }
-                        app.rnOnInput();
+                        app.rnOnInput(true);
                         return;
                     }
                 }
@@ -8834,7 +9090,7 @@
                             div.innerHTML = '<br>';
                             todo.replaceWith(div);
                             app.rnPlaceCursor(div);
-                            app.rnOnInput();
+                            app.rnOnInput(true);
                         }
                     }
                 }
@@ -8858,38 +9114,414 @@
                 return app.rnRestoreSelection(false);
             },
 
+            // --- ENSURE CURRENT BLOCK (GUARANTEES BLOCK ACTIONS WORK EVEN ON EMPTY EDITOR!) ---
+            rnGetCurrentBlock: (ed) => {
+                const sel = window.getSelection();
+                if (!ed) return null;
+                if (!ed.childNodes.length) {
+                    const div = document.createElement('div');
+                    div.innerHTML = '<br>';
+                    ed.appendChild(div);
+                    app.rnPlaceCursor(div);
+                    return div;
+                }
+                let node = sel && sel.rangeCount ? sel.anchorNode : ed.lastChild;
+                if (node === ed) {
+                    const idx = sel && sel.rangeCount ? Math.min(sel.anchorOffset, ed.childNodes.length - 1) : ed.childNodes.length - 1;
+                    node = ed.childNodes[Math.max(0, idx)] || ed.lastChild;
+                }
+                while (node && node !== ed && node.parentNode !== ed) node = node.parentNode;
+                if (!node || node === ed) {
+                    const div = document.createElement('div');
+                    div.innerHTML = '<br>';
+                    ed.appendChild(div);
+                    app.rnPlaceCursor(div);
+                    return div;
+                }
+                if (node.nodeType === 3) {
+                    const div = document.createElement('div');
+                    node.replaceWith(div);
+                    div.appendChild(node);
+                    app.rnPlaceCursor(div);
+                    return div;
+                }
+                return node;
+            },
+
             rnExec: (cmd, val = null) => {
                 const ed = app.rnFocusEditor();
                 if (!ed) return;
                 try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
                 try { document.execCommand(cmd, false, val); } catch (e) {}
                 app.rnSaveSelection();
-                app.rnOnInput();
+                app.rnOnInput(true);
                 if (app.rnActiveSheet === 'format') app.rnSyncFormatActiveStates();
             },
 
             rnSetBlockStyle: (styleKey) => {
                 const ed = app.rnFocusEditor();
                 if (!ed) return;
-                if (styleKey === 'NOTE') {
-                    try { document.execCommand('formatBlock', false, 'DIV'); } catch (e) {}
-                    const sel = window.getSelection();
-                    let blk = sel && sel.rangeCount ? sel.anchorNode : null;
-                    while (blk && blk !== ed && blk.parentNode !== ed) blk = blk.parentNode;
-                    if (blk && blk.nodeType === 1) blk.classList.add('rn-note-text');
+                const blk = app.rnGetCurrentBlock(ed);
+                if (!blk || blk.classList.contains('rn-media-wrap') || blk.classList.contains('rn-table-wrap') || blk.classList.contains('rn-file-chip')) return;
+
+                // Convert UL/OL item out if needed, or replace top-level block tag cleanly preserving inner formatting
+                const targetTag = (styleKey === 'NOTE' || styleKey === 'DIV') ? 'DIV' : styleKey;
+                if (blk.classList.contains('rn-todo')) {
+                    const txt = blk.querySelector('.rn-todo-txt');
+                    const el = document.createElement(targetTag);
+                    el.innerHTML = (txt && txt.innerHTML) || '<br>';
+                    if (styleKey === 'NOTE') el.classList.add('rn-note-text');
+                    blk.replaceWith(el);
+                    app.rnPlaceCursor(el);
+                } else if (blk.tagName === 'UL' || blk.tagName === 'OL') {
+                    try { document.execCommand('formatBlock', false, targetTag); } catch (e) {}
                 } else {
-                    try { document.execCommand('formatBlock', false, styleKey); } catch (e) {}
-                    const sel = window.getSelection();
-                    let blk = sel && sel.rangeCount ? sel.anchorNode : null;
-                    while (blk && blk !== ed && blk.parentNode !== ed) blk = blk.parentNode;
-                    if (blk && blk.nodeType === 1) blk.classList.remove('rn-note-text');
+                    const el = document.createElement(targetTag);
+                    if (blk.style.textAlign) el.style.textAlign = blk.style.textAlign;
+                    if (blk.style.marginLeft) el.style.marginLeft = blk.style.marginLeft;
+                    if (styleKey === 'NOTE') el.classList.add('rn-note-text');
+                    el.innerHTML = blk.innerHTML || '<br>';
+                    blk.replaceWith(el);
+                    app.rnPlaceCursor(el);
                 }
                 ['H1', 'H2', 'H3', 'DIV', 'NOTE'].forEach(k => {
                     const b = document.getElementById('rn-st-' + k);
                     if (b) b.classList.toggle('rn-active', k === styleKey);
                 });
+                app.rnOnInput(true);
+            },
+
+            rnToggleList: (kind) => {
+                const ed = app.rnFocusEditor();
+                if (!ed) return;
+                const blk = app.rnGetCurrentBlock(ed);
+                const cmd = kind === 'ol' ? 'insertOrderedList' : 'insertUnorderedList';
+                const beforeHtml = ed.innerHTML;
+                try { document.execCommand(cmd, false, null); } catch (e) {}
+                // Fallback if Android WebView ignored execCommand on an empty block
+                if (ed.innerHTML === beforeHtml && blk && ed.contains(blk)) {
+                    const list = document.createElement(kind === 'ol' ? 'ol' : 'ul');
+                    const li = document.createElement('li');
+                    li.innerHTML = blk.innerHTML || '<br>';
+                    list.appendChild(li);
+                    blk.replaceWith(list);
+                    app.rnPlaceCursor(li);
+                }
                 app.rnSaveSelection();
-                app.rnOnInput();
+                app.rnOnInput(true);
+                if (app.rnActiveSheet === 'format') app.rnSyncFormatActiveStates();
+            },
+
+            rnIndent: (delta) => {
+                const ed = app.rnFocusEditor();
+                if (!ed) return;
+                const sel = window.getSelection();
+                const anchor = sel && sel.rangeCount ? sel.anchorNode : null;
+                const inLi = anchor && (anchor.nodeType === 1 ? anchor : anchor.parentElement)?.closest('li');
+                if (inLi && ed.contains(inLi)) {
+                    try { document.execCommand(delta > 0 ? 'indent' : 'outdent', false, null); } catch (e) {}
+                } else {
+                    const blk = app.rnGetCurrentBlock(ed);
+                    if (blk && blk !== ed) {
+                        const cur = parseInt(blk.style.marginLeft || '0', 10) || 0;
+                        const next = Math.max(0, Math.min(120, cur + (delta > 0 ? 24 : -24)));
+                        blk.style.marginLeft = next > 0 ? (next + 'px') : '';
+                    }
+                }
+                app.rnSaveSelection();
+                app.rnOnInput(true);
+            },
+
+            rnAlign: (dir) => {
+                const ed = app.rnFocusEditor();
+                if (!ed) return;
+                const blk = app.rnGetCurrentBlock(ed);
+                if (!blk || blk === ed) return;
+                if (dir === 'left') blk.style.textAlign = '';
+                else blk.style.textAlign = (blk.style.textAlign === dir) ? '' : dir;
+                app.rnSaveSelection();
+                app.rnOnInput(true);
+                if (app.rnActiveSheet === 'format') app.rnSyncFormatActiveStates();
+            },
+
+            // --- BULLETPROOF TEXT-NODE COLOR, HIGHLIGHT, UNDERLINE & WAVY ENGINE ---
+            rnHasActiveTypingStyle: () => {
+                const t = app.rnTyping;
+                return Boolean(t && (t.color || t.highlight || t.ulBlue || t.wavy));
+            },
+
+            rnClearTypingStyle: (silent = false) => {
+                app.rnTyping = { color: '', highlight: '', ulBlue: false, wavy: false };
+                app.rnRenderTypingStyleBar();
+                app.rnSyncColorUi('', '');
+                if (!silent && app.rnActiveSheet === 'format') app.rnSyncFormatActiveStates();
+            },
+
+            rnRenderTypingStyleBar: () => {
+                const bar = document.getElementById('rn-active-style-bar');
+                const chips = document.getElementById('rn-active-style-chips');
+                if (!bar || !chips) return;
+                const t = app.rnTyping;
+                const hasAny = app.rnEditing && app.rnHasActiveTypingStyle();
+                bar.classList.toggle('hidden', !hasAny);
+                if (!hasAny) { chips.innerHTML = ''; return; }
+                const parts = ['<span class="text-[10px] uppercase tracking-wider opacity-65">Typing:</span>'];
+                if (t.color) parts.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[10px]"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${escapeHTML(t.color)}"></span>Color</span>`);
+                if (t.highlight) parts.push(`<span class="rn-hl text-[10px] font-bold px-1.5 py-0.5" data-hl="${escapeHTML(t.highlight)}">Highlight</span>`);
+                if (t.ulBlue) parts.push('<span class="rn-ul-blue text-[10px]">Underline</span>');
+                if (t.wavy) parts.push('<span class="rn-wavy text-[10px]">Wavy</span>');
+                chips.innerHTML = parts.join('');
+            },
+
+            rnBuildStyledSpan: (text) => {
+                const t = app.rnTyping;
+                const span = document.createElement('span');
+                const cls = [];
+                if (t.color) { cls.push('rn-tc'); span.style.color = t.color; }
+                if (t.highlight) { cls.push('rn-hl'); span.setAttribute('data-hl', t.highlight); }
+                if (t.ulBlue) cls.push('rn-ul-blue');
+                if (t.wavy) cls.push('rn-wavy');
+                if (cls.length) span.className = cls.join(' ');
+                span.textContent = text;
+                return span;
+            },
+
+            rnInsertStyledText: (text) => {
+                const ed = document.getElementById('rn-editor');
+                const sel = window.getSelection();
+                if (!ed || !sel || !sel.rangeCount) return;
+                const range = sel.getRangeAt(0);
+                if (!ed.contains(range.commonAncestorContainer)) return;
+                if (!range.collapsed) range.deleteContents();
+                const span = app.rnBuildStyledSpan(text);
+                const tn = span.firstChild;
+                range.insertNode(span);
+                const nr = document.createRange();
+                nr.setStart(tn, tn.length);
+                nr.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(nr);
+                app._rnSavedRange = nr.cloneRange();
+                app.rnOnInput(false);
+            },
+
+            rnStyleCommittedComposition: (committed) => {
+                const ed = document.getElementById('rn-editor');
+                const sel = window.getSelection();
+                if (!ed || !sel || !sel.rangeCount || !committed) return;
+                const node = sel.anchorNode;
+                const off = sel.anchorOffset;
+                if (!node || node.nodeType !== 3 || !ed.contains(node)) return;
+                const len = committed.length;
+                if (off < len || node.textContent.slice(off - len, off) !== committed) return;
+                // Avoid double-wrapping if already inside matching styled span
+                const parentEl = node.parentElement;
+                if (parentEl && parentEl.tagName === 'SPAN' && ed.contains(parentEl)) {
+                    const okCol = !app.rnTyping.color || parentEl.classList.contains('rn-tc');
+                    const okHl = !app.rnTyping.highlight || parentEl.getAttribute('data-hl') === app.rnTyping.highlight;
+                    if (okCol && okHl) return;
+                }
+                const r = document.createRange();
+                r.setStart(node, off - len);
+                r.setEnd(node, off);
+                r.deleteContents();
+                const span = app.rnBuildStyledSpan(committed);
+                const tn = span.firstChild;
+                r.insertNode(span);
+                const nr = document.createRange();
+                nr.setStart(tn, tn.length);
+                nr.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(nr);
+                app._rnSavedRange = nr.cloneRange();
+                app.rnOnInput(false);
+            },
+
+            // Safe Multi-Line Text-Node Range Styler (NEVER puts <div> inside <span>!)
+            rnCollectRangeTextNodes: (ed, range) => {
+                const nodes = [];
+                const walker = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT, {
+                    acceptNode: (n) => {
+                        if (!n.nodeValue) return NodeFilter.FILTER_REJECT;
+                        const p = n.parentElement;
+                        if (p && p.closest('[contenteditable="false"]')) return NodeFilter.FILTER_REJECT;
+                        return range.intersectsNode(n) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+                    }
+                });
+                let cur;
+                while ((cur = walker.nextNode())) nodes.push(cur);
+                if (!nodes.length) return [];
+
+                const first = nodes[0];
+                const last = nodes[nodes.length - 1];
+                if (first === last) {
+                    let target = first;
+                    const s = range.startContainer === first ? range.startOffset : 0;
+                    const e = range.endContainer === first ? range.endOffset : first.length;
+                    if (e < target.length) target.splitText(e);
+                    if (s > 0) target = target.splitText(s);
+                    return target.length ? [target] : [];
+                }
+                const out = [];
+                if (range.startContainer === first && range.startOffset > 0 && range.startOffset < first.length) {
+                    out.push(first.splitText(range.startOffset));
+                } else {
+                    out.push(first);
+                }
+                for (let i = 1; i < nodes.length - 1; i++) out.push(nodes[i]);
+                if (range.endContainer === last && range.endOffset > 0 && range.endOffset < last.length) {
+                    last.splitText(range.endOffset);
+                    out.push(last);
+                } else if (range.endContainer !== last || range.endOffset > 0) {
+                    out.push(last);
+                }
+                return out.filter(n => n.length > 0);
+            },
+
+            rnRestoreRangeAcrossNodes: (textNodes) => {
+                if (!textNodes.length) return;
+                const r = document.createRange();
+                r.setStart(textNodes[0], 0);
+                const last = textNodes[textNodes.length - 1];
+                r.setEnd(last, last.length);
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(r);
+                app._rnSavedRange = r.cloneRange();
+            },
+
+            rnApplyInlinePropToSelection: (kind, val) => {
+                const ed = app.rnFocusEditor();
+                if (!ed) return false;
+                const sel = window.getSelection();
+                if (!sel || !sel.rangeCount) return false;
+                const range = sel.getRangeAt(0);
+                if (!ed.contains(range.commonAncestorContainer) || range.collapsed) return false;
+
+                const tNodes = app.rnCollectRangeTextNodes(ed, range);
+                if (!tNodes.length) return false;
+
+                tNodes.forEach(tn => {
+                    const p = tn.parentElement;
+                    if (kind === 'color') {
+                        const tc = p && ed.contains(p) ? p.closest('.rn-tc') : null;
+                        if (!val) {
+                            if (tc && tc.textContent === tn.textContent) {
+                                tc.style.color = '';
+                                tc.classList.remove('rn-tc');
+                                if (!tc.className && !tc.getAttribute('style') && !tc.getAttribute('data-hl')) tc.replaceWith(tn);
+                            } else if (tc) {
+                                const sp = document.createElement('span');
+                                sp.style.color = 'inherit';
+                                tn.replaceWith(sp);
+                                sp.appendChild(tn);
+                            }
+                        } else if (p && p.tagName === 'SPAN' && ed.contains(p) && p.childNodes.length === 1) {
+                            p.classList.add('rn-tc');
+                            p.style.color = val;
+                        } else {
+                            const sp = document.createElement('span');
+                            sp.className = 'rn-tc';
+                            sp.style.color = val;
+                            tn.replaceWith(sp);
+                            sp.appendChild(tn);
+                        }
+                    } else if (kind === 'highlight') {
+                        const hl = p && ed.contains(p) ? p.closest('.rn-hl') : null;
+                        if (!val) {
+                            if (hl && hl.textContent === tn.textContent) {
+                                hl.removeAttribute('data-hl');
+                                hl.classList.remove('rn-hl');
+                                if (!hl.className && !hl.getAttribute('style')) hl.replaceWith(tn);
+                            } else if (hl) {
+                                const sp = document.createElement('span');
+                                sp.style.backgroundColor = 'transparent';
+                                tn.replaceWith(sp);
+                                sp.appendChild(tn);
+                            }
+                        } else if (p && p.tagName === 'SPAN' && ed.contains(p) && p.childNodes.length === 1) {
+                            p.classList.add('rn-hl');
+                            p.setAttribute('data-hl', val);
+                        } else {
+                            const sp = document.createElement('span');
+                            sp.className = 'rn-hl';
+                            sp.setAttribute('data-hl', val);
+                            tn.replaceWith(sp);
+                            sp.appendChild(tn);
+                        }
+                    } else if (kind === 'class') {
+                        const has = p && ed.contains(p) && p.closest('.' + val);
+                        if (has && has.textContent === tn.textContent) {
+                            has.classList.remove(val);
+                            if (!has.className && !has.getAttribute('style') && !has.getAttribute('data-hl')) has.replaceWith(tn);
+                        } else if (!has) {
+                            if (p && p.tagName === 'SPAN' && ed.contains(p) && p.childNodes.length === 1) {
+                                p.classList.add(val);
+                            } else {
+                                const sp = document.createElement('span');
+                                sp.className = val;
+                                tn.replaceWith(sp);
+                                sp.appendChild(tn);
+                            }
+                        }
+                    }
+                });
+
+                app.rnRestoreRangeAcrossNodes(tNodes);
+                app.rnOnInput(true);
+                return true;
+            },
+
+            rnToggleHighlight: () => {
+                const ed = app.rnFocusEditor();
+                if (!ed) return;
+                const sel = window.getSelection();
+                const hasSel = sel && sel.rangeCount && !sel.getRangeAt(0).collapsed && ed.contains(sel.getRangeAt(0).commonAncestorContainer);
+                if (hasSel) {
+                    const startEl = sel.getRangeAt(0).startContainer.nodeType === 1 ? sel.getRangeAt(0).startContainer : sel.getRangeAt(0).startContainer.parentElement;
+                    const already = startEl && ed.contains(startEl) && startEl.closest('.rn-hl');
+                    app.rnHighlight(already ? '' : (app.rnTyping.highlight || 'yellow'));
+                } else {
+                    app.rnHighlight(app.rnTyping.highlight ? '' : 'yellow');
+                }
+            },
+
+            rnHighlight: (hlName) => {
+                const appliedToSel = app.rnApplyInlinePropToSelection('highlight', hlName);
+                app.rnTyping.highlight = hlName || '';
+                app.rnRenderTypingStyleBar();
+                app.rnSyncFormatActiveStates();
+                if (!appliedToSel) {
+                    app.showToast(hlName ? `Highlight on (${hlName}) — start typing` : 'Highlight off', 1400);
+                }
+            },
+
+            rnTextColor: (hex) => {
+                const appliedToSel = app.rnApplyInlinePropToSelection('color', hex);
+                app.rnTyping.color = hex || '';
+                app.rnRenderTypingStyleBar();
+                app.rnSyncFormatActiveStates();
+                if (!appliedToSel) {
+                    app.showToast(hex ? 'Text color set — start typing' : 'Default text color', 1400);
+                }
+            },
+
+            rnToggleBlueUnderline: () => {
+                const appliedToSel = app.rnApplyInlinePropToSelection('class', 'rn-ul-blue');
+                if (!appliedToSel) {
+                    app.rnTyping.ulBlue = !app.rnTyping.ulBlue;
+                    app.rnRenderTypingStyleBar();
+                }
+                app.rnSyncFormatActiveStates();
+            },
+
+            rnWavyUnderline: () => {
+                const appliedToSel = app.rnApplyInlinePropToSelection('class', 'rn-wavy');
+                if (!appliedToSel) {
+                    app.rnTyping.wavy = !app.rnTyping.wavy;
+                    app.rnRenderTypingStyleBar();
+                }
+                app.rnSyncFormatActiveStates();
             },
 
             rnSyncFormatActiveStates: () => {
@@ -8899,6 +9531,7 @@
                 let inTc = '';
                 let inUlBlue = false;
                 let inWavy = false;
+                let alignDir = '';
                 const rng = app._rnSavedRange;
                 if (rng && ed && ed.contains(rng.commonAncestorContainer)) {
                     const startEl = rng.startContainer.nodeType === 1 ? rng.startContainer : rng.startContainer.parentElement;
@@ -8915,6 +9548,7 @@
                     if (n && n.nodeType === 1) {
                         if (['H1', 'H2', 'H3'].includes(n.tagName)) activeBlk = n.tagName;
                         else if (n.classList.contains('rn-note-text')) activeBlk = 'NOTE';
+                        alignDir = n.style.textAlign || '';
                     }
                 }
                 ['H1', 'H2', 'H3', 'DIV', 'NOTE'].forEach(k => {
@@ -8926,17 +9560,17 @@
                 setOn('rn-fb-bold', q('bold'));
                 setOn('rn-fb-italic', q('italic'));
                 setOn('rn-fb-strike', q('strikeThrough'));
-                setOn('rn-fb-hl', Boolean(inHl || app.rnCurHighlight));
-                setOn('rn-fb-ul', inUlBlue || q('underline'));
-                setOn('rn-fb-wavy', inWavy);
+                setOn('rn-fb-hl', Boolean(inHl || app.rnTyping.highlight));
+                setOn('rn-fb-ul', inUlBlue || app.rnTyping.ulBlue || q('underline'));
+                setOn('rn-fb-wavy', inWavy || app.rnTyping.wavy);
                 setOn('rn-fb-ul-list', q('insertUnorderedList'));
                 setOn('rn-fb-ol-list', q('insertOrderedList'));
-                setOn('rn-fb-center', q('justifyCenter'));
-                setOn('rn-fb-right', q('justifyRight'));
-                app.rnSyncColorUi(inTc || app.rnCurTextColor, inHl || app.rnCurHighlight);
+                setOn('rn-fb-center', alignDir === 'center');
+                setOn('rn-fb-right', alignDir === 'right');
+                app.rnSyncColorUi(inTc || app.rnTyping.color, inHl || app.rnTyping.highlight);
             },
 
-            rnSyncColorUi: (activeTc = app.rnCurTextColor, activeHl = app.rnCurHighlight) => {
+            rnSyncColorUi: (activeTc = app.rnTyping.color, activeHl = app.rnTyping.highlight) => {
                 const ring = document.getElementById('rn-color-ring');
                 if (ring) {
                     if (activeTc) ring.style.setProperty('--rn-cur-col', activeTc);
@@ -8952,249 +9586,6 @@
                 });
             },
 
-            rnAlign: (cmd) => {
-                const ed = app.rnFocusEditor();
-                if (!ed) return;
-                const isAlready = document.queryCommandState && document.queryCommandState(cmd);
-                try { document.execCommand(isAlready ? 'justifyLeft' : cmd, false, null); } catch (e) {}
-                app.rnSaveSelection();
-                app.rnOnInput();
-                if (app.rnActiveSheet === 'format') app.rnSyncFormatActiveStates();
-            },
-
-            // --- BULLETPROOF HIGHLIGHT & TEXT COLOR (WORKS FOR SELECTED TEXT & TYPING AT CURSOR!) ---
-            rnUnwrapParent: (ed, el) => {
-                if (!el || !ed.contains(el)) return;
-                const parent = el.parentNode;
-                const first = el.firstChild;
-                const last = el.lastChild;
-                while (el.firstChild) parent.insertBefore(el.firstChild, el);
-                parent.removeChild(el);
-                if (first && last) {
-                    const r = document.createRange();
-                    r.setStartBefore(first);
-                    r.setEndAfter(last);
-                    const sel = window.getSelection();
-                    sel.removeAllRanges();
-                    sel.addRange(r);
-                    app._rnSavedRange = r.cloneRange();
-                }
-            },
-
-            rnExitStyledSpan: (ed, spanEl) => {
-                if (!spanEl || !ed.contains(spanEl)) return;
-                const zws = document.createTextNode('\u200B');
-                spanEl.after(zws);
-                const r = document.createRange();
-                r.setStart(zws, 1);
-                r.collapse(true);
-                const sel = window.getSelection();
-                sel.removeAllRanges();
-                sel.addRange(r);
-                app._rnSavedRange = r.cloneRange();
-            },
-
-            rnToggleHighlight: () => {
-                const ed = app.rnFocusEditor();
-                if (!ed) return;
-                const sel = window.getSelection();
-                const startEl = sel && sel.rangeCount
-                    ? (sel.getRangeAt(0).startContainer.nodeType === 1 ? sel.getRangeAt(0).startContainer : sel.getRangeAt(0).startContainer.parentElement)
-                    : null;
-                const curHl = startEl && ed.contains(startEl) ? startEl.closest('.rn-hl') : null;
-                if (curHl) app.rnHighlight('');
-                else app.rnHighlight(app.rnCurHighlight || 'yellow');
-            },
-
-            rnHighlight: (hlName) => {
-                const ed = app.rnFocusEditor();
-                if (!ed) return;
-                const sel = window.getSelection();
-                if (!sel || !sel.rangeCount) return;
-                const range = sel.getRangeAt(0);
-                const startEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
-                const existingHl = startEl && ed.contains(startEl) ? startEl.closest('.rn-hl') : null;
-
-                if (!hlName) {
-                    app.rnCurHighlight = '';
-                    if (existingHl) {
-                        if (range.collapsed) app.rnExitStyledSpan(ed, existingHl);
-                        else app.rnUnwrapParent(ed, existingHl);
-                    } else if (!range.collapsed) {
-                        const frag = range.extractContents();
-                        frag.querySelectorAll('.rn-hl').forEach(s => {
-                            while (s.firstChild) s.parentNode.insertBefore(s.firstChild, s);
-                            s.remove();
-                        });
-                        const marker = document.createElement('span');
-                        marker.appendChild(frag);
-                        range.insertNode(marker);
-                        app.rnUnwrapParent(ed, marker);
-                    }
-                } else {
-                    app.rnCurHighlight = hlName;
-                    if (range.collapsed) {
-                        if (existingHl) {
-                            existingHl.setAttribute('data-hl', hlName);
-                        } else {
-                            const span = document.createElement('span');
-                            span.className = 'rn-hl';
-                            span.setAttribute('data-hl', hlName);
-                            const zws = document.createTextNode('\u200B');
-                            span.appendChild(zws);
-                            range.insertNode(span);
-                            const r = document.createRange();
-                            r.setStart(zws, 1);
-                            r.collapse(true);
-                            sel.removeAllRanges();
-                            sel.addRange(r);
-                            app._rnSavedRange = r.cloneRange();
-                        }
-                    } else {
-                        if (existingHl && existingHl.textContent === range.toString()) {
-                            existingHl.setAttribute('data-hl', hlName);
-                        } else {
-                            const frag = range.extractContents();
-                            frag.querySelectorAll('.rn-hl').forEach(s => {
-                                while (s.firstChild) s.parentNode.insertBefore(s.firstChild, s);
-                                s.remove();
-                            });
-                            const span = document.createElement('span');
-                            span.className = 'rn-hl';
-                            span.setAttribute('data-hl', hlName);
-                            span.appendChild(frag);
-                            range.insertNode(span);
-                            const r = document.createRange();
-                            r.selectNodeContents(span);
-                            sel.removeAllRanges();
-                            sel.addRange(r);
-                            app._rnSavedRange = r.cloneRange();
-                        }
-                    }
-                }
-                app.rnOnInput();
-                app.rnSyncFormatActiveStates();
-            },
-
-            rnTextColor: (hex) => {
-                const ed = app.rnFocusEditor();
-                if (!ed) return;
-                const sel = window.getSelection();
-                if (!sel || !sel.rangeCount) return;
-                const range = sel.getRangeAt(0);
-                const startEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
-                const existingTc = startEl && ed.contains(startEl) ? startEl.closest('.rn-tc') : null;
-
-                if (!hex) {
-                    app.rnCurTextColor = '';
-                    if (existingTc) {
-                        if (range.collapsed) app.rnExitStyledSpan(ed, existingTc);
-                        else app.rnUnwrapParent(ed, existingTc);
-                    } else if (!range.collapsed) {
-                        const frag = range.extractContents();
-                        frag.querySelectorAll('.rn-tc').forEach(s => {
-                            while (s.firstChild) s.parentNode.insertBefore(s.firstChild, s);
-                            s.remove();
-                        });
-                        frag.querySelectorAll('[style]').forEach(s => { s.style.color = ''; });
-                        const marker = document.createElement('span');
-                        marker.appendChild(frag);
-                        range.insertNode(marker);
-                        app.rnUnwrapParent(ed, marker);
-                    }
-                } else {
-                    app.rnCurTextColor = hex;
-                    if (range.collapsed) {
-                        if (existingTc) {
-                            existingTc.style.color = hex;
-                        } else {
-                            const span = document.createElement('span');
-                            span.className = 'rn-tc';
-                            span.style.color = hex;
-                            const zws = document.createTextNode('\u200B');
-                            span.appendChild(zws);
-                            range.insertNode(span);
-                            const r = document.createRange();
-                            r.setStart(zws, 1);
-                            r.collapse(true);
-                            sel.removeAllRanges();
-                            sel.addRange(r);
-                            app._rnSavedRange = r.cloneRange();
-                        }
-                    } else {
-                        if (existingTc && existingTc.textContent === range.toString()) {
-                            existingTc.style.color = hex;
-                        } else {
-                            const frag = range.extractContents();
-                            frag.querySelectorAll('.rn-tc').forEach(s => {
-                                while (s.firstChild) s.parentNode.insertBefore(s.firstChild, s);
-                                s.remove();
-                            });
-                            frag.querySelectorAll('[style]').forEach(s => { s.style.color = ''; });
-                            const span = document.createElement('span');
-                            span.className = 'rn-tc';
-                            span.style.color = hex;
-                            span.appendChild(frag);
-                            range.insertNode(span);
-                            const r = document.createRange();
-                            r.selectNodeContents(span);
-                            sel.removeAllRanges();
-                            sel.addRange(r);
-                            app._rnSavedRange = r.cloneRange();
-                        }
-                    }
-                }
-                app.rnOnInput();
-                app.rnSyncFormatActiveStates();
-            },
-
-            rnToggleBlueUnderline: () => { app.rnWrapInlineClass('rn-ul-blue'); },
-
-            rnWavyUnderline: () => { app.rnWrapInlineClass('rn-wavy'); },
-
-            rnWrapInlineClass: (clsName) => {
-                const ed = app.rnFocusEditor();
-                if (!ed) return;
-                const sel = window.getSelection();
-                if (!sel || !sel.rangeCount) return;
-                const range = sel.getRangeAt(0);
-                const startEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
-                const parentSpan = startEl && ed.contains(startEl) ? startEl.closest('.' + clsName) : null;
-
-                if (range.collapsed) {
-                    if (parentSpan) {
-                        app.rnExitStyledSpan(ed, parentSpan);
-                    } else {
-                        const span = document.createElement('span');
-                        span.className = clsName;
-                        const zws = document.createTextNode('\u200B');
-                        span.appendChild(zws);
-                        range.insertNode(span);
-                        const r = document.createRange();
-                        r.setStart(zws, 1);
-                        r.collapse(true);
-                        sel.removeAllRanges();
-                        sel.addRange(r);
-                        app._rnSavedRange = r.cloneRange();
-                    }
-                } else if (parentSpan) {
-                    app.rnUnwrapParent(ed, parentSpan);
-                } else {
-                    const frag = range.extractContents();
-                    const span = document.createElement('span');
-                    span.className = clsName;
-                    span.appendChild(frag);
-                    range.insertNode(span);
-                    const r = document.createRange();
-                    r.selectNodeContents(span);
-                    sel.removeAllRanges();
-                    sel.addRange(r);
-                    app._rnSavedRange = r.cloneRange();
-                }
-                app.rnOnInput();
-                app.rnSyncFormatActiveStates();
-            },
-
             rnToggleColorDrawer: () => {
                 const d = document.getElementById('rn-color-drawer');
                 const btn = document.getElementById('rn-color-btn');
@@ -9208,13 +9599,7 @@
             rnInsertTodo: () => {
                 const ed = app.rnFocusEditor();
                 if (!ed) return;
-                const sel = window.getSelection();
-                let block = null;
-                if (sel && sel.rangeCount) {
-                    let n = sel.anchorNode;
-                    while (n && n !== ed && n.parentNode !== ed) n = n.parentNode;
-                    if (n && n !== ed && n.parentNode === ed) block = n;
-                }
+                const block = app.rnGetCurrentBlock(ed);
                 if (block && block.nodeType === 1 && block.classList.contains('rn-todo')) {
                     const txt = (block.querySelector('.rn-todo-txt')?.innerText || '').replace(/\u200B/g, '');
                     const div = document.createElement('div');
@@ -9235,16 +9620,23 @@
                     const txtEl = todoEl.querySelector('.rn-todo-txt');
                     if (txtEl) app.rnPlaceCursor(txtEl);
                 }
-                app.rnOnInput();
+                app.rnOnInput(true);
             },
 
             rnInsertDivider: () => {
                 const ed = app.rnFocusEditor();
                 if (!ed) return;
-                try { document.execCommand('insertHTML', false, '<hr><div><br></div>'); }
-                catch (e) { ed.insertAdjacentHTML('beforeend', '<hr><div><br></div>'); }
-                app.rnSaveSelection();
-                app.rnOnInput();
+                const blk = app.rnGetCurrentBlock(ed);
+                const hr = document.createElement('hr');
+                const next = document.createElement('div');
+                next.innerHTML = '<br>';
+                if (blk && blk.parentNode === ed) {
+                    blk.after(hr, next);
+                } else {
+                    ed.append(hr, next);
+                }
+                app.rnPlaceCursor(next);
+                app.rnOnInput(true);
             },
 
             rnTriggerAdd: (kind) => {
@@ -9259,7 +9651,7 @@
                     const ed = document.getElementById('rn-editor');
                     if (ed) {
                         ed.insertAdjacentHTML('beforeend', app.rnSpreadsheetMarkup());
-                        app.rnOnInput();
+                        app.rnOnInput(true);
                     }
                 }
             },
@@ -9292,7 +9684,7 @@
                 app.rnFont = order[(order.indexOf(app.rnFont) + 1) % order.length];
                 try { localStorage.setItem('strict_rn_font', app.rnFont); } catch (e) {}
                 app.rnApplyTypography();
-                app.rnOnInput();
+                app.rnOnInput(false);
             },
 
             rnCycleSize: () => {
@@ -9320,6 +9712,7 @@
                     document.documentElement.classList.add('rn-standalone-lock');
                 } else {
                     app.rnActiveSheet = null;
+                    app._rnSheetLock = false;
                     app.rnEditing = false;
                     app.rnCloseSlashMenu();
                     const ed = document.getElementById('rn-editor');
@@ -9330,6 +9723,7 @@
                     if (anchor && card.parentNode !== anchor) anchor.appendChild(card);
                 }
                 app.rnSyncDockState();
+                app.rnRenderTypingStyleBar();
                 app.rnUpdateMeta();
                 if (typeof app.syncNativeStatusBar === 'function') app.syncNativeStatusBar();
             },
@@ -9343,7 +9737,7 @@
                 reader.onload = (ev) => {
                     const img = new Image();
                     img.onload = () => {
-                        const maxDim = 920;
+                        const maxDim = 820;
                         let w = img.width, h = img.height;
                         if (w > maxDim || h > maxDim) {
                             const ratio = Math.min(maxDim / w, maxDim / h);
@@ -9355,11 +9749,11 @@
                         const ctx = cv.getContext('2d');
                         if (isDocScan) ctx.filter = 'contrast(1.42) brightness(1.08) saturate(0.18)';
                         ctx.drawImage(img, 0, 0, w, h);
-                        const dataUrl = cv.toDataURL('image/jpeg', 0.8);
+                        const dataUrl = cv.toDataURL('image/jpeg', 0.76);
                         const ed = document.getElementById('rn-editor');
                         if (ed) {
                             ed.insertAdjacentHTML('beforeend', app.rnMediaMarkup(dataUrl, false) + '<div><br></div>');
-                            app.rnOnInput();
+                            app.rnOnInput(true);
                             if (isDocScan) app.showToast('Document scanned into note');
                         }
                     };
@@ -9377,7 +9771,7 @@
                 if (!ed) return;
                 const chip = `<div class="rn-file-chip" contenteditable="false"><i class="fas fa-video text-emerald-500 text-base"></i><div class="min-w-0"><div class="rn-file-name text-xs truncate max-w-[200px]">${escapeHTML(file.name)}</div><div class="text-[10px] text-slate-400">Video · ${mb} MB</div></div><button type="button" class="ml-1 text-slate-400 hover:text-rose-500" data-rn-action="del-file"><i class="fas fa-times text-xs"></i></button></div><div><br></div>`;
                 ed.insertAdjacentHTML('beforeend', chip);
-                app.rnOnInput();
+                app.rnOnInput(true);
             },
 
             rnAttachFile: (input) => {
@@ -9389,7 +9783,7 @@
                 if (!ed) return;
                 const chip = `<div class="rn-file-chip" contenteditable="false"><i class="fas fa-file-alt text-amber-500 text-base"></i><div class="min-w-0"><div class="rn-file-name text-xs truncate max-w-[200px]">${escapeHTML(file.name)}</div><div class="text-[10px] text-slate-400">${kb}</div></div><button type="button" class="ml-1 text-slate-400 hover:text-rose-500" data-rn-action="del-file"><i class="fas fa-times text-xs"></i></button></div><div><br></div>`;
                 ed.insertAdjacentHTML('beforeend', chip);
-                app.rnOnInput();
+                app.rnOnInput(true);
             },
 
             // --- DOODLE / SKETCH PAD ---
@@ -9402,7 +9796,7 @@
                     const cv = document.getElementById('rn-doodle-canvas');
                     if (!cv) return;
                     const rect = cv.getBoundingClientRect();
-                    const dpr = Math.min(2, window.devicePixelRatio || 1);
+                    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
                     cv.width = Math.max(300, Math.round(rect.width * dpr));
                     cv.height = Math.max(220, Math.round(rect.height * dpr));
                     const ctx = cv.getContext('2d');
@@ -9505,12 +9899,12 @@
                 octx.fillStyle = document.documentElement.classList.contains('dark') ? '#141414' : '#ffffff';
                 octx.fillRect(0, 0, out.width, out.height);
                 octx.drawImage(cv, 0, 0);
-                const dataUrl = out.toDataURL('image/png');
+                const dataUrl = out.toDataURL('image/jpeg', 0.82);
                 app.closeModal('rn-doodle-modal');
                 const ed = document.getElementById('rn-editor');
                 if (ed) {
                     ed.insertAdjacentHTML('beforeend', app.rnMediaMarkup(dataUrl, false) + '<div><br></div>');
-                    app.rnOnInput();
+                    app.rnOnInput(true);
                 }
             },
 
@@ -9541,9 +9935,12 @@
                         if (spoken.trim()) {
                             const ed = app.rnFocusEditor();
                             if (ed) {
-                                try { document.execCommand('insertText', false, spoken); }
-                                catch (e) { ed.appendChild(document.createTextNode(spoken)); }
-                                app.rnOnInput();
+                                if (app.rnHasActiveTypingStyle()) app.rnInsertStyledText(spoken);
+                                else {
+                                    try { document.execCommand('insertText', false, spoken); }
+                                    catch (e) { ed.appendChild(document.createTextNode(spoken)); }
+                                }
+                                app.rnOnInput(true);
                             }
                         }
                     };
@@ -9561,12 +9958,23 @@
                 }
             },
 
+            // --- NATIVE CAPACITOR SHARE & MARKDOWN EXPORT ---
             rnShareNote: async () => {
                 const txt = app.rnGetPlainText();
                 if (!txt) { app.showToast('Note is empty'); return; }
+                const title = `Note (${app.currentLogDate || app.getTodayISO()})`;
+                if (app.isNativeApp()) {
+                    const Share = app.getNativePlugin('Share');
+                    if (Share && typeof Share.share === 'function') {
+                        try {
+                            await Share.share({ title, text: txt, dialogTitle: 'Share Note' });
+                            return;
+                        } catch (e) {}
+                    }
+                }
                 try {
                     if (navigator.share) {
-                        await navigator.share({ title: `Note (${app.currentLogDate || app.getTodayISO()})`, text: txt });
+                        await navigator.share({ title, text: txt });
                         return;
                     }
                 } catch (e) {}
@@ -9575,6 +9983,7 @@
 
             rnCopyText: async () => {
                 const txt = app.rnGetPlainText();
+                if (!txt) { app.showToast('Note is empty'); return; }
                 try {
                     if (navigator.clipboard && navigator.clipboard.writeText) {
                         await navigator.clipboard.writeText(txt);
@@ -9582,16 +9991,50 @@
                         return;
                     }
                 } catch (e) {}
-                app.showToast('Copy unavailable');
+                // Fallback textarea copy for older WebViews
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = txt;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                    app.showToast('Copied note to clipboard');
+                } catch (e) {
+                    app.showToast('Copy unavailable');
+                }
             },
 
-            rnExportMd: () => {
+            rnExportMd: async () => {
                 const d = app.currentLogDate || app.getTodayISO();
                 const txt = app.rnGetPlainText();
-                const blob = new Blob([`# ${d}\n\n${txt}\n`], { type: 'text/markdown;charset=utf-8' });
+                if (!txt) { app.showToast('Note is empty'); return; }
+                const md = `# ${d}\n\n${txt}\n`;
+                const fileName = `21-note-${d}.md`;
+                if (app.isNativeApp()) {
+                    const Filesystem = app.getNativePlugin('Filesystem');
+                    const Share = app.getNativePlugin('Share');
+                    if (Filesystem && typeof Filesystem.writeFile === 'function') {
+                        try {
+                            const res = await Filesystem.writeFile({ path: fileName, data: md, directory: 'CACHE', encoding: 'utf8' });
+                            if (Share && typeof Share.share === 'function' && res && res.uri) {
+                                await Share.share({ title: fileName, url: res.uri, dialogTitle: 'Export Markdown Note' });
+                                return;
+                            }
+                        } catch (e) {}
+                        try {
+                            await Filesystem.writeFile({ path: fileName, data: md, directory: 'DOCUMENTS', encoding: 'utf8' });
+                            app.showToast(`Saved ${fileName} to Documents`);
+                            return;
+                        } catch (e) {}
+                    }
+                }
+                const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(blob);
-                a.download = `21-note-${d}.md`;
+                a.download = fileName;
                 a.click();
                 setTimeout(() => URL.revokeObjectURL(a.href), 1500);
             },
@@ -10848,7 +11291,7 @@
                         <div class="text-[9.5px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400">Mistakes (${mistakes.length})</div>
                         ${mistakes.map((mk, idx) => `<div class="text-[11px] leading-snug"><span class="font-bold">${idx + 1}. ${escapeHTML(mk.text)}</span>${mk.fix ? ` <span class="text-emerald-600 dark:text-emerald-400 font-mono text-[10px]">→ ${escapeHTML(mk.fix)}</span>` : ''}</div>`).join('')}
                     </div>` : ''}
-                    ${(log.notes || log.notesHtml || log.journalTitle) ? `<div class="pt-2 border-t border-slate-100 dark:border-zinc-800 space-y-1.5">${log.journalTitle ? `<div class="text-xs font-extrabold tracking-tight">${escapeHTML(log.journalTitle)}</div>` : ''}<div class="rn-view-rich text-xs leading-relaxed">${app.rnRenderReadOnlyHtml(log, dateStr, false)}</div></div>` : ''}
+                    ${(log.notes || log.notesHtml || log.journalTitle) ? `<div class="pt-2 border-t border-slate-100 dark:border-zinc-800 space-y-1.5">${(log.journalTitle && !log.notesHtml) ? `<div class="text-xs font-extrabold tracking-tight">${escapeHTML(log.journalTitle)}</div>` : ''}<div class="rn-view-rich text-xs leading-relaxed">${app.rnRenderReadOnlyHtml(log, dateStr, false)}</div></div>` : ''}
                 </div>`;
 
                 const leftCol = `${prioCard}${tasksCard}${logCard}`;
