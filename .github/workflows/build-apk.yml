@@ -40,15 +40,25 @@ jobs:
         run: |
           rm -rf release-ota
           mkdir -p release-ota
-          (cd www && zip -r -9 -q ../release-ota/www-bundle.zip .)
-          unzip -t -q release-ota/www-bundle.zip
 
           python3 - <<'PY'
-          import hashlib, json, os
+          import hashlib, json, os, zipfile
 
           zip_path = os.path.join("release-ota", "www-bundle.zip")
-          with open(zip_path, "rb") as zf:
-              sha256_hex = hashlib.sha256(zf.read()).hexdigest()
+          with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+              for root, _, files in os.walk("www"):
+                  for fn in sorted(files):
+                      full = os.path.join(root, fn)
+                      rel = os.path.relpath(full, "www").replace(os.sep, "/")
+                      zf.write(full, rel)
+
+          with zipfile.ZipFile(zip_path, "r") as zf:
+              names = zf.namelist()
+              assert "index.html" in names, f"index.html missing from zip root: {names[:5]}"
+              assert zf.testzip() is None, "Zip CRC integrity check failed!"
+
+          with open(zip_path, "rb") as f:
+              sha256_hex = hashlib.sha256(f.read()).hexdigest()
 
           with open("version.json", "r", encoding="utf-8") as f:
               v = json.load(f)
@@ -62,7 +72,7 @@ jobs:
               json.dump(v, f, indent=2, ensure_ascii=False)
               f.write("\n")
 
-          print(f"Packaged OTA v{v.get('version', '1.0.0')} ({os.path.getsize(zip_path)} bytes, sha256={sha256_hex[:12]}...)")
+          print(f"Packaged OTA v{v.get('version', '1.0.0')} ({len(names)} files, {os.path.getsize(zip_path)} bytes, sha256={sha256_hex[:12]}...)")
           PY
 
           APP_VER=$(python3 -c "import json; print(json.load(open('version.json'))['version'])")
