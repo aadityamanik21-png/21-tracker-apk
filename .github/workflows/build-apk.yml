@@ -4,7 +4,8 @@ on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
-  permissions:
+
+permissions:
   contents: write
 
 jobs:
@@ -30,24 +31,39 @@ jobs:
         run: npm install
 
       - name: Build offline web bundle (Tailwind + Font Awesome + Chart.js)
-        - name: Package OTA web bundle & publish GitHub Release
-     run: |
-       APP_VER=$(node -e "console.log(JSON.parse(require('fs').readFileSync('version.json','utf8')).version)")
-       (cd www && zip -qr ../www-bundle.zip .)
-       node -e "
-         const fs = require('fs');
-         const v = JSON.parse(fs.readFileSync('version.json','utf8'));
-         v.url = 'https://github.com/${{ github.repository }}/releases/download/ota-latest/www-bundle.zip';
-         fs.writeFileSync('release-version.json', JSON.stringify(v, null, 2));
-       "
-       gh release delete ota-latest -y || true
-       git push origin :refs/tags/ota-latest || true
-       gh release create ota-latest www-bundle.zip release-version.json#version.json \
-         --title "OTA $APP_VER" \
-         --notes "Automated self-hosted OTA bundle"
-     env:
-       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run build:web
+
+      - name: Package OTA web bundle & publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_SLUG: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, zipfile
+
+          os.makedirs("release-ota", exist_ok=True)
+          zip_path = os.path.join("release-ota", "www-bundle.zip")
+          with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+              for root, _, files in os.walk("www"):
+                  for fn in files:
+                      full = os.path.join(root, fn)
+                      rel = os.path.relpath(full, "www")
+                      zf.write(full, rel)
+
+          with open("version.json", "r", encoding="utf-8") as f:
+              v = json.load(f)
+          repo = os.environ["REPO_SLUG"]
+          v["url"] = f"https://github.com/{repo}/releases/download/ota-latest/www-bundle.zip"
+          with open(os.path.join("release-ota", "version.json"), "w", encoding="utf-8") as f:
+              json.dump(v, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+          print("Packaged OTA v" + str(v.get("version", "1.0.0")))
+          PY
+          APP_VER=$(python3 -c "import json; print(json.load(open('version.json'))['version'])")
+          gh release delete ota-latest --cleanup-tag -y || true
+          gh release create ota-latest release-ota/www-bundle.zip release-ota/version.json \
+            --title "OTA v$APP_VER" \
+            --notes "Automated self-hosted offline OTA bundle for 21"
 
       - name: Initialize & sync Capacitor Android project
         run: |
