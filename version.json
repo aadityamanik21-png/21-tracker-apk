@@ -1,5 +1,5 @@
 {
-  "version": "1.2.6",
-  "title": "120Hz Smoothness, Dark Mode Fix & Heading Polish",
-  "notes": "Fixed SCHEDULE label clipping in bottom dock, fixed white active pills in Log dark mode, made scrolling/modals/transitions 120Hz pure-GPU smooth, and refined Stats & Log headings."
+  "version": "1.2.7",
+  "title": "New Budget & Limits Popup + Refined Log Header",
+  "notes": "Upgraded the Log heading (Life Log + live date stamp), separated Budget & Limits into a simple dedicated popup with live daily preview, and clarified Avg Spent/Day vs Safe/Day on Finance."
 }

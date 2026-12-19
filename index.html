@@ -1905,26 +1905,43 @@
             background-image: radial-gradient(110% 300px at 50% -20px, rgba(217, 119, 6, 0.14), transparent 72%);
             background-size: 100% 100%;
         }
-        .dl-log-editorial {
-            text-align: center;
-            padding: 2px 0 4px;
+        .dl-log-header {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 2px 2px 6px;
+        }
+        .dl-log-left {
+            display: flex; align-items: center; gap: 10px; min-width: 0;
+        }
+        .dl-log-spine {
+            width: 3.5px; height: 32px; border-radius: 9999px; flex-shrink: 0;
+            background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
         }
         .dl-log-kicker {
             display: block;
             font-family: 'JetBrains Mono', ui-monospace, monospace;
-            font-size: 9px; font-weight: 800; letter-spacing: 0.26em;
-            color: #b45309;
+            font-size: 9px; font-weight: 800; letter-spacing: 0.2em;
+            color: #b45309; line-height: 1.1;
         }
         html.dark .dl-log-kicker { color: #f59e0b; }
         .dl-log-title {
             font-family: Inter, system-ui, -apple-system, sans-serif;
-            font-weight: 900; font-size: 22px; letter-spacing: -0.035em; line-height: 1.15;
+            font-weight: 900; font-size: 21px; letter-spacing: -0.03em; line-height: 1.15;
             color: #292018; margin-top: 2px;
         }
         html.dark .dl-log-title { color: #f8f1e5; }
-        .dl-log-rule {
-            width: 44px; height: 2px; border-radius: 9999px; margin: 7px auto 0;
-            background: linear-gradient(90deg, transparent, #f59e0b, transparent);
+        .dl-log-stamp {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 5px 10px; border-radius: 9999px; flex-shrink: 0;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+            background: rgba(217, 119, 6, 0.1);
+            border: 1px solid rgba(217, 119, 6, 0.26);
+            color: #92400e;
+        }
+        html.dark .dl-log-stamp {
+            background: rgba(245, 158, 11, 0.12);
+            border-color: rgba(245, 158, 11, 0.3);
+            color: #fcd34d;
         }
 
         #view-log .subtab-switcher {
@@ -2658,10 +2675,18 @@
 
         <!-- VIEW 3: LOG (HISTORY & JOURNAL SUB-TABS) -->
         <section id="view-log" class="hidden space-y-4">
-            <div class="dl-log-editorial">
-                <span class="dl-log-kicker">DAILY RECORD</span>
-                <h2 class="dl-log-title">Journal</h2>
-                <div class="dl-log-rule"></div>
+            <div class="dl-log-header">
+                <div class="dl-log-left">
+                    <span class="dl-log-spine" aria-hidden="true"></span>
+                    <div class="min-w-0">
+                        <span class="dl-log-kicker">DAILY RECORD</span>
+                        <h2 class="dl-log-title">Life Log</h2>
+                    </div>
+                </div>
+                <button type="button" onclick="app.jumpToLogDate(app.getTodayISO())" class="dl-log-stamp" title="Log Today">
+                    <i class="fas fa-feather-alt text-[9px]"></i>
+                    <span id="dl-log-today-stamp">TODAY</span>
+                </button>
             </div>
             <!-- Sub-Tab Switcher -->
             <div class="subtab-switcher flex bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-2xl border border-slate-200 dark:border-zinc-800">
@@ -3112,7 +3137,8 @@
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                     <button type="button" onclick="app.resetFinanceMonth()" class="px-2.5 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200/70 dark:border-blue-900/50 text-[10px] font-mono font-bold uppercase">Now</button>
-                    <button type="button" onclick="app.openFinanceSetupModal()" title="Money Types, Budgets & Currency" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:text-blue-500 border border-slate-200 dark:border-zinc-700 flex items-center justify-center"><i class="fas fa-sliders-h text-xs"></i></button>
+                    <button type="button" onclick="app.openFinanceBudgetModal()" title="Budget & Spending Limits" class="px-2.5 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-900/50 text-[10px] font-mono font-bold uppercase flex items-center gap-1.5"><i class="fas fa-bullseye text-[10px]"></i><span>Limits</span></button>
+                    <button type="button" onclick="app.openFinanceSetupModal()" title="Money Types & Currency" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:text-blue-500 border border-slate-200 dark:border-zinc-700 flex items-center justify-center"><i class="fas fa-wallet text-xs"></i></button>
                 </div>
             </div>
 
@@ -3682,7 +3708,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.6</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.7</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -4083,41 +4109,32 @@
         </div>
     </div>
 
-    <!-- MODAL: FINANCE WALLETS, BUDGETS & CURRENCY -->
+    <!-- MODAL: FINANCE MONEY TYPES & CURRENCY -->
     <div id="finance-setup-modal" class="modal-overlay" onclick="if(event.target===this) app.closeModal('finance-setup-modal')">
-        <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-4">
+        <div class="modal-box max-w-sm bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-4">
             <div class="flex justify-between items-center border-b border-slate-100 dark:border-zinc-800 pb-3">
                 <div>
-                    <h3 class="font-bold text-base">Money Type & Budgets</h3>
-                    <p class="text-[10px] uppercase tracking-widest text-slate-400">Configure currency, caps & accounts</p>
+                    <h3 class="font-bold text-base">Money Types & Currency</h3>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-400">Wallets, balances & currency symbol</p>
                 </div>
                 <button type="button" onclick="app.closeModal('finance-setup-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500"><i class="fas fa-times text-xs"></i></button>
             </div>
 
-            <!-- Currency & Overall Budget -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-1.5">
-                    <span class="text-[10px] font-bold uppercase text-slate-400 block">Currency</span>
-                    <div class="grid grid-cols-4 gap-1 text-xs font-mono font-black">
-                        <button type="button" onclick="app.setFinanceCurrency('₹')" id="fn-cur-₹" class="py-1.5 rounded-lg border">₹</button>
-                        <button type="button" onclick="app.setFinanceCurrency('$')" id="fn-cur-$" class="py-1.5 rounded-lg border">$</button>
-                        <button type="button" onclick="app.setFinanceCurrency('€')" id="fn-cur-€" class="py-1.5 rounded-lg border">€</button>
-                        <button type="button" onclick="app.setFinanceCurrency('£')" id="fn-cur-£" class="py-1.5 rounded-lg border">£</button>
-                    </div>
-                </div>
-                <div class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-1.5">
-                    <label class="text-[10px] font-bold uppercase text-slate-400 block">Monthly Spend Limit</label>
-                    <div class="flex gap-1.5">
-                        <input type="number" id="fn-budget-input" min="0" step="100" placeholder="0 = Off" class="flex-1 min-w-0 p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-bold outline-none">
-                        <button type="button" onclick="app.saveFinanceBudget()" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-[11px] font-bold">Save</button>
-                    </div>
+            <!-- Currency -->
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-1.5">
+                <span class="text-[10px] font-bold uppercase text-slate-400 block">Currency</span>
+                <div class="grid grid-cols-4 gap-1.5 text-xs font-mono font-black">
+                    <button type="button" onclick="app.setFinanceCurrency('₹')" id="fn-cur-₹" class="py-1.5 rounded-lg border">₹</button>
+                    <button type="button" onclick="app.setFinanceCurrency('$')" id="fn-cur-$" class="py-1.5 rounded-lg border">$</button>
+                    <button type="button" onclick="app.setFinanceCurrency('€')" id="fn-cur-€" class="py-1.5 rounded-lg border">€</button>
+                    <button type="button" onclick="app.setFinanceCurrency('£')" id="fn-cur-£" class="py-1.5 rounded-lg border">£</button>
                 </div>
             </div>
 
             <!-- Wallets Manager -->
-            <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
+            <div class="space-y-2 pt-1">
                 <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Money Types & Opening Balances</p>
-                <div id="fn-setup-accounts-list" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+                <div id="fn-setup-accounts-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
                 <form onsubmit="app.addFinanceAccount(event)" class="grid grid-cols-12 gap-1.5 pt-1">
                     <input type="text" id="fn-acc-name" required placeholder="Money type name" class="col-span-5 p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
                     <input type="number" id="fn-acc-open" step="0.01" placeholder="Opening" class="col-span-4 p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
@@ -4125,16 +4142,87 @@
                 </form>
             </div>
 
-            <!-- Category Budgets -->
-            <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
-                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Category Limits (Optional)</p>
-                <div class="grid grid-cols-12 gap-1.5">
-                    <select id="fn-cb-cat" class="col-span-5 p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none"></select>
-                    <input type="number" id="fn-cb-amt" min="0" step="50" placeholder="Limit (0=off)" class="col-span-4 p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
-                    <button type="button" onclick="app.saveCategoryBudget()" class="col-span-3 rounded-xl bg-blue-600 text-white text-xs font-bold">Set</button>
+            <!-- Shortcut to Dedicated Budget & Limits Popup -->
+            <button type="button" onclick="app.closeModal('finance-setup-modal'); app.openFinanceBudgetModal();" class="w-full p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-between text-xs font-bold">
+                <span class="flex items-center gap-2"><i class="fas fa-bullseye text-emerald-500"></i><span>Set Budget & Spending Limits</span></span>
+                <i class="fas fa-chevron-right text-[10px] opacity-70"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL: SIMPLE BUDGET & SPENDING LIMITS -->
+    <div id="finance-budget-modal" class="modal-overlay" onclick="if(event.target===this) app.closeModal('finance-budget-modal')">
+        <div class="modal-box max-w-sm bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 dark:border-zinc-800 pb-3">
+                <div>
+                    <h3 class="font-black text-base flex items-center gap-2"><i class="fas fa-bullseye text-emerald-500 text-sm"></i><span>Budget & Limits</span></h3>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-400">Set monthly & daily spending caps</p>
                 </div>
-                <div id="fn-cb-list" class="flex flex-wrap gap-1.5"></div>
+                <button type="button" onclick="app.closeModal('finance-budget-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500"><i class="fas fa-times text-xs"></i></button>
             </div>
+
+            <form onsubmit="app.saveFinanceLimits(event)" class="space-y-4">
+                <!-- 1. Monthly Budget -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="fn-budget-input" class="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-zinc-400">Monthly Budget</label>
+                        <span class="text-[9.5px] font-mono text-slate-400">0 or blank = Off</span>
+                    </div>
+                    <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
+                        <span id="fn-b-cur-1" class="text-base font-mono font-black text-emerald-600 dark:text-emerald-400">₹</span>
+                        <input type="number" id="fn-budget-input" min="0" step="any" inputmode="decimal" oninput="app.updateFinanceBudgetPreview()" placeholder="e.g. 5000" class="flex-1 min-w-0 bg-transparent text-lg font-mono font-black outline-none">
+                    </div>
+                    <div class="grid grid-cols-5 gap-1.5 text-[10px] font-mono font-bold">
+                        <button type="button" onclick="app.setBudgetPreset(2000)" class="py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-emerald-500 text-slate-600 dark:text-zinc-300">2k</button>
+                        <button type="button" onclick="app.setBudgetPreset(5000)" class="py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-emerald-500 text-slate-600 dark:text-zinc-300">5k</button>
+                        <button type="button" onclick="app.setBudgetPreset(10000)" class="py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-emerald-500 text-slate-600 dark:text-zinc-300">10k</button>
+                        <button type="button" onclick="app.setBudgetPreset(20000)" class="py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-emerald-500 text-slate-600 dark:text-zinc-300">20k</button>
+                        <button type="button" onclick="app.setBudgetPreset(0)" class="py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400">Off</button>
+                    </div>
+                    <div id="fn-budget-preview" class="text-[11px] leading-snug text-slate-500 dark:text-zinc-400 pt-0.5"></div>
+                </div>
+
+                <!-- 2. Daily Spending Limit (Optional) -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="fn-daily-limit-input" class="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-zinc-400">Daily Limit (Optional)</label>
+                        <button type="button" id="fn-auto-daily-btn" onclick="app.autoFillDailyFromMonthly()" class="hidden text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400 hover:underline">Auto-fill</button>
+                    </div>
+                    <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
+                        <span id="fn-b-cur-2" class="text-base font-mono font-black text-blue-600 dark:text-blue-400">₹</span>
+                        <input type="number" id="fn-daily-limit-input" min="0" step="any" inputmode="decimal" oninput="app.updateFinanceBudgetPreview()" placeholder="e.g. 200" class="flex-1 min-w-0 bg-transparent text-lg font-mono font-black outline-none">
+                    </div>
+                    <div class="grid grid-cols-4 gap-1.5 text-[10px] font-mono font-bold">
+                        <button type="button" onclick="app.setDailyLimitPreset(100)" class="py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-blue-500 text-slate-600 dark:text-zinc-300">100</button>
+                        <button type="button" onclick="app.setDailyLimitPreset(200)" class="py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-blue-500 text-slate-600 dark:text-zinc-300">200</button>
+                        <button type="button" onclick="app.setDailyLimitPreset(500)" class="py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-blue-500 text-slate-600 dark:text-zinc-300">500</button>
+                        <button type="button" onclick="app.setDailyLimitPreset(0)" class="py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400">Off</button>
+                    </div>
+                    <p class="text-[10px] text-slate-400">Tracks today's spending against this daily cap.</p>
+                </div>
+
+                <!-- 3. Category Limits (Optional) -->
+                <details id="fn-cat-limits-details" class="rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 p-3">
+                    <summary class="cursor-pointer list-none flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-zinc-400 select-none">
+                        <span class="flex items-center gap-1.5"><i class="fas fa-tags text-amber-500 text-[10px]"></i><span>Category Limits</span><span id="fn-cb-count" class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 text-[9px] font-mono">0</span></span>
+                        <i class="fas fa-chevron-down text-[10px] opacity-60"></i>
+                    </summary>
+                    <div class="space-y-2.5 pt-3 mt-2.5 border-t border-slate-200/80 dark:border-zinc-800">
+                        <div class="grid grid-cols-12 gap-1.5">
+                            <select id="fn-cb-cat" class="col-span-5 p-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none"></select>
+                            <input type="number" id="fn-cb-amt" min="0" step="any" inputmode="decimal" placeholder="Limit" class="col-span-4 p-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
+                            <button type="button" onclick="app.saveCategoryBudget()" class="col-span-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-zinc-950 text-xs font-bold">Add</button>
+                        </div>
+                        <div id="fn-cb-list" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </details>
+
+                <!-- Action Dock -->
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" onclick="app.clearFinanceLimits()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 font-bold text-xs uppercase tracking-wider">Reset</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-emerald-600/20">Save Limits</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -4839,7 +4927,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.2.6',
+            APP_BUILD_VERSION: '1.2.7',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -6060,6 +6148,10 @@
                 }
                 const prevSub = app.logSubTab;
                 app.logSubTab = sub;
+                const stampEl = document.getElementById('dl-log-today-stamp');
+                if (stampEl) {
+                    stampEl.innerText = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                }
                 ['history', 'journal'].forEach(s => {
                     const btn = document.getElementById('subtab-' + s);
                     const panel = document.getElementById('log-panel-' + s);
@@ -11857,6 +11949,7 @@
             defaultFinanceData: () => ({
                 currency: '₹',
                 monthlyBudget: 0,
+                dailyLimit: 0,
                 categoryBudgets: {},
                 accounts: [
                     { id: 'acc_cash', name: 'Cash', openingBalance: 0, color: '#10b981' },
@@ -11875,6 +11968,7 @@
                 return {
                     currency: ['₹', '$', '€', '£'].includes(raw.currency) ? raw.currency : '₹',
                     monthlyBudget: Math.max(0, parseFloat(raw.monthlyBudget) || 0),
+                    dailyLimit: Math.max(0, parseFloat(raw.dailyLimit) || 0),
                     categoryBudgets: (raw.categoryBudgets && typeof raw.categoryBudgets === 'object') ? raw.categoryBudgets : {},
                     accounts: (Array.isArray(raw.accounts) && raw.accounts.length > 0) ? raw.accounts : def.accounts,
                     transactions: Array.isArray(raw.transactions) ? raw.transactions : [],
@@ -12025,25 +12119,91 @@
 
                 const bBox = document.getElementById('fn-budget-box');
                 if (bBox) {
-                    if (f.monthlyBudget > 0) {
-                        const pct = Math.round((mExpense / f.monthlyBudget) * 100);
-                        const rem = f.monthlyBudget - mExpense;
-                        const now = new Date();
-                        const isCurMo = now.getFullYear() === y && now.getMonth() === mo;
-                        const daysLeft = isCurMo ? Math.max(1, daysInMonth - now.getDate() + 1) : daysInMonth;
-                        const dailySafe = rem > 0 ? rem / daysLeft : 0;
+                    const now = new Date();
+                    const curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+                    const isCurMo = ym === curYm;
+                    const isFutureMo = ym > curYm;
+                    const daysElapsed = isCurMo ? now.getDate() : (isFutureMo ? 0 : daysInMonth);
+                    const daysLeft = isCurMo ? Math.max(1, daysInMonth - now.getDate() + 1) : 0;
+                    const avgSpentDay = daysElapsed > 0 ? (mExpense / daysElapsed) : 0;
+                    const todayISO = app.getTodayISO();
+                    const todaySpent = isCurMo ? monthTxs.filter(t => t.type === 'expense' && t.date === todayISO).reduce((a, t) => a + (parseFloat(t.amount) || 0), 0) : 0;
+                    const mBud = parseFloat(f.monthlyBudget) || 0;
+                    const dLim = parseFloat(f.dailyLimit) || 0;
+
+                    const parts = [];
+
+                    if (mBud > 0) {
+                        const pct = Math.round((mExpense / mBud) * 100);
+                        const rem = mBud - mExpense;
+                        const safePerDay = (isCurMo && rem > 0) ? (rem / daysLeft) : 0;
                         const barCls = pct >= 100 ? 'bg-rose-500' : pct >= 75 ? 'bg-amber-500' : 'bg-emerald-500';
-                        bBox.innerHTML = `
-                            <div class="flex items-center justify-between text-[10px] font-mono">
-                                <span class="text-slate-400 uppercase">Budget · ${pct}% used</span>
-                                <span class="${rem < 0 ? 'text-rose-400 font-bold' : 'text-slate-300'}">${rem < 0 ? `Over by ${app.fmtMoney(Math.abs(rem))}` : `${app.fmtMoney(rem)} left${isCurMo ? ` (${app.fmtMoney(dailySafe)}/d)` : ''}`}</span>
-                            </div>
-                            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                                <div class="h-full rounded-full ${barCls} transition-all duration-300" style="width:${Math.min(100, pct)}%"></div>
-                            </div>`;
-                    } else {
-                        bBox.innerHTML = `<button type="button" onclick="app.openFinanceSetupModal()" class="w-full py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-dashed border-white/15 text-[10px] font-mono text-slate-400">+ Set Monthly Spending Budget</button>`;
+                        const rightLabel = rem < 0
+                            ? 'Over Budget'
+                            : (isCurMo ? `Safe / Day (${daysLeft}d left)` : 'Left in Budget');
+                        const rightVal = rem < 0
+                            ? `${app.fmtMoney(Math.abs(rem))} over`
+                            : (isCurMo ? `${app.fmtMoney(safePerDay)}/day` : app.fmtMoney(rem));
+                        const rightCls = rem < 0 ? 'text-rose-400' : 'text-emerald-300';
+
+                        parts.push(`
+                            <div onclick="app.openFinanceBudgetModal()" class="cursor-pointer space-y-2 rounded-xl p-2.5 bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 transition-colors">
+                                <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
+                                    <span class="text-slate-300 font-bold uppercase tracking-wider">Monthly · ${pct}%</span>
+                                    <span class="flex items-center gap-1.5 text-slate-300">
+                                        <span>${app.fmtMoney(mExpense)} / ${app.fmtMoney(mBud)}</span>
+                                        <i class="fas fa-pen text-[8.5px] text-emerald-400/80"></i>
+                                    </span>
+                                </div>
+                                <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                    <div class="h-full rounded-full ${barCls} transition-all duration-300" style="width:${Math.min(100, pct)}%"></div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 pt-0.5">
+                                    <div class="rounded-lg bg-black/25 px-2.5 py-1.5">
+                                        <div class="text-[8.5px] font-mono uppercase tracking-wider text-slate-400">Avg Spent / Day</div>
+                                        <div class="text-xs font-mono font-black text-white mt-0.5">${app.fmtMoney(avgSpentDay)}<span class="text-[9.5px] font-normal text-slate-400">/day</span></div>
+                                    </div>
+                                    <div class="rounded-lg bg-black/25 px-2.5 py-1.5 text-right">
+                                        <div class="text-[8.5px] font-mono uppercase tracking-wider text-slate-400">${rightLabel}</div>
+                                        <div class="text-xs font-mono font-black ${rightCls} mt-0.5">${rightVal}</div>
+                                    </div>
+                                </div>
+                            </div>`);
                     }
+
+                    if (dLim > 0) {
+                        if (isCurMo) {
+                            const dPct = Math.round((todaySpent / dLim) * 100);
+                            const dRem = dLim - todaySpent;
+                            const dBarCls = dPct >= 100 ? 'bg-rose-500' : dPct >= 80 ? 'bg-amber-500' : 'bg-sky-400';
+                            parts.push(`
+                                <div onclick="app.openFinanceBudgetModal()" class="cursor-pointer space-y-1.5 rounded-xl px-2.5 py-2 bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 transition-colors">
+                                    <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
+                                        <span class="text-sky-300 font-bold uppercase tracking-wider">Today's Limit</span>
+                                        <span class="${dRem < 0 ? 'text-rose-400 font-bold' : 'text-slate-300'}">${app.fmtMoney(todaySpent)} / ${app.fmtMoney(dLim)} ${dRem < 0 ? '(Over)' : `· ${app.fmtMoney(dRem)} left`}</span>
+                                    </div>
+                                    <div class="w-full h-1 rounded-full bg-white/10 overflow-hidden">
+                                        <div class="h-full rounded-full ${dBarCls} transition-all duration-300" style="width:${Math.min(100, dPct)}%"></div>
+                                    </div>
+                                </div>`);
+                        } else {
+                            parts.push(`
+                                <div onclick="app.openFinanceBudgetModal()" class="cursor-pointer flex items-center justify-between text-[10px] font-mono px-2.5 py-1.5 rounded-xl bg-white/[0.04] border border-white/10">
+                                    <span class="text-sky-300 font-bold uppercase">Daily Limit</span>
+                                    <span class="text-slate-300">${app.fmtMoney(dLim)} / day · Avg ${app.fmtMoney(avgSpentDay)}/day</span>
+                                </div>`);
+                        }
+                    }
+
+                    if (parts.length === 0) {
+                        parts.push(`
+                            ${mExpense > 0 ? `<div class="flex items-center justify-between text-[10px] font-mono text-slate-400 px-1 pb-1"><span>Avg Spent / Day (${daysElapsed}d)</span><span class="text-slate-200 font-bold">${app.fmtMoney(avgSpentDay)} / day</span></div>` : ''}
+                            <button type="button" onclick="app.openFinanceBudgetModal()" class="w-full py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-dashed border-white/20 text-[10.5px] font-mono font-bold text-emerald-300 flex items-center justify-center gap-1.5">
+                                <i class="fas fa-bullseye text-[10px]"></i><span>Set Monthly Budget & Daily Limit</span>
+                            </button>`);
+                    }
+
+                    bBox.innerHTML = parts.join('');
                 }
 
                 // 3. Lent & Borrowed (IOUs)
@@ -12440,8 +12600,6 @@
                     const b = document.getElementById('fn-cur-' + c);
                     if (b) b.className = `py-1.5 rounded-lg border transition-colors ${f.currency === c ? 'bg-blue-600 text-white border-blue-600' : 'bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300'}`;
                 });
-                document.getElementById('fn-budget-input').value = f.monthlyBudget || '';
-                document.getElementById('fn-cb-cat').innerHTML = app.financeCategories.expense.map(c => `<option value="${escapeHTML(c.name)}">${escapeHTML(c.name)}</option>`).join('');
 
                 document.getElementById('fn-setup-accounts-list').innerHTML = f.accounts.map(a => `
                     <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs">
@@ -12452,12 +12610,122 @@
                         <button type="button" onclick="app.deleteFinanceAccount('${a.id}')" class="text-slate-400 hover:text-rose-500 px-1.5"><i class="fas fa-times"></i></button>
                     </div>`).join('');
 
-                const cbEntries = Object.entries(f.categoryBudgets || {}).filter(([, v]) => parseFloat(v) > 0);
-                document.getElementById('fn-cb-list').innerHTML = cbEntries.length === 0
-                    ? `<span class="text-[10px] font-mono text-slate-400">No category limits set.</span>`
-                    : cbEntries.map(([c, v]) => `<span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-[10px] font-mono font-bold">${escapeHTML(c)}: ${app.fmtMoney(v)} <button type="button" onclick="app.removeCategoryBudget('${escapeHTML(c)}')" class="text-slate-400 hover:text-rose-500"><i class="fas fa-times text-[9px]"></i></button></span>`).join('');
-
                 document.getElementById('finance-setup-modal').classList.add('open');
+            },
+
+            openFinanceBudgetModal: () => {
+                if (!app.finance) app.initFinance();
+                const f = app.finance;
+                const cur = f.currency || '₹';
+                const c1 = document.getElementById('fn-b-cur-1');
+                const c2 = document.getElementById('fn-b-cur-2');
+                if (c1) c1.innerText = cur;
+                if (c2) c2.innerText = cur;
+
+                document.getElementById('fn-budget-input').value = f.monthlyBudget > 0 ? f.monthlyBudget : '';
+                document.getElementById('fn-daily-limit-input').value = f.dailyLimit > 0 ? f.dailyLimit : '';
+                document.getElementById('fn-cb-cat').innerHTML = app.financeCategories.expense.map(c => `<option value="${escapeHTML(c.name)}">${escapeHTML(c.name)}</option>`).join('');
+
+                app.renderCategoryBudgetChips();
+                app.updateFinanceBudgetPreview();
+                document.getElementById('finance-budget-modal').classList.add('open');
+            },
+
+            renderCategoryBudgetChips: () => {
+                const f = app.finance || app.defaultFinanceData();
+                const cbEntries = Object.entries(f.categoryBudgets || {}).filter(([, v]) => parseFloat(v) > 0);
+                const cntEl = document.getElementById('fn-cb-count');
+                if (cntEl) cntEl.innerText = String(cbEntries.length);
+                const listEl = document.getElementById('fn-cb-list');
+                if (!listEl) return;
+                listEl.innerHTML = cbEntries.length === 0
+                    ? `<span class="text-[10px] font-mono text-slate-400">No category limits added yet.</span>`
+                    : cbEntries.map(([c, v]) => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10.5px] font-mono font-bold">${escapeHTML(c)} · ${app.fmtMoney(v)} <button type="button" onclick="app.removeCategoryBudget('${escapeHTML(c)}')" class="text-slate-400 hover:text-rose-500"><i class="fas fa-times text-[9px]"></i></button></span>`).join('');
+            },
+
+            updateFinanceBudgetPreview: () => {
+                const f = app.finance || app.defaultFinanceData();
+                const mVal = Math.max(0, parseFloat(document.getElementById('fn-budget-input').value) || 0);
+                const now = new Date();
+                const y = now.getFullYear(), mo = now.getMonth();
+                const daysInMo = new Date(y, mo + 1, 0).getDate();
+                const ym = `${y}-${String(mo + 1).padStart(2, '0')}`;
+                const spentThisMo = (f.transactions || [])
+                    .filter(t => t.type === 'expense' && String(t.date || '').startsWith(ym))
+                    .reduce((a, t) => a + (parseFloat(t.amount) || 0), 0);
+                const avgNow = spentThisMo / Math.max(1, now.getDate());
+                const daysLeft = Math.max(1, daysInMo - now.getDate() + 1);
+
+                const autoBtn = document.getElementById('fn-auto-daily-btn');
+                if (autoBtn) {
+                    if (mVal > 0) {
+                        const perDay = Math.round(mVal / daysInMo);
+                        autoBtn.innerText = `Set to ${app.fmtMoney(perDay)}/day`;
+                        autoBtn.classList.remove('hidden');
+                    } else {
+                        autoBtn.classList.add('hidden');
+                    }
+                }
+
+                const prevEl = document.getElementById('fn-budget-preview');
+                if (!prevEl) return;
+                if (mVal > 0) {
+                    const basePerDay = mVal / daysInMo;
+                    const rem = mVal - spentThisMo;
+                    const safeLeft = rem > 0 ? rem / daysLeft : 0;
+                    prevEl.innerHTML = rem < 0
+                        ? `<span class="text-rose-500 font-semibold">Already ${app.fmtMoney(Math.abs(rem))} over this limit</span> · Avg spent: <span class="font-mono font-bold">${app.fmtMoney(avgNow)}/day</span>`
+                        : `Equals <span class="font-mono font-bold text-slate-700 dark:text-zinc-200">${app.fmtMoney(basePerDay)}/day</span> (${daysInMo}d). With ${app.fmtMoney(spentThisMo)} spent, you can spend <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">${app.fmtMoney(safeLeft)}/day</span> for the next ${daysLeft}d.`;
+                } else {
+                    prevEl.innerHTML = spentThisMo > 0
+                        ? `Current pace this month: <span class="font-mono font-bold text-slate-700 dark:text-zinc-200">${app.fmtMoney(avgNow)}/day</span> (${app.fmtMoney(spentThisMo)} total).`
+                        : `Enter a monthly cap to see your daily safe-to-spend pace.`;
+                }
+            },
+
+            setBudgetPreset: (val) => {
+                const el = document.getElementById('fn-budget-input');
+                if (el) el.value = val > 0 ? val : '';
+                app.updateFinanceBudgetPreview();
+            },
+
+            setDailyLimitPreset: (val) => {
+                const el = document.getElementById('fn-daily-limit-input');
+                if (el) el.value = val > 0 ? val : '';
+                app.updateFinanceBudgetPreview();
+            },
+
+            autoFillDailyFromMonthly: () => {
+                const mVal = Math.max(0, parseFloat(document.getElementById('fn-budget-input').value) || 0);
+                if (mVal <= 0) return;
+                const now = new Date();
+                const daysInMo = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+                const el = document.getElementById('fn-daily-limit-input');
+                if (el) el.value = Math.round(mVal / daysInMo);
+                app.updateFinanceBudgetPreview();
+            },
+
+            saveFinanceLimits: (e) => {
+                if (e && e.preventDefault) e.preventDefault();
+                const now = Date.now();
+                app.finance.monthlyBudget = Math.max(0, parseFloat(document.getElementById('fn-budget-input').value) || 0);
+                app.finance.dailyLimit = Math.max(0, parseFloat(document.getElementById('fn-daily-limit-input').value) || 0);
+                app.finance.updatedAt = now;
+                app.finance.settingsUpdatedAt = now;
+                app.save();
+                app.closeModal('finance-budget-modal');
+                app.renderFinance();
+                if (app.finance.monthlyBudget > 0 || app.finance.dailyLimit > 0) {
+                    app.showToast('Budget & limits saved');
+                } else {
+                    app.showToast('Spending limits turned off');
+                }
+            },
+
+            clearFinanceLimits: () => {
+                document.getElementById('fn-budget-input').value = '';
+                document.getElementById('fn-daily-limit-input').value = '';
+                app.updateFinanceBudgetPreview();
             },
 
             setFinanceCurrency: (c) => {
@@ -12468,16 +12736,6 @@
                 app.save();
                 app.openFinanceSetupModal();
                 app.renderFinance();
-            },
-
-            saveFinanceBudget: () => {
-                const now = Date.now();
-                app.finance.monthlyBudget = Math.max(0, parseFloat(document.getElementById('fn-budget-input').value) || 0);
-                app.finance.updatedAt = now;
-                app.finance.settingsUpdatedAt = now;
-                app.save();
-                app.renderFinance();
-                alert(app.finance.monthlyBudget > 0 ? `Monthly budget set to ${app.fmtMoney(app.finance.monthlyBudget)}.` : 'Monthly budget disabled.');
             },
 
             addFinanceAccount: (e) => {
@@ -12521,8 +12779,9 @@
                 app.finance.updatedAt = now;
                 app.finance.settingsUpdatedAt = now;
                 app.save();
-                app.openFinanceSetupModal();
+                app.renderCategoryBudgetChips();
                 app.renderFinance();
+                app.showToast(amt > 0 ? `${cat} limit set to ${app.fmtMoney(amt)}` : `${cat} limit removed`);
             },
 
             removeCategoryBudget: (cat) => {
@@ -12531,7 +12790,7 @@
                 app.finance.updatedAt = now;
                 app.finance.settingsUpdatedAt = now;
                 app.save();
-                app.openFinanceSetupModal();
+                app.renderCategoryBudgetChips();
                 app.renderFinance();
             },
 
