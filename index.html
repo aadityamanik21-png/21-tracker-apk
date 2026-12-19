@@ -2052,15 +2052,60 @@
             border-color: #2d2720;
             box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.7);
         }
+        html.rn-standalone-lock,
+        body.rn-standalone-open {
+            overflow: hidden !important;
+            overscroll-behavior: none !important;
+        }
+        body.rn-standalone-open #app-header,
+        body.rn-standalone-open #tri-nav,
+        body.rn-standalone-open .side-rail {
+            display: none !important;
+        }
         .rn-card.rn-fullscreen {
-            position: fixed !important; inset: 0 !important; z-index: 96 !important;
+            position: fixed !important;
+            top: 0 !important; right: 0 !important; bottom: 0 !important; left: 0 !important;
+            width: 100vw !important; height: 100dvh !important; max-height: 100dvh !important;
+            z-index: 98 !important;
             border-radius: 0 !important; border: 0 !important; box-shadow: none !important;
-            height: 100dvh; max-height: 100dvh;
             padding-top: env(safe-area-inset-top);
-            padding-bottom: env(safe-area-inset-bottom);
             background: #fcfaf5 !important;
+            animation: rnStandaloneIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
         html.dark .rn-card.rn-fullscreen { background: #100e0c !important; }
+        body.phone-framed #phone-screen > .rn-card.rn-fullscreen {
+            position: absolute !important;
+            inset: 0 !important;
+            width: 100% !important; height: 100% !important; max-height: 100% !important;
+            padding-top: 4px !important;
+            border-radius: inherit !important;
+        }
+        @keyframes rnStandaloneIn {
+            from { opacity: 0.72; transform: translate3d(0, 14px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        .rn-card.rn-fullscreen .rn-topbar {
+            padding: 12px 14px 8px;
+            max-width: 760px; width: 100%; margin: 0 auto;
+        }
+        .rn-card.rn-fullscreen .rn-body-scroll {
+            padding: 8px 20px 28px;
+            max-width: 760px; width: 100%; margin: 0 auto;
+        }
+        .rn-card.rn-fullscreen .rn-title-input { font-size: 24px; }
+        .rn-card.rn-fullscreen .rn-fmt-sheet {
+            max-width: 760px; width: 100%; margin: 0 auto;
+            border-radius: 20px 20px 0 0;
+        }
+        .rn-card.rn-fullscreen .rn-bottom-dock {
+            padding: 8px 16px max(14px, env(safe-area-inset-bottom));
+            background: #fcfaf5;
+            border-top: 1px solid rgba(120, 113, 108, 0.12);
+        }
+        html.dark .rn-card.rn-fullscreen .rn-bottom-dock {
+            background: #100e0c;
+            border-top-color: rgba(255, 255, 255, 0.06);
+        }
         .rn-fs-only { display: none !important; }
         .rn-card.rn-fullscreen .rn-fs-only { display: inline-flex !important; }
         .rn-card.rn-fullscreen .rn-inline-only { display: none !important; }
@@ -3126,12 +3171,13 @@
                     </div>
 
                     <!-- Realme Flagship Notes Editor -->
-                    <div class="pt-2 border-t border-slate-100 dark:border-zinc-800">
+                    <div id="rn-notes-anchor" class="pt-2 border-t border-slate-100 dark:border-zinc-800">
                         <div id="rn-notes-card" class="rn-card">
                             <!-- Clean Minimal Top Bar -->
                             <div class="rn-topbar">
                                 <div class="flex items-center gap-1.5 min-w-0">
                                     <button type="button" onclick="app.toggleRealmeNotesFull(false)" title="Back" class="rn-fs-only rn-icon-btn"><i class="fas fa-arrow-left text-sm"></i></button>
+                                    <span class="rn-fs-only text-sm font-extrabold tracking-tight text-stone-800 dark:text-stone-100">Notes</span>
                                     <span class="rn-inline-only inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
                                         <i class="fas fa-sticky-note text-[11px]"></i><span>Notes</span>
                                     </span>
@@ -4086,7 +4132,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.13</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.14</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -4458,9 +4504,14 @@
                     </div>
                 </div>
 
-                <div id="fn-tx-cat-wrap">
-                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Category</label>
-                    <select id="fn-tx-cat" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none"></select>
+                <div id="fn-tx-cat-wrap" class="space-y-2">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Category</label>
+                        <select id="fn-tx-cat" onchange="app.onFinanceCatChange()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none"></select>
+                    </div>
+                    <div id="fn-tx-custom-cat-wrap" class="hidden">
+                        <input type="text" id="fn-tx-custom-cat" maxlength="32" enterkeyhint="next" placeholder="Specify other category (optional)" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-semibold outline-none">
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -5240,7 +5291,9 @@
                 try {
                     const isFramed = document.body.classList.contains('phone-framed');
                     const isDark = document.documentElement.classList.contains('dark');
-                    const bg = isFramed ? (app.phoneFrameBg || '#050507') : (isDark ? '#09090b' : '#f8fafc');
+                    const bg = isFramed
+                        ? (app.phoneFrameBg || '#050507')
+                        : (app.rnFullOpen ? (isDark ? '#100e0c' : '#fcfaf5') : (isDark ? '#09090b' : '#f8fafc'));
                     const useDarkIcons = !isFramed && !isDark;
                     if (typeof StatusBar.setOverlaysWebView === 'function') {
                         await StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
@@ -5305,7 +5358,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.2.13',
+            APP_BUILD_VERSION: '1.2.14',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -8231,13 +8284,26 @@
 
             toggleRealmeNotesFull: (force = null) => {
                 const card = document.getElementById('rn-notes-card');
+                const anchor = document.getElementById('rn-notes-anchor');
                 if (!card) return;
-                app.rnFullOpen = force !== null ? Boolean(force) : !app.rnFullOpen;
-                card.classList.toggle('rn-fullscreen', app.rnFullOpen);
-                if (app.rnFullOpen) {
+                const next = force !== null ? Boolean(force) : !app.rnFullOpen;
+                app.rnFullOpen = next;
+                if (next) {
+                    const isFramed = document.body.classList.contains('phone-framed');
+                    const host = isFramed ? (document.getElementById('phone-screen') || document.body) : document.body;
+                    if (card.parentNode !== host) host.appendChild(card);
+                    card.classList.add('rn-fullscreen');
+                    document.body.classList.add('rn-standalone-open');
+                    document.documentElement.classList.add('rn-standalone-lock');
                     const ed = document.getElementById('rn-editor');
-                    if (ed) setTimeout(() => ed.focus(), 60);
+                    if (ed) setTimeout(() => ed.focus(), 80);
+                } else {
+                    card.classList.remove('rn-fullscreen');
+                    document.body.classList.remove('rn-standalone-open');
+                    document.documentElement.classList.remove('rn-standalone-lock');
+                    if (anchor && card.parentNode !== anchor) anchor.appendChild(card);
                 }
+                if (typeof app.syncNativeStatusBar === 'function') app.syncNativeStatusBar();
             },
 
             rnAddImage: (input) => {
@@ -10736,7 +10802,8 @@
                         }
                         if (app.currentTab === 'log') {
                             const journalPanel = document.getElementById('log-panel-journal');
-                            const isTypingInJournal = app.logSubTab === 'journal' && (app.journalDirty || (journalPanel && document.activeElement && journalPanel.contains(document.activeElement) && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)));
+                            const rnCardEl = document.getElementById('rn-notes-card');
+                            const isTypingInJournal = app.rnFullOpen || (app.logSubTab === 'journal' && (app.journalDirty || (journalPanel && document.activeElement && journalPanel.contains(document.activeElement) && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) || (rnCardEl && document.activeElement && rnCardEl.contains(document.activeElement))));
                             if (!isTypingInJournal) app.setLogSubTab(app.logSubTab);
                         }
                         if (app.currentTab === 'focus') app.renderFocus();
@@ -11365,6 +11432,11 @@
             setPhoneFrame: (frame) => {
                 localStorage.setItem('strict_phone_frame', frame);
                 app.applyPhoneFrame(frame, app.phoneFrameBg);
+                if (app.rnFullOpen) {
+                    const card = document.getElementById('rn-notes-card');
+                    const host = document.body.classList.contains('phone-framed') ? (document.getElementById('phone-screen') || document.body) : document.body;
+                    if (card && card.parentNode !== host) host.appendChild(card);
+                }
             },
 
             setPhoneFrameBg: (hex) => {
@@ -13203,6 +13275,7 @@
                     { name: 'Other', icon: 'fa-receipt', color: '#64748b' }
                 ],
                 income: [
+                    { name: 'Pocket Money', icon: 'fa-wallet', color: '#10b981' },
                     { name: 'Allowance', icon: 'fa-hand-holding-usd', color: '#10b981' },
                     { name: 'Salary', icon: 'fa-briefcase', color: '#10b981' },
                     { name: 'Freelance', icon: 'fa-laptop-code', color: '#06b6d4' },
@@ -13267,7 +13340,7 @@
             getFinanceCatMeta: (type, name) => {
                 if (type === 'transfer') return { name: 'Transfer', icon: 'fa-exchange-alt', color: '#6366f1' };
                 const list = app.financeCategories[type] || app.financeCategories.expense;
-                return list.find(c => c.name === name) || { name: name || 'Other', icon: 'fa-receipt', color: '#64748b' };
+                return list.find(c => c.name === name) || { name: name || 'Other', icon: type === 'income' ? 'fa-coins' : 'fa-receipt', color: '#64748b' };
             },
 
             getAccountBalance: (accId) => {
@@ -13704,11 +13777,28 @@
                 document.getElementById('fn-tx-to-acc-wrap').classList.toggle('hidden', !isTr);
                 document.getElementById('fn-tx-acc-lbl').innerText = isTr ? 'From Money Type' : 'Money Type';
 
+                const customInp = document.getElementById('fn-tx-custom-cat');
                 if (!isTr) {
                     const cats = app.financeCategories[mode] || app.financeCategories.expense;
                     const sel = document.getElementById('fn-tx-cat');
                     sel.innerHTML = cats.map(c => `<option value="${escapeHTML(c.name)}">${escapeHTML(c.name)}</option>`).join('');
-                    if (presetCat) sel.value = presetCat;
+                    if (presetCat) {
+                        const isPreset = cats.some(c => c.name === presetCat);
+                        if (isPreset) {
+                            sel.value = presetCat;
+                            if (customInp) customInp.value = '';
+                        } else {
+                            sel.value = 'Other';
+                            if (customInp) customInp.value = presetCat;
+                        }
+                    } else if (customInp) {
+                        customInp.value = '';
+                    }
+                    app.onFinanceCatChange();
+                } else {
+                    const cw = document.getElementById('fn-tx-custom-cat-wrap');
+                    if (cw) cw.classList.add('hidden');
+                    if (customInp) customInp.value = '';
                 }
 
                 const isEdit = Boolean(document.getElementById('fn-tx-id').value);
@@ -13716,6 +13806,16 @@
                 const sub = document.getElementById('fn-tx-submit');
                 sub.innerText = isEdit ? 'Update' : (isInc ? 'Save Income' : isTr ? 'Transfer' : 'Save Expense');
                 sub.className = `flex-1 py-3 text-white font-bold text-sm rounded-xl ${isInc ? 'bg-emerald-600' : isTr ? 'bg-indigo-600' : 'bg-rose-600'}`;
+            },
+
+            onFinanceCatChange: () => {
+                const sel = document.getElementById('fn-tx-cat');
+                const wrap = document.getElementById('fn-tx-custom-cat-wrap');
+                const inp = document.getElementById('fn-tx-custom-cat');
+                if (!sel || !wrap) return;
+                const isOther = sel.value === 'Other';
+                wrap.classList.toggle('hidden', !isOther);
+                if (!isOther && inp) inp.value = '';
             },
 
             openFinanceTxModal: (id = null, forceType = 'expense') => {
@@ -13759,7 +13859,9 @@
                 const date = document.getElementById('fn-tx-date').value || app.getTodayISO();
                 const accountId = document.getElementById('fn-tx-acc').value;
                 const toAccountId = type === 'transfer' ? document.getElementById('fn-tx-to-acc').value : '';
-                const category = type === 'transfer' ? 'Transfer' : document.getElementById('fn-tx-cat').value;
+                const rawCat = document.getElementById('fn-tx-cat').value;
+                const customCat = (document.getElementById('fn-tx-custom-cat')?.value || '').trim();
+                const category = type === 'transfer' ? 'Transfer' : (rawCat === 'Other' && customCat ? customCat : rawCat);
                 const note = document.getElementById('fn-tx-note').value.trim();
 
                 if (!amount || amount <= 0) { alert('Enter a valid amount.'); return; }
