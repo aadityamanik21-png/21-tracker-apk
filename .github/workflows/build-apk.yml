@@ -33,33 +33,56 @@ jobs:
       - name: Build offline web bundle (Tailwind + Font Awesome + Chart.js)
         run: npm run build:web
 
-      - name: Package OTA web bundle & publish GitHub Release
+      - name: Package OTA web bundle & publish direct CDN + GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO_SLUG: ${{ github.repository }}
         run: |
-          python3 - <<'PY'
-          import json, os, zipfile
+          rm -rf release-ota
+          mkdir -p release-ota
+          (cd www && zip -r -9 -q ../release-ota/www-bundle.zip .)
+          unzip -t -q release-ota/www-bundle.zip
 
-          os.makedirs("release-ota", exist_ok=True)
+          python3 - <<'PY'
+          import hashlib, json, os
+
           zip_path = os.path.join("release-ota", "www-bundle.zip")
-          with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-              for root, _, files in os.walk("www"):
-                  for fn in files:
-                      full = os.path.join(root, fn)
-                      rel = os.path.relpath(full, "www")
-                      zf.write(full, rel)
+          with open(zip_path, "rb") as zf:
+              sha256_hex = hashlib.sha256(zf.read()).hexdigest()
 
           with open("version.json", "r", encoding="utf-8") as f:
               v = json.load(f)
+
           repo = os.environ["REPO_SLUG"]
-          v["url"] = f"https://github.com/{repo}/releases/download/ota-latest/www-bundle.zip"
+          v["url"] = f"https://raw.githubusercontent.com/{repo}/ota-dist/www-bundle.zip"
+          v["fallbackUrl"] = f"https://github.com/{repo}/releases/download/ota-latest/www-bundle.zip"
+          v["sha256"] = sha256_hex
+
           with open(os.path.join("release-ota", "version.json"), "w", encoding="utf-8") as f:
               json.dump(v, f, indent=2, ensure_ascii=False)
               f.write("\n")
-          print("Packaged OTA v" + str(v.get("version", "1.0.0")))
+
+          print(f"Packaged OTA v{v.get('version', '1.0.0')} ({os.path.getsize(zip_path)} bytes, sha256={sha256_hex[:12]}...)")
           PY
+
           APP_VER=$(python3 -c "import json; print(json.load(open('version.json'))['version'])")
+
+          # 1. Push single-commit orphan branch 'ota-dist' for zero-redirect HTTPS 200 downloads
+          rm -rf /tmp/ota-dist-repo
+          mkdir -p /tmp/ota-dist-repo
+          cp release-ota/www-bundle.zip release-ota/version.json /tmp/ota-dist-repo/
+          (
+            cd /tmp/ota-dist-repo
+            git init -b ota-dist
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add www-bundle.zip version.json
+            git commit -m "OTA v$APP_VER"
+            git push --force "https://x-access-token:${GH_TOKEN}@github.com/${REPO_SLUG}.git" ota-dist:ota-dist
+          )
+          rm -rf /tmp/ota-dist-repo
+
+          # 2. Also publish fallback GitHub Release 'ota-latest'
           gh release delete ota-latest --cleanup-tag -y || true
           gh release create ota-latest release-ota/www-bundle.zip release-ota/version.json \
             --title "OTA v$APP_VER" \
