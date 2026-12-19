@@ -4306,7 +4306,10 @@
             },
 
             APP_BUILD_VERSION: '1.0.0',
+            OTA_BUNDLE_URL: 'https://github.com/aadityamanik21-png/21-tracker-apk/releases/download/ota-latest/www-bundle.zip',
             OTA_MANIFEST_URL: 'https://github.com/aadityamanik21-png/21-tracker-apk/releases/download/ota-latest/version.json',
+            OTA_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/releases/tags/ota-latest',
+            OTA_RAW_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/main/version.json',
             _otaChecking: false,
             _obIdx: 0,
             _obDemoState: [true, false],
@@ -4447,7 +4450,9 @@
             ],
 
             getCurrentAppVersion: () => {
-                return localStorage.getItem('strict_ota_version') || app.APP_BUILD_VERSION;
+                const saved = localStorage.getItem('strict_ota_version') || '';
+                if (saved && app.compareVersions(saved, app.APP_BUILD_VERSION) >= 0) return saved;
+                return app.APP_BUILD_VERSION;
             },
 
             compareVersions: (a, b) => {
@@ -4459,6 +4464,81 @@
                     if (diff !== 0) return diff;
                 }
                 return 0;
+            },
+
+            fetchOtaManifest: async () => {
+                // Tier 1: Native CapacitorHttp (zero CORS restrictions + matches ota-latest zip atomically)
+                const CapHttp = app.getNativePlugin('CapacitorHttp');
+                if (CapHttp && typeof CapHttp.get === 'function') {
+                    try {
+                        const r = await CapHttp.get({
+                            url: `${app.OTA_MANIFEST_URL}?t=${Date.now()}`,
+                            headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' }
+                        });
+                        if (r && r.status >= 200 && r.status < 300 && r.data) {
+                            const parsed = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+                            if (parsed && parsed.version) {
+                                return {
+                                    version: String(parsed.version).replace(/^v/i, '').trim(),
+                                    title: parsed.title || '',
+                                    notes: parsed.notes || '',
+                                    url: parsed.url || app.OTA_BUNDLE_URL
+                                };
+                            }
+                        }
+                    } catch (e) {}
+                }
+
+                // Tier 2: CORS-enabled GitHub Releases API (verifies www-bundle.zip exists) + raw version.json notes
+                try {
+                    const apiRes = await fetch(app.OTA_API_URL, {
+                        headers: { Accept: 'application/vnd.github+json' },
+                        cache: 'no-store'
+                    });
+                    if (apiRes.ok) {
+                        const rel = await apiRes.json();
+                        const assets = Array.isArray(rel && rel.assets) ? rel.assets : [];
+                        const zipAsset = assets.find(a => a && a.name === 'www-bundle.zip');
+                        const verMatch = String((rel && rel.name) || '').match(/(\d+\.\d+(?:\.\d+)?)/);
+                        const relVer = verMatch ? verMatch[1] : '';
+                        if (zipAsset && zipAsset.browser_download_url && relVer) {
+                            let title = '';
+                            let notes = '';
+                            try {
+                                const rawRes = await fetch(`${app.OTA_RAW_URL}?t=${Date.now()}`, { cache: 'no-store' });
+                                if (rawRes.ok) {
+                                    const rawJson = await rawRes.json();
+                                    if (rawJson) {
+                                        title = rawJson.title || '';
+                                        notes = rawJson.notes || '';
+                                    }
+                                }
+                            } catch (e) {}
+                            return {
+                                version: relVer,
+                                title,
+                                notes,
+                                url: zipAsset.browser_download_url
+                            };
+                        }
+                    }
+                } catch (e) {}
+
+                // Tier 3: Direct CORS-enabled raw.githubusercontent.com fallback
+                const rawRes = await fetch(`${app.OTA_RAW_URL}?t=${Date.now()}`, { cache: 'no-store' });
+                if (!rawRes.ok) {
+                    throw new Error(`HTTP ${rawRes.status}`);
+                }
+                const raw = await rawRes.json();
+                if (!raw || !raw.version) {
+                    throw new Error('Invalid version.json');
+                }
+                return {
+                    version: String(raw.version).replace(/^v/i, '').trim(),
+                    title: raw.title || '',
+                    notes: raw.notes || '',
+                    url: raw.url || app.OTA_BUNDLE_URL
+                };
             },
 
             checkSelfUpdate: async (manual = false) => {
@@ -4478,12 +4558,7 @@
                 if (manual) app.showToast('Checking for updates...');
                 let listener = null;
                 try {
-                    const res = await fetch(`${app.OTA_MANIFEST_URL}?t=${Date.now()}`, { cache: 'no-store' });
-                    if (!res.ok) {
-                        if (manual) app.showToast('No release published yet (v' + app.getCurrentAppVersion() + ')');
-                        return;
-                    }
-                    const remote = await res.json();
+                    const remote = await app.fetchOtaManifest();
                     const curVer = app.getCurrentAppVersion();
                     const remoteVer = String((remote && remote.version) || '').replace(/^v/i, '').trim();
                     if (!remoteVer || !remote.url || app.compareVersions(remoteVer, curVer) <= 0) {
@@ -4491,7 +4566,8 @@
                         return;
                     }
 
-                    // Show Live "Updating..." Overlay with custom What's New notes
+                    // Close settings modal if open, then show Live "Updating..." Overlay
+                    app.closeModal('settings-modal');
                     const ov = document.getElementById('ota-update-overlay');
                     const titleEl = document.getElementById('ota-title');
                     const notesEl = document.getElementById('ota-notes');
@@ -4526,7 +4602,10 @@
                 } catch (e) {
                     const ov = document.getElementById('ota-update-overlay');
                     if (ov) ov.classList.add('hidden');
-                    if (manual) app.showToast('Update check failed — try again later');
+                    if (manual) {
+                        const reason = (e && e.message) ? String(e.message).slice(0, 48) : 'Network error';
+                        app.showToast(`Update failed: ${reason}`, 3600);
+                    }
                 } finally {
                     if (listener && typeof listener.remove === 'function') {
                         Promise.resolve(listener.remove()).catch(() => {});
