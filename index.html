@@ -251,39 +251,61 @@
             box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.24), 0 0 16px rgba(16, 185, 129, 0.34);
         }
 
-        /* 120Hz Hyper-Stylish Kinetic Launch Intro ("21" Tactical Arena Boot) */
+        /* Smooth, Steady 120Hz Launch Intro ("21" Kinetic Boot — GPU-Only, Zero Stutter) */
+        body.app-booting #phone-bezel {
+            opacity: 0;
+            transform: translate3d(0, 8px, 0);
+        }
+        #phone-bezel {
+            transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+        }
         #app-splash {
             position: fixed; inset: 0; z-index: 9999;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             overflow: hidden;
-            background: radial-gradient(circle at 50% 48%, rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.06) 38%, transparent 66%), #06070a;
+            background: radial-gradient(circle at 50% 48%, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.05) 40%, transparent 66%), #06070a;
             color: #ffffff;
             font-family: Inter, system-ui, -apple-system, sans-serif;
-            transform: translate3d(0, 0, 0);
-            transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s;
-            will-change: opacity, transform;
+            opacity: 1;
+            transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.42s ease;
+            will-change: opacity;
+            contain: layout style paint;
+        }
+        .sp-stage {
+            position: relative; z-index: 2;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transform: translate3d(0, 0, 0) scale(1);
+            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease;
+            will-change: transform, opacity;
         }
         #app-splash.splash-out {
             opacity: 0;
-            transform: translate3d(0, 0, 0) scale(1.07);
             visibility: hidden;
             pointer-events: none;
+        }
+        #app-splash.splash-out .sp-stage {
+            transform: translate3d(0, -6px, 0) scale(0.96);
+            opacity: 0;
+        }
+        /* Pause all child animations until WebView is ready for frame 1 (.sp-play) */
+        #app-splash:not(.sp-play) * {
+            animation-play-state: paused !important;
         }
         /* Subtle 120Hz Tactical Grid */
         .sp-grid {
             position: absolute; inset: -24px; pointer-events: none;
             background-image:
-                linear-gradient(rgba(56, 189, 248, 0.055) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(56, 189, 248, 0.055) 1px, transparent 1px);
+                linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
             background-size: 36px 36px;
             mask-image: radial-gradient(circle at 50% 50%, #000 18%, transparent 72%);
             -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 18%, transparent 72%);
             opacity: 0;
-            transform: scale(1.12) translate3d(0, 0, 0);
-            animation: spGridIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transform: scale(1.08) translate3d(0, 0, 0);
+            animation: spGridIn 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
             will-change: transform, opacity;
         }
-        /* Diagonal Kinetic Energy Slashes (Valorant / Fortnite Motion Ribbons) */
+        /* Diagonal Kinetic Energy Slashes (Pure Transform/Opacity — 120Hz Smooth) */
         .sp-slash {
             position: absolute; left: -30%; width: 160%; pointer-events: none;
             transform: rotate(-16deg) translate3d(-115%, 0, 0);
@@ -292,26 +314,24 @@
         }
         .sp-slash-1 {
             top: 34%; height: 2px;
-            background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.95) 45%, #34d399 65%, transparent);
-            box-shadow: 0 0 18px rgba(56, 189, 248, 0.85);
-            animation: spSlashSweep 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.04s forwards;
+            background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.92) 45%, #34d399 65%, transparent);
+            animation: spSlashSweep 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards;
         }
         .sp-slash-2 {
-            top: 63%; height: 3px;
-            background: linear-gradient(90deg, transparent, rgba(244, 63, 94, 0.9) 35%, rgba(56, 189, 248, 0.95) 65%, transparent);
-            box-shadow: 0 0 22px rgba(244, 63, 94, 0.65);
+            top: 63%; height: 2.5px;
+            background: linear-gradient(90deg, transparent, rgba(244, 63, 94, 0.85) 35%, rgba(56, 189, 248, 0.92) 65%, transparent);
             transform: rotate(-16deg) translate3d(115%, 0, 0);
             animation: spSlashSweepRev 0.66s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards;
         }
         .sp-slash-3 {
-            top: 50%; height: 48px; margin-top: -24px;
-            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.12) 50%, transparent);
-            animation: spSlashSweep 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.56s forwards;
+            top: 50%; height: 42px; margin-top: -21px;
+            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.1) 50%, transparent);
+            animation: spSlashSweep 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.52s forwards;
         }
         /* Corner HUD Reticle Brackets */
         .sp-corner {
-            position: absolute; width: 22px; height: 22px; pointer-events: none;
-            border-color: rgba(56, 189, 248, 0.45); border-style: solid; border-width: 0;
+            position: absolute; width: 20px; height: 20px; pointer-events: none;
+            border-color: rgba(56, 189, 248, 0.4); border-style: solid; border-width: 0;
             opacity: 0;
             animation: spCornerIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
         }
@@ -323,22 +343,22 @@
         /* Top Tactical Micro-Telemetry */
         .sp-hud-top {
             position: absolute; top: max(24px, env(safe-area-inset-top)); left: 50%;
-            transform: translate3d(-50%, -8px, 0);
+            transform: translate3d(-50%, -6px, 0);
             font-family: 'JetBrains Mono', ui-monospace, monospace;
             font-size: 9px; font-weight: 800; letter-spacing: 0.28em; text-transform: uppercase;
             color: rgba(148, 163, 184, 0.72);
             white-space: nowrap; opacity: 0;
-            animation: spHudIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+            animation: spHudIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
         }
         .sp-hud-top span { color: #38bdf8; }
 
-        /* Kinetic Dial Core */
+        /* Kinetic Dial Core (Zero Expensive SVG Filters) */
         .sp-dial {
-            position: relative; width: 176px; height: 176px;
+            position: relative; width: 172px; height: 172px;
             display: flex; align-items: center; justify-content: center;
-            transform: scale(0.86) translate3d(0, 0, 0);
+            transform: scale(0.9) translate3d(0, 0, 0);
             opacity: 0;
-            animation: spDialIn 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: spDialIn 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
             will-change: transform, opacity;
         }
         .sp-dial svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
@@ -350,34 +370,39 @@
             will-change: transform;
         }
         .sp-orbit {
-            fill: none; stroke: rgba(148, 163, 184, 0.22);
+            fill: none; stroke: rgba(148, 163, 184, 0.2);
             stroke-width: 1.2; stroke-dasharray: 4 6;
             transform-origin: 88px 88px;
             animation: spSpin 6s linear infinite;
             will-change: transform;
         }
         .sp-ticks {
-            fill: none; stroke: rgba(148, 163, 184, 0.2);
+            fill: none; stroke: rgba(148, 163, 184, 0.18);
             stroke-width: 6.5; stroke-dasharray: 12.2 6.85;
+        }
+        .sp-arc-glow {
+            fill: none; stroke: rgba(16, 185, 129, 0.28);
+            stroke-width: 12; stroke-linecap: butt;
+            stroke-dasharray: 402.12; stroke-dashoffset: 402.12;
+            animation: spSweep 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
         }
         .sp-arc {
             fill: none; stroke: url(#sp-grad);
             stroke-width: 6.5; stroke-linecap: butt;
             stroke-dasharray: 402.12; stroke-dashoffset: 402.12;
-            filter: drop-shadow(0 0 14px rgba(16, 185, 129, 0.65));
-            animation: spSweep 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+            animation: spSweep 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
         }
         /* Shockwave Ring that fires the instant counter hits 21 */
         .sp-shock {
             position: absolute; inset: 14px; border-radius: 9999px;
             border: 2px solid #34d399;
-            opacity: 0; transform: scale(0.75) translate3d(0, 0, 0);
+            opacity: 0; transform: scale(0.8) translate3d(0, 0, 0);
             pointer-events: none; will-change: transform, opacity;
         }
         .sp-dial.impact .sp-shock {
-            animation: spShockwave 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: spShockwave 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
-        /* Core "21" Numeral with Chromatic Glitch Impact */
+        /* Core "21" Numeral with Smooth Impact */
         .sp-num-wrap {
             position: absolute; display: flex; align-items: center; justify-content: center;
         }
@@ -387,27 +412,27 @@
             font-size: 54px; font-weight: 900; letter-spacing: -0.06em; line-height: 1;
             font-variant-numeric: tabular-nums;
             color: #ffffff;
-            text-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+            text-shadow: 0 0 22px rgba(56, 189, 248, 0.32);
             transform: translate3d(0, 0, 0) scale(1);
-            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.18s ease, text-shadow 0.22s ease;
+            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.18s ease, text-shadow 0.22s ease;
             will-change: transform;
         }
         .sp-num.locked {
             color: #34d399;
-            transform: translate3d(0, 0, 0) scale(1.12);
-            text-shadow: -3px 0 0 rgba(56, 189, 248, 0.9), 3px 0 0 rgba(244, 63, 94, 0.85), 0 0 32px rgba(16, 185, 129, 0.85);
-            animation: spGlitchHit 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transform: translate3d(0, 0, 0) scale(1.1);
+            text-shadow: -2px 0 0 rgba(56, 189, 248, 0.85), 2px 0 0 rgba(244, 63, 94, 0.78), 0 0 28px rgba(16, 185, 129, 0.8);
+            animation: spGlitchHit 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         .sp-tag-bar {
-            margin-top: 24px;
+            margin-top: 22px;
             display: inline-flex; align-items: center; gap: 10px;
             padding: 5px 14px;
             clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
             background: linear-gradient(90deg, rgba(56, 189, 248, 0.16), rgba(16, 185, 129, 0.18));
             border-top: 1px solid rgba(56, 189, 248, 0.45);
             border-bottom: 1px solid rgba(16, 185, 129, 0.45);
-            opacity: 0; transform: translate3d(0, 12px, 0) skewX(-8deg);
-            animation: spTagSlide 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards;
+            opacity: 0; transform: translate3d(0, 10px, 0) skewX(-8deg);
+            animation: spTagSlide 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards;
             will-change: transform, opacity;
         }
         .sp-tag {
@@ -421,8 +446,8 @@
             font-family: 'JetBrains Mono', ui-monospace, monospace;
             font-size: 9px; font-weight: 800; letter-spacing: 0.28em;
             text-transform: uppercase; color: rgba(52, 211, 153, 0.85);
-            opacity: 0; transform: translate3d(0, 6px, 0);
-            animation: spFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.34s forwards;
+            opacity: 0; transform: translate3d(0, 5px, 0);
+            animation: spFadeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
         }
         .sp-progress-rail {
             position: absolute; bottom: max(30px, env(safe-area-inset-bottom));
@@ -434,7 +459,7 @@
             background: linear-gradient(90deg, #38bdf8, #10b981, #f43f5e);
             transform-origin: left center;
             transform: scaleX(0);
-            animation: spBarLoad 0.92s cubic-bezier(0.16, 1, 0.3, 1) 0.04s forwards;
+            animation: spBarLoad 0.88s cubic-bezier(0.16, 1, 0.3, 1) 0.04s forwards;
             will-change: transform;
         }
         @keyframes spGridIn { to { opacity: 1; transform: scale(1) translate3d(0, 0, 0); } }
@@ -455,24 +480,24 @@
             100% { opacity: 0; transform: rotate(-16deg) translate3d(-115%, 0, 0); }
         }
         @keyframes spShockwave {
-            0% { opacity: 0.95; transform: scale(0.84) translate3d(0, 0, 0); border-width: 3px; }
-            100% { opacity: 0; transform: scale(1.62) translate3d(0, 0, 0); border-width: 1px; }
+            0% { opacity: 0.92; transform: scale(0.86) translate3d(0, 0, 0); }
+            100% { opacity: 0; transform: scale(1.56) translate3d(0, 0, 0); }
         }
         @keyframes spGlitchHit {
-            0% { transform: translate3d(-4px, 1px, 0) scale(1.22) skewX(-8deg); }
-            30% { transform: translate3d(3px, -1px, 0) scale(1.06) skewX(5deg); }
-            65% { transform: translate3d(-1px, 0, 0) scale(1.13) skewX(-2deg); }
-            100% { transform: translate3d(0, 0, 0) scale(1.1) skewX(0deg); text-shadow: 0 0 26px rgba(16, 185, 129, 0.72); }
+            0% { transform: translate3d(-3px, 1px, 0) scale(1.18) skewX(-6deg); }
+            35% { transform: translate3d(2px, -1px, 0) scale(1.05) skewX(4deg); }
+            70% { transform: translate3d(-1px, 0, 0) scale(1.11) skewX(-1deg); }
+            100% { transform: translate3d(0, 0, 0) scale(1.09) skewX(0deg); text-shadow: 0 0 24px rgba(16, 185, 129, 0.7); }
         }
         @keyframes spTagSlide { to { opacity: 1; transform: translate3d(0, 0, 0) skewX(-8deg); } }
         @keyframes spFadeIn { to { opacity: 1; transform: translate3d(0, 0, 0); } }
         @keyframes spBarLoad { to { transform: scaleX(1); } }
 
-        /* Compact Floating Live Walkthrough Coach (Keeps 75%+ of App Visible) */
+        /* Focused Spotlight Tour (Deep Dark Scrim — ONLY the Highlighted Box Is Visible) */
         #app-tour-overlay {
             position: fixed; inset: 0; z-index: 195;
             opacity: 0; visibility: hidden; pointer-events: none;
-            transition: opacity 0.22s ease, visibility 0.22s ease;
+            transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.3s ease;
         }
         #app-tour-overlay.open {
             opacity: 1; visibility: visible; pointer-events: auto;
@@ -483,29 +508,40 @@
         }
         #tour-spotlight {
             position: fixed; z-index: 2; pointer-events: none;
-            border-radius: 18px;
-            border: 2px solid rgba(56, 189, 248, 0.9);
-            box-shadow: 0 0 0 9999px rgba(4, 6, 12, 0.48), 0 0 0 4px rgba(56, 189, 248, 0.2), 0 0 24px rgba(16, 185, 129, 0.38);
-            transition: top 0.3s cubic-bezier(0.22, 1, 0.36, 1), left 0.3s cubic-bezier(0.22, 1, 0.36, 1), width 0.3s cubic-bezier(0.22, 1, 0.36, 1), height 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-            will-change: top, left, width, height;
+            border-radius: 20px;
+            border: 2px solid rgba(56, 189, 248, 0.95);
+            box-shadow:
+                0 0 0 9999px rgba(2, 4, 10, 0.88),
+                0 0 0 5px rgba(56, 189, 248, 0.22),
+                0 0 28px rgba(16, 185, 129, 0.42);
+            transition:
+                top 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                left 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.22s ease;
+            will-change: top, left, width, height, opacity;
         }
         #tour-spotlight.tour-spot-hidden {
             opacity: 0;
-            box-shadow: 0 0 0 9999px rgba(4, 6, 12, 0.5);
+            box-shadow: 0 0 0 9999px rgba(2, 4, 10, 0.9);
         }
         #tour-card {
             position: fixed; z-index: 3; left: 50%;
-            width: min(396px, calc(100vw - 20px));
-            border-radius: 20px; padding: 13px 14px;
-            background: linear-gradient(180deg, rgba(18, 21, 30, 0.96) 0%, rgba(10, 12, 18, 0.98) 100%);
-            backdrop-filter: blur(18px) saturate(160%);
-            -webkit-backdrop-filter: blur(18px) saturate(160%);
-            border: 1px solid rgba(56, 189, 248, 0.38);
-            box-shadow: 0 18px 48px -8px rgba(0, 0, 0, 0.85), 0 0 22px -6px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            width: min(392px, calc(100vw - 20px));
+            border-radius: 20px; padding: 14px 15px;
+            background: linear-gradient(180deg, rgba(18, 22, 32, 0.98) 0%, rgba(10, 12, 18, 0.99) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.42);
+            box-shadow: 0 20px 52px -8px rgba(0, 0, 0, 0.92), 0 0 24px -6px rgba(56, 189, 248, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.14);
             color: #f8fafc;
+            transform: translate3d(-50%, 10px, 0);
+            opacity: 0;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, top 0.28s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
+        }
+        #app-tour-overlay.open #tour-card {
             transform: translate3d(-50%, 0, 0);
-            transition: top 0.28s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-            will-change: top, bottom, transform;
+            opacity: 1;
         }
         #tour-card.tour-dock-bottom {
             top: auto !important;
@@ -516,11 +552,11 @@
             top: calc(14px + env(safe-area-inset-top));
         }
         .tour-pill {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 5px 9px; border-radius: 10px;
-            background: rgba(16, 185, 129, 0.12);
-            border: 1px solid rgba(16, 185, 129, 0.28);
-            font-size: 10.5px; line-height: 1.3; color: #d1fae5;
+            display: flex; align-items: flex-start; gap: 7px;
+            padding: 6px 10px; border-radius: 11px;
+            background: rgba(16, 185, 129, 0.13);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            font-size: 11px; line-height: 1.35; color: #d1fae5;
         }
 
         .desktop-streak-pill { display: none; }
@@ -1629,8 +1665,8 @@
         body.force-phone.frame-samsung #phone-screen { border: 4px solid #050507; border-radius: 10px; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen transition-colors">
-    <!-- 120Hz Kinetic Tactical Launch Intro -->
+<body class="app-booting bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen transition-colors">
+    <!-- 120Hz Smooth Kinetic Launch Intro -->
     <div id="app-splash" aria-hidden="true">
         <div class="sp-grid"></div>
         <div class="sp-slash sp-slash-1"></div>
@@ -1641,27 +1677,30 @@
         <span class="sp-corner sp-c-bl"></span>
         <span class="sp-corner sp-c-br"></span>
         <div class="sp-hud-top">SYS // <span>PROTOCOL 21</span> · 120HZ</div>
-        <div id="sp-dial" class="sp-dial">
-            <div class="sp-shock"></div>
-            <svg viewBox="0 0 176 176">
-                <defs>
-                    <linearGradient id="sp-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#38bdf8"/>
-                        <stop offset="55%" stop-color="#10b981"/>
-                        <stop offset="100%" stop-color="#34d399"/>
-                    </linearGradient>
-                </defs>
-                <circle class="sp-outer-ring" cx="88" cy="88" r="80"/>
-                <circle class="sp-orbit" cx="88" cy="88" r="52"/>
-                <circle class="sp-ticks" cx="88" cy="88" r="64"/>
-                <circle class="sp-arc" cx="88" cy="88" r="64"/>
-            </svg>
-            <div class="sp-num-wrap">
-                <span id="sp-num" class="sp-num">00</span>
+        <div class="sp-stage">
+            <div id="sp-dial" class="sp-dial">
+                <div class="sp-shock"></div>
+                <svg viewBox="0 0 176 176">
+                    <defs>
+                        <linearGradient id="sp-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#38bdf8"/>
+                            <stop offset="55%" stop-color="#10b981"/>
+                            <stop offset="100%" stop-color="#34d399"/>
+                        </linearGradient>
+                    </defs>
+                    <circle class="sp-outer-ring" cx="88" cy="88" r="80"/>
+                    <circle class="sp-orbit" cx="88" cy="88" r="52"/>
+                    <circle class="sp-ticks" cx="88" cy="88" r="64"/>
+                    <circle class="sp-arc-glow" cx="88" cy="88" r="64"/>
+                    <circle class="sp-arc" cx="88" cy="88" r="64"/>
+                </svg>
+                <div class="sp-num-wrap">
+                    <span id="sp-num" class="sp-num">00</span>
+                </div>
             </div>
+            <div class="sp-tag-bar"><span class="sp-tag">Vision · Reality</span></div>
+            <div id="sp-sub" class="sp-sub">Locking In</div>
         </div>
-        <div class="sp-tag-bar"><span class="sp-tag">Vision · Reality</span></div>
-        <div id="sp-sub" class="sp-sub">Locking In</div>
         <div class="sp-progress-rail"><div class="sp-progress-fill"></div></div>
     </div>
     <script>
@@ -1670,66 +1709,100 @@
             const numEl = document.getElementById('sp-num');
             const dialEl = document.getElementById('sp-dial');
             const subEl = document.getElementById('sp-sub');
-            if (!splash || !numEl) return;
+
+            const revealApp = () => {
+                document.body.classList.remove('app-booting');
+            };
+
+            // Hide native Capacitor splash right on first painted web frame (prevents double-jump)
+            const hideNativeSplash = () => {
+                try {
+                    const ss = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen;
+                    if (ss && typeof ss.hide === 'function') ss.hide().catch(() => {});
+                } catch (e) {}
+            };
+
+            if (!splash || !numEl) {
+                revealApp();
+                window._splashDone = true;
+                return;
+            }
             try {
                 const _sp = JSON.parse(localStorage.getItem('strict_prefs') || '{}');
                 if (_sp.showSplash === false) {
                     splash.remove();
+                    revealApp();
+                    hideNativeSplash();
                     window._splashDone = true;
-                    setTimeout(() => window.dispatchEvent(new CustomEvent('strict:splash-done')), 40);
+                    requestAnimationFrame(() => window.dispatchEvent(new CustomEvent('strict:splash-done')));
                     return;
                 }
             } catch (e) {}
 
             const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const startAt = performance.now();
-            const minDuration = reduced ? 0 : 1280;
+            const minDuration = reduced ? 0 : 1120;
+            let startAt = 0;
             let appReady = false;
             let dismissed = false;
 
             const dismiss = () => {
                 if (dismissed) return;
                 dismissed = true;
-                splash.classList.add('splash-out');
-                window._splashDone = true;
-                if (typeof window._onSplashDismissed === 'function') {
-                    try { window._onSplashDismissed(); } catch (e) {}
-                }
-                window.dispatchEvent(new CustomEvent('strict:splash-done'));
-                setTimeout(() => { if (splash.parentNode) splash.remove(); }, 420);
+                revealApp();
+                requestAnimationFrame(() => {
+                    splash.classList.add('splash-out');
+                });
+                setTimeout(() => {
+                    window._splashDone = true;
+                    if (typeof window._onSplashDismissed === 'function') {
+                        try { window._onSplashDismissed(); } catch (e) {}
+                    }
+                    window.dispatchEvent(new CustomEvent('strict:splash-done'));
+                    if (splash.parentNode) splash.remove();
+                }, 430);
             };
 
             const tryDismiss = () => {
-                if (!appReady) return;
+                if (!appReady || !startAt) return;
                 const wait = Math.max(0, minDuration - (performance.now() - startAt));
                 setTimeout(dismiss, wait);
             };
 
-            if (reduced) {
-                numEl.textContent = '21';
-                numEl.classList.add('locked');
-                if (subEl) subEl.textContent = 'LOCKED IN';
-            } else {
-                const countMs = 740;
-                const tick = (now) => {
-                    const p = Math.min(1, (now - startAt) / countMs);
-                    const eased = 1 - Math.pow(1 - p, 4);
-                    const val = Math.round(eased * 21);
-                    numEl.textContent = String(val).padStart(2, '0');
-                    if (p < 1) {
-                        requestAnimationFrame(tick);
-                    } else {
+            // Start animations on a steady post-layout frame so WebView never drops frame 1
+            requestAnimationFrame(() => {
+                hideNativeSplash();
+                requestAnimationFrame(() => {
+                    startAt = performance.now();
+                    splash.classList.add('sp-play');
+                    if (reduced) {
                         numEl.textContent = '21';
                         numEl.classList.add('locked');
-                        if (dialEl) dialEl.classList.add('impact');
                         if (subEl) subEl.textContent = 'LOCKED IN';
+                        tryDismiss();
+                    } else {
+                        const countMs = 680;
+                        const tick = (now) => {
+                            const p = Math.min(1, (now - startAt) / countMs);
+                            const eased = 1 - Math.pow(1 - p, 4);
+                            const val = Math.round(eased * 21);
+                            numEl.textContent = String(val).padStart(2, '0');
+                            if (p < 1) {
+                                requestAnimationFrame(tick);
+                            } else {
+                                numEl.textContent = '21';
+                                numEl.classList.add('locked');
+                                if (dialEl) dialEl.classList.add('impact');
+                                if (subEl) subEl.textContent = 'LOCKED IN';
+                                tryDismiss();
+                            }
+                        };
+                        requestAnimationFrame(tick);
                     }
-                };
-                requestAnimationFrame(tick);
-            }
+                });
+            });
 
             window._finishSplash = () => { appReady = true; tryDismiss(); };
-            setTimeout(dismiss, 2600); // Hard failsafe
+            setTimeout(dismiss, 2400); // Hard failsafe
         })();
     </script>
 
@@ -1924,7 +1997,7 @@
                     </div>
 
                     <!-- Step 1: Top 2 Priorities -->
-                    <div class="space-y-2">
+                    <div id="vp-step-priorities" class="space-y-2">
                         <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">1. Top 2 Non-Negotiable Priorities</p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <div class="flex items-center gap-2 bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl px-3 py-2">
@@ -2035,7 +2108,7 @@
 
             <!-- SUB-TAB A: HISTORY (CIRCULAR HEATMAP) -->
             <div id="log-panel-history" class="space-y-4">
-                <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5">
+                <div id="lhm-ring-card" class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5">
                     <!-- Scope & Period Controls -->
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-zinc-800">
                         <div class="flex bg-slate-100 dark:bg-zinc-950 p-1 rounded-xl border border-slate-200 dark:border-zinc-800 text-xs font-bold">
@@ -2283,7 +2356,7 @@
             <div id="focus-grid">
                 <!-- Left / Main: Timer Dial, Presets & Soundscape -->
                 <div class="fc-main space-y-3 sm:space-y-4">
-                    <div class="rounded-3xl p-4 sm:p-6 bg-gradient-to-br from-slate-900 via-zinc-900 to-slate-950 text-white border border-slate-800 shadow-lg flex flex-col items-center space-y-4">
+                    <div id="fc-timer-card" class="rounded-3xl p-4 sm:p-6 bg-gradient-to-br from-slate-900 via-zinc-900 to-slate-950 text-white border border-slate-800 shadow-lg flex flex-col items-center space-y-4">
                         <!-- Active Break Notice (Only visible if minimized mid-break) -->
                         <button type="button" id="fc-break-banner" onclick="app.openStrictOverlay()" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-mono font-black uppercase tracking-wider">
                             <i class="fas fa-mug-hot text-[10px]"></i><span>Break Active · Tap to Maximize</span>
@@ -3734,7 +3807,7 @@
             <!-- 1-Line Term Key -->
             <div id="tour-tip-wrap" class="tour-pill w-full">
                 <i class="fas fa-bolt text-emerald-400 text-[9.5px] shrink-0"></i>
-                <span id="tour-tip" class="truncate">--</span>
+                <span id="tour-tip" class="leading-snug">--</span>
             </div>
 
             <!-- Compact Footer: Dots + Back/Next -->
@@ -4135,69 +4208,70 @@
             _tourRenderToken: 0,
 
             TERMS_GLOSSARY: [
-                { term: 'Vision vs Reality', tag: 'Stats', def: 'Vision is your plan; Reality is what you finished. The app scores how close they match.', use: 'Check once before bed.' },
-                { term: 'Alignment %', tag: 'Stats', def: '% of today’s planned priorities, tasks & blocks completed (80%+ Locked In, 50–79% Drifting, <50% Gap).', use: 'Log honestly — a 45% day fixes tomorrow.' },
-                { term: 'Execution Streak', tag: 'Top Bar', def: 'Days in a row hitting ≥ 80% of daily targets. Tap the flame icon to also see Study, Practice & Exercise streaks.', use: 'Keep the chain alive daily.' },
-                { term: '21 Top Bar Button', tag: 'Top Bar', def: 'Top-left "21" button folds/unfolds Goals, Sync & Settings so your screen stays clutter-free.', use: 'Tap 21 whenever you need Settings or Goals.' },
-                { term: 'Top 2 Priorities', tag: 'Plan', def: 'The only 2 wins that MUST happen tomorrow.', use: 'Fill #1 and #2 before bed (2 min).' },
-                { term: 'Time Blocks & ±10m Grace', tag: 'Plan', def: 'Hourly blocks that auto-fill as you log hours. Wakeup & Sleep allow a ±10m grace window.', use: 'Add 1–2 blocks for your hardest work.' },
-                { term: 'Auto-Log (Focus)', tag: 'Focus', def: 'Finished Pomodoro, Timer, or Stopwatch minutes sync straight to your Journal & Streaks.', use: 'Pick Study and tap Start — zero typing.' },
-                { term: 'Strict Lock-In & Slips', tag: 'Focus', def: 'Fullscreen focus shield. Leaving the app mid-session logs a Slip.', use: 'Toggle ON when reels keep pulling you away.' },
-                { term: 'Pre-Work Priming', tag: 'Focus', def: 'Optional 10–30m music or YouTube warm-up before your focus timer begins.', use: 'Use when motivation is low.' },
-                { term: 'Circular Heatmap', tag: 'Log', def: 'Ring where each slice is a day: Green = clean, Amber = mistake noted, Rose = habit/vice slip.', use: 'Tap any slice to view or edit that day.' },
-                { term: 'Habit Markers (Good vs Vice)', tag: 'Log', def: 'Custom daily habits to DO or bad Vices to AVOID (with optional self-penalties).', use: 'Add 1 good habit + 1 vice in Week 2.' },
-                { term: 'Mistakes & Lessons', tag: 'Log', def: 'Quick 3-part fix: Mistake → Root Cause → Rule for tomorrow.', use: 'Log 1 short mistake per night.' },
-                { term: 'The Graveyard', tag: 'Stats', def: 'Targets marked Failed along with the excuse you gave — can be Revived anytime.', use: 'Review on Sundays to spot repeat excuses.' },
-                { term: 'Targets vs Events', tag: 'Schedule', def: 'Targets are checkable tasks; Events are fixed-time calendar appointments (exams, classes).', use: 'Add exam dates as Events, chapters as Targets.' },
-                { term: 'Money Type & IOUs', tag: 'Finance', def: 'Money Types are wallets (Cash, UPI, Bank). IOUs track money Lent or Borrowed until settled.', use: 'Use in Week 3 once daily tracking sticks.' }
+                { term: 'Daily Score (Alignment %)', tag: 'Home', def: 'Shows what % of your plan you finished today. 80%+ is great, under 50% means you slipped.', use: 'Check once before bed.' },
+                { term: 'Vision vs Reality', tag: 'Home', def: 'Vision = what you planned. Reality = what you actually did.', use: 'Helps you stay honest with yourself.' },
+                { term: 'Streaks (Flame icon)', tag: 'Top Bar', def: 'Days in a row you finished at least 80% of your daily tasks. Tap the flame to also see Study, Practice, and Exercise streaks.', use: 'Try not to break your chain.' },
+                { term: '21 Button', tag: 'Top Bar', def: 'Opens or hides the top bar buttons (Goals, Sync, Settings) so your screen stays clean.', use: 'Tap 21 anytime you need Settings.' },
+                { term: 'Top 2 Goals', tag: 'Plan', def: 'The 2 most important things you MUST finish tomorrow.', use: 'Write just these 2 every night (takes 1 minute).' },
+                { term: 'Time Blocks', tag: 'Plan', def: 'Simple hour slots (like 6:00–8:00 Study) that fill up as you log hours. Wake & Sleep give a 10-minute grace window.', use: 'Add 1–2 blocks for your hardest work.' },
+                { term: 'Auto-Log (Focus Timer)', tag: 'Focus', def: 'When your timer finishes, your study or work hours are added to your day automatically.', use: 'Just pick a category and tap Start.' },
+                { term: 'Lock-In & Slips', tag: 'Focus', def: 'Full-screen focus mode. If you leave the app before the timer ends, it counts as a Slip.', use: 'Turn on when your phone keeps distracting you.' },
+                { term: 'Pre-Work Music', tag: 'Focus', def: 'Optional short music timer to get in the mood before you start studying.', use: 'Great when you feel lazy to begin.' },
+                { term: 'Daily Ring (History)', tag: 'Log', def: 'Each piece of the circle is one day: Green = good day, Yellow = mistake noted, Red = habit missed.', use: 'Tap any piece to view or edit that day.' },
+                { term: 'Habit Markers', tag: 'Log', def: 'Custom daily habits to do (like Reading) or bad habits to avoid (like Junk Food).', use: 'Add 1–2 habits in Week 2.' },
+                { term: 'Mistakes & Fix', tag: 'Log', def: 'Write 1 short mistake from today and 1 simple rule to avoid it tomorrow.', use: 'Takes 30 seconds before sleeping.' },
+                { term: 'Graveyard', tag: 'Stats', def: 'A list of tasks you gave up on, along with the reason why — you can bring them back anytime.', use: 'Check on Sundays to spot patterns.' },
+                { term: 'Targets vs Events', tag: 'Schedule', def: 'Targets are tasks to check off. Events are fixed times like exams or classes.', use: 'Add exam dates as Events.' },
+                { term: 'Money & IOUs', tag: 'Finance', def: 'Track Cash/UPI balance and money you lent to friends or borrowed from them.', use: 'Optional — start whenever you want.' }
             ],
 
             TOUR_STEPS: [
                 {
-                    area: 'Daily Score',
+                    area: 'Home',
                     tab: 'stats',
                     sub: 'vision',
-                    selector: '#vr-content > div',
+                    selector: '#vr-hero-card',
                     fallbackSelector: '#stats-panel-vision',
                     dock: 'bottom',
                     expandHeader: true,
-                    title: 'Welcome to 21 — Your Live Scoreboard',
-                    desc: 'Alignment % compares your plan against what you finished today. Hit 80%+ to lock in your day.',
-                    tip: 'Top bar: Tap 21 for Settings/Goals · Flame = Execution Streak',
-                    cta: 'Next: Plan →'
+                    title: 'Your daily score',
+                    desc: 'This card shows how much of today’s plan you finished. Aim for 80% or more.',
+                    tip: 'Tap "21" at top-left for Settings, or the flame for your streaks.',
+                    cta: 'Next →'
                 },
                 {
-                    area: 'Step 1 · Plan (2 min)',
+                    area: 'Step 1 · Plan',
                     tab: 'plan',
-                    selector: '#vision-planner-card',
+                    selector: '#vp-step-priorities',
+                    fallbackSelector: '#vision-planner-card',
                     dock: 'bottom',
-                    title: 'Pick just 2 Priorities before bed',
-                    desc: 'Write #1 & #2 and 1–2 time blocks for tomorrow. Ignore every other box until Week 2.',
-                    tip: '±10m Grace auto-checks Wakeup & Sleep from your Journal',
-                    cta: 'Next: Focus →'
+                    title: 'Pick 2 main goals each night',
+                    desc: 'Just type the 2 most important things for tomorrow. You can ignore everything else for now.',
+                    tip: 'Want a schedule? You can add simple hourly time blocks right below.',
+                    cta: 'Next →'
                 },
                 {
-                    area: 'Step 2 · Focus Timer',
+                    area: 'Step 2 · Focus',
                     tab: 'focus',
-                    selector: '#view-focus .rounded-3xl',
+                    selector: '#fc-timer-card',
                     fallbackSelector: '#view-focus',
                     dock: 'bottom',
-                    title: 'Hit Start. Hours log automatically.',
-                    desc: 'Completed sessions Auto-Log straight to your Journal. Strict Lock-In counts leaving the app as Slips.',
-                    tip: 'Pre-Work Priming = optional music warm-up before studying',
-                    cta: 'Next: Night Audit →'
+                    title: 'Press Start — hours save automatically',
+                    desc: 'Run a timer while you study or work. When it finishes, your hours are added for you automatically.',
+                    tip: 'Lock-In opens full-screen focus mode and counts if you leave the app.',
+                    cta: 'Next →'
                 },
                 {
-                    area: 'Step 3 · Log (1 min)',
+                    area: 'Step 3 · Log',
                     tab: 'log',
                     sub: 'history',
-                    selector: '#circular-heatmap-wrap',
+                    selector: '#lhm-ring-card',
                     fallbackSelector: '#view-log',
                     dock: 'bottom',
-                    title: '1 honest mistake & fix each night',
-                    desc: 'Switch to Journal before bed to log wake/sleep & 1 fix. Each slice on this ring tracks a day.',
-                    tip: 'Green = clean · Amber = mistake noted · Rose = habit slip',
-                    cta: 'Start Using 21 ✓'
+                    title: '1-minute check-in before bed',
+                    desc: 'Each piece of this ring is one day. Tap Journal above to note 1 mistake and how to fix it tomorrow.',
+                    tip: 'Green = good day · Yellow = mistake noted · Red = habit missed.',
+                    cta: 'Got it, Let’s Go ✓'
                 }
             ],
 
@@ -4470,7 +4544,7 @@
                 const vw = window.innerWidth;
                 const vh = window.innerHeight;
                 const pad = 6;
-                const cardH = card.offsetHeight || 156;
+                const cardH = card.offsetHeight || 168;
                 const dockTop = step.dock === 'top';
 
                 card.classList.toggle('tour-dock-top', dockTop);
@@ -4485,11 +4559,11 @@
                 if (target) {
                     const r = target.getBoundingClientRect();
                     if (r.width > 12 && r.height > 12) {
-                        const maxBottom = dockTop ? (vh - 14) : Math.max(120, vh - cardH - 26);
-                        const minTop = dockTop ? (cardH + 26) : 10;
+                        const maxBottom = dockTop ? (vh - 14) : Math.max(140, vh - cardH - 24);
+                        const minTop = dockTop ? (cardH + 24) : 10;
                         const top = Math.max(minTop, r.top - pad);
-                        const left = Math.max(6, r.left - pad);
-                        const right = Math.min(vw - 6, r.right + pad);
+                        const left = Math.max(8, r.left - pad);
+                        const right = Math.min(vw - 8, r.right + pad);
                         const bottom = Math.min(maxBottom, Math.max(top + 48, r.bottom + pad));
                         if (bottom - top >= 36) {
                             rect = { top, left, width: Math.max(48, right - left), height: bottom - top };
@@ -4528,14 +4602,19 @@
                 }
                 if (token !== app._tourRenderToken || !app.tourActive) return;
 
-                if (step.expandHeader && typeof app.setHeaderMinimized === 'function') {
-                    app._hdrLockUntil = Date.now() + 4000;
-                    app.setHeaderMinimized(false, true, false);
+                // Cancel any pending auto-fold timer so the top bar stays steady during the tour
+                if (app._hdrLaunchTimer) {
+                    clearTimeout(app._hdrLaunchTimer);
+                    app._hdrLaunchTimer = null;
                 }
-                // Minimize bottom nav during walkthrough so the compact bottom coach bar never overlaps it
+                if (step.expandHeader && typeof app.setHeaderMinimized === 'function') {
+                    app._hdrLockUntil = Date.now() + 6000;
+                    app.setHeaderMinimized(false, false, false);
+                }
                 const triNav = document.getElementById('tri-nav');
                 if (triNav) triNav.classList.add('tri-minimized');
 
+                // Reset scroll so the highlighted box sits right at the top, completely clear of the bottom card
                 window.scrollTo({ top: 0, behavior: 'auto' });
                 const shell = document.querySelector('.app-shell');
                 if (shell) shell.scrollTop = 0;
@@ -4555,7 +4634,7 @@
                 if (desc) desc.innerText = step.desc;
                 if (tipEl) tipEl.innerText = step.tip || '';
                 if (prev) prev.classList.toggle('hidden', app._tourIdx === 0);
-                if (next) next.innerText = step.cta || (app._tourIdx === total - 1 ? 'Start Using 21 ✓' : 'Next →');
+                if (next) next.innerText = step.cta || (app._tourIdx === total - 1 ? 'Got it, Let’s Go ✓' : 'Next →');
 
                 document.querySelectorAll('#tour-dots [data-tdot]').forEach((dot, i) => {
                     dot.className = i === app._tourIdx
@@ -4565,8 +4644,23 @@
                             : 'h-1.5 w-1.5 rounded-full bg-white/20 transition-all';
                 });
 
+                // Measure after DOM paints, scroll target gently into upper clear area if needed, then lock spotlight
                 requestAnimationFrame(() => {
                     if (token !== app._tourRenderToken || !app.tourActive) return;
+                    const target = (step.selector && document.querySelector(step.selector)) || (step.fallbackSelector && document.querySelector(step.fallbackSelector));
+                    const card = document.getElementById('tour-card');
+                    const cardH = (card && card.offsetHeight) || 168;
+                    if (target) {
+                        const r = target.getBoundingClientRect();
+                        const maxVisibleBottom = window.innerHeight - cardH - 28;
+                        if (r.bottom > maxVisibleBottom && r.top > 72) {
+                            const shift = Math.min(r.top - 64, r.bottom - maxVisibleBottom);
+                            if (shift > 8) {
+                                if (shell && shell.scrollHeight > shell.clientHeight) shell.scrollTop += shift;
+                                else window.scrollBy(0, shift);
+                            }
+                        }
+                    }
                     app.positionTourUI(step);
                     setTimeout(() => {
                         if (token === app._tourRenderToken && app.tourActive) app.positionTourUI(step);
@@ -4587,7 +4681,11 @@
                     app.switchTab('stats', true);
                 }
                 if (typeof app.expandTriNav === 'function') app.expandTriNav();
-                app.showToast(skipped ? 'Replay walkthrough anytime in Settings' : 'All set — start with your Top 2 Priorities!', 2600);
+                app.showToast(skipped ? 'Replay tour anytime in Settings' : 'All set — start with your 2 main goals!', 2600);
+                if (app._deferredOtaCheck) {
+                    app._deferredOtaCheck = false;
+                    setTimeout(() => app.checkSelfUpdate(false), 1500);
+                }
             },
 
             openTermsGlossary: () => {
@@ -4630,12 +4728,6 @@
                 app._nativeBridgeBound = true;
                 document.documentElement.classList.add('is-native-apk');
 
-                // Hide native Capacitor splash cleanly so custom "21" Lock-In dial takes over
-                const SplashScreen = app.getNativePlugin('SplashScreen');
-                if (SplashScreen && typeof SplashScreen.hide === 'function') {
-                    setTimeout(() => { SplashScreen.hide().catch(() => {}); }, 80);
-                }
-
                 app.syncNativeStatusBar();
 
                 // Step 5: Self-Updating OTA Engine (Zero-Tracking GitHub Releases)
@@ -4647,9 +4739,15 @@
                     const justUpdated = localStorage.getItem('strict_just_updated_msg');
                     if (justUpdated) {
                         localStorage.removeItem('strict_just_updated_msg');
-                        setTimeout(() => app.showToast(justUpdated, 4200), 1350);
+                        setTimeout(() => app.showToast(justUpdated, 4200), 1650);
                     }
-                    setTimeout(() => app.checkSelfUpdate(false), 1600);
+                    setTimeout(() => {
+                        if (app.tourActive) {
+                            app._deferredOtaCheck = true;
+                        } else {
+                            app.checkSelfUpdate(false);
+                        }
+                    }, 3000);
                 }
 
                 const CapApp = app.getNativePlugin('App');
@@ -4788,23 +4886,29 @@
                 app.renderGoalBanner();
                 app.initFocus();
                 app.initFinance();
-                app.initCustomTimePickers();
+                requestAnimationFrame(() => app.initCustomTimePickers());
                 app.initTriNavImmersion();
                 app.initHeaderTransformer();
                 app.initNativeBridge();
                 const startTab = (app.prefs && app.prefs.resumeLastTab && ['stats', 'focus', 'finance', 'log', 'schedule', 'plan'].includes(app.currentTab)) ? app.currentTab : 'stats';
-                app.switchTab(startTab, true);
+                const isFirstLaunch = localStorage.getItem('strict_walkthrough_v2') !== '1';
+                app.switchTab(isFirstLaunch ? 'stats' : startTab, true);
+                if (isFirstLaunch) {
+                    const triNav = document.getElementById('tri-nav');
+                    if (triNav) triNav.classList.add('tri-minimized');
+                }
                 if (typeof window._finishSplash === 'function') window._finishSplash();
-                const launchGuideIfNew = () => {
+
+                const onBootSettled = () => {
                     if (localStorage.getItem('strict_walkthrough_v2') !== '1') {
-                        setTimeout(() => app.startAppTour(0), 220);
+                        requestAnimationFrame(() => app.startAppTour(0));
+                    }
+                    if (app.isGCalConnected()) {
+                        setTimeout(() => app.syncGCal(true, false), 450);
                     }
                 };
-                if (window._splashDone) launchGuideIfNew();
-                else window.addEventListener('strict:splash-done', launchGuideIfNew, { once: true });
-
-                // Auto-sync on launch, reconnect, and flush immediately on exit/minimize
-                if (app.isGCalConnected()) app.syncGCal(true, false);
+                if (window._splashDone) onBootSettled();
+                else window.addEventListener('strict:splash-done', onBootSettled, { once: true });
                 window.addEventListener('online', () => {
                     if (app.isGCalConnected()) app.syncGCal(true, false);
                 });
@@ -7450,7 +7554,7 @@
 
                 // 1. Hero Alignment HUD
                 const heroHtml = `
-                <div class="rounded-2xl sm:rounded-3xl p-3 sm:p-5 bg-gradient-to-br from-slate-900 via-zinc-900 to-slate-950 text-white border border-slate-800 shadow-lg relative overflow-hidden">
+                <div id="vr-hero-card" class="rounded-2xl sm:rounded-3xl p-3 sm:p-5 bg-gradient-to-br from-slate-900 via-zinc-900 to-slate-950 text-white border border-slate-800 shadow-lg relative overflow-hidden">
                     <div class="flex items-center justify-between gap-2.5 sm:gap-4">
                         <div class="flex items-center gap-2.5 sm:gap-4 min-w-0">
                             <div class="relative w-16 h-16 sm:w-24 sm:h-24 shrink-0">
@@ -8714,6 +8818,7 @@
                             if (app._hdrLaunchTimer) clearTimeout(app._hdrLaunchTimer);
                             app._hdrLaunchTimer = setTimeout(() => {
                                 app._hdrLaunchTimer = null;
+                                if (app.tourActive || localStorage.getItem('strict_walkthrough_v2') !== '1') return;
                                 if ((app.prefs || app.defaultPrefs()).hdrMode === 'manual' && !app.headerMinimized) {
                                     app.setHeaderMinimized(true, true, false);
                                 }
@@ -8729,6 +8834,7 @@
                         if (app._hdrLaunchTimer) clearTimeout(app._hdrLaunchTimer);
                         app._hdrLaunchTimer = setTimeout(() => {
                             app._hdrLaunchTimer = null;
+                            if (app.tourActive || localStorage.getItem('strict_walkthrough_v2') !== '1') return;
                             if ((app.prefs || app.defaultPrefs()).hdrMode === 'auto' && !app.headerMinimized) {
                                 app.setHeaderMinimized(true, true);
                             }
