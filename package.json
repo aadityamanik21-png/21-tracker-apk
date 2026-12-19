@@ -1,35 +1,35 @@
 {
-  "name": "21-tracker",
+  "name": "app-21-tracker",
   "version": "1.0.0",
+  "description": "21 — Strict Life & Habit Tracker (Offline Self-Updating Android APK)",
   "private": true,
-  "description": "21 \u2014 Strict Life & Habit Tracker (Offline-Ready Android Capacitor App)",
-  "engines": {
-    "node": ">=22.0.0"
-  },
   "scripts": {
-    "build:web": "node -e \"const fs=require('fs');fs.mkdirSync('www/vendor/fontawesome/css',{recursive:true});fs.cpSync('index.html','www/index.html');['manifest.json','sw.js','icon-192.png','icon-512.png'].forEach(function(f){if(fs.existsSync(f))fs.cpSync(f,'www/'+f)});fs.cpSync('node_modules/chart.js/dist/chart.umd.min.js','www/vendor/chart.umd.min.js');fs.cpSync('node_modules/@fortawesome/fontawesome-free/css/all.min.css','www/vendor/fontawesome/css/all.min.css');fs.cpSync('node_modules/@fortawesome/fontawesome-free/webfonts','www/vendor/fontawesome/webfonts',{recursive:true});\" && npx tailwindcss -i ./input.css -o ./www/vendor/tailwind.css --minify",
-    "cap:add": "npx cap add android",
+    "copy:assets": "node -e \"const fs=require('fs'),p=require('path');fs.mkdirSync('www/vendor/fontawesome/css',{recursive:true});['index.html','manifest.json','sw.js','icon-192.png','icon-512.png'].forEach(f=>{if(fs.existsSync(f))fs.copyFileSync(f,p.join('www',f));});fs.copyFileSync('node_modules/@fortawesome/fontawesome-free/css/all.min.css','www/vendor/fontawesome/css/all.min.css');fs.cpSync('node_modules/@fortawesome/fontawesome-free/webfonts','www/vendor/fontawesome/webfonts',{recursive:true});const cj=fs.existsSync('node_modules/chart.js/dist/chart.umd.min.js')?'node_modules/chart.js/dist/chart.umd.min.js':'node_modules/chart.js/dist/chart.umd.js';fs.copyFileSync(cj,'www/vendor/chart.umd.min.js');console.log('Offline web bundle ready in www/');\"",
+    "build:css": "npx tailwindcss -i ./input.css -o ./www/vendor/tailwind.css --minify",
+    "build:web": "npm run copy:assets && npm run build:css",
+    "cap:init": "npx cap add android",
     "cap:sync": "npm run build:web && npx cap sync android",
-    "cap:open": "npx cap open android",
-    "android:init": "npm run build:web && npx cap add android && npx cap sync android",
-    "android:build": "npm run cap:sync && node -e \"const cp=require('child_process');const cmd=process.platform==='win32'?'gradlew.bat assembleDebug':'./gradlew assembleDebug';cp.execSync(cmd,{cwd:'android',stdio:'inherit'});\""
+    "android:open": "npx cap open android"
   },
   "dependencies": {
-    "@capacitor/android": "^8.0.0",
-    "@capacitor/app": "^8.0.0",
-    "@capacitor/core": "^8.0.0",
-    "@capacitor/filesystem": "^8.0.0",
-    "@capacitor/local-notifications": "^8.0.0",
-    "@capacitor/share": "^8.0.0",
-    "@capacitor/splash-screen": "^8.0.0",
-    "@capacitor/status-bar": "^8.0.0",
-    "@fortawesome/fontawesome-free": "^6.7.2",
-    "chart.js": "^4.4.1"
-    "@capgo/capacitor-updater": "^7.0.0",
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/filesystem": "^7.0.0",
+    "@capacitor/local-notifications": "^7.0.0",
     "@capacitor/preferences": "^7.0.0",
+    "@capacitor/share": "^7.0.0",
+    "@capacitor/splash-screen": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.0",
+    "@capgo/capacitor-updater": "^7.0.0",
+    "@fortawesome/fontawesome-free": "^6.4.2",
+    "chart.js": "^4.4.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.0.0",
+    "@capacitor/cli": "^7.0.0",
     "tailwindcss": "^3.4.17"
+  },
+  "engines": {
+    "node": ">=20.0.0"
   }
 }

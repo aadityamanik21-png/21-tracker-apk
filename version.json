@@ -1,5 +1,5 @@
 {
   "version": "1.0.0",
-  "title": "New Update Available",
-  "notes": "Initial self-updating build with offline engine and faster boot."
+  "title": "Protocol 21 Update",
+  "notes": "120Hz kinetic launch intro, interactive new-user guide, live self-updating engine & widget data bridge."
 }

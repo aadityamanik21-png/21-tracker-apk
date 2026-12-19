@@ -251,74 +251,273 @@
             box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.24), 0 0 16px rgba(16, 185, 129, 0.34);
         }
 
-        /* Unique "21" Lock-In Loading Screen */
+        /* 120Hz Hyper-Stylish Kinetic Launch Intro ("21" Tactical Arena Boot) */
         #app-splash {
             position: fixed; inset: 0; z-index: 9999;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            background: radial-gradient(circle at 50% 44%, rgba(16, 185, 129, 0.1), transparent 52%), #f8fafc;
-            color: #09090b;
-            font-family: Inter, system-ui, -apple-system, sans-serif;
-            transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s;
-            will-change: opacity, transform;
-        }
-        html.dark #app-splash {
-            background: radial-gradient(circle at 50% 44%, rgba(16, 185, 129, 0.14), transparent 52%), #09090b;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 48%, rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.06) 38%, transparent 66%), #06070a;
             color: #ffffff;
+            font-family: Inter, system-ui, -apple-system, sans-serif;
+            transform: translate3d(0, 0, 0);
+            transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s;
+            will-change: opacity, transform;
         }
         #app-splash.splash-out {
             opacity: 0;
-            transform: scale(1.05);
+            transform: translate3d(0, 0, 0) scale(1.07);
             visibility: hidden;
             pointer-events: none;
         }
+        /* Subtle 120Hz Tactical Grid */
+        .sp-grid {
+            position: absolute; inset: -24px; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(56, 189, 248, 0.055) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.055) 1px, transparent 1px);
+            background-size: 36px 36px;
+            mask-image: radial-gradient(circle at 50% 50%, #000 18%, transparent 72%);
+            -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 18%, transparent 72%);
+            opacity: 0;
+            transform: scale(1.12) translate3d(0, 0, 0);
+            animation: spGridIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            will-change: transform, opacity;
+        }
+        /* Diagonal Kinetic Energy Slashes (Valorant / Fortnite Motion Ribbons) */
+        .sp-slash {
+            position: absolute; left: -30%; width: 160%; pointer-events: none;
+            transform: rotate(-16deg) translate3d(-115%, 0, 0);
+            will-change: transform, opacity;
+            opacity: 0;
+        }
+        .sp-slash-1 {
+            top: 34%; height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.95) 45%, #34d399 65%, transparent);
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.85);
+            animation: spSlashSweep 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.04s forwards;
+        }
+        .sp-slash-2 {
+            top: 63%; height: 3px;
+            background: linear-gradient(90deg, transparent, rgba(244, 63, 94, 0.9) 35%, rgba(56, 189, 248, 0.95) 65%, transparent);
+            box-shadow: 0 0 22px rgba(244, 63, 94, 0.65);
+            transform: rotate(-16deg) translate3d(115%, 0, 0);
+            animation: spSlashSweepRev 0.66s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards;
+        }
+        .sp-slash-3 {
+            top: 50%; height: 48px; margin-top: -24px;
+            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.12) 50%, transparent);
+            animation: spSlashSweep 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.56s forwards;
+        }
+        /* Corner HUD Reticle Brackets */
+        .sp-corner {
+            position: absolute; width: 22px; height: 22px; pointer-events: none;
+            border-color: rgba(56, 189, 248, 0.45); border-style: solid; border-width: 0;
+            opacity: 0;
+            animation: spCornerIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+        }
+        .sp-c-tl { top: max(22px, env(safe-area-inset-top)); left: 22px; border-top-width: 2px; border-left-width: 2px; }
+        .sp-c-tr { top: max(22px, env(safe-area-inset-top)); right: 22px; border-top-width: 2px; border-right-width: 2px; }
+        .sp-c-bl { bottom: max(22px, env(safe-area-inset-bottom)); left: 22px; border-bottom-width: 2px; border-left-width: 2px; }
+        .sp-c-br { bottom: max(22px, env(safe-area-inset-bottom)); right: 22px; border-bottom-width: 2px; border-right-width: 2px; }
+
+        /* Top Tactical Micro-Telemetry */
+        .sp-hud-top {
+            position: absolute; top: max(24px, env(safe-area-inset-top)); left: 50%;
+            transform: translate3d(-50%, -8px, 0);
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 9px; font-weight: 800; letter-spacing: 0.28em; text-transform: uppercase;
+            color: rgba(148, 163, 184, 0.72);
+            white-space: nowrap; opacity: 0;
+            animation: spHudIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+        }
+        .sp-hud-top span { color: #38bdf8; }
+
+        /* Kinetic Dial Core */
         .sp-dial {
-            position: relative; width: 136px; height: 136px;
+            position: relative; width: 176px; height: 176px;
             display: flex; align-items: center; justify-content: center;
+            transform: scale(0.86) translate3d(0, 0, 0);
+            opacity: 0;
+            animation: spDialIn 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            will-change: transform, opacity;
         }
         .sp-dial svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
-        .sp-ticks {
-            fill: none; stroke: rgba(148, 163, 184, 0.24);
-            stroke-width: 5.5; stroke-dasharray: 10.157 6;
+        .sp-outer-ring {
+            fill: none; stroke: rgba(56, 189, 248, 0.22);
+            stroke-width: 1.4; stroke-dasharray: 24 12 6 12;
+            transform-origin: 88px 88px;
+            animation: spSpinRev 8s linear infinite;
+            will-change: transform;
         }
         .sp-orbit {
-            fill: none; stroke: rgba(148, 163, 184, 0.16);
-            stroke-width: 1; stroke-dasharray: 3 5;
-            transform-origin: 68px 68px;
-            animation: spSpin 10s linear infinite;
+            fill: none; stroke: rgba(148, 163, 184, 0.22);
+            stroke-width: 1.2; stroke-dasharray: 4 6;
+            transform-origin: 88px 88px;
+            animation: spSpin 6s linear infinite;
+            will-change: transform;
+        }
+        .sp-ticks {
+            fill: none; stroke: rgba(148, 163, 184, 0.2);
+            stroke-width: 6.5; stroke-dasharray: 12.2 6.85;
         }
         .sp-arc {
             fill: none; stroke: url(#sp-grad);
-            stroke-width: 5.5; stroke-linecap: round;
-            stroke-dasharray: 339.3; stroke-dashoffset: 339.3;
-            filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.45));
-            animation: spSweep 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+            stroke-width: 6.5; stroke-linecap: butt;
+            stroke-dasharray: 402.12; stroke-dashoffset: 402.12;
+            filter: drop-shadow(0 0 14px rgba(16, 185, 129, 0.65));
+            animation: spSweep 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+        }
+        /* Shockwave Ring that fires the instant counter hits 21 */
+        .sp-shock {
+            position: absolute; inset: 14px; border-radius: 9999px;
+            border: 2px solid #34d399;
+            opacity: 0; transform: scale(0.75) translate3d(0, 0, 0);
+            pointer-events: none; will-change: transform, opacity;
+        }
+        .sp-dial.impact .sp-shock {
+            animation: spShockwave 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* Core "21" Numeral with Chromatic Glitch Impact */
+        .sp-num-wrap {
+            position: absolute; display: flex; align-items: center; justify-content: center;
         }
         .sp-num {
-            position: absolute;
+            position: relative;
             font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-            font-size: 38px; font-weight: 900; letter-spacing: -0.05em; line-height: 1;
+            font-size: 54px; font-weight: 900; letter-spacing: -0.06em; line-height: 1;
             font-variant-numeric: tabular-nums;
-            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.24s ease;
+            color: #ffffff;
+            text-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+            transform: translate3d(0, 0, 0) scale(1);
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.18s ease, text-shadow 0.22s ease;
+            will-change: transform;
         }
-        .sp-num.locked { transform: scale(1.09); color: #10b981; }
+        .sp-num.locked {
+            color: #34d399;
+            transform: translate3d(0, 0, 0) scale(1.12);
+            text-shadow: -3px 0 0 rgba(56, 189, 248, 0.9), 3px 0 0 rgba(244, 63, 94, 0.85), 0 0 32px rgba(16, 185, 129, 0.85);
+            animation: spGlitchHit 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .sp-tag-bar {
+            margin-top: 24px;
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 5px 14px;
+            clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0.16), rgba(16, 185, 129, 0.18));
+            border-top: 1px solid rgba(56, 189, 248, 0.45);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.45);
+            opacity: 0; transform: translate3d(0, 12px, 0) skewX(-8deg);
+            animation: spTagSlide 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards;
+            will-change: transform, opacity;
+        }
         .sp-tag {
-            margin-top: 18px;
             font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-            font-size: 10px; font-weight: 800; letter-spacing: 0.3em;
-            text-transform: uppercase; color: #71717a;
-            opacity: 0; transform: translateY(6px);
-            animation: spFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
+            font-size: 11px; font-weight: 900; letter-spacing: 0.34em;
+            text-transform: uppercase; color: #f8fafc;
+            transform: skewX(8deg);
         }
         .sp-sub {
-            margin-top: 6px;
-            font-size: 9px; font-weight: 700; letter-spacing: 0.18em;
-            text-transform: uppercase; color: rgba(113, 113, 122, 0.65);
-            opacity: 0;
-            animation: spFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+            margin-top: 10px;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 9px; font-weight: 800; letter-spacing: 0.28em;
+            text-transform: uppercase; color: rgba(52, 211, 153, 0.85);
+            opacity: 0; transform: translate3d(0, 6px, 0);
+            animation: spFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.34s forwards;
         }
+        .sp-progress-rail {
+            position: absolute; bottom: max(30px, env(safe-area-inset-bottom));
+            width: min(210px, 56vw); height: 2px;
+            background: rgba(255, 255, 255, 0.09); overflow: hidden;
+        }
+        .sp-progress-fill {
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, #38bdf8, #10b981, #f43f5e);
+            transform-origin: left center;
+            transform: scaleX(0);
+            animation: spBarLoad 0.92s cubic-bezier(0.16, 1, 0.3, 1) 0.04s forwards;
+            will-change: transform;
+        }
+        @keyframes spGridIn { to { opacity: 1; transform: scale(1) translate3d(0, 0, 0); } }
+        @keyframes spCornerIn { to { opacity: 1; } }
+        @keyframes spHudIn { to { opacity: 1; transform: translate3d(-50%, 0, 0); } }
+        @keyframes spDialIn { to { opacity: 1; transform: scale(1) translate3d(0, 0, 0); } }
         @keyframes spSweep { to { stroke-dashoffset: 0; } }
         @keyframes spSpin { to { transform: rotate(360deg); } }
-        @keyframes spFadeIn { to { opacity: 1; transform: translateY(0); } }
+        @keyframes spSpinRev { to { transform: rotate(-360deg); } }
+        @keyframes spSlashSweep {
+            0% { opacity: 0; transform: rotate(-16deg) translate3d(-115%, 0, 0); }
+            25% { opacity: 1; }
+            100% { opacity: 0; transform: rotate(-16deg) translate3d(115%, 0, 0); }
+        }
+        @keyframes spSlashSweepRev {
+            0% { opacity: 0; transform: rotate(-16deg) translate3d(115%, 0, 0); }
+            25% { opacity: 1; }
+            100% { opacity: 0; transform: rotate(-16deg) translate3d(-115%, 0, 0); }
+        }
+        @keyframes spShockwave {
+            0% { opacity: 0.95; transform: scale(0.84) translate3d(0, 0, 0); border-width: 3px; }
+            100% { opacity: 0; transform: scale(1.62) translate3d(0, 0, 0); border-width: 1px; }
+        }
+        @keyframes spGlitchHit {
+            0% { transform: translate3d(-4px, 1px, 0) scale(1.22) skewX(-8deg); }
+            30% { transform: translate3d(3px, -1px, 0) scale(1.06) skewX(5deg); }
+            65% { transform: translate3d(-1px, 0, 0) scale(1.13) skewX(-2deg); }
+            100% { transform: translate3d(0, 0, 0) scale(1.1) skewX(0deg); text-shadow: 0 0 26px rgba(16, 185, 129, 0.72); }
+        }
+        @keyframes spTagSlide { to { opacity: 1; transform: translate3d(0, 0, 0) skewX(-8deg); } }
+        @keyframes spFadeIn { to { opacity: 1; transform: translate3d(0, 0, 0); } }
+        @keyframes spBarLoad { to { transform: scaleX(1); } }
+
+        /* Interactive New-User High-Retention Onboarding Deck */
+        #onboarding-overlay {
+            position: fixed; inset: 0; z-index: 190;
+            display: flex; align-items: center; justify-content: center;
+            padding: calc(18px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom)) 16px;
+            background: radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.16), transparent 55%), rgba(6, 7, 10, 0.94);
+            backdrop-filter: blur(18px) saturate(150%);
+            -webkit-backdrop-filter: blur(18px) saturate(150%);
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transition: opacity 0.28s var(--ease-fluid), visibility 0.28s var(--ease-fluid);
+        }
+        #onboarding-overlay.open { opacity: 1; visibility: visible; pointer-events: auto; }
+        .ob-card {
+            width: 100%; max-width: 400px;
+            max-height: calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+            overflow-y: auto; scrollbar-width: none;
+            border-radius: 26px; padding: 20px;
+            background: linear-gradient(180deg, rgba(20, 22, 30, 0.98) 0%, rgba(10, 11, 16, 0.99) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.24);
+            box-shadow: 0 28px 72px -12px rgba(0, 0, 0, 0.9), 0 0 36px -10px rgba(56, 189, 248, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            color: #f8fafc;
+            transform: translate3d(0, 22px, 0) scale(0.95);
+            transition: transform 0.34s var(--ease-fluid);
+            will-change: transform;
+        }
+        .ob-card::-webkit-scrollbar { display: none; }
+        #onboarding-overlay.open .ob-card { transform: translate3d(0, 0, 0) scale(1); }
+        .ob-slide { display: none; }
+        .ob-slide.active { display: block; animation: obSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+        @keyframes obSlideIn {
+            from { opacity: 0; transform: translate3d(14px, 0, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        .ob-seg {
+            flex: 1; height: 3px; border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.12); overflow: hidden;
+        }
+        .ob-seg-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #10b981);
+            transition: width 0.32s var(--ease-fluid);
+        }
+        .ob-seg.done .ob-seg-fill, .ob-seg.current .ob-seg-fill { width: 100%; }
+        .ob-demo-check {
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.16s var(--ease-spring);
+        }
+        .ob-demo-check.checked {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: rgba(16, 185, 129, 0.55);
+        }
 
         .desktop-streak-pill { display: none; }
         @media (min-width: 1024px) {
@@ -1427,38 +1626,60 @@
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen transition-colors">
-    <!-- Unique "21" Lock-In Loading Screen -->
+    <!-- 120Hz Kinetic Tactical Launch Intro -->
     <div id="app-splash" aria-hidden="true">
-        <div class="sp-dial">
-            <svg viewBox="0 0 136 136">
+        <div class="sp-grid"></div>
+        <div class="sp-slash sp-slash-1"></div>
+        <div class="sp-slash sp-slash-2"></div>
+        <div class="sp-slash sp-slash-3"></div>
+        <span class="sp-corner sp-c-tl"></span>
+        <span class="sp-corner sp-c-tr"></span>
+        <span class="sp-corner sp-c-bl"></span>
+        <span class="sp-corner sp-c-br"></span>
+        <div class="sp-hud-top">SYS // <span>PROTOCOL 21</span> · 120HZ</div>
+        <div id="sp-dial" class="sp-dial">
+            <div class="sp-shock"></div>
+            <svg viewBox="0 0 176 176">
                 <defs>
                     <linearGradient id="sp-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#3b82f6"/>
-                        <stop offset="100%" stop-color="#10b981"/>
+                        <stop offset="0%" stop-color="#38bdf8"/>
+                        <stop offset="55%" stop-color="#10b981"/>
+                        <stop offset="100%" stop-color="#34d399"/>
                     </linearGradient>
                 </defs>
-                <circle class="sp-orbit" cx="68" cy="68" r="42"/>
-                <circle class="sp-ticks" cx="68" cy="68" r="54"/>
-                <circle class="sp-arc" cx="68" cy="68" r="54"/>
+                <circle class="sp-outer-ring" cx="88" cy="88" r="80"/>
+                <circle class="sp-orbit" cx="88" cy="88" r="52"/>
+                <circle class="sp-ticks" cx="88" cy="88" r="64"/>
+                <circle class="sp-arc" cx="88" cy="88" r="64"/>
             </svg>
-            <span id="sp-num" class="sp-num">00</span>
+            <div class="sp-num-wrap">
+                <span id="sp-num" class="sp-num">00</span>
+            </div>
         </div>
-        <div class="sp-tag">Vision · Reality</div>
-        <div class="sp-sub">Locking In</div>
+        <div class="sp-tag-bar"><span class="sp-tag">Vision · Reality</span></div>
+        <div id="sp-sub" class="sp-sub">Locking In</div>
+        <div class="sp-progress-rail"><div class="sp-progress-fill"></div></div>
     </div>
     <script>
         (function () {
             const splash = document.getElementById('app-splash');
             const numEl = document.getElementById('sp-num');
+            const dialEl = document.getElementById('sp-dial');
+            const subEl = document.getElementById('sp-sub');
             if (!splash || !numEl) return;
             try {
                 const _sp = JSON.parse(localStorage.getItem('strict_prefs') || '{}');
-                if (_sp.showSplash === false) { splash.remove(); window._splashDone = true; return; }
+                if (_sp.showSplash === false) {
+                    splash.remove();
+                    window._splashDone = true;
+                    setTimeout(() => window.dispatchEvent(new CustomEvent('strict:splash-done')), 40);
+                    return;
+                }
             } catch (e) {}
 
             const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const startAt = performance.now();
-            const minDuration = reduced ? 0 : 920;
+            const minDuration = reduced ? 0 : 1280;
             let appReady = false;
             let dismissed = false;
 
@@ -1470,6 +1691,7 @@
                 if (typeof window._onSplashDismissed === 'function') {
                     try { window._onSplashDismissed(); } catch (e) {}
                 }
+                window.dispatchEvent(new CustomEvent('strict:splash-done'));
                 setTimeout(() => { if (splash.parentNode) splash.remove(); }, 420);
             };
 
@@ -1482,11 +1704,12 @@
             if (reduced) {
                 numEl.textContent = '21';
                 numEl.classList.add('locked');
+                if (subEl) subEl.textContent = 'LOCKED IN';
             } else {
                 const countMs = 740;
                 const tick = (now) => {
                     const p = Math.min(1, (now - startAt) / countMs);
-                    const eased = 1 - Math.pow(1 - p, 3);
+                    const eased = 1 - Math.pow(1 - p, 4);
                     const val = Math.round(eased * 21);
                     numEl.textContent = String(val).padStart(2, '0');
                     if (p < 1) {
@@ -1494,13 +1717,15 @@
                     } else {
                         numEl.textContent = '21';
                         numEl.classList.add('locked');
+                        if (dialEl) dialEl.classList.add('impact');
+                        if (subEl) subEl.textContent = 'LOCKED IN';
                     }
                 };
                 requestAnimationFrame(tick);
             }
 
             window._finishSplash = () => { appReady = true; tryDismiss(); };
-            setTimeout(dismiss, 2400); // Hard failsafe
+            setTimeout(dismiss, 2600); // Hard failsafe
         })();
     </script>
 
@@ -2784,6 +3009,14 @@
                 <span><i class="fas fa-mobile-alt mr-2"></i>Install App on Device</span>
                 <i class="fas fa-download"></i>
             </button>
+            <button type="button" onclick="app.closeModal('settings-modal'); app.openOnboarding(true);" class="w-full p-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-between text-xs font-bold">
+                <span><i class="fas fa-bolt mr-2 text-emerald-500"></i>Quick-Start Guide (5-Min System)</span>
+                <i class="fas fa-play text-[10px]"></i>
+            </button>
+            <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
+                <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.0.0</span>
+            </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
                 <i class="fas fa-chevron-right text-slate-400"></i>
@@ -3465,6 +3698,146 @@
         </div>
     </div>
 
+    <!-- INTERACTIVE NEW-USER HIGH-RETENTION GUIDE -->
+    <div id="onboarding-overlay" role="dialog" aria-modal="true" aria-label="21 Quick-Start Guide">
+        <div id="ob-card" class="ob-card space-y-4">
+            <!-- Top Progress Segments + Skip -->
+            <div class="flex items-center gap-2">
+                <div class="flex-1 flex items-center gap-1.5">
+                    <div class="ob-seg" id="ob-seg-0"><div class="ob-seg-fill"></div></div>
+                    <div class="ob-seg" id="ob-seg-1"><div class="ob-seg-fill"></div></div>
+                    <div class="ob-seg" id="ob-seg-2"><div class="ob-seg-fill"></div></div>
+                    <div class="ob-seg" id="ob-seg-3"><div class="ob-seg-fill"></div></div>
+                </div>
+                <button type="button" onclick="app.finishOnboarding()" class="px-2 py-1 text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-400 hover:text-white shrink-0">Skip</button>
+            </div>
+
+            <!-- SLIDE 0: THE 5-MIN SYSTEM -->
+            <div class="ob-slide active space-y-3.5" data-ob-slide="0">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 text-[9.5px] font-mono font-black uppercase tracking-widest">
+                    <i class="fas fa-bolt text-[9px]"></i> Rule #0 · Zero Overwhelm
+                </div>
+                <h2 class="text-xl font-black tracking-tight leading-tight text-white">Ignore 80% of this app in Week 1.</h2>
+                <p class="text-xs text-zinc-400 leading-relaxed">Most people quit trackers because they try to fill out every tab on Day 1. For real results, run only this <span class="text-white font-bold">5-minute daily loop</span>:</p>
+                <div class="grid grid-cols-3 gap-2 pt-1">
+                    <div class="p-2.5 rounded-2xl bg-white/[0.04] border border-white/10 text-center space-y-1">
+                        <div class="w-8 h-8 mx-auto rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center"><i class="fas fa-compass text-xs"></i></div>
+                        <div class="text-[10px] font-black uppercase text-white">1. Plan</div>
+                        <div class="text-[9.5px] text-zinc-400 leading-tight">2 priorities night before</div>
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-white/[0.04] border border-white/10 text-center space-y-1">
+                        <div class="w-8 h-8 mx-auto rounded-xl bg-violet-500/20 text-violet-400 flex items-center justify-center"><i class="fas fa-stopwatch text-xs"></i></div>
+                        <div class="text-[10px] font-black uppercase text-white">2. Focus</div>
+                        <div class="text-[9.5px] text-zinc-400 leading-tight">Timer auto-logs hours</div>
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-white/[0.04] border border-white/10 text-center space-y-1">
+                        <div class="w-8 h-8 mx-auto rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center"><i class="fas fa-crosshairs text-xs"></i></div>
+                        <div class="text-[10px] font-black uppercase text-white">3. Audit</div>
+                        <div class="text-[9.5px] text-zinc-400 leading-tight">1 honest mistake + fix</div>
+                    </div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-emerald-300 font-medium">
+                    <i class="fas fa-layer-group mr-1.5 text-emerald-400"></i>Add Habit Heatmaps in Week 2 and Finance/Goals in Week 3 — never all at once.
+                </div>
+            </div>
+
+            <!-- SLIDE 1: INTERACTIVE TOP 2 PRIORITIES DEMO -->
+            <div class="ob-slide space-y-3.5" data-ob-slide="1">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-500/35 text-blue-300 text-[9.5px] font-mono font-black uppercase tracking-widest">
+                    <i class="fas fa-compass text-[9px]"></i> Step 1 · Plan Tab (2 min)
+                </div>
+                <h2 class="text-xl font-black tracking-tight leading-tight text-white">Decide tomorrow before you sleep.</h2>
+                <p class="text-xs text-zinc-400 leading-relaxed">Write just <span class="text-white font-bold">2 Non-Negotiable Priorities</span> and 1–3 focus blocks. Tap below to see how execution drives your live Alignment score:</p>
+                <div class="p-3 rounded-2xl bg-zinc-950/90 border border-white/10 space-y-2">
+                    <div class="flex items-center justify-between text-[10px] font-mono uppercase">
+                        <span class="text-zinc-400">Live Alignment Preview</span>
+                        <span id="ob-demo-score" class="font-black text-emerald-400">50% ALIGNED</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+                        <div id="ob-demo-bar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-400 transition-all duration-300" style="width: 50%"></div>
+                    </div>
+                    <button type="button" onclick="app.toggleObDemo(0)" id="ob-demo-0" class="ob-demo-check checked w-full p-2.5 rounded-xl border border-white/10 bg-white/[0.03] flex items-center gap-2.5 text-left">
+                        <span class="w-4 h-4 rounded-full bg-emerald-500 text-zinc-950 flex items-center justify-center text-[9px] shrink-0"><i class="fas fa-check"></i></span>
+                        <span class="text-xs font-bold text-white flex-1">#1 Finish 1 Chapter + 20 Practice Qs</span>
+                    </button>
+                    <button type="button" onclick="app.toggleObDemo(1)" id="ob-demo-1" class="ob-demo-check w-full p-2.5 rounded-xl border border-white/10 bg-white/[0.03] flex items-center gap-2.5 text-left">
+                        <span class="w-4 h-4 rounded-full border border-zinc-500 flex items-center justify-center text-[9px] shrink-0"></span>
+                        <span class="text-xs font-bold text-zinc-300 flex-1">#2 30m Workout (Tap to test!)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SLIDE 2: FOCUS LOCK-IN -->
+            <div class="ob-slide space-y-3.5" data-ob-slide="2">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-violet-500/15 border border-violet-500/35 text-violet-300 text-[9.5px] font-mono font-black uppercase tracking-widest">
+                    <i class="fas fa-stopwatch text-[9px]"></i> Step 2 · Focus Tab
+                </div>
+                <h2 class="text-xl font-black tracking-tight leading-tight text-white">Start timer. Zero manual logging.</h2>
+                <p class="text-xs text-zinc-400 leading-relaxed">Link your session to <span class="text-white font-bold">Study, Practice, Revision, or Exercise</span> and press Start. Every completed minute syncs straight to your Journal & Streaks.</p>
+                <div class="space-y-2">
+                    <div class="p-3 rounded-2xl bg-violet-500/10 border border-violet-500/30 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center shrink-0 shadow-lg shadow-violet-600/30"><i class="fas fa-lock text-sm"></i></div>
+                        <div>
+                            <div class="text-xs font-black text-white">Strict Lock-In Mode</div>
+                            <div class="text-[11px] text-zinc-400 leading-snug">Turns your phone into a distraction shield — leaving the screen counts as a logged slip.</div>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0"><i class="fas fa-bell text-sm"></i></div>
+                        <div>
+                            <div class="text-xs font-black text-white">Lock-Screen Alarms</div>
+                            <div class="text-[11px] text-zinc-400 leading-snug">Allow notification permissions on your first timer so alarms fire even with the screen off.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 3: VISION vs REALITY AUDIT -->
+            <div class="ob-slide space-y-3.5" data-ob-slide="3">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[9.5px] font-mono font-black uppercase tracking-widest">
+                    <i class="fas fa-crosshairs text-[9px]"></i> Step 3 · Honest Audit (3 min)
+                </div>
+                <h2 class="text-xl font-black tracking-tight leading-tight text-white">Honesty beats fake perfection.</h2>
+                <p class="text-xs text-zinc-400 leading-relaxed">A <span class="text-amber-400 font-bold">45% Alignment</span> day logged honestly fixes tomorrow. A skipped day hides the leak.</p>
+                <div class="space-y-2 text-xs">
+                    <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-2.5">
+                        <i class="fas fa-exclamation-triangle text-amber-400 mt-0.5 shrink-0"></i>
+                        <div><span class="font-bold text-white">1 Mistake → 1 Rule:</span> <span class="text-zinc-400">"Scrolled 40m → phone on desk → keep phone in other room."</span></div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-start gap-2.5">
+                        <i class="fas fa-shield-alt text-cyan-400 mt-0.5 shrink-0"></i>
+                        <div><span class="font-bold text-white">100% Private & Offline:</span> <span class="text-zinc-400">Your data stays on this device unless you connect your own Google Sync.</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation Controls -->
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+                <button type="button" id="ob-prev-btn" onclick="app.stepOnboarding(-1)" class="invisible px-3.5 py-2.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] text-zinc-300 text-xs font-bold uppercase tracking-wider">Back</button>
+                <span id="ob-counter" class="text-[10px] font-mono font-bold text-zinc-500">1 / 4</span>
+                <button type="button" id="ob-next-btn" onclick="app.stepOnboarding(1)" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 hover:opacity-95 text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-emerald-600/20">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIVE SELF-UPDATE OVERLAY (ZERO-TRACKING GITHUB RELEASES OTA) -->
+    <div id="ota-update-overlay" class="hidden fixed inset-0 z-[210] bg-zinc-950/95 backdrop-blur-md flex items-center justify-center p-6">
+        <div class="w-full max-w-xs rounded-2xl bg-zinc-900 border border-emerald-500/30 p-5 text-center space-y-3 shadow-2xl">
+            <div class="w-11 h-11 mx-auto rounded-2xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-400">
+                <i class="fas fa-arrow-down animate-bounce"></i>
+            </div>
+            <div>
+                <div class="text-[9.5px] font-mono font-bold uppercase tracking-[0.22em] text-emerald-400">Live Update</div>
+                <h3 id="ota-title" class="text-base font-black text-white mt-0.5">Updating 21...</h3>
+            </div>
+            <p id="ota-notes" class="text-xs text-zinc-300 leading-relaxed bg-zinc-950/80 border border-zinc-800 rounded-xl p-2.5"></p>
+            <div class="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+                <div id="ota-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-500 transition-all duration-200" style="width: 10%"></div>
+            </div>
+            <p id="ota-pct" class="text-[10px] font-mono text-zinc-400">Preparing download...</p>
+        </div>
+    </div>
+
     <!-- NATIVE / APP FLOATING TOAST -->
     <div id="app-toast" role="status" aria-live="polite"></div>
 
@@ -3798,6 +4171,220 @@
                 } catch (e) {}
             },
 
+            APP_BUILD_VERSION: '1.0.0',
+            OTA_MANIFEST_URL: 'https://github.com/aadityamanik21-png/21-tracker-apk/releases/download/ota-latest/version.json',
+            _otaChecking: false,
+            _obIdx: 0,
+            _obDemoState: [true, false],
+            _obTouchX: 0,
+
+            getCurrentAppVersion: () => {
+                return localStorage.getItem('strict_ota_version') || app.APP_BUILD_VERSION;
+            },
+
+            compareVersions: (a, b) => {
+                const pa = String(a || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+                const pb = String(b || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+                const len = Math.max(pa.length, pb.length, 3);
+                for (let i = 0; i < len; i++) {
+                    const diff = (pa[i] || 0) - (pb[i] || 0);
+                    if (diff !== 0) return diff;
+                }
+                return 0;
+            },
+
+            checkSelfUpdate: async (manual = false) => {
+                if (app._otaChecking) return;
+                if (!navigator.onLine) {
+                    if (manual) app.showToast('Offline — connect to internet to check updates');
+                    return;
+                }
+                const Updater = app.getNativePlugin('CapacitorUpdater');
+                const isNative = app.isNativeApp() && Updater && typeof Updater.download === 'function';
+                if (!isNative) {
+                    if (manual) app.showToast(`21 v${app.getCurrentAppVersion()} (Web preview — OTA runs in APK)`);
+                    return;
+                }
+
+                app._otaChecking = true;
+                if (manual) app.showToast('Checking for updates...');
+                let listener = null;
+                try {
+                    const res = await fetch(`${app.OTA_MANIFEST_URL}?t=${Date.now()}`, { cache: 'no-store' });
+                    if (!res.ok) {
+                        if (manual) app.showToast('No release published yet (v' + app.getCurrentAppVersion() + ')');
+                        return;
+                    }
+                    const remote = await res.json();
+                    const curVer = app.getCurrentAppVersion();
+                    const remoteVer = String((remote && remote.version) || '').replace(/^v/i, '').trim();
+                    if (!remoteVer || !remote.url || app.compareVersions(remoteVer, curVer) <= 0) {
+                        if (manual) app.showToast(`You are up to date (v${curVer})`);
+                        return;
+                    }
+
+                    // Show Live "Updating..." Overlay with custom What's New notes
+                    const ov = document.getElementById('ota-update-overlay');
+                    const titleEl = document.getElementById('ota-title');
+                    const notesEl = document.getElementById('ota-notes');
+                    const barEl = document.getElementById('ota-bar');
+                    const pctEl = document.getElementById('ota-pct');
+                    if (titleEl) titleEl.innerText = remote.title ? `${remote.title} (v${remoteVer})` : `Updating to v${remoteVer}`;
+                    if (notesEl) notesEl.innerText = remote.notes || 'Installing latest improvements & animations...';
+                    if (barEl) barEl.style.width = '10%';
+                    if (pctEl) pctEl.innerText = 'Downloading update...';
+                    if (ov) ov.classList.remove('hidden');
+
+                    if (typeof Updater.addListener === 'function') {
+                        listener = await Promise.resolve(Updater.addListener('download', (info) => {
+                            const p = Math.min(100, Math.max(8, Math.round((info && info.percent) || 0)));
+                            if (barEl) barEl.style.width = `${p}%`;
+                            if (pctEl) pctEl.innerText = `Downloading ${p}%`;
+                        })).catch(() => null);
+                    }
+
+                    const bundle = await Updater.download({ version: remoteVer, url: remote.url });
+                    if (listener && typeof listener.remove === 'function') {
+                        await Promise.resolve(listener.remove()).catch(() => {});
+                        listener = null;
+                    }
+
+                    if (barEl) barEl.style.width = '100%';
+                    if (pctEl) pctEl.innerText = 'Applying update...';
+                    localStorage.setItem('strict_ota_version', remoteVer);
+                    localStorage.setItem('strict_just_updated_msg', `Updated to v${remoteVer}${remote.notes ? ' — ' + remote.notes : ''}`);
+
+                    await Updater.set(bundle && bundle.id ? { id: bundle.id } : bundle);
+                } catch (e) {
+                    const ov = document.getElementById('ota-update-overlay');
+                    if (ov) ov.classList.add('hidden');
+                    if (manual) app.showToast('Update check failed — try again later');
+                } finally {
+                    if (listener && typeof listener.remove === 'function') {
+                        Promise.resolve(listener.remove()).catch(() => {});
+                    }
+                    app._otaChecking = false;
+                }
+            },
+
+            // Step 6: Future Android Home Screen Widget Snapshot Bridge (@capacitor/preferences)
+            syncWidgetSnapshot: () => {
+                if (!app.isNativeApp()) return;
+                const Prefs = app.getNativePlugin('Preferences');
+                if (!Prefs || typeof Prefs.set !== 'function') return;
+                try {
+                    const today = app.getTodayISO();
+                    const streaks = app.getStreaks();
+                    const m = app.calcVRMetrics(today);
+                    const todayLog = app.logs[today] || {};
+                    const focusMins = Array.isArray(todayLog.focusSessions)
+                        ? todayLog.focusSessions.reduce((acc, s) => acc + (parseInt(s.mins, 10) || 0), 0)
+                        : 0;
+                    Prefs.set({
+                        key: 'widget_snapshot',
+                        value: JSON.stringify({
+                            date: today,
+                            alignment: m.alignment,
+                            streak: streaks.task.count,
+                            tasksDone: m.taskDone,
+                            tasksTotal: m.taskTotal,
+                            prioDone: m.prioDone,
+                            prioTotal: m.prioTotal,
+                            focusMins,
+                            updatedAt: Date.now()
+                        })
+                    }).catch(() => {});
+                } catch (e) {}
+            },
+
+            // Intro 1: High-Retention Interactive New-User Guide
+            openOnboarding: (force = false) => {
+                if (!force && localStorage.getItem('strict_onboarded_v1') === '1') return;
+                const ov = document.getElementById('onboarding-overlay');
+                if (!ov) return;
+                app._obIdx = 0;
+                app.renderOnboardingSlide();
+                ov.classList.add('open');
+
+                const card = document.getElementById('ob-card');
+                if (card && !card.dataset.swipeBound) {
+                    card.dataset.swipeBound = '1';
+                    card.addEventListener('touchstart', (e) => {
+                        if (e.touches.length === 1) app._obTouchX = e.touches[0].clientX;
+                    }, { passive: true });
+                    card.addEventListener('touchend', (e) => {
+                        if (!e.changedTouches.length) return;
+                        const dx = e.changedTouches[0].clientX - app._obTouchX;
+                        if (Math.abs(dx) > 48) {
+                            if (dx < 0 && app._obIdx < 3) app.stepOnboarding(1);
+                            else if (dx > 0 && app._obIdx > 0) app.stepOnboarding(-1);
+                        }
+                    }, { passive: true });
+                }
+            },
+
+            renderOnboardingSlide: () => {
+                const total = 4;
+                document.querySelectorAll('[data-ob-slide]').forEach((el, i) => {
+                    el.classList.toggle('active', i === app._obIdx);
+                });
+                for (let i = 0; i < total; i++) {
+                    const seg = document.getElementById('ob-seg-' + i);
+                    if (!seg) continue;
+                    seg.classList.toggle('done', i < app._obIdx);
+                    seg.classList.toggle('current', i === app._obIdx);
+                }
+                const prev = document.getElementById('ob-prev-btn');
+                const next = document.getElementById('ob-next-btn');
+                const cnt = document.getElementById('ob-counter');
+                if (prev) prev.classList.toggle('invisible', app._obIdx === 0);
+                if (cnt) cnt.innerText = `${app._obIdx + 1} / ${total}`;
+                if (next) next.innerText = app._obIdx === total - 1 ? 'Lock In · Start' : 'Next';
+            },
+
+            stepOnboarding: (delta) => {
+                const nextIdx = app._obIdx + delta;
+                if (nextIdx < 0) return;
+                if (nextIdx >= 4) {
+                    app.finishOnboarding();
+                    return;
+                }
+                app._obIdx = nextIdx;
+                app.renderOnboardingSlide();
+            },
+
+            toggleObDemo: (idx) => {
+                app._obDemoState[idx] = !app._obDemoState[idx];
+                const done = app._obDemoState.filter(Boolean).length;
+                const pct = Math.round((done / 2) * 100);
+                const scoreEl = document.getElementById('ob-demo-score');
+                const barEl = document.getElementById('ob-demo-bar');
+                if (scoreEl) scoreEl.innerText = `${pct}% ALIGNED`;
+                if (barEl) barEl.style.width = `${pct}%`;
+                [0, 1].forEach(i => {
+                    const btn = document.getElementById('ob-demo-' + i);
+                    if (!btn) return;
+                    const on = app._obDemoState[i];
+                    btn.classList.toggle('checked', on);
+                    const dot = btn.querySelector('span:first-child');
+                    const txt = btn.querySelector('span:last-child');
+                    if (dot) {
+                        dot.className = on
+                            ? 'w-4 h-4 rounded-full bg-emerald-500 text-zinc-950 flex items-center justify-center text-[9px] shrink-0'
+                            : 'w-4 h-4 rounded-full border border-zinc-500 flex items-center justify-center text-[9px] shrink-0';
+                        dot.innerHTML = on ? '<i class="fas fa-check"></i>' : '';
+                    }
+                    if (txt) txt.className = `text-xs font-bold flex-1 ${on ? 'text-white' : 'text-zinc-300'}`;
+                });
+            },
+
+            finishOnboarding: () => {
+                try { localStorage.setItem('strict_onboarded_v1', '1'); } catch (e) {}
+                const ov = document.getElementById('onboarding-overlay');
+                if (ov) ov.classList.remove('open');
+                app.showToast('Locked in — start with Top 2 Priorities');
+            },
+
             initNativeBridge: () => {
                 if (!app.isNativeApp() || app._nativeBridgeBound) return;
                 app._nativeBridgeBound = true;
@@ -3811,10 +4398,29 @@
 
                 app.syncNativeStatusBar();
 
+                // Step 5: Self-Updating OTA Engine (Zero-Tracking GitHub Releases)
+                const Updater = app.getNativePlugin('CapacitorUpdater');
+                if (Updater) {
+                    if (typeof Updater.notifyAppReady === 'function') {
+                        Updater.notifyAppReady().catch(() => {});
+                    }
+                    const justUpdated = localStorage.getItem('strict_just_updated_msg');
+                    if (justUpdated) {
+                        localStorage.removeItem('strict_just_updated_msg');
+                        setTimeout(() => app.showToast(justUpdated, 4200), 1350);
+                    }
+                    setTimeout(() => app.checkSelfUpdate(false), 1600);
+                }
+
                 const CapApp = app.getNativePlugin('App');
                 if (CapApp && typeof CapApp.addListener === 'function') {
                     // Android Hardware Back Button / Edge-Swipe Handler
                     CapApp.addListener('backButton', () => {
+                        const ob = document.getElementById('onboarding-overlay');
+                        if (ob && ob.classList.contains('open')) {
+                            app.finishOnboarding();
+                            return;
+                        }
                         const notice = document.getElementById('ui-notice-modal');
                         if (notice && notice.classList.contains('open')) {
                             app.resolveDialog(false);
@@ -3936,6 +4542,7 @@
                 window.alert = (msg) => app.showNotice(msg);
                 app.updateHeaderMetrics();
                 app.renderGoalBanner();
+                app.syncWidgetSnapshot();
                 app.initFocus();
                 app.initFinance();
                 app.initCustomTimePickers();
@@ -3945,6 +4552,13 @@
                 const startTab = (app.prefs && app.prefs.resumeLastTab && ['stats', 'focus', 'finance', 'log', 'schedule', 'plan'].includes(app.currentTab)) ? app.currentTab : 'stats';
                 app.switchTab(startTab, true);
                 if (typeof window._finishSplash === 'function') window._finishSplash();
+                const launchGuideIfNew = () => {
+                    if (localStorage.getItem('strict_onboarded_v1') !== '1') {
+                        setTimeout(() => app.openOnboarding(false), 260);
+                    }
+                };
+                if (window._splashDone) launchGuideIfNew();
+                else window.addEventListener('strict:splash-done', launchGuideIfNew, { once: true });
 
                 // Auto-sync on launch, reconnect, and flush immediately on exit/minimize
                 if (app.isGCalConnected()) app.syncGCal(true, false);
@@ -3993,6 +4607,11 @@
                 });
                 window.addEventListener('keydown', (e) => {
                     if (e.key !== 'Escape') return;
+                    const ob = document.getElementById('onboarding-overlay');
+                    if (ob && ob.classList.contains('open')) {
+                        app.finishOnboarding();
+                        return;
+                    }
                     const notice = document.getElementById('ui-notice-modal');
                     if (notice && notice.classList.contains('open')) {
                         app.resolveDialog(false);
@@ -11513,6 +12132,8 @@
                 if (u) u.value = app.syncUrl;
                 if (k) k.value = app.syncKey;
                 app.updateGCalStatusUI(false);
+                const verEl = document.getElementById('settings-app-ver');
+                if (verEl) verEl.innerText = 'v' + app.getCurrentAppVersion();
                 document.getElementById('settings-modal').classList.add('open');
             },
 
