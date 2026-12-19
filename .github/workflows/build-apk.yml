@@ -4,6 +4,8 @@ on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
+  permissions:
+  contents: write
 
 jobs:
   build-android-apk:
@@ -28,6 +30,23 @@ jobs:
         run: npm install
 
       - name: Build offline web bundle (Tailwind + Font Awesome + Chart.js)
+        - name: Package OTA web bundle & publish GitHub Release
+     run: |
+       APP_VER=$(node -e "console.log(JSON.parse(require('fs').readFileSync('version.json','utf8')).version)")
+       (cd www && zip -qr ../www-bundle.zip .)
+       node -e "
+         const fs = require('fs');
+         const v = JSON.parse(fs.readFileSync('version.json','utf8'));
+         v.url = 'https://github.com/${{ github.repository }}/releases/download/ota-latest/www-bundle.zip';
+         fs.writeFileSync('release-version.json', JSON.stringify(v, null, 2));
+       "
+       gh release delete ota-latest -y || true
+       git push origin :refs/tags/ota-latest || true
+       gh release create ota-latest www-bundle.zip release-version.json#version.json \
+         --title "OTA $APP_VER" \
+         --notes "Automated self-hosted OTA bundle"
+     env:
+       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run build:web
 
       - name: Initialize & sync Capacitor Android project
