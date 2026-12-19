@@ -2037,7 +2037,7 @@
             background: rgba(245, 158, 11, 0.06) !important;
             color: #f8f1e5 !important;
         }
-        /* Realme Notes App (v1.2.18 — Production Complete: True Selection/Color/Highlight, Snapshot Undo, Keyboard Sync) */
+        /* Realme Notes App (v1.2.19 — Complete Pure-DOM Format Engine) */
         #rn-notes-card .hidden,
         #rn-dock-shell .hidden { display: none !important; }
 
@@ -2068,7 +2068,7 @@
             display: none !important;
         }
         body.rn-inline-editing #rn-notes-anchor {
-            padding-bottom: 84px;
+            padding-bottom: 92px;
         }
         .rn-card.rn-fullscreen {
             position: fixed !important;
@@ -2194,10 +2194,10 @@
         .rn-font-serif .rn-editor, .rn-font-serif.rn-view-rich { font-family: Georgia, 'Times New Roman', serif; }
         .rn-font-mono .rn-editor, .rn-font-mono.rn-view-rich { font-family: 'JetBrains Mono', ui-monospace, monospace; }
 
-        /* Realme Text Styles: Title / Subtitle / Heading / Body / Note / Indent */
-        .rn-editor h1, .rn-view-rich h1 { font-size: 1.5em; font-weight: 800; letter-spacing: -0.025em; margin: 8px 0 6px; line-height: 1.3; }
-        .rn-editor h2, .rn-view-rich h2 { font-size: 1.24em; font-weight: 800; letter-spacing: -0.015em; margin: 7px 0 4px; line-height: 1.35; }
-        .rn-editor h3, .rn-view-rich h3 { font-size: 1.06em; font-weight: 700; margin: 6px 0 3px; line-height: 1.4; }
+        /* Realme Block Styles: Title / Subtitle / Heading / Body / Note / Lists / Dividers */
+        .rn-editor h1, .rn-view-rich h1 { font-size: 1.55em; font-weight: 800; letter-spacing: -0.025em; margin: 8px 0 6px; line-height: 1.28; }
+        .rn-editor h2, .rn-view-rich h2 { font-size: 1.26em; font-weight: 800; letter-spacing: -0.015em; margin: 7px 0 4px; line-height: 1.34; }
+        .rn-editor h3, .rn-view-rich h3 { font-size: 1.08em; font-weight: 700; margin: 6px 0 3px; line-height: 1.4; }
         .rn-editor blockquote, .rn-view-rich blockquote { margin: 4px 0 4px 20px; padding-left: 10px; border-left: 2px solid rgba(234, 179, 8, 0.45); }
         .rn-note-text { font-size: 0.85em; color: #737373; }
         html.dark .rn-note-text { color: #a3a3a3; }
@@ -2208,10 +2208,17 @@
         .rn-editor ul ul ul, .rn-view-rich ul ul ul { list-style-type: square; }
         .rn-editor ol, .rn-view-rich ol { padding-left: 22px; margin: 4px 0; list-style-type: decimal; }
         .rn-editor li, .rn-view-rich li { margin: 2px 0; }
-        .rn-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-decoration-thickness: 1.6px; text-underline-offset: 3px; text-decoration-color: #eab308; }
-        .rn-ul-blue { text-decoration-line: underline; text-decoration-thickness: 1.6px; text-underline-offset: 3px; text-decoration-color: #3b82f6; }
 
-        /* Light & Dark Adaptive Realme Text Highlights (Always Crisp & Readable!) */
+        /* Pure-DOM Inline Formatting Classes (Stack Cleanly in Any Combination!) */
+        .rn-b, .rn-editor b, .rn-editor strong, .rn-view-rich b, .rn-view-rich strong { font-weight: 800; }
+        .rn-i, .rn-editor i, .rn-editor em, .rn-view-rich i, .rn-view-rich em { font-style: italic; }
+        .rn-s, .rn-editor s, .rn-editor strike, .rn-view-rich s, .rn-view-rich strike { text-decoration-line: line-through; text-decoration-thickness: 1.5px; }
+        .rn-ul-blue { text-decoration-line: underline; text-decoration-style: solid; text-decoration-thickness: 1.7px; text-underline-offset: 3px; text-decoration-color: #3b82f6; }
+        .rn-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-decoration-thickness: 1.7px; text-underline-offset: 3px; text-decoration-color: #eab308; }
+        .rn-s.rn-ul-blue { text-decoration-line: underline line-through; text-decoration-style: solid; text-decoration-color: #3b82f6; }
+        .rn-s.rn-wavy { text-decoration-line: underline line-through; text-decoration-style: wavy; text-decoration-color: #eab308; }
+
+        /* Light & Dark Adaptive Highlights + Custom Text Color Priority */
         .rn-hl { border-radius: 4px; padding: 0 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
         .rn-hl[data-hl="yellow"] { background-color: #fef08a; color: #1c1917; }
         .rn-hl[data-hl="orange"] { background-color: #fed7aa; color: #1c1917; }
@@ -2223,7 +2230,7 @@
         html.dark .rn-hl[data-hl="green"]  { background-color: rgba(74, 222, 128, 0.30); color: #dcfce7; }
         html.dark .rn-hl[data-hl="blue"]   { background-color: rgba(56, 189, 248, 0.32); color: #e0f2fe; }
         html.dark .rn-hl[data-hl="rose"]   { background-color: rgba(251, 113, 133, 0.34); color: #ffe4e6; }
-        .rn-tc { display: inline; }
+        .rn-tc { color: var(--rn-tc) !important; }
 
         /* Exact Realme Circular To-Do Checkbox */
         .rn-todo { display: flex; align-items: flex-start; gap: 10px; margin: 5px 0; min-height: 24px; }
@@ -2276,7 +2283,7 @@
         html.dark .rn-file-chip { background: #1e1e1e; border-color: #333333; }
         .rn-file-name { font-weight: 700; }
 
-        /* Exact '/' Multiple Features Floating Card (Anchored Right Above Dock — Always Visible!) */
+        /* Exact '/' Multiple Features Floating Card (Anchored Right Above Dock) */
         .rn-slash-card {
             position: absolute; left: 12px; bottom: calc(100% + 8px); z-index: 42;
             width: min(260px, calc(100vw - 24px)); max-height: min(300px, 44dvh); overflow-y: auto;
@@ -2313,7 +2320,7 @@
         html.dark .rnic-peach { background: rgba(249, 115, 22, 0.2); color: #fb923c; }
         html.dark .rnic-green { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
 
-        /* Live Active Typing Style Indicator Pill (Shows when typing in custom color/highlight) */
+        /* Live Active Typing Style Indicator Pill */
         .rn-typing-pill {
             display: flex; align-items: center; justify-content: space-between; gap: 8px;
             padding: 5px 12px; font-size: 11px; font-weight: 700;
@@ -2429,6 +2436,7 @@
         .rn-style-tab {
             padding: 6px 12px; border-radius: 12px; border: 0; background: transparent;
             color: #171717; white-space: nowrap; flex-shrink: 0; line-height: 1.2;
+            touch-action: manipulation;
         }
         html.dark .rn-style-tab { color: #f0f0f0; }
         .rn-style-tab.rn-active { background: #fdf6e3; color: #b45309; }
@@ -3390,7 +3398,7 @@
                         </div>
                     </div>
 
-                    <!-- Realme Notes App (v1.2.18 — Complete Bug-Free Realme Notes) -->
+                    <!-- Realme Notes App (v1.2.19 — Bulletproof Pure-DOM Format Engine) -->
                     <div id="rn-notes-anchor" class="pt-2 border-t border-slate-100 dark:border-zinc-800">
                         <div id="rn-notes-card" class="rn-card" data-rn-editing="0">
                             <!-- Top Bar (Left [← or Notes ⤢] · Right [↶ ↷ Share ⋮] OR [↶ ↷ ⋮ Done]) -->
@@ -3454,9 +3462,9 @@
                             <!-- UNIFIED SINGLE DOCK SHELL ([/] Multiple Features | To-dos | Aa | Voice | Add+) -->
                             <div id="rn-dock-shell" class="rn-dock-shell" data-rn-dock="idle">
                                 <!-- Floating '/' Multiple Features Card (Anchored right above dock) -->
-                                <div id="rn-slash-menu" class="hidden rn-slash-card" onpointerdown="app.rnSaveSelection()"></div>
+                                <div id="rn-slash-menu" class="hidden rn-slash-card"></div>
 
-                                <!-- Active Typing Style Banner (Shows when typing in custom color/highlight/underline) -->
+                                <!-- Active Typing Style Banner (Shows when typing in custom bold/italic/strike/color/highlight/underline) -->
                                 <div id="rn-active-style-bar" class="hidden rn-typing-pill">
                                     <div id="rn-active-style-chips" class="flex items-center gap-1.5 flex-wrap min-w-0"></div>
                                     <button type="button" onmousedown="event.preventDefault()" onclick="app.rnClearTypingStyle()" class="px-2 py-0.5 rounded-full bg-black/10 dark:bg-white/10 text-[10px] font-extrabold shrink-0">Reset</button>
@@ -3464,23 +3472,23 @@
 
                                 <div id="rn-toolbar">
                                     <div class="rn-toolbar-inner">
-                                        <button type="button" id="rn-btn-slash" onpointerdown="app.rnSaveSelection()" onmousedown="event.preventDefault()" onclick="app.rnToggleSlashButton()" title="Quick Features (/)" class="rn-bar-btn">
+                                        <button type="button" id="rn-btn-slash" onmousedown="event.preventDefault()" onclick="app.rnToggleSlashButton()" title="Quick Features (/)" class="rn-bar-btn">
                                             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><line x1="14.5" y1="7.5" x2="9.5" y2="16.5"/></svg>
                                         </button>
-                                        <button type="button" onpointerdown="app.rnSaveSelection()" onmousedown="event.preventDefault()" onclick="app.rnSetEditing(true); app.rnInsertTodo();" title="To-dos" class="rn-bar-btn">
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnSetEditing(true); app.rnInsertTodo();" title="To-dos" class="rn-bar-btn">
                                             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8"/></svg>
                                         </button>
-                                        <button type="button" id="rn-btn-fmt" onpointerdown="app.rnSaveSelection()" onmousedown="event.preventDefault()" onclick="app.rnSetEditing(true); app.rnToggleSheet('format');" title="Format" class="rn-bar-btn text-[17px] tracking-tight">Aa</button>
-                                        <button type="button" id="rn-btn-mic" onpointerdown="app.rnSaveSelection()" onclick="app.rnSetEditing(true); app.rnToggleVoice();" title="Voice to text" class="rn-bar-btn">
+                                        <button type="button" id="rn-btn-fmt" onmousedown="event.preventDefault()" onclick="app.rnToggleSheet('format')" title="Format" class="rn-bar-btn text-[17px] tracking-tight">Aa</button>
+                                        <button type="button" id="rn-btn-mic" onclick="app.rnSetEditing(true); app.rnToggleVoice();" title="Voice to text" class="rn-bar-btn">
                                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="6" height="10" rx="3"/><path d="M4.5 10.5a5.5 5.5 0 0 0 11 0"/><path d="M10 16v3.5"/><path d="M7.5 19.5h5"/><text x="15.5" y="19.5" font-size="8.5" font-weight="800" fill="currentColor" stroke="none" font-family="Inter,sans-serif">A</text></svg>
                                         </button>
-                                        <button type="button" id="rn-btn-add" onpointerdown="app.rnSaveSelection()" onmousedown="event.preventDefault()" onclick="app.rnSetEditing(true); app.rnToggleSheet('add');" title="Add" class="rn-bar-btn">
+                                        <button type="button" id="rn-btn-add" onmousedown="event.preventDefault()" onclick="app.rnToggleSheet('add')" title="Add" class="rn-bar-btn">
                                             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
                                         </button>
                                     </div>
                                 </div>
 
-                                <!-- EXACT REALME 'Format' BOTTOM SHEET -->
+                                <!-- EXACT REALME 'Format' BOTTOM SHEET (100% Pure-DOM — Every Button Works Selected OR Typing!) -->
                                 <div id="rn-sheet-format" class="rn-sheet space-y-3">
                                     <div class="rn-sheet-hdr">
                                         <span class="rn-sheet-title">Format</span>
@@ -3498,12 +3506,12 @@
 
                                     <!-- Row 2: B | I | S | Yellow Highlight A | Blue Underline A | Wavy A -->
                                     <div class="grid grid-cols-6 gap-2">
-                                        <button type="button" id="rn-fb-bold" onmousedown="event.preventDefault()" onclick="app.rnExec('bold')" title="Bold" class="rn-fbtn font-black">B</button>
-                                        <button type="button" id="rn-fb-italic" onmousedown="event.preventDefault()" onclick="app.rnExec('italic')" title="Italic" class="rn-fbtn italic font-serif">I</button>
-                                        <button type="button" id="rn-fb-strike" onmousedown="event.preventDefault()" onclick="app.rnExec('strikeThrough')" title="Strikethrough" class="rn-fbtn line-through">S</button>
+                                        <button type="button" id="rn-fb-bold" onmousedown="event.preventDefault()" onclick="app.rnToggleInline('bold')" title="Bold" class="rn-fbtn font-black">B</button>
+                                        <button type="button" id="rn-fb-italic" onmousedown="event.preventDefault()" onclick="app.rnToggleInline('italic')" title="Italic" class="rn-fbtn italic font-serif">I</button>
+                                        <button type="button" id="rn-fb-strike" onmousedown="event.preventDefault()" onclick="app.rnToggleInline('strike')" title="Strikethrough" class="rn-fbtn line-through">S</button>
                                         <button type="button" id="rn-fb-hl" onmousedown="event.preventDefault()" onclick="app.rnToggleHighlight()" title="Highlight" class="rn-fbtn"><span class="px-1.5 py-0.5 rounded bg-yellow-300/90 text-stone-900 text-sm font-bold leading-none">A</span></button>
-                                        <button type="button" id="rn-fb-ul" onmousedown="event.preventDefault()" onclick="app.rnToggleBlueUnderline()" title="Underline" class="rn-fbtn"><span class="rn-ul-blue text-sm font-semibold">A</span></button>
-                                        <button type="button" id="rn-fb-wavy" onmousedown="event.preventDefault()" onclick="app.rnWavyUnderline()" title="Wavy Underline" class="rn-fbtn"><span class="rn-wavy text-sm font-semibold">A</span></button>
+                                        <button type="button" id="rn-fb-ul" onmousedown="event.preventDefault()" onclick="app.rnToggleInline('ulBlue')" title="Underline" class="rn-fbtn"><span class="rn-ul-blue text-sm font-semibold">A</span></button>
+                                        <button type="button" id="rn-fb-wavy" onmousedown="event.preventDefault()" onclick="app.rnToggleInline('wavy')" title="Wavy Underline" class="rn-fbtn"><span class="rn-wavy text-sm font-semibold">A</span></button>
                                     </div>
 
                                     <!-- Row 3: Bullet | Numbered | Indent+ | Indent- | Align Center | Align Right -->
@@ -3527,7 +3535,7 @@
                                             <button type="button" data-rn-tc="#2563eb" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#2563eb')" class="rn-color-dot" style="background:#2563eb;" title="Blue"></button>
                                             <button type="button" data-rn-tc="#9333ea" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#9333ea')" class="rn-color-dot" style="background:#9333ea;" title="Purple"></button>
                                             <button type="button" data-rn-tc="#ec4899" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#ec4899')" class="rn-color-dot" style="background:#ec4899;" title="Pink"></button>
-                                            <label title="Custom text color" class="rn-color-dot bg-transparent border-dashed text-[10px] text-slate-500 dark:text-zinc-300 overflow-hidden">
+                                            <label id="rn-custom-tc-wrap" title="Custom text color" class="rn-color-dot bg-transparent border-dashed text-[10px] text-slate-500 dark:text-zinc-300 overflow-hidden">
                                                 <i class="fas fa-eye-dropper pointer-events-none"></i>
                                                 <input type="color" id="rn-custom-tc" value="#ef4444" oninput="app.rnTextColor(this.value)" onchange="app.rnTextColor(this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
                                             </label>
@@ -4450,7 +4458,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.18</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.19</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -5676,7 +5684,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.2.18',
+            APP_BUILD_VERSION: '1.2.19',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -8137,19 +8145,22 @@
                 }
             },
 
-            // --- REALME NOTES ENGINE (v1.2.18 — COMPLETE: TRUE TEXT-NODE COLOR/HL, GBOARD IME TYPING, SNAPSHOT UNDO, CAPACITOR SHARE) ---
+            // --- REALME NOTES ENGINE (v1.2.19 — COMPLETE PURE-DOM FORMAT ENGINE FOR ANDROID WEBVIEW) ---
             rnPinned: false,
             rnFullOpen: false,
             rnEditing: false,
             rnActiveSheet: null, // null | 'format' | 'add'
             rnFont: localStorage.getItem('strict_rn_font') || 'sans',
             rnFontSize: parseInt(localStorage.getItem('strict_rn_size'), 10) || 16,
-            rnTyping: { color: '', highlight: '', ulBlue: false, wavy: false },
+            rnTyping: { bold: false, italic: false, strike: false, color: '', highlight: '', ulBlue: false, wavy: false },
+            rnLastHlColor: 'yellow',
             rnUndoStack: [],
             rnUndoIdx: -1,
             _rnUndoTimer: null,
             _rnSavedRange: null,
             _rnSheetLock: false,
+            _rnPointerInEditor: false,
+            _rnPendingStyleFromSheet: false,
             _rnViewportBound: false,
             _rnDraftTimer: null,
             _rnEntryTs: 0,
@@ -8202,7 +8213,6 @@
                 }
                 window.addEventListener('resize', onVvChange);
 
-                // Optional Capacitor Keyboard plugin hook if installed
                 try {
                     const Kb = app.getNativePlugin('Keyboard');
                     if (Kb && typeof Kb.addListener === 'function') {
@@ -8213,9 +8223,10 @@
                     }
                 } catch (e) {}
 
-                // Track Android long-press & drag-handle text selection live
+                // Track Android long-press & drag-handle text selection live; NEVER let Format/Dock taps clobber _rnSavedRange!
                 document.addEventListener('selectionchange', () => {
                     if (app._rnSheetLock) return;
+                    if (app.rnActiveSheet && !app._rnPointerInEditor) return;
                     const ed = document.getElementById('rn-editor');
                     if (!ed) return;
                     const sel = window.getSelection();
@@ -8226,7 +8237,28 @@
                     }
                 });
 
-                // Editor-level event hooks (focusin bubbles from table cells; beforeinput + compositionend guarantee Gboard color/highlight!)
+                // Lock selection immediately on ANY touch/press inside the dock shell (toolbar, Format sheet, Add sheet, Slash menu)
+                const dock = document.getElementById('rn-dock-shell');
+                if (dock && !dock.dataset.rnDockBound) {
+                    dock.dataset.rnDockBound = '1';
+                    dock.addEventListener('pointerdown', (e) => {
+                        app._rnPointerInEditor = false;
+                        if (!app.rnActiveSheet) {
+                            const ed = document.getElementById('rn-editor');
+                            const sel = window.getSelection();
+                            if (ed && sel && sel.rangeCount) {
+                                const r = sel.getRangeAt(0);
+                                if (ed.contains(r.commonAncestorContainer)) {
+                                    app._rnSavedRange = r.cloneRange();
+                                }
+                            }
+                        }
+                        app._rnSheetLock = true;
+                        setTimeout(() => { if (!app.rnActiveSheet) app._rnSheetLock = false; }, 220);
+                    }, true);
+                }
+
+                // Editor-level event hooks
                 const ed = document.getElementById('rn-editor');
                 if (ed && !ed.dataset.rnBound) {
                     ed.dataset.rnBound = '1';
@@ -8237,24 +8269,25 @@
                     ed.addEventListener('pointerdown', (e) => {
                         const actEl = e.target.closest('[data-rn-action]');
                         if (actEl) {
-                            // Prevent checkbox/media/table button taps from forcing the keyboard open
                             e.preventDefault();
+                            return;
                         }
+                        app._rnPointerInEditor = true;
                     });
+                    // Desktop / direct insertText fallback (Gboard IME types directly inside .rn-live-anchor!)
                     ed.addEventListener('beforeinput', (e) => {
                         if (e.inputType === 'insertText' && typeof e.data === 'string' && e.data.length > 0 && app.rnHasActiveTypingStyle()) {
-                            e.preventDefault();
-                            app.rnInsertStyledText(e.data);
-                        }
-                    });
-                    ed.addEventListener('compositionend', (e) => {
-                        if (e.data && app.rnHasActiveTypingStyle()) {
-                            app.rnStyleCommittedComposition(e.data);
+                            const sel = window.getSelection();
+                            const cur = sel && sel.rangeCount ? sel.anchorNode : null;
+                            const anc = cur && (cur.nodeType === 1 ? cur : cur.parentElement)?.closest('.rn-live-anchor');
+                            if (!anc || !ed.contains(anc)) {
+                                e.preventDefault();
+                                app.rnInsertStyledText(e.data);
+                            }
                         }
                     });
                 }
 
-                // Dismiss popups on outside tap; only exit inline editing if user taps an actual interactive control outside Notes
                 document.addEventListener('pointerdown', (e) => {
                     const moreM = document.getElementById('rn-more-menu');
                     if (moreM && !moreM.classList.contains('hidden')) {
@@ -8270,14 +8303,13 @@
                     }
                     if (!app.rnEditing || app.rnFullOpen) return;
                     const card = document.getElementById('rn-notes-card');
-                    const dock = document.getElementById('rn-dock-shell');
+                    const dockEl = document.getElementById('rn-dock-shell');
                     const doodleM = document.getElementById('rn-doodle-modal');
                     const listM = document.getElementById('rn-list-modal');
                     if (card && card.contains(e.target)) return;
-                    if (dock && dock.contains(e.target)) return;
+                    if (dockEl && dockEl.contains(e.target)) return;
                     if (doodleM && doodleM.classList.contains('open')) return;
                     if (listM && listM.classList.contains('open')) return;
-                    // Only collapse inline editing if tapping another interactive control (not during page scroll!)
                     if (e.target && e.target.closest('input, select, textarea, button, a')) {
                         app.rnSetEditing(false);
                     }
@@ -8346,6 +8378,14 @@
                 app.rnUpdateUndoBtns();
             },
 
+            rnFlushUndoBeforeAction: () => {
+                if (app._rnUndoTimer) {
+                    clearTimeout(app._rnUndoTimer);
+                    app._rnUndoTimer = null;
+                    app.rnPushHistory(true);
+                }
+            },
+
             rnPushHistory: (immediate = false) => {
                 const pushNow = () => {
                     const ed = document.getElementById('rn-editor');
@@ -8374,7 +8414,7 @@
             },
 
             rnUndo: () => {
-                if (app._rnUndoTimer) { clearTimeout(app._rnUndoTimer); app._rnUndoTimer = null; app.rnPushHistory(true); }
+                app.rnFlushUndoBeforeAction();
                 if (app.rnUndoIdx <= 0) return;
                 app.rnUndoIdx -= 1;
                 const ed = document.getElementById('rn-editor');
@@ -8406,7 +8446,7 @@
                 if (app.rnActiveSheet === 'format') app.rnSyncFormatActiveStates();
             },
 
-            // --- SELECTION SAVE / RESTORE ---
+            // --- BULLETPROOF SELECTION & RANGE HELPERS ---
             rnSaveSelection: () => {
                 if (app._rnSheetLock) return;
                 const ed = document.getElementById('rn-editor');
@@ -8418,26 +8458,55 @@
                 }
             },
 
+            rnGetWorkingRange: (ed) => {
+                if (!ed) return null;
+                if (app.rnActiveSheet && app._rnSavedRange && ed.contains(app._rnSavedRange.commonAncestorContainer)) {
+                    return app._rnSavedRange.cloneRange();
+                }
+                const sel = window.getSelection();
+                if (sel && sel.rangeCount) {
+                    const r = sel.getRangeAt(0);
+                    if (ed.contains(r.commonAncestorContainer)) {
+                        app._rnSavedRange = r.cloneRange();
+                        return r.cloneRange();
+                    }
+                }
+                if (app._rnSavedRange && ed.contains(app._rnSavedRange.commonAncestorContainer)) {
+                    return app._rnSavedRange.cloneRange();
+                }
+                if (!ed.childNodes.length) {
+                    const div = document.createElement('div');
+                    div.innerHTML = '<br>';
+                    ed.appendChild(div);
+                }
+                const r = document.createRange();
+                r.selectNodeContents(ed.lastChild);
+                r.collapse(false);
+                app._rnSavedRange = r.cloneRange();
+                return r;
+            },
+
+            rnApplySelectionRange: (ed, range, showKeyboard = false) => {
+                if (!ed || !range || !ed.contains(range.commonAncestorContainer)) return;
+                app._rnSavedRange = range.cloneRange();
+                if (!showKeyboard && app.rnActiveSheet) {
+                    ed.setAttribute('inputmode', 'none');
+                } else if (showKeyboard) {
+                    ed.removeAttribute('inputmode');
+                }
+                try { ed.focus({ preventScroll: true }); } catch (e) { ed.focus(); }
+                try {
+                    const sel = window.getSelection();
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                } catch (e) {}
+            },
+
             rnRestoreSelection: (keepKeyboardClosed = false) => {
                 const ed = document.getElementById('rn-editor');
                 if (!ed) return null;
-                if (keepKeyboardClosed) ed.setAttribute('inputmode', 'none');
-                else ed.removeAttribute('inputmode');
-                try { ed.focus({ preventScroll: true }); } catch (e) { ed.focus(); }
-                const sel = window.getSelection();
-                if (app._rnSavedRange && ed.contains(app._rnSavedRange.commonAncestorContainer)) {
-                    try {
-                        sel.removeAllRanges();
-                        sel.addRange(app._rnSavedRange);
-                    } catch (e) {}
-                } else if (!sel.rangeCount || !ed.contains(sel.anchorNode)) {
-                    const r = document.createRange();
-                    r.selectNodeContents(ed);
-                    r.collapse(false);
-                    sel.removeAllRanges();
-                    sel.addRange(r);
-                    app._rnSavedRange = r.cloneRange();
-                }
+                const r = app.rnGetWorkingRange(ed);
+                if (r) app.rnApplySelectionRange(ed, r, !keepKeyboardClosed);
                 return ed;
             },
 
@@ -8448,6 +8517,10 @@
                 ed.removeAttribute('inputmode');
                 ed.focus();
                 app.rnPlaceCursor(ed);
+                if (app._rnPendingStyleFromSheet && app.rnHasActiveTypingStyle()) {
+                    app._rnPendingStyleFromSheet = false;
+                    app.rnSyncCaretTypingAnchor(ed, true);
+                }
             },
 
             rnDraftKey: (d) => 'strict_rn_draft_' + (d || app.currentLogDate || app.getTodayISO()),
@@ -8496,7 +8569,7 @@
                 const tpl = document.createElement('template');
                 tpl.innerHTML = String(rawHtml);
                 const ALLOWED = new Set(['DIV','P','BR','H1','H2','H3','BLOCKQUOTE','STRONG','B','EM','I','U','S','STRIKE','SPAN','UL','OL','LI','HR','IMG','BUTTON','TABLE','TBODY','TR','TD','FONT']);
-                const safeStyleRe = new RegExp('^(color|background-color|text-decoration|text-decoration-color|text-align|font-size|margin-left|padding-left)\\s*:', 'i');
+                const safeStyleRe = new RegExp('^(--rn-tc|color|background-color|font-weight|font-style|text-decoration|text-decoration-line|text-decoration-style|text-decoration-color|text-align|font-size|margin-left|padding-left)\\s*:', 'i');
                 const safeImgRe = new RegExp('^data:image/(png|jpeg|jpg|webp);base64,', 'i');
                 const walk = (node) => {
                     Array.from(node.childNodes).forEach(child => {
@@ -8508,7 +8581,7 @@
                         if (child.tagName === 'FONT') {
                             const sp = document.createElement('span');
                             const col = child.getAttribute('color');
-                            if (col) { sp.className = 'rn-tc'; sp.style.color = col; }
+                            if (col) { sp.className = 'rn-tc'; sp.style.setProperty('--rn-tc', col); sp.style.color = col; }
                             while (child.firstChild) sp.appendChild(child.firstChild);
                             child.replaceWith(sp);
                             walk(sp);
@@ -8532,6 +8605,14 @@
                             if (tag === 'IMG' && n === 'src' && safeImgRe.test(v)) return;
                             child.removeAttribute(attr.name);
                         });
+                        if (child.classList && child.classList.contains('rn-live-anchor')) {
+                            child.classList.remove('rn-live-anchor');
+                            const cleanTxt = (child.textContent || '').replace(/\u200B/g, '');
+                            if (!cleanTxt && !child.querySelector('img, hr, br')) {
+                                child.remove();
+                                return;
+                            }
+                        }
                         walk(child);
                     });
                 };
@@ -8618,11 +8699,12 @@
                 app.rnBindViewport();
                 app._rnSavedRange = null;
                 app._rnSheetLock = false;
-                app.rnTyping = { color: '', highlight: '', ulBlue: false, wavy: false };
+                app._rnPointerInEditor = false;
+                app._rnPendingStyleFromSheet = false;
+                app.rnTyping = { bold: false, italic: false, strike: false, color: '', highlight: '', ulBlue: false, wavy: false };
                 app._rnEntryTs = Number((entry && (entry.journalUpdatedAt || entry.updatedAt)) || 0);
                 const ed = document.getElementById('rn-editor');
                 let htmlVal = (entry && entry.notesHtml) ? app.rnSanitizeHtml(entry.notesHtml) : app.rnPlainToHtml((entry && entry.notes) || '');
-                // Migrate legacy plain-text note with separate journalTitle only when notesHtml didn't exist yet
                 if (entry && entry.journalTitle && !entry.notesHtml) {
                     const tmp = document.createElement('div');
                     tmp.innerHTML = htmlVal;
@@ -8716,6 +8798,7 @@
                 const ed = document.getElementById('rn-editor');
                 if (ed && ed.getAttribute('inputmode') === 'none' && app.rnActiveSheet) return;
                 app.rnActiveSheet = null;
+                app._rnSheetLock = false;
                 app.rnEditing = true;
                 app.rnSyncDockState();
                 setTimeout(() => { app.rnSyncKeyboardLayout(); app.rnScrollEditorVisible(); }, 160);
@@ -8728,9 +8811,13 @@
                 if (!app.rnEditing) {
                     app.rnActiveSheet = null;
                     app._rnSheetLock = false;
+                    app._rnPendingStyleFromSheet = false;
                     app.rnCloseSlashMenu();
                     const ed = document.getElementById('rn-editor');
-                    if (ed) ed.removeAttribute('inputmode');
+                    if (ed) {
+                        app.rnPruneEmptyAnchors(ed);
+                        ed.removeAttribute('inputmode');
+                    }
                 }
                 app.rnSyncDockState();
                 app.rnRenderTypingStyleBar();
@@ -8739,12 +8826,14 @@
             rnDoneEditing: () => {
                 const ed = document.getElementById('rn-editor');
                 if (ed) {
+                    app.rnPruneEmptyAnchors(ed);
                     ed.removeAttribute('inputmode');
                     ed.blur();
                 }
                 app.rnCloseSlashMenu();
                 app.rnActiveSheet = null;
                 app._rnSheetLock = false;
+                app._rnPendingStyleFromSheet = false;
                 app.rnClearTypingStyle(true);
                 app.rnSetEditing(false);
                 if (app.journalDirty) {
@@ -8769,27 +8858,31 @@
 
             rnOpenSheet: (name) => {
                 app.rnBindViewport();
-                app.rnSaveSelection();
+                const ed = document.getElementById('rn-editor');
+                if (ed && !app._rnSheetLock) {
+                    const sel = window.getSelection();
+                    if (sel && sel.rangeCount && ed.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+                        app._rnSavedRange = sel.getRangeAt(0).cloneRange();
+                    }
+                }
                 app._rnSheetLock = true;
+                app._rnPointerInEditor = false;
                 app.rnCloseSlashMenu();
                 app.rnEditing = true;
                 app.rnActiveSheet = name;
-                const ed = document.getElementById('rn-editor');
                 if (ed) {
-                    // Dismiss soft keyboard cleanly while preserving exact saved range!
                     ed.setAttribute('inputmode', 'none');
                     ed.blur();
                 }
                 app.rnSyncDockState();
                 if (name === 'format') app.rnSyncFormatActiveStates();
                 setTimeout(() => {
-                    // Re-attach visual selection highlight with keyboard staying hidden (inputmode="none")
-                    if (app.rnActiveSheet === name && ed && app._rnSavedRange && !app._rnSavedRange.collapsed) {
-                        app.rnRestoreSelection(true);
+                    if (app.rnActiveSheet === name && ed && app._rnSavedRange && ed.contains(app._rnSavedRange.commonAncestorContainer) && !app._rnSavedRange.collapsed) {
+                        app.rnApplySelectionRange(ed, app._rnSavedRange, false);
                     }
                     app._rnSheetLock = false;
                     app.rnSyncKeyboardLayout();
-                }, 140);
+                }, 130);
             },
 
             rnCloseSheets: (refocusEditor = false, keepTappedCaret = false) => {
@@ -8800,39 +8893,38 @@
                 if (!ed) return;
                 ed.removeAttribute('inputmode');
                 if (refocusEditor) {
-                    // On Android WebView, blur+refocus guarantees the soft keyboard pops back up after inputmode="none"
-                    if (!keepTappedCaret) {
-                        ed.blur();
-                        setTimeout(() => {
-                            app.rnRestoreSelection(false);
-                            app.rnSyncKeyboardLayout();
-                        }, 30);
-                    } else {
+                    let targetRange = null;
+                    if (keepTappedCaret) {
                         const sel = window.getSelection();
-                        const tappedRange = (sel && sel.rangeCount && ed.contains(sel.getRangeAt(0).commonAncestorContainer))
-                            ? sel.getRangeAt(0).cloneRange()
-                            : null;
-                        ed.blur();
-                        setTimeout(() => {
-                            ed.focus({ preventScroll: true });
-                            if (tappedRange) {
-                                try {
-                                    const s2 = window.getSelection();
-                                    s2.removeAllRanges();
-                                    s2.addRange(tappedRange);
-                                    app._rnSavedRange = tappedRange.cloneRange();
-                                } catch (e) {}
-                            }
-                            app.rnSyncKeyboardLayout();
-                        }, 30);
+                        if (sel && sel.rangeCount && ed.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+                            targetRange = sel.getRangeAt(0).cloneRange();
+                        }
+                    } else if (app._rnSavedRange && ed.contains(app._rnSavedRange.commonAncestorContainer)) {
+                        targetRange = app._rnSavedRange.cloneRange();
                     }
+                    ed.blur();
+                    setTimeout(() => {
+                        ed.focus({ preventScroll: true });
+                        if (targetRange && ed.contains(targetRange.commonAncestorContainer)) {
+                            try {
+                                const s2 = window.getSelection();
+                                s2.removeAllRanges();
+                                s2.addRange(targetRange);
+                                app._rnSavedRange = targetRange.cloneRange();
+                            } catch (e) {}
+                        }
+                        if (app._rnPendingStyleFromSheet && app.rnHasActiveTypingStyle()) {
+                            app._rnPendingStyleFromSheet = false;
+                            app.rnSyncCaretTypingAnchor(ed, true);
+                        }
+                        app.rnSyncKeyboardLayout();
+                    }, 35);
                 }
             },
 
             // --- [/] MULTIPLE FEATURES BUTTON & SLASH COMMAND CARD ---
             rnToggleSlashButton: () => {
                 app.rnBindViewport();
-                app.rnSaveSelection();
                 const menu = document.getElementById('rn-slash-menu');
                 const btn = document.getElementById('rn-btn-slash');
                 if (menu && !menu.classList.contains('hidden')) {
@@ -8889,13 +8981,13 @@
             },
 
             rnStripSlashToken: () => {
-                const ed = app.rnRestoreSelection(false);
+                const ed = document.getElementById('rn-editor');
                 if (!ed) return;
-                const sel = window.getSelection();
-                if (!sel || !sel.rangeCount || !sel.isCollapsed) return;
-                const node = sel.anchorNode;
+                const range = app.rnGetWorkingRange(ed);
+                if (!range || !range.collapsed) return;
+                const node = range.startContainer;
                 if (!node || node.nodeType !== 3) return;
-                const off = sel.anchorOffset;
+                const off = range.startOffset;
                 const before = node.textContent.slice(0, off);
                 const m = before.match(/(\/[a-zA-Z0-9]*)$/);
                 if (m) {
@@ -8904,9 +8996,7 @@
                     const r = document.createRange();
                     r.setStart(node, off - cut);
                     r.collapse(true);
-                    sel.removeAllRanges();
-                    sel.addRange(r);
-                    app._rnSavedRange = r.cloneRange();
+                    app.rnApplySelectionRange(ed, r, true);
                 }
             },
 
@@ -8920,7 +9010,51 @@
                 cmd.run();
             },
 
+            // Clean up live typing anchors and stray zero-width spaces once real characters are typed
+            rnCleanTypedAnchors: (ed) => {
+                if (!ed) return;
+                const sel = window.getSelection();
+                const cleanNodeZws = (ch) => {
+                    if (ch.nodeType !== 3 || !ch.nodeValue.includes('\u200B')) return;
+                    if (!ch.nodeValue.replace(/\u200B/g, '').length) return;
+                    const isAnchor = sel && sel.rangeCount && sel.anchorNode === ch;
+                    const oldOff = isAnchor ? sel.anchorOffset : 0;
+                    const removedBefore = (ch.nodeValue.slice(0, oldOff).match(/\u200B/g) || []).length;
+                    ch.nodeValue = ch.nodeValue.replace(/\u200B/g, '');
+                    if (isAnchor) {
+                        const r = document.createRange();
+                        r.setStart(ch, Math.max(0, Math.min(ch.nodeValue.length, oldOff - removedBefore)));
+                        r.collapse(true);
+                        sel.removeAllRanges();
+                        sel.addRange(r);
+                        app._rnSavedRange = r.cloneRange();
+                    }
+                };
+                ed.querySelectorAll('.rn-live-anchor').forEach(sp => {
+                    const stripped = (sp.textContent || '').replace(/\u200B/g, '');
+                    if (stripped.length > 0) {
+                        sp.classList.remove('rn-live-anchor');
+                        Array.from(sp.childNodes).forEach(cleanNodeZws);
+                    }
+                });
+                const walker = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT);
+                let tn;
+                while ((tn = walker.nextNode())) {
+                    if (tn.nodeValue.length > 1 && tn.nodeValue.includes('\u200B')) cleanNodeZws(tn);
+                }
+            },
+
+            rnPruneEmptyAnchors: (ed) => {
+                if (!ed) return;
+                ed.querySelectorAll('.rn-live-anchor').forEach(sp => {
+                    if (!(sp.textContent || '').replace(/\u200B/g, '')) sp.remove();
+                    else sp.classList.remove('rn-live-anchor');
+                });
+            },
+
             rnOnInput: (pushNow = false) => {
+                const ed = document.getElementById('rn-editor');
+                if (ed) app.rnCleanTypedAnchors(ed);
                 app.journalDirty = true;
                 app.rnSaveSelection();
                 app.rnGetPlainText();
@@ -8934,16 +9068,49 @@
                 e.preventDefault();
                 const text = (e.clipboardData || window.clipboardData).getData('text/plain');
                 if (!text) return;
+                app.rnFlushUndoBeforeAction();
                 if (app.rnHasActiveTypingStyle()) app.rnInsertStyledText(text);
-                else document.execCommand('insertText', false, text);
+                else {
+                    const ed = document.getElementById('rn-editor');
+                    const r = app.rnGetWorkingRange(ed);
+                    if (r) {
+                        if (!r.collapsed) r.deleteContents();
+                        const tn = document.createTextNode(text);
+                        r.insertNode(tn);
+                        const nr = document.createRange();
+                        nr.setStart(tn, tn.length);
+                        nr.collapse(true);
+                        app.rnApplySelectionRange(ed, nr, true);
+                    }
+                }
                 app.rnOnInput(true);
+            },
+
+            rnSyncTypingFromCaret: (ed) => {
+                if (!ed) return;
+                const r = app.rnGetWorkingRange(ed);
+                if (!r) return;
+                const el = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement;
+                if (!el || !ed.contains(el)) return;
+                const hlEl = el.closest('.rn-hl');
+                const tcEl = el.closest('.rn-tc');
+                app.rnTyping = {
+                    bold: Boolean(el.closest('.rn-b, b, strong')),
+                    italic: Boolean(el.closest('.rn-i, i, em')),
+                    strike: Boolean(el.closest('.rn-s, s, strike')),
+                    color: (tcEl && ed.contains(tcEl)) ? (tcEl.style.getPropertyValue('--rn-tc') || tcEl.style.color || '') : '',
+                    highlight: (hlEl && ed.contains(hlEl)) ? (hlEl.getAttribute('data-hl') || 'yellow') : '',
+                    ulBlue: Boolean(el.closest('.rn-ul-blue, u')),
+                    wavy: Boolean(el.closest('.rn-wavy'))
+                };
+                app.rnRenderTypingStyleBar();
             },
 
             rnOnEditorClick: (e) => {
                 app.rnToggleMoreMenu(false);
+                const ed = document.getElementById('rn-editor');
                 const actEl = e.target.closest('[data-rn-action]');
                 if (!actEl) {
-                    // Allow editing table cells directly without stealing caret
                     if (e.target.closest('td[contenteditable="true"]')) {
                         if (app.rnActiveSheet) app.rnCloseSheets(false);
                         return;
@@ -8953,9 +9120,11 @@
                         return;
                     }
                     app.rnSaveSelection();
+                    if (!app._rnPendingStyleFromSheet) app.rnSyncTypingFromCaret(ed);
                     return;
                 }
                 const act = actEl.getAttribute('data-rn-action');
+                app.rnFlushUndoBeforeAction();
                 if (act === 'toggle-todo') {
                     e.preventDefault();
                     e.stopPropagation();
@@ -9053,12 +9222,30 @@
                 const sel = window.getSelection();
                 if (!sel || !sel.rangeCount) return;
                 const ed = document.getElementById('rn-editor');
+                const cur = sel.anchorNode;
+                const curEl = cur && (cur.nodeType === 1 ? cur : cur.parentElement);
 
-                if (e.key === 'Enter' && !e.shiftKey) {
-                    const cur = sel.anchorNode;
-                    const todo = cur && (cur.nodeType === 1 ? cur : cur.parentElement)?.closest('.rn-todo');
-                    if (todo && ed && ed.contains(todo)) {
+                if (e.key === 'Backspace' && sel.isCollapsed && curEl) {
+                    const anc = curEl.closest('.rn-live-anchor');
+                    if (anc && ed && ed.contains(anc) && !(anc.textContent || '').replace(/\u200B/g, '')) {
+                        const prev = anc.previousSibling;
+                        anc.remove();
+                        if (prev) {
+                            const r = document.createRange();
+                            if (prev.nodeType === 3) r.setStart(prev, prev.length);
+                            else { r.selectNodeContents(prev); r.collapse(false); }
+                            r.collapse(true);
+                            sel.removeAllRanges();
+                            sel.addRange(r);
+                        }
+                    }
+                }
+
+                if (e.key === 'Enter' && !e.shiftKey && ed && curEl) {
+                    const todo = curEl.closest('.rn-todo');
+                    if (todo && ed.contains(todo)) {
                         e.preventDefault();
+                        app.rnFlushUndoBeforeAction();
                         const txtEl = todo.querySelector('.rn-todo-txt');
                         const val = (txtEl ? txtEl.innerText : '').replace(/\u200B/g, '').trim();
                         if (!val) {
@@ -9077,34 +9264,95 @@
                         app.rnOnInput(true);
                         return;
                     }
+
+                    const li = curEl.closest('li');
+                    if (li && ed.contains(li)) {
+                        const liTxt = (li.innerText || '').replace(/\u200B/g, '').trim();
+                        if (!liTxt && !li.querySelector('ul, ol')) {
+                            e.preventDefault();
+                            app.rnFlushUndoBeforeAction();
+                            app.rnUnwrapListItem(ed, li);
+                            app.rnOnInput(true);
+                            return;
+                        }
+                    }
+
+                    const blk = app.rnFindTopBlock(ed, cur);
+                    if (blk && (['H1', 'H2', 'H3'].includes(blk.tagName) || blk.classList.contains('rn-note-text'))) {
+                        const r = sel.getRangeAt(0);
+                        const afterR = document.createRange();
+                        afterR.selectNodeContents(blk);
+                        afterR.setStart(r.endContainer, r.endOffset);
+                        if (!afterR.toString().replace(/\u200B/g, '').trim()) {
+                            e.preventDefault();
+                            app.rnFlushUndoBeforeAction();
+                            const div = document.createElement('div');
+                            div.innerHTML = '<br>';
+                            blk.after(div);
+                            app.rnPlaceCursor(div);
+                            if (app.rnHasActiveTypingStyle()) app.rnSyncCaretTypingAnchor(ed, true);
+                            app.rnOnInput(true);
+                            return;
+                        }
+                    }
+
+                    if (app.rnHasActiveTypingStyle()) {
+                        setTimeout(() => {
+                            if (app.rnHasActiveTypingStyle()) app.rnSyncCaretTypingAnchor(ed, true);
+                        }, 10);
+                    }
                 }
 
-                if (e.key === 'Backspace' && sel.isCollapsed && sel.anchorOffset === 0) {
-                    const cur = sel.anchorNode;
-                    const todo = cur && (cur.nodeType === 1 ? cur : cur.parentElement)?.closest('.rn-todo');
-                    if (todo && ed && ed.contains(todo)) {
+                if (e.key === 'Backspace' && sel.isCollapsed && sel.anchorOffset === 0 && ed && curEl) {
+                    const todo = curEl.closest('.rn-todo');
+                    if (todo && ed.contains(todo)) {
                         const txt = (todo.querySelector('.rn-todo-txt')?.innerText || '').replace(/\u200B/g, '');
                         if (!txt.trim()) {
                             e.preventDefault();
+                            app.rnFlushUndoBeforeAction();
                             const div = document.createElement('div');
                             div.innerHTML = '<br>';
                             todo.replaceWith(div);
                             app.rnPlaceCursor(div);
                             app.rnOnInput(true);
+                            return;
+                        }
+                    }
+                    const li = curEl.closest('li');
+                    if (li && ed.contains(li)) {
+                        const liTxt = (li.innerText || '').replace(/\u200B/g, '').trim();
+                        if (!liTxt && !li.querySelector('ul, ol')) {
+                            e.preventDefault();
+                            app.rnFlushUndoBeforeAction();
+                            app.rnUnwrapListItem(ed, li);
+                            app.rnOnInput(true);
+                            return;
+                        }
+                    }
+                    const blk = app.rnFindTopBlock(ed, cur);
+                    if (blk && (['H1', 'H2', 'H3'].includes(blk.tagName) || blk.classList.contains('rn-note-text'))) {
+                        const txt = (blk.innerText || '').replace(/\u200B/g, '').trim();
+                        if (!txt) {
+                            e.preventDefault();
+                            app.rnFlushUndoBeforeAction();
+                            const div = document.createElement('div');
+                            div.innerHTML = '<br>';
+                            blk.replaceWith(div);
+                            app.rnPlaceCursor(div);
+                            app.rnOnInput(true);
+                            return;
                         }
                     }
                 }
             },
 
-            rnPlaceCursor: (el) => {
+            rnPlaceCursor: (el, atStart = false) => {
                 if (!el) return;
+                const ed = document.getElementById('rn-editor');
                 const range = document.createRange();
-                const sel = window.getSelection();
                 range.selectNodeContents(el);
-                range.collapse(false);
-                sel.removeAllRanges();
-                sel.addRange(range);
-                app._rnSavedRange = range.cloneRange();
+                range.collapse(atStart);
+                app.rnApplySelectionRange(ed, range, !app.rnActiveSheet);
             },
 
             rnFocusEditor: () => {
@@ -9114,144 +9362,304 @@
                 return app.rnRestoreSelection(false);
             },
 
-            // --- ENSURE CURRENT BLOCK (GUARANTEES BLOCK ACTIONS WORK EVEN ON EMPTY EDITOR!) ---
-            rnGetCurrentBlock: (ed) => {
-                const sel = window.getSelection();
-                if (!ed) return null;
+            // =========================================================================
+            // PURE-DOM BLOCK & LIST ENGINE
+            // =========================================================================
+            rnFindTopBlock: (ed, node) => {
+                if (!ed || !node) return null;
+                let cur = node;
+                if (cur === ed) return ed.lastElementChild || null;
+                while (cur && cur !== ed && cur.parentNode !== ed) cur = cur.parentNode;
+                return (cur && cur !== ed && cur.nodeType === 1) ? cur : null;
+            },
+
+            rnGetSelectedBlocks: (ed, range) => {
+                if (!ed) return [];
                 if (!ed.childNodes.length) {
                     const div = document.createElement('div');
                     div.innerHTML = '<br>';
                     ed.appendChild(div);
-                    app.rnPlaceCursor(div);
-                    return div;
+                    return [div];
                 }
-                let node = sel && sel.rangeCount ? sel.anchorNode : ed.lastChild;
-                if (node === ed) {
-                    const idx = sel && sel.rangeCount ? Math.min(sel.anchorOffset, ed.childNodes.length - 1) : ed.childNodes.length - 1;
-                    node = ed.childNodes[Math.max(0, idx)] || ed.lastChild;
+                Array.from(ed.childNodes).forEach(ch => {
+                    if (ch.nodeType === 3) {
+                        if (!ch.nodeValue) { ch.remove(); return; }
+                        const div = document.createElement('div');
+                        ch.replaceWith(div);
+                        div.appendChild(ch);
+                    }
+                });
+                const r = range || app.rnGetWorkingRange(ed);
+                if (!r) return [ed.lastElementChild].filter(Boolean);
+
+                const blocks = [];
+                const pushBlock = (el) => {
+                    if (!el || el.nodeType !== 1) return;
+                    if (el.classList.contains('rn-media-wrap') || el.classList.contains('rn-table-wrap') || el.classList.contains('rn-file-chip') || el.tagName === 'HR') return;
+                    if (!blocks.includes(el)) blocks.push(el);
+                };
+
+                Array.from(ed.children).forEach(ch => {
+                    if (ch.tagName === 'UL' || ch.tagName === 'OL') {
+                        const lis = Array.from(ch.querySelectorAll('li'));
+                        lis.forEach(li => {
+                            try { if (r.intersectsNode(li)) pushBlock(li); } catch (e) {}
+                        });
+                    } else {
+                        try { if (r.intersectsNode(ch)) pushBlock(ch); } catch (e) {}
+                    }
+                });
+
+                if (!blocks.length) {
+                    const el = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement;
+                    const li = el && ed.contains(el) ? el.closest('li') : null;
+                    if (li && ed.contains(li)) pushBlock(li);
+                    else {
+                        const top = app.rnFindTopBlock(ed, r.startContainer) || ed.lastElementChild;
+                        if (top) pushBlock(top);
+                    }
                 }
-                while (node && node !== ed && node.parentNode !== ed) node = node.parentNode;
-                if (!node || node === ed) {
-                    const div = document.createElement('div');
-                    div.innerHTML = '<br>';
-                    ed.appendChild(div);
-                    app.rnPlaceCursor(div);
-                    return div;
-                }
-                if (node.nodeType === 3) {
-                    const div = document.createElement('div');
-                    node.replaceWith(div);
-                    div.appendChild(node);
-                    app.rnPlaceCursor(div);
-                    return div;
-                }
-                return node;
+                return blocks;
             },
 
-            rnExec: (cmd, val = null) => {
-                const ed = app.rnFocusEditor();
-                if (!ed) return;
-                try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
-                try { document.execCommand(cmd, false, val); } catch (e) {}
-                app.rnSaveSelection();
-                app.rnOnInput(true);
-                if (app.rnActiveSheet === 'format') app.rnSyncFormatActiveStates();
+            rnUnwrapListItem: (ed, li) => {
+                const list = li && li.parentElement;
+                if (!list || (list.tagName !== 'UL' && list.tagName !== 'OL')) return null;
+                // If nested inside another <li>, lift out one level cleanly
+                if (list.parentElement && list.parentElement.tagName === 'LI') {
+                    const outerLi = list.parentElement;
+                    outerLi.after(li);
+                    if (!list.children.length) list.remove();
+                    app.rnPlaceCursor(li);
+                    return li;
+                }
+                const div = document.createElement('div');
+                if (li.style.textAlign) div.style.textAlign = li.style.textAlign;
+                const nestedLists = [];
+                Array.from(li.childNodes).forEach(ch => {
+                    if (ch.nodeType === 1 && (ch.tagName === 'UL' || ch.tagName === 'OL')) nestedLists.push(ch);
+                    else div.appendChild(ch);
+                });
+                if (!div.childNodes.length) div.innerHTML = '<br>';
+
+                const items = Array.from(list.children);
+                const idx = items.indexOf(li);
+                const before = items.slice(0, idx);
+                const after = items.slice(idx + 1);
+
+                const parent = list.parentNode;
+                if (before.length) {
+                    const bList = document.createElement(list.tagName);
+                    before.forEach(x => bList.appendChild(x));
+                    parent.insertBefore(bList, list);
+                }
+                parent.insertBefore(div, list);
+                nestedLists.forEach(nl => parent.insertBefore(nl, list));
+                if (after.length) {
+                    const aList = document.createElement(list.tagName);
+                    after.forEach(x => aList.appendChild(x));
+                    parent.insertBefore(aList, list);
+                }
+                list.remove();
+                app.rnPlaceCursor(div);
+                return div;
             },
 
             rnSetBlockStyle: (styleKey) => {
-                const ed = app.rnFocusEditor();
+                const ed = document.getElementById('rn-editor');
                 if (!ed) return;
-                const blk = app.rnGetCurrentBlock(ed);
-                if (!blk || blk.classList.contains('rn-media-wrap') || blk.classList.contains('rn-table-wrap') || blk.classList.contains('rn-file-chip')) return;
+                app.rnFlushUndoBeforeAction();
+                const origRange = app.rnGetWorkingRange(ed);
+                const hadSelection = origRange && !origRange.collapsed;
+                const blocks = app.rnGetSelectedBlocks(ed, origRange);
+                if (!blocks.length) return;
 
-                // Convert UL/OL item out if needed, or replace top-level block tag cleanly preserving inner formatting
                 const targetTag = (styleKey === 'NOTE' || styleKey === 'DIV') ? 'DIV' : styleKey;
-                if (blk.classList.contains('rn-todo')) {
-                    const txt = blk.querySelector('.rn-todo-txt');
-                    const el = document.createElement(targetTag);
-                    el.innerHTML = (txt && txt.innerHTML) || '<br>';
-                    if (styleKey === 'NOTE') el.classList.add('rn-note-text');
-                    blk.replaceWith(el);
-                    app.rnPlaceCursor(el);
-                } else if (blk.tagName === 'UL' || blk.tagName === 'OL') {
-                    try { document.execCommand('formatBlock', false, targetTag); } catch (e) {}
-                } else {
+                const newBlocks = [];
+
+                blocks.forEach(blk => {
+                    while (blk && blk.tagName === 'LI') {
+                        blk = app.rnUnwrapListItem(ed, blk) || blk;
+                    }
+                    if (!blk || !ed.contains(blk)) return;
                     const el = document.createElement(targetTag);
                     if (blk.style.textAlign) el.style.textAlign = blk.style.textAlign;
                     if (blk.style.marginLeft) el.style.marginLeft = blk.style.marginLeft;
                     if (styleKey === 'NOTE') el.classList.add('rn-note-text');
-                    el.innerHTML = blk.innerHTML || '<br>';
+                    if (blk.classList.contains('rn-todo')) {
+                        const txt = blk.querySelector('.rn-todo-txt');
+                        el.innerHTML = (txt && txt.innerHTML) || '<br>';
+                    } else {
+                        el.innerHTML = blk.innerHTML || '<br>';
+                    }
                     blk.replaceWith(el);
-                    app.rnPlaceCursor(el);
-                }
-                ['H1', 'H2', 'H3', 'DIV', 'NOTE'].forEach(k => {
-                    const b = document.getElementById('rn-st-' + k);
-                    if (b) b.classList.toggle('rn-active', k === styleKey);
+                    newBlocks.push(el);
                 });
+
+                if (newBlocks.length) {
+                    const nr = document.createRange();
+                    if (hadSelection) {
+                        nr.setStart(newBlocks[0], 0);
+                        nr.setEnd(newBlocks[newBlocks.length - 1], newBlocks[newBlocks.length - 1].childNodes.length);
+                    } else {
+                        nr.selectNodeContents(newBlocks[newBlocks.length - 1]);
+                        nr.collapse(false);
+                    }
+                    app.rnApplySelectionRange(ed, nr, !app.rnActiveSheet);
+                }
                 app.rnOnInput(true);
+                if (app.rnActiveSheet === 'format') app.rnSyncFormatActiveStates();
             },
 
             rnToggleList: (kind) => {
-                const ed = app.rnFocusEditor();
+                const ed = document.getElementById('rn-editor');
                 if (!ed) return;
-                const blk = app.rnGetCurrentBlock(ed);
-                const cmd = kind === 'ol' ? 'insertOrderedList' : 'insertUnorderedList';
-                const beforeHtml = ed.innerHTML;
-                try { document.execCommand(cmd, false, null); } catch (e) {}
-                // Fallback if Android WebView ignored execCommand on an empty block
-                if (ed.innerHTML === beforeHtml && blk && ed.contains(blk)) {
-                    const list = document.createElement(kind === 'ol' ? 'ol' : 'ul');
-                    const li = document.createElement('li');
-                    li.innerHTML = blk.innerHTML || '<br>';
-                    list.appendChild(li);
-                    blk.replaceWith(list);
-                    app.rnPlaceCursor(li);
+                app.rnFlushUndoBeforeAction();
+                const origRange = app.rnGetWorkingRange(ed);
+                const hadSelection = origRange && !origRange.collapsed;
+                const blocks = app.rnGetSelectedBlocks(ed, origRange);
+                if (!blocks.length) return;
+
+                const targetTag = kind === 'ol' ? 'OL' : 'UL';
+                const allInSameList = blocks.every(b => b.tagName === 'LI' && b.parentElement && b.parentElement.tagName === targetTag);
+                const allInOtherList = blocks.every(b => b.tagName === 'LI' && b.parentElement && b.parentElement.tagName !== targetTag);
+                const resulting = [];
+
+                if (allInSameList) {
+                    blocks.forEach(li => {
+                        const div = app.rnUnwrapListItem(ed, li);
+                        if (div) resulting.push(div);
+                    });
+                } else if (allInOtherList) {
+                    const seenLists = new Set();
+                    blocks.forEach(li => { if (li.parentElement) seenLists.add(li.parentElement); });
+                    seenLists.forEach(oldList => {
+                        const newList = document.createElement(targetTag);
+                        while (oldList.firstChild) newList.appendChild(oldList.firstChild);
+                        oldList.replaceWith(newList);
+                    });
+                    blocks.forEach(li => resulting.push(li));
+                } else {
+                    const list = document.createElement(targetTag);
+                    blocks[0].before(list);
+                    blocks.forEach(b => {
+                        if (b.tagName === 'LI') {
+                            const oldList = b.parentElement;
+                            list.appendChild(b);
+                            if (oldList && !oldList.children.length) oldList.remove();
+                            resulting.push(b);
+                        } else {
+                            const li = document.createElement('li');
+                            if (b.style.textAlign) li.style.textAlign = b.style.textAlign;
+                            if (b.classList.contains('rn-todo')) {
+                                const txt = b.querySelector('.rn-todo-txt');
+                                li.innerHTML = (txt && txt.innerHTML) || '<br>';
+                            } else {
+                                li.innerHTML = b.innerHTML || '<br>';
+                            }
+                            b.remove();
+                            list.appendChild(li);
+                            resulting.push(li);
+                        }
+                    });
+                    if (list.previousElementSibling && list.previousElementSibling.tagName === targetTag) {
+                        const prev = list.previousElementSibling;
+                        while (list.firstChild) prev.appendChild(list.firstChild);
+                        list.remove();
+                    } else if (list.nextElementSibling && list.nextElementSibling.tagName === targetTag) {
+                        const nxt = list.nextElementSibling;
+                        while (nxt.firstChild) list.appendChild(nxt.firstChild);
+                        nxt.remove();
+                    }
                 }
-                app.rnSaveSelection();
+
+                if (resulting.length) {
+                    const nr = document.createRange();
+                    if (hadSelection) {
+                        nr.setStart(resulting[0], 0);
+                        nr.setEnd(resulting[resulting.length - 1], resulting[resulting.length - 1].childNodes.length);
+                    } else {
+                        nr.selectNodeContents(resulting[resulting.length - 1]);
+                        nr.collapse(false);
+                    }
+                    app.rnApplySelectionRange(ed, nr, !app.rnActiveSheet);
+                }
                 app.rnOnInput(true);
                 if (app.rnActiveSheet === 'format') app.rnSyncFormatActiveStates();
             },
 
             rnIndent: (delta) => {
-                const ed = app.rnFocusEditor();
+                const ed = document.getElementById('rn-editor');
                 if (!ed) return;
-                const sel = window.getSelection();
-                const anchor = sel && sel.rangeCount ? sel.anchorNode : null;
-                const inLi = anchor && (anchor.nodeType === 1 ? anchor : anchor.parentElement)?.closest('li');
-                if (inLi && ed.contains(inLi)) {
-                    try { document.execCommand(delta > 0 ? 'indent' : 'outdent', false, null); } catch (e) {}
-                } else {
-                    const blk = app.rnGetCurrentBlock(ed);
-                    if (blk && blk !== ed) {
+                app.rnFlushUndoBeforeAction();
+                const origRange = app.rnGetWorkingRange(ed);
+                const blocks = app.rnGetSelectedBlocks(ed, origRange);
+                if (!blocks.length) return;
+
+                blocks.forEach(blk => {
+                    if (blk.tagName === 'LI') {
+                        const parentList = blk.parentElement;
+                        if (delta > 0) {
+                            const prevLi = blk.previousElementSibling;
+                            if (prevLi && prevLi.tagName === 'LI') {
+                                let sub = prevLi.querySelector(':scope > ul, :scope > ol');
+                                if (!sub) {
+                                    sub = document.createElement(parentList.tagName);
+                                    prevLi.appendChild(sub);
+                                }
+                                sub.appendChild(blk);
+                            }
+                        } else {
+                            app.rnUnwrapListItem(ed, blk);
+                        }
+                    } else {
                         const cur = parseInt(blk.style.marginLeft || '0', 10) || 0;
                         const next = Math.max(0, Math.min(120, cur + (delta > 0 ? 24 : -24)));
                         blk.style.marginLeft = next > 0 ? (next + 'px') : '';
                     }
-                }
-                app.rnSaveSelection();
-                app.rnOnInput(true);
-            },
+                });
 
-            rnAlign: (dir) => {
-                const ed = app.rnFocusEditor();
-                if (!ed) return;
-                const blk = app.rnGetCurrentBlock(ed);
-                if (!blk || blk === ed) return;
-                if (dir === 'left') blk.style.textAlign = '';
-                else blk.style.textAlign = (blk.style.textAlign === dir) ? '' : dir;
-                app.rnSaveSelection();
+                const last = blocks[blocks.length - 1];
+                if (last && ed.contains(last)) {
+                    const nr = document.createRange();
+                    nr.selectNodeContents(last);
+                    nr.collapse(false);
+                    app.rnApplySelectionRange(ed, nr, !app.rnActiveSheet);
+                }
                 app.rnOnInput(true);
                 if (app.rnActiveSheet === 'format') app.rnSyncFormatActiveStates();
             },
 
-            // --- BULLETPROOF TEXT-NODE COLOR, HIGHLIGHT, UNDERLINE & WAVY ENGINE ---
+            rnAlign: (dir) => {
+                const ed = document.getElementById('rn-editor');
+                if (!ed) return;
+                app.rnFlushUndoBeforeAction();
+                const origRange = app.rnGetWorkingRange(ed);
+                const blocks = app.rnGetSelectedBlocks(ed, origRange);
+                if (!blocks.length) return;
+                const allAlready = dir !== 'left' && blocks.every(b => b.style.textAlign === dir);
+                const nextAlign = (dir === 'left' || allAlready) ? '' : dir;
+                blocks.forEach(b => { b.style.textAlign = nextAlign; });
+                if (origRange && ed.contains(origRange.commonAncestorContainer)) {
+                    app.rnApplySelectionRange(ed, origRange, !app.rnActiveSheet);
+                }
+                app.rnOnInput(true);
+                if (app.rnActiveSheet === 'format') app.rnSyncFormatActiveStates();
+            },
+
+            // =========================================================================
+            // PURE-DOM INLINE ENGINE (BOLD, ITALIC, STRIKE, COLOR, HIGHLIGHT, UL, WAVY)
+            // =========================================================================
             rnHasActiveTypingStyle: () => {
                 const t = app.rnTyping;
-                return Boolean(t && (t.color || t.highlight || t.ulBlue || t.wavy));
+                return Boolean(t && (t.bold || t.italic || t.strike || t.color || t.highlight || t.ulBlue || t.wavy));
             },
 
             rnClearTypingStyle: (silent = false) => {
-                app.rnTyping = { color: '', highlight: '', ulBlue: false, wavy: false };
+                app.rnTyping = { bold: false, italic: false, strike: false, color: '', highlight: '', ulBlue: false, wavy: false };
+                app._rnPendingStyleFromSheet = false;
+                const ed = document.getElementById('rn-editor');
+                if (ed && !silent) app.rnSyncCaretTypingAnchor(ed, !app.rnActiveSheet);
                 app.rnRenderTypingStyleBar();
                 app.rnSyncColorUi('', '');
                 if (!silent && app.rnActiveSheet === 'format') app.rnSyncFormatActiveStates();
@@ -9265,84 +9673,161 @@
                 const hasAny = app.rnEditing && app.rnHasActiveTypingStyle();
                 bar.classList.toggle('hidden', !hasAny);
                 if (!hasAny) { chips.innerHTML = ''; return; }
-                const parts = ['<span class="text-[10px] uppercase tracking-wider opacity-65">Typing:</span>'];
-                if (t.color) parts.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[10px]"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${escapeHTML(t.color)}"></span>Color</span>`);
-                if (t.highlight) parts.push(`<span class="rn-hl text-[10px] font-bold px-1.5 py-0.5" data-hl="${escapeHTML(t.highlight)}">Highlight</span>`);
-                if (t.ulBlue) parts.push('<span class="rn-ul-blue text-[10px]">Underline</span>');
-                if (t.wavy) parts.push('<span class="rn-wavy text-[10px]">Wavy</span>');
+                const parts = ['<span class="text-[10px] uppercase tracking-wider opacity-60">Active:</span>'];
+                if (t.bold) parts.push('<span class="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-[10px] font-black">B</span>');
+                if (t.italic) parts.push('<span class="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-[10px] italic font-serif">I</span>');
+                if (t.strike) parts.push('<span class="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-[10px] line-through">S</span>');
+                if (t.color) parts.push(`<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[10px]"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${escapeHTML(t.color)}"></span>Color</span>`);
+                if (t.highlight) parts.push(`<span class="rn-hl text-[10px] font-bold px-1.5 py-0.5" data-hl="${escapeHTML(t.highlight)}">Mark</span>`);
+                if (t.ulBlue) parts.push('<span class="rn-ul-blue text-[10px]">U</span>');
+                if (t.wavy) parts.push('<span class="rn-wavy text-[10px]">~</span>');
                 chips.innerHTML = parts.join('');
             },
 
-            rnBuildStyledSpan: (text) => {
-                const t = app.rnTyping;
-                const span = document.createElement('span');
-                const cls = [];
-                if (t.color) { cls.push('rn-tc'); span.style.color = t.color; }
-                if (t.highlight) { cls.push('rn-hl'); span.setAttribute('data-hl', t.highlight); }
-                if (t.ulBlue) cls.push('rn-ul-blue');
-                if (t.wavy) cls.push('rn-wavy');
-                if (cls.length) span.className = cls.join(' ');
-                span.textContent = text;
+            rnApplyTypingAttrsToSpan: (span, t = app.rnTyping) => {
+                span.className = 'rn-live-anchor';
+                span.removeAttribute('style');
+                span.removeAttribute('data-hl');
+                if (t.bold) span.classList.add('rn-b');
+                if (t.italic) span.classList.add('rn-i');
+                if (t.strike) span.classList.add('rn-s');
+                if (t.ulBlue) span.classList.add('rn-ul-blue');
+                if (t.wavy) span.classList.add('rn-wavy');
+                if (t.highlight) {
+                    span.classList.add('rn-hl');
+                    span.setAttribute('data-hl', t.highlight);
+                }
+                if (t.color) {
+                    span.classList.add('rn-tc');
+                    span.style.setProperty('--rn-tc', t.color);
+                    span.style.color = t.color;
+                }
                 return span;
+            },
+
+            rnIsInlineFmtEl: (el) => {
+                return Boolean(el && el.nodeType === 1 && ['SPAN', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE'].includes(el.tagName) && !el.classList.contains('rn-todo-cb') && !el.classList.contains('rn-todo-txt'));
+            },
+
+            rnSplitInlineAtPoint: (ed, node, offset) => {
+                let curNode = node;
+                let curOff = offset;
+                if (curNode.nodeType === 3) {
+                    if (curOff > 0 && curOff < curNode.length) {
+                        curNode = curNode.splitText(curOff);
+                        curOff = 0;
+                    }
+                    const isAtEnd = curOff >= curNode.length;
+                    let parent = curNode.parentNode;
+                    while (parent && parent !== ed && app.rnIsInlineFmtEl(parent)) {
+                        const gp = parent.parentNode;
+                        if (isAtEnd) {
+                            if (curNode.nextSibling) {
+                                const rightClone = parent.cloneNode(false);
+                                rightClone.classList.remove('rn-live-anchor');
+                                while (curNode.nextSibling) rightClone.appendChild(curNode.nextSibling);
+                                parent.after(rightClone);
+                            }
+                            curNode = parent;
+                        } else {
+                            if (curNode.previousSibling) {
+                                const leftClone = parent.cloneNode(false);
+                                leftClone.classList.remove('rn-live-anchor');
+                                while (parent.firstChild && parent.firstChild !== curNode) leftClone.appendChild(parent.firstChild);
+                                parent.before(leftClone);
+                            }
+                            curNode = parent;
+                        }
+                        parent = gp;
+                    }
+                    return { container: curNode.parentNode, afterNode: isAtEnd ? curNode : curNode.previousSibling };
+                }
+                return { container: curNode, afterNode: curOff > 0 ? curNode.childNodes[curOff - 1] : null };
+            },
+
+            rnSyncCaretTypingAnchor: (ed, showKeyboard = false) => {
+                if (!ed) return;
+                const r = app.rnGetWorkingRange(ed);
+                if (!r || !r.collapsed) return;
+
+                const curEl = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement;
+                const existingAnc = curEl && ed.contains(curEl) ? curEl.closest('.rn-live-anchor') : null;
+                if (existingAnc && !(existingAnc.textContent || '').replace(/\u200B/g, '')) {
+                    if (app.rnHasActiveTypingStyle()) {
+                        app.rnApplyTypingAttrsToSpan(existingAnc);
+                        const tn = existingAnc.firstChild && existingAnc.firstChild.nodeType === 3 ? existingAnc.firstChild : existingAnc.appendChild(document.createTextNode('\u200B'));
+                        const nr = document.createRange();
+                        nr.setStart(tn, tn.length);
+                        nr.collapse(true);
+                        app.rnApplySelectionRange(ed, nr, showKeyboard);
+                    } else {
+                        const zws = document.createTextNode('\u200B');
+                        existingAnc.replaceWith(zws);
+                        const nr = document.createRange();
+                        nr.setStart(zws, 1);
+                        nr.collapse(true);
+                        app.rnApplySelectionRange(ed, nr, showKeyboard);
+                    }
+                    return;
+                }
+
+                app.rnPruneEmptyAnchors(ed);
+
+                let container = r.startContainer;
+                let offset = r.startOffset;
+                if (container === ed) {
+                    const blk = app.rnGetSelectedBlocks(ed, r)[0];
+                    if (blk) { container = blk; offset = blk.childNodes.length; }
+                }
+
+                const splitPos = app.rnSplitInlineAtPoint(ed, container, offset);
+                const host = splitPos.container && ed.contains(splitPos.container) ? splitPos.container : container;
+
+                if (app.rnHasActiveTypingStyle()) {
+                    const span = app.rnApplyTypingAttrsToSpan(document.createElement('span'));
+                    const zws = document.createTextNode('\u200B');
+                    span.appendChild(zws);
+                    if (splitPos.afterNode && splitPos.afterNode.parentNode === host) splitPos.afterNode.after(span);
+                    else if (host.firstChild && host.firstChild.tagName === 'BR' && host.childNodes.length === 1) host.replaceChild(span, host.firstChild);
+                    else host.insertBefore(span, host.firstChild);
+                    const nr = document.createRange();
+                    nr.setStart(zws, 1);
+                    nr.collapse(true);
+                    app.rnApplySelectionRange(ed, nr, showKeyboard);
+                } else {
+                    const zws = document.createTextNode('\u200B');
+                    if (splitPos.afterNode && splitPos.afterNode.parentNode === host) splitPos.afterNode.after(zws);
+                    else host.appendChild(zws);
+                    const nr = document.createRange();
+                    nr.setStart(zws, 1);
+                    nr.collapse(true);
+                    app.rnApplySelectionRange(ed, nr, showKeyboard);
+                }
             },
 
             rnInsertStyledText: (text) => {
                 const ed = document.getElementById('rn-editor');
-                const sel = window.getSelection();
-                if (!ed || !sel || !sel.rangeCount) return;
-                const range = sel.getRangeAt(0);
-                if (!ed.contains(range.commonAncestorContainer)) return;
+                if (!ed) return;
+                const range = app.rnGetWorkingRange(ed);
+                if (!range) return;
                 if (!range.collapsed) range.deleteContents();
-                const span = app.rnBuildStyledSpan(text);
-                const tn = span.firstChild;
+                const span = app.rnApplyTypingAttrsToSpan(document.createElement('span'));
+                span.classList.remove('rn-live-anchor');
+                const tn = document.createTextNode(text);
+                span.appendChild(tn);
                 range.insertNode(span);
                 const nr = document.createRange();
                 nr.setStart(tn, tn.length);
                 nr.collapse(true);
-                sel.removeAllRanges();
-                sel.addRange(nr);
-                app._rnSavedRange = nr.cloneRange();
+                app.rnApplySelectionRange(ed, nr, true);
                 app.rnOnInput(false);
             },
 
-            rnStyleCommittedComposition: (committed) => {
-                const ed = document.getElementById('rn-editor');
-                const sel = window.getSelection();
-                if (!ed || !sel || !sel.rangeCount || !committed) return;
-                const node = sel.anchorNode;
-                const off = sel.anchorOffset;
-                if (!node || node.nodeType !== 3 || !ed.contains(node)) return;
-                const len = committed.length;
-                if (off < len || node.textContent.slice(off - len, off) !== committed) return;
-                // Avoid double-wrapping if already inside matching styled span
-                const parentEl = node.parentElement;
-                if (parentEl && parentEl.tagName === 'SPAN' && ed.contains(parentEl)) {
-                    const okCol = !app.rnTyping.color || parentEl.classList.contains('rn-tc');
-                    const okHl = !app.rnTyping.highlight || parentEl.getAttribute('data-hl') === app.rnTyping.highlight;
-                    if (okCol && okHl) return;
-                }
-                const r = document.createRange();
-                r.setStart(node, off - len);
-                r.setEnd(node, off);
-                r.deleteContents();
-                const span = app.rnBuildStyledSpan(committed);
-                const tn = span.firstChild;
-                r.insertNode(span);
-                const nr = document.createRange();
-                nr.setStart(tn, tn.length);
-                nr.collapse(true);
-                sel.removeAllRanges();
-                sel.addRange(nr);
-                app._rnSavedRange = nr.cloneRange();
-                app.rnOnInput(false);
-            },
-
-            // Safe Multi-Line Text-Node Range Styler (NEVER puts <div> inside <span>!)
             rnCollectRangeTextNodes: (ed, range) => {
                 const nodes = [];
                 const walker = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT, {
                     acceptNode: (n) => {
-                        if (!n.nodeValue) return NodeFilter.FILTER_REJECT;
+                        if (!n.nodeValue || !n.nodeValue.replace(/\u200B/g, '')) return NodeFilter.FILTER_REJECT;
                         const p = n.parentElement;
                         if (p && p.closest('[contenteditable="false"]')) return NodeFilter.FILTER_REJECT;
                         return range.intersectsNode(n) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
@@ -9378,196 +9863,194 @@
                 return out.filter(n => n.length > 0);
             },
 
-            rnRestoreRangeAcrossNodes: (textNodes) => {
-                if (!textNodes.length) return;
-                const r = document.createRange();
-                r.setStart(textNodes[0], 0);
-                const last = textNodes[textNodes.length - 1];
-                r.setEnd(last, last.length);
-                const sel = window.getSelection();
-                sel.removeAllRanges();
-                sel.addRange(r);
-                app._rnSavedRange = r.cloneRange();
+            rnReadNodeStyles: (ed, tn) => {
+                const res = { bold: false, italic: false, strike: false, color: '', highlight: '', ulBlue: false, wavy: false };
+                let p = tn.parentElement;
+                while (p && p !== ed) {
+                    const tag = p.tagName;
+                    if (tag === 'B' || tag === 'STRONG' || p.classList.contains('rn-b')) res.bold = true;
+                    if (tag === 'I' || tag === 'EM' || p.classList.contains('rn-i')) res.italic = true;
+                    if (tag === 'S' || tag === 'STRIKE' || p.classList.contains('rn-s')) res.strike = true;
+                    if (tag === 'U' || p.classList.contains('rn-ul-blue')) res.ulBlue = true;
+                    if (p.classList.contains('rn-wavy')) res.wavy = true;
+                    if (!res.highlight && p.classList.contains('rn-hl')) res.highlight = p.getAttribute('data-hl') || 'yellow';
+                    if (!res.color && (p.classList.contains('rn-tc') || (tag === 'SPAN' && p.style.color))) {
+                        res.color = p.style.getPropertyValue('--rn-tc') || p.style.color || '';
+                    }
+                    p = p.parentElement;
+                }
+                return res;
             },
 
-            rnApplyInlinePropToSelection: (kind, val) => {
-                const ed = app.rnFocusEditor();
-                if (!ed) return false;
-                const sel = window.getSelection();
-                if (!sel || !sel.rangeCount) return false;
-                const range = sel.getRangeAt(0);
-                if (!ed.contains(range.commonAncestorContainer) || range.collapsed) return false;
-
-                const tNodes = app.rnCollectRangeTextNodes(ed, range);
-                if (!tNodes.length) return false;
-
-                tNodes.forEach(tn => {
-                    const p = tn.parentElement;
-                    if (kind === 'color') {
-                        const tc = p && ed.contains(p) ? p.closest('.rn-tc') : null;
-                        if (!val) {
-                            if (tc && tc.textContent === tn.textContent) {
-                                tc.style.color = '';
-                                tc.classList.remove('rn-tc');
-                                if (!tc.className && !tc.getAttribute('style') && !tc.getAttribute('data-hl')) tc.replaceWith(tn);
-                            } else if (tc) {
-                                const sp = document.createElement('span');
-                                sp.style.color = 'inherit';
-                                tn.replaceWith(sp);
-                                sp.appendChild(tn);
-                            }
-                        } else if (p && p.tagName === 'SPAN' && ed.contains(p) && p.childNodes.length === 1) {
-                            p.classList.add('rn-tc');
-                            p.style.color = val;
-                        } else {
-                            const sp = document.createElement('span');
-                            sp.className = 'rn-tc';
-                            sp.style.color = val;
-                            tn.replaceWith(sp);
-                            sp.appendChild(tn);
-                        }
-                    } else if (kind === 'highlight') {
-                        const hl = p && ed.contains(p) ? p.closest('.rn-hl') : null;
-                        if (!val) {
-                            if (hl && hl.textContent === tn.textContent) {
-                                hl.removeAttribute('data-hl');
-                                hl.classList.remove('rn-hl');
-                                if (!hl.className && !hl.getAttribute('style')) hl.replaceWith(tn);
-                            } else if (hl) {
-                                const sp = document.createElement('span');
-                                sp.style.backgroundColor = 'transparent';
-                                tn.replaceWith(sp);
-                                sp.appendChild(tn);
-                            }
-                        } else if (p && p.tagName === 'SPAN' && ed.contains(p) && p.childNodes.length === 1) {
-                            p.classList.add('rn-hl');
-                            p.setAttribute('data-hl', val);
-                        } else {
-                            const sp = document.createElement('span');
-                            sp.className = 'rn-hl';
-                            sp.setAttribute('data-hl', val);
-                            tn.replaceWith(sp);
-                            sp.appendChild(tn);
-                        }
-                    } else if (kind === 'class') {
-                        const has = p && ed.contains(p) && p.closest('.' + val);
-                        if (has && has.textContent === tn.textContent) {
-                            has.classList.remove(val);
-                            if (!has.className && !has.getAttribute('style') && !has.getAttribute('data-hl')) has.replaceWith(tn);
-                        } else if (!has) {
-                            if (p && p.tagName === 'SPAN' && ed.contains(p) && p.childNodes.length === 1) {
-                                p.classList.add(val);
-                            } else {
-                                const sp = document.createElement('span');
-                                sp.className = val;
-                                tn.replaceWith(sp);
-                                sp.appendChild(tn);
-                            }
-                        }
+            rnIsolateTextNode: (ed, tn) => {
+                let cur = tn;
+                while (cur.parentNode && cur.parentNode !== ed && app.rnIsInlineFmtEl(cur.parentNode)) {
+                    const p = cur.parentNode;
+                    const hasBefore = Boolean(cur.previousSibling);
+                    const hasAfter = Boolean(cur.nextSibling);
+                    if (hasBefore) {
+                        const left = p.cloneNode(false);
+                        while (p.firstChild && p.firstChild !== cur) left.appendChild(p.firstChild);
+                        p.before(left);
                     }
-                });
+                    if (hasAfter) {
+                        const right = p.cloneNode(false);
+                        while (cur.nextSibling) right.appendChild(cur.nextSibling);
+                        p.after(right);
+                    }
+                    p.replaceWith(cur);
+                }
+                return cur;
+            },
 
-                app.rnRestoreRangeAcrossNodes(tNodes);
-                app.rnOnInput(true);
-                return true;
+            rnMutateInlineStyle: (prop, valueOrToggle) => {
+                const ed = document.getElementById('rn-editor');
+                if (!ed) return;
+                const range = app.rnGetWorkingRange(ed);
+                if (!range) return;
+
+                if (!range.collapsed) {
+                    app.rnFlushUndoBeforeAction();
+                    const tNodes = app.rnCollectRangeTextNodes(ed, range);
+                    if (!tNodes.length) return;
+
+                    const stylesPerNode = tNodes.map(tn => app.rnReadNodeStyles(ed, tn));
+                    let targetVal = valueOrToggle;
+                    if (valueOrToggle === 'toggle') {
+                        const allHave = stylesPerNode.every(st => Boolean(st[prop]));
+                        targetVal = !allHave;
+                    }
+
+                    tNodes.forEach((tn, idx) => {
+                        const st = stylesPerNode[idx];
+                        st[prop] = targetVal;
+                        app.rnIsolateTextNode(ed, tn);
+                        const hasAny = Boolean(st.bold || st.italic || st.strike || st.color || st.highlight || st.ulBlue || st.wavy);
+                        if (hasAny) {
+                            const sp = app.rnApplyTypingAttrsToSpan(document.createElement('span'), st);
+                            sp.classList.remove('rn-live-anchor');
+                            tn.replaceWith(sp);
+                            sp.appendChild(tn);
+                        }
+                    });
+
+                    app.rnTyping[prop] = targetVal;
+
+                    const nr = document.createRange();
+                    nr.setStart(tNodes[0], 0);
+                    const last = tNodes[tNodes.length - 1];
+                    nr.setEnd(last, last.length);
+                    app.rnApplySelectionRange(ed, nr, !app.rnActiveSheet);
+                    app.rnOnInput(true);
+                    app.rnRenderTypingStyleBar();
+                    if (app.rnActiveSheet === 'format') app.rnSyncFormatActiveStates();
+                } else {
+                    let targetVal = valueOrToggle;
+                    if (valueOrToggle === 'toggle') targetVal = !app.rnTyping[prop];
+                    app.rnTyping[prop] = targetVal;
+                    app._rnPendingStyleFromSheet = Boolean(app.rnActiveSheet);
+                    app.rnSyncCaretTypingAnchor(ed, !app.rnActiveSheet);
+                    app.rnRenderTypingStyleBar();
+                    if (app.rnActiveSheet === 'format') app.rnSyncFormatActiveStates();
+                }
+            },
+
+            rnToggleInline: (prop) => {
+                app.rnMutateInlineStyle(prop, 'toggle');
             },
 
             rnToggleHighlight: () => {
-                const ed = app.rnFocusEditor();
+                const ed = document.getElementById('rn-editor');
                 if (!ed) return;
-                const sel = window.getSelection();
-                const hasSel = sel && sel.rangeCount && !sel.getRangeAt(0).collapsed && ed.contains(sel.getRangeAt(0).commonAncestorContainer);
-                if (hasSel) {
-                    const startEl = sel.getRangeAt(0).startContainer.nodeType === 1 ? sel.getRangeAt(0).startContainer : sel.getRangeAt(0).startContainer.parentElement;
-                    const already = startEl && ed.contains(startEl) && startEl.closest('.rn-hl');
-                    app.rnHighlight(already ? '' : (app.rnTyping.highlight || 'yellow'));
+                const range = app.rnGetWorkingRange(ed);
+                if (range && !range.collapsed) {
+                    const tNodes = app.rnCollectRangeTextNodes(ed, range);
+                    const allHl = tNodes.length > 0 && tNodes.every(tn => Boolean(app.rnReadNodeStyles(ed, tn).highlight));
+                    app.rnHighlight(allHl ? '' : (app.rnLastHlColor || 'yellow'));
                 } else {
-                    app.rnHighlight(app.rnTyping.highlight ? '' : 'yellow');
+                    app.rnHighlight(app.rnTyping.highlight ? '' : (app.rnLastHlColor || 'yellow'));
                 }
             },
 
             rnHighlight: (hlName) => {
-                const appliedToSel = app.rnApplyInlinePropToSelection('highlight', hlName);
-                app.rnTyping.highlight = hlName || '';
-                app.rnRenderTypingStyleBar();
-                app.rnSyncFormatActiveStates();
-                if (!appliedToSel) {
-                    app.showToast(hlName ? `Highlight on (${hlName}) — start typing` : 'Highlight off', 1400);
-                }
+                if (hlName) app.rnLastHlColor = hlName;
+                app.rnMutateInlineStyle('highlight', hlName || '');
             },
 
             rnTextColor: (hex) => {
-                const appliedToSel = app.rnApplyInlinePropToSelection('color', hex);
-                app.rnTyping.color = hex || '';
-                app.rnRenderTypingStyleBar();
-                app.rnSyncFormatActiveStates();
-                if (!appliedToSel) {
-                    app.showToast(hex ? 'Text color set — start typing' : 'Default text color', 1400);
-                }
+                app.rnMutateInlineStyle('color', hex || '');
             },
 
-            rnToggleBlueUnderline: () => {
-                const appliedToSel = app.rnApplyInlinePropToSelection('class', 'rn-ul-blue');
-                if (!appliedToSel) {
-                    app.rnTyping.ulBlue = !app.rnTyping.ulBlue;
-                    app.rnRenderTypingStyleBar();
-                }
-                app.rnSyncFormatActiveStates();
-            },
+            rnToggleBlueUnderline: () => { app.rnToggleInline('ulBlue'); },
 
-            rnWavyUnderline: () => {
-                const appliedToSel = app.rnApplyInlinePropToSelection('class', 'rn-wavy');
-                if (!appliedToSel) {
-                    app.rnTyping.wavy = !app.rnTyping.wavy;
-                    app.rnRenderTypingStyleBar();
-                }
-                app.rnSyncFormatActiveStates();
-            },
+            rnWavyUnderline: () => { app.rnToggleInline('wavy'); },
 
             rnSyncFormatActiveStates: () => {
                 const ed = document.getElementById('rn-editor');
                 let activeBlk = 'DIV';
-                let inHl = '';
-                let inTc = '';
-                let inUlBlue = false;
-                let inWavy = false;
                 let alignDir = '';
-                const rng = app._rnSavedRange;
+                let inUlList = false;
+                let inOlList = false;
+                const st = { ...app.rnTyping };
+
+                const rng = app.rnGetWorkingRange(ed);
                 if (rng && ed && ed.contains(rng.commonAncestorContainer)) {
                     const startEl = rng.startContainer.nodeType === 1 ? rng.startContainer : rng.startContainer.parentElement;
                     if (startEl && ed.contains(startEl)) {
-                        const hlEl = startEl.closest('.rn-hl');
-                        if (hlEl && ed.contains(hlEl)) inHl = hlEl.getAttribute('data-hl') || 'yellow';
-                        const tcEl = startEl.closest('.rn-tc');
-                        if (tcEl && ed.contains(tcEl)) inTc = tcEl.style.color || '';
-                        inUlBlue = Boolean(startEl.closest('.rn-ul-blue'));
-                        inWavy = Boolean(startEl.closest('.rn-wavy'));
+                        if (!rng.collapsed) {
+                            const tNodes = app.rnCollectRangeTextNodes(ed, rng);
+                            if (tNodes.length) {
+                                const firstSt = app.rnReadNodeStyles(ed, tNodes[0]);
+                                st.bold = tNodes.every(n => app.rnReadNodeStyles(ed, n).bold);
+                                st.italic = tNodes.every(n => app.rnReadNodeStyles(ed, n).italic);
+                                st.strike = tNodes.every(n => app.rnReadNodeStyles(ed, n).strike);
+                                st.ulBlue = tNodes.every(n => app.rnReadNodeStyles(ed, n).ulBlue);
+                                st.wavy = tNodes.every(n => app.rnReadNodeStyles(ed, n).wavy);
+                                st.highlight = firstSt.highlight;
+                                st.color = firstSt.color;
+                            }
+                        } else if (!app.rnHasActiveTypingStyle()) {
+                            const hlEl = startEl.closest('.rn-hl');
+                            const tcEl = startEl.closest('.rn-tc');
+                            st.bold = Boolean(startEl.closest('.rn-b, b, strong'));
+                            st.italic = Boolean(startEl.closest('.rn-i, i, em'));
+                            st.strike = Boolean(startEl.closest('.rn-s, s, strike'));
+                            st.ulBlue = Boolean(startEl.closest('.rn-ul-blue, u'));
+                            st.wavy = Boolean(startEl.closest('.rn-wavy'));
+                            st.highlight = (hlEl && ed.contains(hlEl)) ? (hlEl.getAttribute('data-hl') || 'yellow') : '';
+                            st.color = (tcEl && ed.contains(tcEl)) ? (tcEl.style.getPropertyValue('--rn-tc') || tcEl.style.color || '') : '';
+                        }
+                        const li = startEl.closest('li');
+                        if (li && ed.contains(li) && li.parentElement) {
+                            inUlList = li.parentElement.tagName === 'UL';
+                            inOlList = li.parentElement.tagName === 'OL';
+                            alignDir = li.style.textAlign || '';
+                        }
                     }
-                    let n = rng.startContainer;
-                    while (n && n !== ed && n.parentNode !== ed) n = n.parentNode;
-                    if (n && n.nodeType === 1) {
-                        if (['H1', 'H2', 'H3'].includes(n.tagName)) activeBlk = n.tagName;
-                        else if (n.classList.contains('rn-note-text')) activeBlk = 'NOTE';
-                        alignDir = n.style.textAlign || '';
+                    const topBlk = app.rnFindTopBlock(ed, rng.startContainer);
+                    if (topBlk) {
+                        if (['H1', 'H2', 'H3'].includes(topBlk.tagName)) activeBlk = topBlk.tagName;
+                        else if (topBlk.classList.contains('rn-note-text')) activeBlk = 'NOTE';
+                        if (!alignDir) alignDir = topBlk.style.textAlign || '';
                     }
                 }
+
                 ['H1', 'H2', 'H3', 'DIV', 'NOTE'].forEach(k => {
                     const b = document.getElementById('rn-st-' + k);
                     if (b) b.classList.toggle('rn-active', k === activeBlk);
                 });
-                const q = (c) => { try { return Boolean(document.queryCommandState(c)); } catch (e) { return false; } };
                 const setOn = (id, on) => { const b = document.getElementById(id); if (b) b.classList.toggle('rn-on', Boolean(on)); };
-                setOn('rn-fb-bold', q('bold'));
-                setOn('rn-fb-italic', q('italic'));
-                setOn('rn-fb-strike', q('strikeThrough'));
-                setOn('rn-fb-hl', Boolean(inHl || app.rnTyping.highlight));
-                setOn('rn-fb-ul', inUlBlue || app.rnTyping.ulBlue || q('underline'));
-                setOn('rn-fb-wavy', inWavy || app.rnTyping.wavy);
-                setOn('rn-fb-ul-list', q('insertUnorderedList'));
-                setOn('rn-fb-ol-list', q('insertOrderedList'));
+                setOn('rn-fb-bold', st.bold);
+                setOn('rn-fb-italic', st.italic);
+                setOn('rn-fb-strike', st.strike);
+                setOn('rn-fb-hl', Boolean(st.highlight));
+                setOn('rn-fb-ul', st.ulBlue);
+                setOn('rn-fb-wavy', st.wavy);
+                setOn('rn-fb-ul-list', inUlList);
+                setOn('rn-fb-ol-list', inOlList);
                 setOn('rn-fb-center', alignDir === 'center');
                 setOn('rn-fb-right', alignDir === 'right');
-                app.rnSyncColorUi(inTc || app.rnTyping.color, inHl || app.rnTyping.highlight);
+                app.rnSyncColorUi(st.color, st.highlight);
             },
 
             rnSyncColorUi: (activeTc = app.rnTyping.color, activeHl = app.rnTyping.highlight) => {
@@ -9593,30 +10076,48 @@
                 const willShow = d.classList.contains('hidden');
                 d.classList.toggle('hidden', !willShow);
                 if (btn) btn.classList.toggle('rn-on', willShow);
-                if (willShow) app.rnSyncColorUi();
+                if (willShow) app.rnSyncFormatActiveStates();
             },
 
             rnInsertTodo: () => {
-                const ed = app.rnFocusEditor();
+                const ed = document.getElementById('rn-editor');
                 if (!ed) return;
-                const block = app.rnGetCurrentBlock(ed);
-                if (block && block.nodeType === 1 && block.classList.contains('rn-todo')) {
+                app.rnFlushUndoBeforeAction();
+                const origRange = app.rnGetWorkingRange(ed);
+                const blocks = app.rnGetSelectedBlocks(ed, origRange);
+                const block = blocks[0];
+                if (block && block.tagName === 'LI') {
+                    let cur = block;
+                    while (cur && cur.tagName === 'LI') cur = app.rnUnwrapListItem(ed, cur) || cur;
+                    if (cur && ed.contains(cur)) {
+                        const txt = (cur.textContent || '').replace(/\u200B/g, '').trim();
+                        const tmp = document.createElement('div');
+                        tmp.innerHTML = app.rnTodoMarkup(txt, false);
+                        const todoEl = tmp.firstElementChild;
+                        cur.replaceWith(todoEl);
+                        const txtEl = todoEl.querySelector('.rn-todo-txt');
+                        if (txtEl) app.rnPlaceCursor(txtEl);
+                    }
+                } else if (block && block.classList.contains('rn-todo')) {
                     const txt = (block.querySelector('.rn-todo-txt')?.innerText || '').replace(/\u200B/g, '');
                     const div = document.createElement('div');
                     div.textContent = txt || '';
                     if (!txt) div.innerHTML = '<br>';
                     block.replaceWith(div);
                     app.rnPlaceCursor(div);
-                } else {
-                    const existing = block ? (block.textContent || '').replace(/\u200B/g, '').trim() : '';
+                } else if (block) {
+                    const existing = (block.textContent || '').replace(/\u200B/g, '').trim();
                     const tmp = document.createElement('div');
                     tmp.innerHTML = app.rnTodoMarkup(existing, false);
                     const todoEl = tmp.firstElementChild;
-                    if (block && !block.classList?.contains('rn-media-wrap') && !block.classList?.contains('rn-table-wrap') && !block.classList?.contains('rn-file-chip')) {
-                        block.replaceWith(todoEl);
-                    } else {
-                        ed.appendChild(todoEl);
-                    }
+                    block.replaceWith(todoEl);
+                    const txtEl = todoEl.querySelector('.rn-todo-txt');
+                    if (txtEl) app.rnPlaceCursor(txtEl);
+                } else {
+                    const tmp = document.createElement('div');
+                    tmp.innerHTML = app.rnTodoMarkup('', false);
+                    const todoEl = tmp.firstElementChild;
+                    ed.appendChild(todoEl);
                     const txtEl = todoEl.querySelector('.rn-todo-txt');
                     if (txtEl) app.rnPlaceCursor(txtEl);
                 }
@@ -9624,14 +10125,16 @@
             },
 
             rnInsertDivider: () => {
-                const ed = app.rnFocusEditor();
+                const ed = document.getElementById('rn-editor');
                 if (!ed) return;
-                const blk = app.rnGetCurrentBlock(ed);
+                app.rnFlushUndoBeforeAction();
+                const origRange = app.rnGetWorkingRange(ed);
+                const topBlk = app.rnFindTopBlock(ed, origRange ? origRange.startContainer : null);
                 const hr = document.createElement('hr');
                 const next = document.createElement('div');
                 next.innerHTML = '<br>';
-                if (blk && blk.parentNode === ed) {
-                    blk.after(hr, next);
+                if (topBlk && topBlk.parentNode === ed) {
+                    topBlk.after(hr, next);
                 } else {
                     ed.append(hr, next);
                 }
@@ -9650,6 +10153,7 @@
                 else if (kind === 'spreadsheet') {
                     const ed = document.getElementById('rn-editor');
                     if (ed) {
+                        app.rnFlushUndoBeforeAction();
                         ed.insertAdjacentHTML('beforeend', app.rnSpreadsheetMarkup());
                         app.rnOnInput(true);
                     }
@@ -9688,7 +10192,7 @@
             },
 
             rnCycleSize: () => {
-                const sizes = [14, 16, 18, 20, 24];
+                const sizes = [14, 16, 18, 20, 22, 24];
                 const idx = sizes.indexOf(app.rnFontSize);
                 app.rnFontSize = sizes[(idx + 1) % sizes.length];
                 try { localStorage.setItem('strict_rn_size', String(app.rnFontSize)); } catch (e) {}
@@ -9713,10 +10217,11 @@
                 } else {
                     app.rnActiveSheet = null;
                     app._rnSheetLock = false;
+                    app._rnPendingStyleFromSheet = false;
                     app.rnEditing = false;
                     app.rnCloseSlashMenu();
                     const ed = document.getElementById('rn-editor');
-                    if (ed) { ed.removeAttribute('inputmode'); ed.blur(); }
+                    if (ed) { app.rnPruneEmptyAnchors(ed); ed.removeAttribute('inputmode'); ed.blur(); }
                     card.classList.remove('rn-fullscreen');
                     document.body.classList.remove('rn-standalone-open');
                     document.documentElement.classList.remove('rn-standalone-lock');
@@ -9752,6 +10257,7 @@
                         const dataUrl = cv.toDataURL('image/jpeg', 0.76);
                         const ed = document.getElementById('rn-editor');
                         if (ed) {
+                            app.rnFlushUndoBeforeAction();
                             ed.insertAdjacentHTML('beforeend', app.rnMediaMarkup(dataUrl, false) + '<div><br></div>');
                             app.rnOnInput(true);
                             if (isDocScan) app.showToast('Document scanned into note');
@@ -9769,6 +10275,7 @@
                 const mb = (file.size / 1048576).toFixed(1);
                 const ed = document.getElementById('rn-editor');
                 if (!ed) return;
+                app.rnFlushUndoBeforeAction();
                 const chip = `<div class="rn-file-chip" contenteditable="false"><i class="fas fa-video text-emerald-500 text-base"></i><div class="min-w-0"><div class="rn-file-name text-xs truncate max-w-[200px]">${escapeHTML(file.name)}</div><div class="text-[10px] text-slate-400">Video · ${mb} MB</div></div><button type="button" class="ml-1 text-slate-400 hover:text-rose-500" data-rn-action="del-file"><i class="fas fa-times text-xs"></i></button></div><div><br></div>`;
                 ed.insertAdjacentHTML('beforeend', chip);
                 app.rnOnInput(true);
@@ -9781,6 +10288,7 @@
                 const kb = file.size > 1048576 ? `${(file.size / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(file.size / 1024))} KB`;
                 const ed = document.getElementById('rn-editor');
                 if (!ed) return;
+                app.rnFlushUndoBeforeAction();
                 const chip = `<div class="rn-file-chip" contenteditable="false"><i class="fas fa-file-alt text-amber-500 text-base"></i><div class="min-w-0"><div class="rn-file-name text-xs truncate max-w-[200px]">${escapeHTML(file.name)}</div><div class="text-[10px] text-slate-400">${kb}</div></div><button type="button" class="ml-1 text-slate-400 hover:text-rose-500" data-rn-action="del-file"><i class="fas fa-times text-xs"></i></button></div><div><br></div>`;
                 ed.insertAdjacentHTML('beforeend', chip);
                 app.rnOnInput(true);
@@ -9903,6 +10411,7 @@
                 app.closeModal('rn-doodle-modal');
                 const ed = document.getElementById('rn-editor');
                 if (ed) {
+                    app.rnFlushUndoBeforeAction();
                     ed.insertAdjacentHTML('beforeend', app.rnMediaMarkup(dataUrl, false) + '<div><br></div>');
                     app.rnOnInput(true);
                 }
@@ -9933,12 +10442,20 @@
                             if (ev.results[i].isFinal) spoken += ev.results[i][0].transcript + ' ';
                         }
                         if (spoken.trim()) {
-                            const ed = app.rnFocusEditor();
+                            const ed = document.getElementById('rn-editor');
                             if (ed) {
+                                app.rnFlushUndoBeforeAction();
                                 if (app.rnHasActiveTypingStyle()) app.rnInsertStyledText(spoken);
                                 else {
-                                    try { document.execCommand('insertText', false, spoken); }
-                                    catch (e) { ed.appendChild(document.createTextNode(spoken)); }
+                                    const r = app.rnGetWorkingRange(ed);
+                                    if (r) {
+                                        const tn = document.createTextNode(spoken);
+                                        r.insertNode(tn);
+                                        const nr = document.createRange();
+                                        nr.setStart(tn, tn.length);
+                                        nr.collapse(true);
+                                        app.rnApplySelectionRange(ed, nr, true);
+                                    }
                                 }
                                 app.rnOnInput(true);
                             }
@@ -9991,7 +10508,6 @@
                         return;
                     }
                 } catch (e) {}
-                // Fallback textarea copy for older WebViews
                 try {
                     const ta = document.createElement('textarea');
                     ta.value = txt;

@@ -1,5 +1,5 @@
 {
-  "version": "1.2.18",
-  "title": "Realme Notes Complete Overhaul & Bug Fix",
-  "notes": "Rebuilt the Realme Notes formatting core for Android WebView: safe multi-line text-node Color/Highlight/Underline/Wavy engine + Gboard IME typing support with live active-style indicator, full 60-step Snapshot Undo/Redo for every action (including images/doodles/tables/colors), fixed block styles/lists/indent/alignment on empty notes, stopped to-do checkboxes from opening the keyboard, added -Row/-Col spreadsheet controls, native Capacitor Share & Markdown file export, and eliminated duplicate note titles."
+  "version": "1.2.19",
+  "title": "Realme Notes Format Engine Complete Fix",
+  "notes": "Eliminated document.execCommand across every Format (Aa) button. Rebuilt Bold, Italic, Strikethrough, Highlight, Blue Underline, Wavy Underline, Text Color, Custom Color, Title/Subtitle/Heading/Body/Note, Bulleted/Numbered Lists, Nested Indent/Outdent, Alignment, and Divider on a 100% pure-DOM engine with Android touch selection locking, partial-span splitting, and live styled caret anchoring for Gboard IME typing."
 }
