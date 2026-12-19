@@ -1,5 +1,5 @@
 {
-  "version": "1.1.2",
+  "version": "1.1.3",
   "title": "Reliable OTA Engine & Smooth Boot",
   "notes": "Zero-redirect CDN OTA downloads, OkHttp stability fix for Android 14+, automatic mirror fallback, and full update diagnostics."
 }
