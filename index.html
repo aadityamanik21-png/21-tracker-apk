@@ -3732,7 +3732,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.10</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.11</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -4951,7 +4951,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.2.10',
+            APP_BUILD_VERSION: '1.2.11',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -7050,8 +7050,8 @@
 
             failTask: async (id) => {
                 const t = app.tasks.find(x => x.id === id);
-                if (!t) return;
-                const reason = await app.askPrompt('State the exact reason you failed this target:', 'e.g., Got distracted / overplanned', 'Log Failure', 'Move to Graveyard');
+                if (!t || t.itemType === 'event') return;
+                const reason = await app.askPrompt('State the exact reason you failed this target:', 'e.g., Got distracted / overplanned', 'Move to Graveyard', 'Log Failure');
                 if (reason === null) return;
                 t.failed = true;
                 t.completed = false;
@@ -7060,10 +7060,12 @@
                 t.dirty = true;
                 t.updatedAt = Date.now();
                 app.save();
+                app.skipVRAnim = true;
                 app.renderPlan();
                 if (app.currentTab === 'schedule') app.renderSchedule();
                 if (app.currentTab === 'stats') app.renderStats();
                 if (app.activeScheduleDayISO) app.openScheduleDayModal(app.activeScheduleDayISO);
+                app.showToast('Moved to Graveyard');
             },
 
             reviveTask: (id) => {
@@ -7071,11 +7073,18 @@
                 if (!t) return;
                 t.failed = false;
                 t.failReason = '';
-                t.deadline = app.getTodayISO();
+                const today = app.getTodayISO();
+                if (!t.deadline || t.deadline < today) t.deadline = today;
+                t.gtaskId = null;
+                t.gcalId = null;
                 t.dirty = true;
                 t.updatedAt = Date.now();
                 app.save();
+                app.skipVRAnim = true;
                 app.renderStats();
+                if (app.currentTab === 'schedule') app.renderSchedule();
+                if (app.currentTab === 'plan') app.renderPlan();
+                app.showToast('Revived from Graveyard');
             },
 
             deleteTask: async (id) => {
@@ -8413,10 +8422,13 @@
                         ${dayTasks.map(t => `
                             <div class="py-2 first:pt-0.5 last:pb-0 flex items-start justify-between gap-2.5">
                                 <div class="min-w-0 flex-1">
-                                    <div class="text-xs font-semibold break-words leading-snug ${t.completed ? 'text-slate-700 dark:text-zinc-200' : 'text-slate-500 dark:text-zinc-400'}">${escapeHTML(t.title)}</div>
+                                    <div class="text-xs font-semibold break-words leading-snug ${t.completed ? 'text-slate-700 dark:text-zinc-200' : t.failed ? 'line-through text-rose-500/80' : 'text-slate-500 dark:text-zinc-400'}">${escapeHTML(t.title)}</div>
                                     ${t.failed && t.failReason ? `<div class="text-[10.5px] text-rose-500/90 font-mono mt-0.5 break-words">Excuse: ${escapeHTML(t.failReason)}</div>` : ''}
                                 </div>
-                                <span class="text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded shrink-0 ${t.completed ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : t.failed ? 'bg-rose-500/15 text-rose-500' : 'bg-slate-200 dark:bg-zinc-800 text-slate-500'}">${t.completed ? 'Hit' : t.failed ? 'Failed' : 'Missed'}</span>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <span class="text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded ${t.completed ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : t.failed ? 'bg-rose-500/15 text-rose-500' : 'bg-slate-200 dark:bg-zinc-800 text-slate-500'}">${t.completed ? 'Hit' : t.failed ? 'Failed' : 'Missed'}</span>
+                                    ${!t.completed && !t.failed ? `<button type="button" onclick="app.failTask('${t.id}')" title="Mark Failed (Move to Graveyard)" class="w-6 h-6 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-500 flex items-center justify-center transition-colors"><i class="fas fa-skull text-[10px]"></i></button>` : ''}
+                                </div>
                             </div>
                         `).join('')}
                     </div>
@@ -8601,14 +8613,23 @@
                     </div>
                     <div class="space-y-2">
                         ${dayTasks.map(t => `
-                            <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl border transition-colors ${t.completed ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/40' : t.failed ? 'bg-rose-50/60 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40' : 'bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800'}">
-                                <button onclick="app.toggleVRTask('${t.id}')" class="flex items-center gap-2.5 flex-1 min-w-0 text-left">
+                            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border transition-colors ${t.completed ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/40' : t.failed ? 'bg-rose-50/60 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40' : 'bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800'}">
+                                <button type="button" onclick="app.toggleVRTask('${t.id}')" class="flex items-center gap-2.5 flex-1 min-w-0 text-left">
                                     <span class="w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center transition-colors ${t.completed ? 'bg-emerald-500 border-emerald-500 text-white' : t.failed ? 'bg-rose-500 border-rose-500 text-white' : 'border-slate-300 dark:border-zinc-700'}">
                                         ${t.completed ? '<i class="fas fa-check text-[8px]"></i>' : t.failed ? '<i class="fas fa-times text-[8px]"></i>' : ''}
                                     </span>
-                                    <span class="text-xs font-semibold truncate ${t.completed || t.failed ? 'line-through opacity-70' : ''}">${escapeHTML(t.title)}</span>
+                                    <div class="min-w-0 flex-1">
+                                        <span class="block text-xs font-semibold truncate ${t.completed || t.failed ? 'line-through opacity-70' : ''}">${escapeHTML(t.title)}</span>
+                                        ${t.failed && t.failReason ? `<span class="block text-[10px] font-mono text-rose-500/90 truncate mt-0.5">Excuse: ${escapeHTML(t.failReason)}</span>` : ''}
+                                    </div>
                                 </button>
-                                <span class="text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded shrink-0 ${t.completed ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400' : t.failed ? 'bg-rose-100 dark:bg-rose-900/40 text-rose-600' : 'bg-slate-200 dark:bg-zinc-800 text-slate-500'}">${t.completed ? 'Hit' : t.failed ? 'Failed' : 'Gap'}</span>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <span class="text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded ${t.completed ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400' : t.failed ? 'bg-rose-100 dark:bg-rose-900/40 text-rose-600' : 'bg-slate-200 dark:bg-zinc-800 text-slate-500'}">${t.completed ? 'Hit' : t.failed ? 'Failed' : 'Gap'}</span>
+                                    ${t.failed
+                                        ? `<button type="button" onclick="app.reviveTask('${t.id}')" title="Revive from Graveyard" class="px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 hover:text-emerald-500 text-[9px] font-mono font-bold uppercase transition-colors">Revive</button>`
+                                        : `<button type="button" onclick="app.failTask('${t.id}')" title="Mark Failed (Move to Graveyard)" class="w-6 h-6 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-500 flex items-center justify-center transition-colors"><i class="fas fa-skull text-[10px]"></i></button>`
+                                    }
+                                </div>
                             </div>
                         `).join('')}
                     </div>
@@ -9531,7 +9552,7 @@
                             const idMap = new Map(data.tasks.map(t => [t.id, t]));
                             app.tasks.forEach(t => {
                                 const srv = idMap.get(t.id);
-                                if (srv) {
+                                if (srv && !t.failed) {
                                     if (!t.gcalId && srv.gcalId) t.gcalId = srv.gcalId;
                                     if (!t.gtaskId && srv.gtaskId) t.gtaskId = srv.gtaskId;
                                 }
@@ -9557,6 +9578,18 @@
 
             buildSyncPayload: (silent = true, quickPush = true) => {
                 const handoff = !app.prefs || app.prefs.stateHandoff !== false;
+                const pendingGraveyardRemovals = [];
+                (app.tasks || []).forEach(t => {
+                    if (t && t.failed && (t.gtaskId || t.gcalId)) {
+                        t.dirty = true;
+                        pendingGraveyardRemovals.push({
+                            id: t.id,
+                            gtaskId: t.gtaskId || null,
+                            gcalId: t.gcalId || null,
+                            itemType: t.itemType || 'task'
+                        });
+                    }
+                });
                 return JSON.stringify({
                     secret: app.syncKey,
                     manual: !silent,
@@ -9564,6 +9597,7 @@
                     today: app.getTodayISO(),
                     tasks: app.tasks,
                     trash: app.trash,
+                    pendingGraveyardRemovals,
                     logs: app.logs,
                     pendingFocusDeletes: app.pendingFocusDeletes || [],
                     markers: app.markers,

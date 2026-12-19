@@ -1,5 +1,5 @@
 {
-  "version": "1.2.10",
-  "title": "Cleaner Finance Month Bar",
-  "notes": "Removed the duplicate Limits button from the Finance month bar since budget and limits are already accessible directly inside the Total Balance card."
+  "version": "1.2.11",
+  "title": "Fail Tasks from Vision vs Reality & Graveyard Calendar Sync",
+  "notes": "Added direct Mark Failed (Graveyard) and Revive actions on targets inside Vision vs Reality, and flagged Graveyard tasks for automatic removal from Google Calendar on sync."
 }
