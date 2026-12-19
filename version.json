@@ -1,5 +1,5 @@
 {
-  "version": "1.3.3",
-  "title": "Rock-Solid Calendar Sync & Zero-Ghost-Delete Engine",
-  "notes": "Fixed random automatic deletions to Recycle Bin and missed Google Calendar removals: Code.gs now resolves your real Google Calendar timezone instead of defaulting to America/New_York, snaps pull windows to full days, enforces 60s grace + 2-strike day-scan verification before external deletion, enriches deletes from server-stored IDs with 3-tier Calendar/Tasks removal + retry queue, and drains client sync queues safely without Android race conditions."
+  "version": "1.3.4",
+  "title": "Instant True Two-Way Google Calendar & Tasks Sync",
+  "notes": "Fixed Google Calendar and Google Tasks two-way deletion & edits: defeated Apps Script getEventById ghost-deleted-event bug with active-day verification + far-date move detection, enabled Google Tasks showDeleted + missing-task direct verification, fixed Full Sync unmodified-item overwrite bug, added Script-TZ-proof all-day dates (buildScriptNoonDate_), added strict multi-device tombstone safety, added clock-skew-free external edit tracking (lastGcalUpdated/lastGtaskUpdated), and enabled automatic Android resume & background two-way pull."
 }

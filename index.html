@@ -4527,7 +4527,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.3</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.4</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -5992,7 +5992,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.3',
+            APP_BUILD_VERSION: '1.3.4',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -6791,6 +6791,15 @@
                             app.syncNativeStatusBar();
                             if (app.focus && (app.focus.running || app.focus.onBreak || app.focus.onPrime)) {
                                 app.tickFocus();
+                            }
+                            if (app.isGCalConnected()) {
+                                const nowAct = Date.now();
+                                if (nowAct - (app._lastResumeSyncAt || 0) > 2500) {
+                                    app._lastResumeSyncAt = nowAct;
+                                    setTimeout(() => {
+                                        if (app.isGCalConnected()) app.syncGCal(true, false);
+                                    }, 350);
+                                }
                             }
                         }
                     });
@@ -9137,8 +9146,21 @@
 
             purgeFromTrash: async (id) => {
                 if (!(await app.askConfirm('Delete permanently? This cannot be undone.', 'Delete'))) return;
-                app.trash = app.trash.filter(x => x.id !== id);
-                if (!app.pendingPurges.includes(id)) app.pendingPurges.push(id);
+                const item = (app.trash || []).find(x => x && x.id === id);
+                app.trash = app.trash.filter(x => x && x.id !== id);
+                const exists = (app.pendingPurges || []).some(p => (typeof p === 'string' ? p : p && p.id) === id);
+                if (!exists) {
+                    app.pendingPurges.push(item ? {
+                        id: item.id,
+                        itemType: item.itemType || 'task',
+                        gcalId: item.gcalId || null,
+                        gcalOccKey: item.gcalOccKey || '',
+                        gtaskId: item.gtaskId || null,
+                        title: item.title || '',
+                        deadline: item.deadline || '',
+                        startTime: item.startTime || ''
+                    } : id);
+                }
                 app.save();
                 app.openRecycleBin();
             },
@@ -9146,7 +9168,22 @@
             emptyTrash: async () => {
                 if (app.trash.length === 0) return;
                 if (!(await app.askConfirm(`Permanently delete all ${app.trash.length} items in Recycle Bin?`, 'Empty Bin'))) return;
-                app.trash.forEach(t => { if (!app.pendingPurges.includes(t.id)) app.pendingPurges.push(t.id); });
+                app.trash.forEach(t => {
+                    if (!t || !t.id) return;
+                    const exists = (app.pendingPurges || []).some(p => (typeof p === 'string' ? p : p && p.id) === t.id);
+                    if (!exists) {
+                        app.pendingPurges.push({
+                            id: t.id,
+                            itemType: t.itemType || 'task',
+                            gcalId: t.gcalId || null,
+                            gcalOccKey: t.gcalOccKey || '',
+                            gtaskId: t.gtaskId || null,
+                            title: t.title || '',
+                            deadline: t.deadline || '',
+                            startTime: t.startTime || ''
+                        });
+                    }
+                });
                 app.trash = [];
                 app.save();
                 app.openRecycleBin();
@@ -14532,7 +14569,15 @@
                         clearTimeout(to);
                     }
                     const data = await res.json();
-                    if (!data.ok) throw new Error(data.error || 'Sync rejected');
+                    if (!data.ok) {
+                        if (data.retryable && (app._syncRetryCount || 0) < 2) {
+                            app._syncRetryCount = (app._syncRetryCount || 0) + 1;
+                            setTimeout(() => app.syncGCal(silent, quickPush), 2200);
+                            return;
+                        }
+                        throw new Error(data.error || 'Sync rejected');
+                    }
+                    app._syncRetryCount = 0;
 
                     if (Number(data.syncProtocol) >= 2) {
                         app.syncProtocolVer = Number(data.syncProtocol);
@@ -14548,10 +14593,13 @@
                             (data.tasks || []).forEach(st => {
                                 if (!st || !st.id || delIds.has(st.id)) return;
                                 const lt = taskMap.get(st.id);
-                                if (!lt || (st.updatedAt || 0) >= (lt.updatedAt || 0)) {
+                                // In a Delta v2 response, server only sends items with serverUpdatedAt > since.
+                                // If local item is clean (!lt.dirty), ALWAYS accept server state (immune to phone clock skew)!
+                                if (!lt || !lt.dirty || (st.updatedAt || 0) >= (lt.updatedAt || 0)) {
                                     taskMap.set(st.id, { ...st, dirty: false });
                                 } else {
                                     if (!lt.gcalId && st.gcalId) lt.gcalId = st.gcalId;
+                                    if (!lt.gcalOccKey && st.gcalOccKey) lt.gcalOccKey = st.gcalOccKey;
                                     if (!lt.gtaskId && st.gtaskId) lt.gtaskId = st.gtaskId;
                                     lt.dirty = false;
                                 }
@@ -14755,6 +14803,9 @@
                         }
                         if (app.currentTab === 'focus') app.renderFocus();
                         if (app.currentTab === 'finance') app.renderFinance();
+                        app.updateHeaderMetrics();
+                        const rbMod = document.getElementById('recycle-bin-modal');
+                        if (rbMod && rbMod.classList.contains('open')) app.openRecycleBin();
 
                         if (app.syncProtocolVer >= 2 && app._idbAvailable) {
                             setTimeout(() => app.syncUnsyncedMedia().catch(() => {}), 300);
@@ -15540,7 +15591,7 @@
                 if (sec > 0) {
                     app.autoPollTimer = setInterval(() => {
                         if (document.visibilityState === 'visible' && navigator.onLine !== false && app.isGCalConnected() && !app.isSyncing) {
-                            app.syncGCal(true, true);
+                            app.syncGCal(true, false);
                         }
                     }, sec * 1000);
                 }
