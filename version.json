@@ -1,5 +1,5 @@
 {
-  "version": "1.2.19",
-  "title": "Realme Notes Format Engine Complete Fix",
-  "notes": "Eliminated document.execCommand across every Format (Aa) button. Rebuilt Bold, Italic, Strikethrough, Highlight, Blue Underline, Wavy Underline, Text Color, Custom Color, Title/Subtitle/Heading/Body/Note, Bulleted/Numbered Lists, Nested Indent/Outdent, Alignment, and Divider on a 100% pure-DOM engine with Android touch selection locking, partial-span splitting, and live styled caret anchoring for Gboard IME typing."
+  "version": "1.2.20",
+  "title": "Realme Notes Zero-Stacking & Alignment Edge-Case Fix",
+  "notes": "Fixed highlighter/inline span color stacking on every typed character with true flat span matching, automatic sibling span merging, and Gboard IME composition safety. Fixed centered/right-aligned bulleted lists, numbered lists, and to-dos so bullets, numbers, and checkboxes move with the text. Fixed Gboard Enter/Backspace handling, placeholder <br> caret offset, first-item list indent, nested list outdent ordering, table-cell formatting, range boundary leaks, underline/wavy exclusivity, and Markdown list export."
 }
