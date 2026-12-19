@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.2.1",
   "title": "New LiveUpdate OTA Engine",
   "notes": "Switched to Capawesome LiveUpdate for reliable self-hosted Android OTA downloads, instant commit-pinned updates, and automatic rollback protection."
 }
