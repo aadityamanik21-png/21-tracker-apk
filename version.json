@@ -1,5 +1,5 @@
 {
-  "version": "1.2.2",
-  "title": "Smooth Boot, Welcome Screen & Core Tour",
-  "notes": "Fixed rushed startup animation, added a warm full-screen Welcome page, and rebuilt the 4-step tour (Plan → Log → Observe → Improve) with the real active tab highlighted."
+  "version": "1.2.3",
+  "title": "Clean Tab Scroll Reset",
+  "notes": "Switching tabs or sub-tabs now always starts cleanly at the top instead of carrying over scroll position from the previous tab."
 }

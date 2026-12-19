@@ -3179,7 +3179,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.2</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.3</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -4333,7 +4333,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.2.2',
+            APP_BUILD_VERSION: '1.2.3',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -5427,13 +5427,23 @@
                 if (segFin) segFin.classList.toggle('tri-seg-active', tab === 'finance');
                 if (segFoc) segFoc.classList.toggle('tri-seg-active', tab === 'focus');
 
+                if (prevTab !== tab) {
+                    app.resetMainScroll('auto');
+                } else if (!silentState && app.getMainScrollY() > 8) {
+                    app.resetMainScroll('smooth');
+                }
+
                 if (tab === 'stats') app.renderStats();
                 if (tab === 'focus') app.renderFocus();
                 if (tab === 'finance') app.renderFinance();
                 if (tab === 'plan') app.setPlanSubTab(app.planSubTab);
-                if (tab === 'log') app.setLogSubTab(app.logSubTab);
+                if (tab === 'log') await app.setLogSubTab(app.logSubTab);
                 if (tab === 'schedule') app.renderSchedule();
                 app.updateFocusClockUI();
+
+                if (prevTab !== tab) {
+                    requestAnimationFrame(() => app.resetMainScroll('auto'));
+                }
             },
 
             lastProdTab: 'stats',
@@ -5541,6 +5551,8 @@
                     }
                 });
 
+                if (prevSub !== sub) app.resetMainScroll('auto');
+
                 if (sub === 'history') {
                     app.renderCircularHeatmap();
                 } else {
@@ -5549,6 +5561,10 @@
                     picker.value = app.currentLogDate;
                     app.renderMarkerInputs();
                     app.loadLogDate(app.currentLogDate);
+                }
+
+                if (prevSub !== sub) {
+                    requestAnimationFrame(() => app.resetMainScroll('auto'));
                 }
             },
 
@@ -7032,8 +7048,14 @@
                     }
                 });
 
+                if (prevSub !== sub) app.resetMainScroll('auto');
+
                 if (sub === 'vision') app.renderVisionVsReality();
                 else app.renderDetailedStats();
+
+                if (prevSub !== sub) {
+                    requestAnimationFrame(() => app.resetMainScroll('auto'));
+                }
             },
 
             // --- VISION vs REALITY ENGINE ---
@@ -9016,6 +9038,23 @@
                     return shell.scrollTop || 0;
                 }
                 return window.scrollY || document.documentElement.scrollTop || (shell ? shell.scrollTop : 0) || 0;
+            },
+
+            resetMainScroll: (behavior = 'auto') => {
+                const now = Date.now();
+                app._triLockUntil = Math.max(app._triLockUntil || 0, now + 420);
+                app._hdrLockUntil = Math.max(app._hdrLockUntil || 0, now + 420);
+                app._hdrExpandScrollY = 0;
+                const shell = document.querySelector('.app-shell');
+                if (behavior === 'smooth') {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    if (shell && shell.scrollTop > 0) shell.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    window.scrollTo(0, 0);
+                    if (document.documentElement) document.documentElement.scrollTop = 0;
+                    if (document.body) document.body.scrollTop = 0;
+                    if (shell) shell.scrollTop = 0;
+                }
             },
 
             refreshHeaderImportantDock: () => {
