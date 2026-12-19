@@ -1,5 +1,5 @@
 {
-  "version": "1.2.14",
-  "title": "Standalone Notes + Finance Categories",
-  "notes": "Maximized Notes now opens as a true full-screen standalone Realme Notes experience (hiding app header/nav and matching Android status bar). Added Pocket Money as an Income category in Finance plus an optional custom category text box when selecting Other."
+  "version": "1.2.13",
+  "title": "Realme Flagship Notes Experience",
+  "notes": "Clean, WYSIWYG Realme UI 7.0 flagship Notes editor in Journal: live rich canvas, circular checklists, 5-icon bottom bar, slide-up Aa format sheet (H1–H3, wavy underline, multi-color highlights & text, multi-level lists, dividers, Real Serif font), inline compressed images with Large/Small 2-per-row toggle, sketch/doodle pad, voice dictation, and a 2-column All Notes grid."
 }
