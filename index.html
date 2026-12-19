@@ -2037,7 +2037,10 @@
             background: rgba(245, 158, 11, 0.06) !important;
             color: #f8f1e5 !important;
         }
-        /* Realme Notes App (1:1 Screen Recording Faithful UI — Light & Dark) */
+        /* Realme Notes App (v1.2.16 — Keyboard-Tracking Unified Pill, Zero Overlap) */
+        #rn-notes-card .hidden,
+        #rn-dock-shell .hidden { display: none !important; }
+
         .rn-card {
             border-radius: 22px;
             background: #ffffff;
@@ -2060,13 +2063,14 @@
         }
         body.rn-standalone-open #app-header,
         body.rn-standalone-open #tri-nav,
-        body.rn-standalone-open .side-rail {
+        body.rn-standalone-open .side-rail,
+        body.rn-inline-editing #tri-nav {
             display: none !important;
         }
         .rn-card.rn-fullscreen {
             position: fixed !important;
-            top: 0 !important; right: 0 !important; bottom: 0 !important; left: 0 !important;
-            width: 100vw !important; height: 100dvh !important; max-height: 100dvh !important;
+            top: 0; right: 0; bottom: 0; left: 0;
+            width: 100vw !important; height: 100dvh; max-height: 100dvh;
             z-index: 98 !important;
             border-radius: 0 !important; border: 0 !important; box-shadow: none !important;
             padding-top: env(safe-area-inset-top);
@@ -2087,31 +2091,49 @@
         .rn-card.rn-fullscreen .rn-fs-only { display: inline-flex !important; }
         .rn-card.rn-fullscreen .rn-inline-only { display: none !important; }
 
-        /* Top Bar (Back | Undo Redo Share ⋮ / Done) */
+        /* State-Driven Top Bar Visibility (Guaranteed Zero Dual-Button Overlap) */
+        #rn-notes-card[data-rn-editing="1"] #rn-top-share { display: none !important; }
+        #rn-notes-card[data-rn-editing="0"] #rn-top-done { display: none !important; }
+
         .rn-topbar {
             display: flex; align-items: center; justify-content: space-between;
-            padding: 10px 14px 6px; gap: 8px; flex-shrink: 0; position: relative;
+            padding: 10px 12px 6px; gap: 6px; flex-shrink: 0; position: relative;
+            min-height: 48px;
         }
-        .rn-card.rn-fullscreen .rn-topbar { max-width: 760px; width: 100%; margin: 0 auto; padding: 12px 16px 8px; }
+        .rn-card.rn-fullscreen .rn-topbar { max-width: 760px; width: 100%; margin: 0 auto; padding: 12px 14px 8px; }
+        .rn-topbar-left { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+        .rn-topbar-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+        .rn-card.rn-fullscreen .rn-topbar-actions { gap: 4px; }
+
+        .rn-expand-pill {
+            height: 30px; padding: 0 10px; border-radius: 9999px; border: 0;
+            display: inline-flex; align-items: center; gap: 5px;
+            background: rgba(120, 113, 108, 0.1); color: #292524;
+            font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em;
+            white-space: nowrap; flex-shrink: 0;
+        }
+        html.dark .rn-expand-pill { background: rgba(255, 255, 255, 0.08); color: #f5f5f5; }
+
         .rn-icon-btn {
-            width: 36px; height: 36px; border-radius: 9999px;
+            width: 32px; height: 32px; border-radius: 9999px;
             display: inline-flex; align-items: center; justify-content: center;
             color: #1c1917; background: transparent; border: 0; flex-shrink: 0;
         }
+        .rn-card.rn-fullscreen .rn-icon-btn { width: 36px; height: 36px; }
         .rn-icon-btn:hover { background: rgba(0, 0, 0, 0.05); }
         html.dark .rn-icon-btn { color: #f5f5f5; }
         html.dark .rn-icon-btn:hover { background: rgba(255, 255, 255, 0.08); }
-        .rn-icon-btn.rn-muted { color: #a3a3a3; }
-        html.dark .rn-icon-btn.rn-muted { color: #525252; }
+
         .rn-done-btn {
-            padding: 6px 10px; border-radius: 10px; border: 0; background: transparent;
-            font-size: 15px; font-weight: 700; color: #171717; cursor: pointer;
+            height: 32px; padding: 0 8px; border-radius: 10px; border: 0; background: transparent;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 14.5px; font-weight: 700; color: #171717; cursor: pointer; flex-shrink: 0;
         }
         html.dark .rn-done-btn { color: #fafafa; }
 
         /* Top-Right 3-dot Overflow Menu */
         .rn-more-pop {
-            position: absolute; top: 48px; right: 14px; z-index: 40;
+            position: absolute; top: 48px; right: 12px; z-index: 40;
             width: 190px; border-radius: 18px; padding: 6px;
             background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.08);
             box-shadow: 0 14px 36px -6px rgba(0, 0, 0, 0.18);
@@ -2132,11 +2154,11 @@
         /* Body & Metadata Line */
         .rn-body-scroll {
             flex: 1; min-height: 0; overflow-y: auto; position: relative;
-            padding: 4px 18px 74px;
+            padding: 4px 16px 20px;
             -webkit-overflow-scrolling: touch;
         }
         .rn-card.rn-fullscreen .rn-body-scroll {
-            max-width: 760px; width: 100%; margin: 0 auto; padding: 6px 22px 86px;
+            max-width: 760px; width: 100%; margin: 0 auto; padding: 6px 22px 28px;
         }
         .rn-meta-line {
             font-size: 12px; color: #9ca3af; margin: 2px 0 14px;
@@ -2154,7 +2176,7 @@
             word-break: break-word;
         }
         html.dark .rn-editor { color: #f2f2f2; caret-color: #facc15; }
-        .rn-card.rn-fullscreen .rn-editor { min-height: 60dvh; }
+        .rn-card.rn-fullscreen .rn-editor { min-height: 55dvh; }
         .rn-editor:empty::before {
             content: attr(data-placeholder);
             color: #bdbdbd; pointer-events: none;
@@ -2170,9 +2192,7 @@
         .rn-editor h3, .rn-view-rich h3 { font-size: 1.06em; font-weight: 700; margin: 6px 0 3px; line-height: 1.4; }
         .rn-note-text { font-size: 0.85em; color: #737373; }
         html.dark .rn-note-text { color: #a3a3a3; }
-        .rn-editor hr, .rn-view-rich hr {
-            border: 0; height: 1px; margin: 14px 0; background: #e5e5e5;
-        }
+        .rn-editor hr, .rn-view-rich hr { border: 0; height: 1px; margin: 14px 0; background: #e5e5e5; }
         html.dark .rn-editor hr, html.dark .rn-view-rich hr { background: #2e2e2e; }
         .rn-editor ul, .rn-view-rich ul { padding-left: 22px; margin: 4px 0; list-style-type: disc; }
         .rn-editor ul ul, .rn-view-rich ul ul { list-style-type: circle; }
@@ -2182,11 +2202,8 @@
         .rn-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-decoration-thickness: 1.6px; text-underline-offset: 3px; text-decoration-color: #eab308; }
         .rn-ul-blue { text-decoration-line: underline; text-decoration-thickness: 1.6px; text-underline-offset: 3px; text-decoration-color: #3b82f6; }
 
-        /* Exact Realme Circular To-Do Checkbox (Thin Light Circle -> Warm Amber Check) */
-        .rn-todo {
-            display: flex; align-items: flex-start; gap: 10px;
-            margin: 5px 0; min-height: 24px;
-        }
+        /* Exact Realme Circular To-Do Checkbox */
+        .rn-todo { display: flex; align-items: flex-start; gap: 10px; margin: 5px 0; min-height: 24px; }
         .rn-todo-cb {
             width: 19px; height: 19px; margin-top: 3px; border-radius: 9999px;
             border: 1.6px solid #c7c7cc; background: transparent;
@@ -2195,9 +2212,7 @@
             color: transparent; font-size: 9px;
         }
         html.dark .rn-todo-cb { border-color: #636366; }
-        .rn-todo[data-checked="1"] .rn-todo-cb {
-            background: #eab308; border-color: #eab308; color: #ffffff;
-        }
+        .rn-todo[data-checked="1"] .rn-todo-cb { background: #eab308; border-color: #eab308; color: #ffffff; }
         .rn-todo-txt { flex: 1; min-width: 0; outline: none; }
         .rn-todo[data-checked="1"] .rn-todo-txt { text-decoration: line-through; opacity: 0.48; }
 
@@ -2220,26 +2235,14 @@
             display: inline-flex; align-items: center; gap: 4px;
         }
 
-        .rn-table-wrap {
-            margin: 10px 0; border-radius: 12px; overflow: hidden;
-            border: 1px solid #e5e5e5; background: #fafafa;
-        }
+        .rn-table-wrap { margin: 10px 0; border-radius: 12px; overflow: hidden; border: 1px solid #e5e5e5; background: #fafafa; }
         html.dark .rn-table-wrap { border-color: #2e2e2e; background: #191919; }
-        .rn-table-bar {
-            display: flex; align-items: center; justify-content: flex-end; gap: 4px;
-            padding: 4px 6px; border-bottom: 1px solid #ececec; background: #f5f5f5;
-        }
+        .rn-table-bar { display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding: 4px 6px; border-bottom: 1px solid #ececec; background: #f5f5f5; }
         html.dark .rn-table-bar { border-bottom-color: #2a2a2a; background: #222222; }
-        .rn-table-btn {
-            font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
-            background: #ffffff; color: #404040; border: 1px solid #e5e5e5;
-        }
+        .rn-table-btn { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: #ffffff; color: #404040; border: 1px solid #e5e5e5; }
         html.dark .rn-table-btn { background: #2c2c2c; color: #e5e5e5; border-color: #3a3a3a; }
         .rn-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        .rn-table td {
-            border: 1px solid #e5e5e5; padding: 6px 8px; min-width: 56px; outline: none;
-            vertical-align: top;
-        }
+        .rn-table td { border: 1px solid #e5e5e5; padding: 6px 8px; min-width: 56px; outline: none; vertical-align: top; }
         html.dark .rn-table td { border-color: #2e2e2e; }
 
         .rn-file-chip {
@@ -2249,7 +2252,7 @@
         }
         html.dark .rn-file-chip { background: #1e1e1e; border-color: #333333; }
 
-        /* Exact '/' Slash Command Floating Card (00:04 – 00:08) */
+        /* Exact '/' Slash Command Floating Card */
         .rn-slash-card {
             position: absolute; left: 14px; top: 34px; z-index: 35;
             width: min(260px, calc(100% - 28px)); max-height: 290px; overflow-y: auto;
@@ -2261,10 +2264,7 @@
             background: #1e1e1e; border-color: rgba(255, 255, 255, 0.09);
             box-shadow: 0 18px 42px -6px rgba(0, 0, 0, 0.85);
         }
-        .rn-slash-lbl {
-            font-size: 11px; font-weight: 600; color: #9ca3af;
-            padding: 4px 10px 6px;
-        }
+        .rn-slash-lbl { font-size: 11px; font-weight: 600; color: #9ca3af; padding: 4px 10px 6px; }
         .rn-slash-row {
             width: 100%; padding: 7px 10px; border-radius: 12px; border: 0; background: transparent;
             display: flex; align-items: center; gap: 11px; text-align: left;
@@ -2287,63 +2287,103 @@
         html.dark .rnic-peach { background: rgba(249, 115, 22, 0.2); color: #fb923c; }
         html.dark .rnic-green { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
 
-        /* Exact Idle 3-Icon Floating Pill (00:00 & 00:26) */
-        .rn-idle-dock {
-            position: absolute; left: 0; right: 0; bottom: 14px;
-            display: flex; justify-content: center; pointer-events: none; z-index: 10;
+        /* =====================================================================
+           UNIFIED SINGLE DOCK SHELL (IDLE PILL <-> KEYBOARD BAR <-> SHEETS)
+           Zero chance of two bars ever overlapping!
+           ===================================================================== */
+        .rn-dock-shell {
+            flex-shrink: 0;
+            width: 100%;
+            z-index: 25;
+            font-family: Inter, system-ui, -apple-system, sans-serif;
         }
-        .rn-card.rn-fullscreen .rn-idle-dock { bottom: max(18px, env(safe-area-inset-bottom)); }
-        .rn-idle-pill {
-            pointer-events: auto;
-            height: 48px; padding: 0 14px; border-radius: 9999px;
-            background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.06);
-            box-shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
-            display: inline-flex; align-items: center; gap: 18px;
+        /* Portaled above Android keyboard during inline editing */
+        .rn-dock-shell.rn-dock-kbd-fixed {
+            position: fixed !important;
+            left: 0; right: 0; bottom: 0;
+            z-index: 99 !important;
         }
-        html.dark .rn-idle-pill {
-            background: #222222; border-color: rgba(255, 255, 255, 0.1);
-            box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.85);
+        body.phone-framed #phone-screen > .rn-dock-shell.rn-dock-kbd-fixed {
+            position: absolute !important;
+            left: 0; right: 0; bottom: 0;
         }
 
-        /* Exact Active Editing 5-Icon Bar (00:02, 00:09, 00:20, 00:24) */
-        .rn-edit-bar {
-            border-top: 1px solid #f0f0f0;
-            background: #ffffff;
-            padding: 6px 10px max(8px, env(safe-area-inset-bottom));
-            flex-shrink: 0;
+        /* Strictly toggle toolbar vs sheets via data-rn-dock */
+        #rn-dock-shell[data-rn-dock="format"] #rn-toolbar,
+        #rn-dock-shell[data-rn-dock="add"] #rn-toolbar { display: none !important; }
+        #rn-dock-shell:not([data-rn-dock="format"]) #rn-sheet-format { display: none !important; }
+        #rn-dock-shell:not([data-rn-dock="add"]) #rn-sheet-add { display: none !important; }
+
+        /* IDLE STATE: Centered Elevated Floating 5-Tool Pill */
+        #rn-dock-shell[data-rn-dock="idle"] #rn-toolbar {
+            display: flex;
+            justify-content: center;
+            padding: 4px 12px 14px;
+            background: transparent;
+            border-top: 0;
         }
-        html.dark .rn-edit-bar { border-top-color: #242424; background: #141414; }
-        .rn-edit-bar-inner {
-            max-width: 440px; margin: 0 auto;
+        .rn-card.rn-fullscreen #rn-dock-shell[data-rn-dock="idle"] #rn-toolbar {
+            padding-bottom: max(18px, env(safe-area-inset-bottom));
+        }
+        #rn-dock-shell[data-rn-dock="idle"] .rn-toolbar-inner {
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: 6px; height: 48px; padding: 0 12px; border-radius: 9999px;
+            background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 8px 26px -4px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+        html.dark #rn-dock-shell[data-rn-dock="idle"] .rn-toolbar-inner {
+            background: #222222; border-color: rgba(255, 255, 255, 0.11);
+            box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.88);
+        }
+        #rn-dock-shell[data-rn-dock="idle"] .rn-bar-btn { width: 42px; height: 38px; border-radius: 9999px; }
+
+        /* EDITING STATE: Full-Width 5-Icon Bar Riding Flush Above Keyboard */
+        #rn-dock-shell[data-rn-dock="edit"] #rn-toolbar {
+            display: block;
+            border-top: 1px solid #ececec;
+            background: #ffffff;
+            padding: 5px 8px max(6px, env(safe-area-inset-bottom));
+            box-shadow: 0 -4px 16px -6px rgba(0, 0, 0, 0.08);
+        }
+        html.dark #rn-dock-shell[data-rn-dock="edit"] #rn-toolbar {
+            border-top-color: #262626; background: #141414;
+            box-shadow: 0 -6px 20px -6px rgba(0, 0, 0, 0.65);
+        }
+        #rn-dock-shell[data-rn-dock="edit"].rn-kb-up #rn-toolbar {
+            padding-bottom: 6px;
+        }
+        #rn-dock-shell[data-rn-dock="edit"] .rn-toolbar-inner {
+            max-width: 480px; margin: 0 auto;
             display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
         }
+
         .rn-bar-btn {
             height: 38px; border-radius: 12px; border: 0; background: transparent;
             color: #1f1f1f; font-size: 16px; font-weight: 600;
             display: inline-flex; align-items: center; justify-content: center;
         }
+        .rn-bar-btn:active { background: rgba(0, 0, 0, 0.06); }
         html.dark .rn-bar-btn { color: #f0f0f0; }
+        html.dark .rn-bar-btn:active { background: rgba(255, 255, 255, 0.08); }
         .rn-bar-btn.rn-on { color: #d97706 !important; background: rgba(234, 179, 8, 0.14); }
         .rn-bar-btn.rn-rec { color: #ef4444 !important; background: rgba(239, 68, 68, 0.14); }
 
-        /* Exact Format & Add Bottom Sheets (00:14–00:19 & 00:22–00:23) */
+        /* Exact Format & Add Bottom Sheets */
         .rn-sheet {
             border-top: 1px solid rgba(0, 0, 0, 0.06);
             border-radius: 26px 26px 0 0;
             background: #ffffff;
-            box-shadow: 0 -10px 32px -8px rgba(0, 0, 0, 0.12);
+            box-shadow: 0 -10px 32px -8px rgba(0, 0, 0, 0.14);
             padding: 16px 16px max(18px, env(safe-area-inset-bottom));
-            flex-shrink: 0;
         }
         html.dark .rn-sheet {
-            border-top-color: rgba(255, 255, 255, 0.08);
+            border-top-color: rgba(255, 255, 255, 0.09);
             background: #1a1a1a;
-            box-shadow: 0 -14px 36px -6px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 -14px 36px -6px rgba(0, 0, 0, 0.85);
         }
-        .rn-card.rn-fullscreen .rn-sheet { max-width: 760px; width: 100%; margin: 0 auto; }
-        .rn-sheet-hdr {
-            display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
-        }
+        .rn-card.rn-fullscreen .rn-sheet,
+        .rn-dock-shell.rn-dock-kbd-fixed .rn-sheet { max-width: 760px; width: 100%; margin: 0 auto; }
+        .rn-sheet-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
         .rn-sheet-title { font-size: 16px; font-weight: 700; color: #171717; }
         html.dark .rn-sheet-title { color: #fafafa; }
         .rn-sheet-x {
@@ -2353,20 +2393,16 @@
         }
         html.dark .rn-sheet-x { background: #2c2c2c; color: #d4d4d4; }
 
-        /* Format Sheet Style Tabs (Title / Subtitle / Heading / Body / Note) */
+        /* Format Sheet Style Tabs */
         .rn-style-tab {
             padding: 6px 12px; border-radius: 12px; border: 0; background: transparent;
             color: #171717; white-space: nowrap; flex-shrink: 0; line-height: 1.2;
         }
         html.dark .rn-style-tab { color: #f0f0f0; }
-        .rn-style-tab.rn-active {
-            background: #fdf6e3; color: #b45309;
-        }
-        html.dark .rn-style-tab.rn-active {
-            background: rgba(234, 179, 8, 0.2); color: #facc15;
-        }
+        .rn-style-tab.rn-active { background: #fdf6e3; color: #b45309; }
+        html.dark .rn-style-tab.rn-active { background: rgba(234, 179, 8, 0.2); color: #facc15; }
 
-        /* Format Sheet Tactile Square-Rounded Buttons (6-Col Grid) */
+        /* Format Sheet Tactile Buttons (6-Col Grid) */
         .rn-fbtn {
             height: 42px; border-radius: 12px; border: 0;
             background: #f5f5f5; color: #1f1f1f;
@@ -2382,10 +2418,7 @@
             background: conic-gradient(#ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ec4899, #ef4444);
             padding: 3px; display: inline-flex; align-items: center; justify-content: center;
         }
-        .rn-color-ring > span {
-            width: 100%; height: 100%; border-radius: 9999px;
-            background: #171717; border: 2px solid #ffffff;
-        }
+        .rn-color-ring > span { width: 100%; height: 100%; border-radius: 9999px; background: #171717; border: 2px solid #ffffff; }
         html.dark .rn-color-ring > span { background: #f5f5f5; border-color: #1a1a1a; }
 
         .rn-color-dot {
@@ -2396,16 +2429,12 @@
         }
         html.dark .rn-color-dot { border-color: #1a1a1a; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25); }
 
-        /* Add Sheet 3x2 Tile Grid (00:22 – 00:23) */
-        .rn-add-tile {
-            display: flex; flex-direction: column; align-items: center; gap: 7px;
-            border: 0; background: transparent; cursor: pointer; padding: 2px;
-        }
+        /* Add Sheet 3x2 Tile Grid */
+        .rn-add-tile { display: flex; flex-direction: column; align-items: center; gap: 7px; border: 0; background: transparent; cursor: pointer; padding: 2px; }
         .rn-add-box {
             width: 64px; height: 64px; border-radius: 18px;
             background: #f5f5f5; color: #171717;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 21px;
+            display: flex; align-items: center; justify-content: center; font-size: 21px;
         }
         html.dark .rn-add-box { background: #262626; color: #f5f5f5; }
         .rn-add-lbl { font-size: 11.5px; font-weight: 500; color: #525252; }
@@ -3305,34 +3334,34 @@
                         </div>
                     </div>
 
-                    <!-- Realme Notes App (1:1 Screen Recording Faithful) -->
+                    <!-- Realme Notes App (v1.2.16 — Unified Keyboard-Tracking Dock) -->
                     <div id="rn-notes-anchor" class="pt-2 border-t border-slate-100 dark:border-zinc-800">
-                        <div id="rn-notes-card" class="rn-card">
-                            <!-- Top Bar (Back | Undo Redo Share ⋮ / Done) -->
+                        <div id="rn-notes-card" class="rn-card" data-rn-editing="0">
+                            <!-- Top Bar (Zero Overlap: Left [← or Notes ⤢] · Right [↶ ↷ Share ⋮] OR [↶ ↷ ⋮ Done]) -->
                             <div class="rn-topbar">
-                                <div class="flex items-center gap-1 min-w-0">
+                                <div class="rn-topbar-left">
                                     <button type="button" onclick="app.toggleRealmeNotesFull(false)" title="Back" class="rn-fs-only rn-icon-btn">
                                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
                                     </button>
-                                    <button type="button" onclick="app.toggleRealmeNotesFull(true)" title="Open Fullscreen Notes" class="rn-inline-only inline-flex items-center gap-1.5 px-2 py-1 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 text-xs font-extrabold text-stone-700 dark:text-stone-200">
+                                    <button type="button" onclick="app.toggleRealmeNotesFull(true)" title="Open Fullscreen Notes" class="rn-inline-only rn-expand-pill">
                                         <span>Notes</span>
-                                        <i class="fas fa-expand-alt text-[10px] opacity-60"></i>
+                                        <i class="fas fa-expand-alt text-[10px] opacity-70"></i>
                                     </button>
                                 </div>
-                                <div class="flex items-center gap-0.5 shrink-0">
+                                <div class="rn-topbar-actions">
                                     <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('undo')" title="Undo" class="rn-icon-btn">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+                                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
                                     </button>
                                     <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('redo')" title="Redo" class="rn-icon-btn">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+                                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
                                     </button>
                                     <button type="button" id="rn-top-share" onclick="app.rnShareNote()" title="Share" class="rn-icon-btn">
-                                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                                     </button>
                                     <button type="button" onclick="app.rnToggleMoreMenu()" title="More" class="rn-icon-btn">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+                                        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
                                     </button>
-                                    <button type="button" id="rn-top-done" onclick="app.rnDoneEditing()" class="hidden rn-done-btn">Done</button>
+                                    <button type="button" id="rn-top-done" onclick="app.rnDoneEditing()" class="rn-done-btn">Done</button>
                                 </div>
 
                                 <!-- 3-Dot Overflow Menu -->
@@ -3355,150 +3384,137 @@
                                     <i id="rn-pin-badge" class="hidden fas fa-star text-[10px] text-amber-500 ml-0.5"></i>
                                 </div>
 
-                                <!-- Floating '/' Slash Menu Card (Exact Realme Order & Icons) -->
+                                <!-- Floating '/' Slash Menu Card -->
                                 <div id="rn-slash-menu" class="hidden rn-slash-card"></div>
 
-                                <div id="rn-editor" class="rn-editor" contenteditable="true" spellcheck="true" data-placeholder="Start writing... (type / for tools)" onfocus="app.rnSetEditing(true)" oninput="app.rnOnInput()" onkeydown="app.rnOnKeydown(event)" onclick="app.rnOnEditorClick(event)" onpaste="app.rnOnPaste(event)"></div>
+                                <div id="rn-editor" class="rn-editor" contenteditable="true" spellcheck="true" data-placeholder="Start writing... (type / for tools)" onfocus="app.rnOnEditorFocus()" oninput="app.rnOnInput()" onkeydown="app.rnOnKeydown(event)" onkeyup="app.rnSaveSelection()" onmouseup="app.rnSaveSelection()" onclick="app.rnOnEditorClick(event)" onpaste="app.rnOnPaste(event)"></div>
                                 <textarea id="log-notes" class="hidden" aria-hidden="true"></textarea>
                             </div>
 
-                            <!-- Hidden File Pickers for Photos / Camera / Files / Scan -->
+                            <!-- Hidden File Pickers -->
                             <input type="file" id="rn-file-photo" accept="image/*" onchange="app.rnAddImage(this, false)" class="hidden">
                             <input type="file" id="rn-file-camera" accept="image/*" capture="environment" onchange="app.rnAddImage(this, false)" class="hidden">
                             <input type="file" id="rn-file-scan" accept="image/*" capture="environment" onchange="app.rnAddImage(this, true)" class="hidden">
                             <input type="file" id="rn-file-any" onchange="app.rnAttachFile(this)" class="hidden">
 
-                            <!-- IDLE FLOATING 3-ICON PILL (To-Do | Voice-A | Add+) -->
-                            <div id="rn-idle-dock" class="rn-idle-dock">
-                                <div class="rn-idle-pill">
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnSetEditing(true); app.rnInsertTodo();" title="To-dos" class="rn-bar-btn w-9">
-                                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8"/></svg>
-                                    </button>
-                                    <button type="button" id="rn-idle-mic" onclick="app.rnSetEditing(true); app.rnToggleVoice();" title="Voice to text" class="rn-bar-btn w-9">
-                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="6" height="10" rx="3"/><path d="M4.5 10.5a5.5 5.5 0 0 0 11 0"/><path d="M10 16v3.5"/><path d="M7.5 19.5h5"/><text x="15.5" y="19.5" font-size="8.5" font-weight="800" fill="currentColor" stroke="none" font-family="Inter,sans-serif">A</text></svg>
-                                    </button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnSetEditing(true); app.rnOpenSheet('add');" title="Add" class="rn-bar-btn w-9">
-                                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- ACTIVE EDITING 5-ICON BAR (Doodle | To-Do | Aa | Voice-A | Add+) -->
-                            <div id="rn-edit-bar" class="hidden rn-edit-bar">
-                                <div class="rn-edit-bar-inner">
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.openRealmeDoodle()" title="Doodle" class="rn-bar-btn">
-                                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 2.5 2.5-7 7L11 22l1-3z"/><path d="M3 17c1.5-2 3.5-2 5 0s3.5 2 5 0"/><path d="M15.5 6.5l2 2"/></svg>
-                                    </button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnInsertTodo()" title="To-dos" class="rn-bar-btn">
-                                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8"/></svg>
-                                    </button>
-                                    <button type="button" id="rn-btn-fmt" onmousedown="event.preventDefault()" onclick="app.rnToggleSheet('format')" title="Format" class="rn-bar-btn text-[17px] tracking-tight">Aa</button>
-                                    <button type="button" id="rn-btn-mic" onclick="app.rnToggleVoice()" title="Voice to text" class="rn-bar-btn">
-                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="6" height="10" rx="3"/><path d="M4.5 10.5a5.5 5.5 0 0 0 11 0"/><path d="M10 16v3.5"/><path d="M7.5 19.5h5"/><text x="15.5" y="19.5" font-size="8.5" font-weight="800" fill="currentColor" stroke="none" font-family="Inter,sans-serif">A</text></svg>
-                                    </button>
-                                    <button type="button" id="rn-btn-add" onmousedown="event.preventDefault()" onclick="app.rnToggleSheet('add')" title="Add" class="rn-bar-btn">
-                                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- EXACT REALME 'Format' BOTTOM SHEET (00:14 – 00:19) -->
-                            <div id="rn-sheet-format" class="hidden rn-sheet space-y-3">
-                                <div class="rn-sheet-hdr">
-                                    <span class="rn-sheet-title">Format</span>
-                                    <button type="button" onclick="app.rnCloseSheets()" class="rn-sheet-x"><i class="fas fa-times text-xs"></i></button>
-                                </div>
-
-                                <!-- Row 1: Title / Subtitle / Heading / Body / Note -->
-                                <div class="flex items-center gap-1.5 overflow-x-auto scroller pb-0.5">
-                                    <button type="button" id="rn-st-H1" onmousedown="event.preventDefault()" onclick="app.rnSetBlockStyle('H1')" class="rn-style-tab text-[22px] font-extrabold">Title</button>
-                                    <button type="button" id="rn-st-H2" onmousedown="event.preventDefault()" onclick="app.rnSetBlockStyle('H2')" class="rn-style-tab text-[18px] font-bold">Subtitle</button>
-                                    <button type="button" id="rn-st-H3" onmousedown="event.preventDefault()" onclick="app.rnSetBlockStyle('H3')" class="rn-style-tab text-[15px] font-bold">Heading</button>
-                                    <button type="button" id="rn-st-DIV" onmousedown="event.preventDefault()" onclick="app.rnSetBlockStyle('DIV')" class="rn-style-tab rn-active text-[15px] font-medium">Body</button>
-                                    <button type="button" id="rn-st-NOTE" onmousedown="event.preventDefault()" onclick="app.rnSetBlockStyle('NOTE')" class="rn-style-tab text-[13.5px] font-normal opacity-75">Note</button>
-                                </div>
-
-                                <!-- Row 2: B | I | S | Yellow Highlight A | Blue Underline A | Wavy A -->
-                                <div class="grid grid-cols-6 gap-2">
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('bold')" title="Bold" class="rn-fbtn font-black">B</button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('italic')" title="Italic" class="rn-fbtn italic font-serif">I</button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('strikeThrough')" title="Strikethrough" class="rn-fbtn line-through">S</button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnToggleHighlight()" title="Highlight" class="rn-fbtn"><span class="px-1.5 py-0.5 rounded bg-yellow-300/85 text-stone-900 text-sm font-bold leading-none">A</span></button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnToggleBlueUnderline()" title="Underline" class="rn-fbtn"><span class="rn-ul-blue text-sm font-semibold">A</span></button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnWavyUnderline()" title="Wavy Underline" class="rn-fbtn"><span class="rn-wavy text-sm font-semibold">A</span></button>
-                                </div>
-
-                                <!-- Row 3: Bullet | Numbered | Indent+ | Indent- | Align Center | Align Right -->
-                                <div class="grid grid-cols-6 gap-2">
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('insertUnorderedList')" title="Bulleted list" class="rn-fbtn"><i class="fas fa-list-ul text-sm"></i></button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('insertOrderedList')" title="Numbered list" class="rn-fbtn"><i class="fas fa-list-ol text-sm"></i></button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('indent')" title="Increase indent" class="rn-fbtn"><i class="fas fa-indent text-sm"></i></button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('outdent')" title="Decrease indent" class="rn-fbtn"><i class="fas fa-outdent text-sm"></i></button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnAlign('justifyCenter')" title="Align centre" class="rn-fbtn"><i class="fas fa-align-center text-sm"></i></button>
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnAlign('justifyRight')" title="Align right" class="rn-fbtn"><i class="fas fa-align-right text-sm"></i></button>
-                                </div>
-
-                                <!-- Optional Color Swatch Drawer (Toggled by Rainbow Wheel) -->
-                                <div id="rn-color-drawer" class="hidden flex items-center justify-between gap-2 px-1 py-1 overflow-x-auto scroller">
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-[10px] font-bold uppercase text-slate-400">Text</span>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('')" class="rn-color-dot bg-stone-900 dark:bg-stone-100" title="Default"></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#d97706')" class="rn-color-dot" style="background:#d97706;"></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#ef4444')" class="rn-color-dot" style="background:#ef4444;"></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#16a34a')" class="rn-color-dot" style="background:#16a34a;"></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#2563eb')" class="rn-color-dot" style="background:#2563eb;"></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#9333ea')" class="rn-color-dot" style="background:#9333ea;"></button>
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-[10px] font-bold uppercase text-slate-400">Mark</span>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('transparent')" class="rn-color-dot bg-transparent text-[9px] text-slate-400"><i class="fas fa-ban"></i></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#fef08a')" class="rn-color-dot" style="background:#facc15;"></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#bbf7d0')" class="rn-color-dot" style="background:#4ade80;"></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#bae6fd')" class="rn-color-dot" style="background:#38bdf8;"></button>
-                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#fecdd3')" class="rn-color-dot" style="background:#fb7185;"></button>
+                            <!-- UNIFIED SINGLE DOCK SHELL (Morphs between Floating 5-Tool Pill -> Full-Width Keyboard Bar -> Format/Add Sheets) -->
+                            <div id="rn-dock-shell" class="rn-dock-shell" data-rn-dock="idle">
+                                <div id="rn-toolbar">
+                                    <div class="rn-toolbar-inner">
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.openRealmeDoodle()" title="Doodle" class="rn-bar-btn">
+                                            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 2.5 2.5-7 7L11 22l1-3z"/><path d="M3 17c1.5-2 3.5-2 5 0s3.5 2 5 0"/><path d="M15.5 6.5l2 2"/></svg>
+                                        </button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnSetEditing(true); app.rnInsertTodo();" title="To-dos" class="rn-bar-btn">
+                                            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8"/></svg>
+                                        </button>
+                                        <button type="button" id="rn-btn-fmt" onmousedown="event.preventDefault()" onclick="app.rnSetEditing(true); app.rnToggleSheet('format');" title="Format" class="rn-bar-btn text-[17px] tracking-tight">Aa</button>
+                                        <button type="button" id="rn-btn-mic" onclick="app.rnSetEditing(true); app.rnToggleVoice();" title="Voice to text" class="rn-bar-btn">
+                                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="6" height="10" rx="3"/><path d="M4.5 10.5a5.5 5.5 0 0 0 11 0"/><path d="M10 16v3.5"/><path d="M7.5 19.5h5"/><text x="15.5" y="19.5" font-size="8.5" font-weight="800" fill="currentColor" stroke="none" font-family="Inter,sans-serif">A</text></svg>
+                                        </button>
+                                        <button type="button" id="rn-btn-add" onmousedown="event.preventDefault()" onclick="app.rnSetEditing(true); app.rnToggleSheet('add');" title="Add" class="rn-bar-btn">
+                                            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                                        </button>
                                     </div>
                                 </div>
 
-                                <!-- Row 4: Divider | System font | 16 | Rainbow Color Wheel -->
-                                <div class="grid grid-cols-6 gap-2">
-                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnInsertDivider()" title="Divider" class="rn-fbtn"><span class="w-5 h-0.5 bg-current rounded-full"></span></button>
-                                    <button type="button" id="rn-font-pill" onmousedown="event.preventDefault()" onclick="app.rnCycleFont()" class="rn-fbtn col-span-3 text-[13.5px] font-semibold">System font</button>
-                                    <button type="button" id="rn-size-pill" onmousedown="event.preventDefault()" onclick="app.rnCycleSize()" class="rn-fbtn text-[14px] font-semibold">16</button>
-                                    <button type="button" id="rn-color-btn" onmousedown="event.preventDefault()" onclick="app.rnToggleColorDrawer()" title="Colors" class="rn-fbtn"><span class="rn-color-ring"><span></span></span></button>
-                                </div>
-                            </div>
+                                <!-- EXACT REALME 'Format' BOTTOM SHEET -->
+                                <div id="rn-sheet-format" class="rn-sheet space-y-3">
+                                    <div class="rn-sheet-hdr">
+                                        <span class="rn-sheet-title">Format</span>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnCloseSheets(true)" class="rn-sheet-x"><i class="fas fa-times text-xs"></i></button>
+                                    </div>
 
-                            <!-- EXACT REALME 'Add' 3x2 BOTTOM SHEET (00:22 – 00:23) -->
-                            <div id="rn-sheet-add" class="hidden rn-sheet">
-                                <div class="rn-sheet-hdr">
-                                    <span class="rn-sheet-title">Add</span>
-                                    <button type="button" onclick="app.rnCloseSheets()" class="rn-sheet-x"><i class="fas fa-times text-xs"></i></button>
+                                    <!-- Row 1: Title / Subtitle / Heading / Body / Note -->
+                                    <div class="flex items-center gap-1.5 overflow-x-auto scroller pb-0.5">
+                                        <button type="button" id="rn-st-H1" onmousedown="event.preventDefault()" onclick="app.rnSetBlockStyle('H1')" class="rn-style-tab text-[22px] font-extrabold">Title</button>
+                                        <button type="button" id="rn-st-H2" onmousedown="event.preventDefault()" onclick="app.rnSetBlockStyle('H2')" class="rn-style-tab text-[18px] font-bold">Subtitle</button>
+                                        <button type="button" id="rn-st-H3" onmousedown="event.preventDefault()" onclick="app.rnSetBlockStyle('H3')" class="rn-style-tab text-[15px] font-bold">Heading</button>
+                                        <button type="button" id="rn-st-DIV" onmousedown="event.preventDefault()" onclick="app.rnSetBlockStyle('DIV')" class="rn-style-tab rn-active text-[15px] font-medium">Body</button>
+                                        <button type="button" id="rn-st-NOTE" onmousedown="event.preventDefault()" onclick="app.rnSetBlockStyle('NOTE')" class="rn-style-tab text-[13.5px] font-normal opacity-75">Note</button>
+                                    </div>
+
+                                    <!-- Row 2: B | I | S | Yellow Highlight A | Blue Underline A | Wavy A -->
+                                    <div class="grid grid-cols-6 gap-2">
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('bold')" title="Bold" class="rn-fbtn font-black">B</button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('italic')" title="Italic" class="rn-fbtn italic font-serif">I</button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('strikeThrough')" title="Strikethrough" class="rn-fbtn line-through">S</button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnToggleHighlight()" title="Highlight" class="rn-fbtn"><span class="px-1.5 py-0.5 rounded bg-yellow-300/85 text-stone-900 text-sm font-bold leading-none">A</span></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnToggleBlueUnderline()" title="Underline" class="rn-fbtn"><span class="rn-ul-blue text-sm font-semibold">A</span></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnWavyUnderline()" title="Wavy Underline" class="rn-fbtn"><span class="rn-wavy text-sm font-semibold">A</span></button>
+                                    </div>
+
+                                    <!-- Row 3: Bullet | Numbered | Indent+ | Indent- | Align Center | Align Right -->
+                                    <div class="grid grid-cols-6 gap-2">
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('insertUnorderedList')" title="Bulleted list" class="rn-fbtn"><i class="fas fa-list-ul text-sm"></i></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('insertOrderedList')" title="Numbered list" class="rn-fbtn"><i class="fas fa-list-ol text-sm"></i></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('indent')" title="Increase indent" class="rn-fbtn"><i class="fas fa-indent text-sm"></i></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('outdent')" title="Decrease indent" class="rn-fbtn"><i class="fas fa-outdent text-sm"></i></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnAlign('justifyCenter')" title="Align centre" class="rn-fbtn"><i class="fas fa-align-center text-sm"></i></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnAlign('justifyRight')" title="Align right" class="rn-fbtn"><i class="fas fa-align-right text-sm"></i></button>
+                                    </div>
+
+                                    <!-- Optional Color Swatch Drawer -->
+                                    <div id="rn-color-drawer" class="hidden flex items-center justify-between gap-2 px-1 py-1 overflow-x-auto scroller">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-[10px] font-bold uppercase text-slate-400">Text</span>
+                                            <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('')" class="rn-color-dot bg-stone-900 dark:bg-stone-100" title="Default"></button>
+                                            <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#d97706')" class="rn-color-dot" style="background:#d97706;"></button>
+                                            <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#ef4444')" class="rn-color-dot" style="background:#ef4444;"></button>
+                                            <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#16a34a')" class="rn-color-dot" style="background:#16a34a;"></button>
+                                            <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#2563eb')" class="rn-color-dot" style="background:#2563eb;"></button>
+                                            <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#9333ea')" class="rn-color-dot" style="background:#9333ea;"></button>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-[10px] font-bold uppercase text-slate-400">Mark</span>
+                                            <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('transparent')" class="rn-color-dot bg-transparent text-[9px] text-slate-400"><i class="fas fa-ban"></i></button>
+                                            <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#fef08a')" class="rn-color-dot" style="background:#facc15;"></button>
+                                            <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#bbf7d0')" class="rn-color-dot" style="background:#4ade80;"></button>
+                                            <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#bae6fd')" class="rn-color-dot" style="background:#38bdf8;"></button>
+                                            <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#fecdd3')" class="rn-color-dot" style="background:#fb7185;"></button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Row 4: Divider | System font | 16 | Rainbow Color Wheel -->
+                                    <div class="grid grid-cols-6 gap-2">
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnInsertDivider()" title="Divider" class="rn-fbtn"><span class="w-5 h-0.5 bg-current rounded-full"></span></button>
+                                        <button type="button" id="rn-font-pill" onmousedown="event.preventDefault()" onclick="app.rnCycleFont()" class="rn-fbtn col-span-3 text-[13.5px] font-semibold">System font</button>
+                                        <button type="button" id="rn-size-pill" onmousedown="event.preventDefault()" onclick="app.rnCycleSize()" class="rn-fbtn text-[14px] font-semibold">16</button>
+                                        <button type="button" id="rn-color-btn" onmousedown="event.preventDefault()" onclick="app.rnToggleColorDrawer()" title="Colors" class="rn-fbtn"><span class="rn-color-ring"><span></span></span></button>
+                                    </div>
                                 </div>
-                                <div class="grid grid-cols-3 gap-y-4 gap-x-2 py-1">
-                                    <button type="button" onclick="app.rnTriggerAdd('photo')" class="rn-add-tile">
-                                        <span class="rn-add-box"><i class="far fa-image"></i></span>
-                                        <span class="rn-add-lbl">Photos</span>
-                                    </button>
-                                    <button type="button" onclick="app.rnTriggerAdd('camera')" class="rn-add-tile">
-                                        <span class="rn-add-box"><i class="fas fa-camera"></i></span>
-                                        <span class="rn-add-lbl">Camera</span>
-                                    </button>
-                                    <button type="button" onclick="app.rnTriggerAdd('doodle')" class="rn-add-tile">
-                                        <span class="rn-add-box"><i class="fas fa-pen-nib"></i></span>
-                                        <span class="rn-add-lbl">Doodle</span>
-                                    </button>
-                                    <button type="button" onclick="app.rnTriggerAdd('spreadsheet')" class="rn-add-tile">
-                                        <span class="rn-add-box"><i class="fas fa-table"></i></span>
-                                        <span class="rn-add-lbl">Spreadsheet</span>
-                                    </button>
-                                    <button type="button" onclick="app.rnTriggerAdd('files')" class="rn-add-tile">
-                                        <span class="rn-add-box"><i class="fas fa-folder"></i></span>
-                                        <span class="rn-add-lbl">Files</span>
-                                    </button>
-                                    <button type="button" onclick="app.rnTriggerAdd('scan')" class="rn-add-tile">
-                                        <span class="rn-add-box"><i class="fas fa-expand"></i></span>
-                                        <span class="rn-add-lbl">Scan documents</span>
-                                    </button>
+
+                                <!-- EXACT REALME 'Add' 3x2 BOTTOM SHEET -->
+                                <div id="rn-sheet-add" class="rn-sheet">
+                                    <div class="rn-sheet-hdr">
+                                        <span class="rn-sheet-title">Add</span>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnCloseSheets(true)" class="rn-sheet-x"><i class="fas fa-times text-xs"></i></button>
+                                    </div>
+                                    <div class="grid grid-cols-3 gap-y-4 gap-x-2 py-1">
+                                        <button type="button" onclick="app.rnTriggerAdd('photo')" class="rn-add-tile">
+                                            <span class="rn-add-box"><i class="far fa-image"></i></span>
+                                            <span class="rn-add-lbl">Photos</span>
+                                        </button>
+                                        <button type="button" onclick="app.rnTriggerAdd('camera')" class="rn-add-tile">
+                                            <span class="rn-add-box"><i class="fas fa-camera"></i></span>
+                                            <span class="rn-add-lbl">Camera</span>
+                                        </button>
+                                        <button type="button" onclick="app.rnTriggerAdd('doodle')" class="rn-add-tile">
+                                            <span class="rn-add-box"><i class="fas fa-pen-nib"></i></span>
+                                            <span class="rn-add-lbl">Doodle</span>
+                                        </button>
+                                        <button type="button" onclick="app.rnTriggerAdd('spreadsheet')" class="rn-add-tile">
+                                            <span class="rn-add-box"><i class="fas fa-table"></i></span>
+                                            <span class="rn-add-lbl">Spreadsheet</span>
+                                        </button>
+                                        <button type="button" onclick="app.rnTriggerAdd('files')" class="rn-add-tile">
+                                            <span class="rn-add-box"><i class="fas fa-folder"></i></span>
+                                            <span class="rn-add-lbl">Files</span>
+                                        </button>
+                                        <button type="button" onclick="app.rnTriggerAdd('scan')" class="rn-add-tile">
+                                            <span class="rn-add-box"><i class="fas fa-expand"></i></span>
+                                            <span class="rn-add-lbl">Scan documents</span>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -4365,7 +4381,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.15</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.16</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -5591,7 +5607,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.2.15',
+            APP_BUILD_VERSION: '1.2.16',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -6311,8 +6327,16 @@
                             app.closeModal('rn-doodle-modal');
                             return;
                         }
+                        if (app.rnActiveSheet) {
+                            app.rnCloseSheets(false);
+                            return;
+                        }
                         if (app.rnFullOpen) {
                             app.toggleRealmeNotesFull(false);
+                            return;
+                        }
+                        if (app.rnEditing) {
+                            app.rnDoneEditing();
                             return;
                         }
                         const gl = document.getElementById('tour-glossary-modal');
@@ -6646,6 +6670,7 @@
                     if (!(await app.askConfirm('You have unsaved changes in Journal. Leave without saving?', 'Leave'))) return;
                     app.journalDirty = false;
                 }
+                if (tab !== 'log' && app.rnEditing) app.rnSetEditing(false);
                 const prevTab = app.currentTab;
                 const order = ['stats', 'focus', 'finance', 'log', 'schedule', 'plan'];
                 const dir = order.indexOf(tab) >= order.indexOf(prevTab) ? 1 : -1;
@@ -6825,6 +6850,7 @@
                     if (!(await app.askConfirm('You have unsaved changes in Journal. Leave without saving?', 'Leave'))) return;
                     app.journalDirty = false;
                 }
+                if (sub !== 'journal' && app.rnEditing) app.rnSetEditing(false);
                 const prevSub = app.logSubTab;
                 app.logSubTab = sub;
                 const stampEl = document.getElementById('dl-log-today-stamp');
@@ -8037,13 +8063,15 @@
                 }
             },
 
-            // --- REALME NOTES ENGINE (1:1 SCREEN RECORDING FAITHFUL) ---
+            // --- REALME NOTES ENGINE (v1.2.16 — LIVE KEYBOARD TRACKING & 1:1 REALME UX) ---
             rnPinned: false,
             rnFullOpen: false,
             rnEditing: false,
             rnActiveSheet: null, // null | 'format' | 'add'
             rnFont: localStorage.getItem('strict_rn_font') || 'sans',
             rnFontSize: parseInt(localStorage.getItem('strict_rn_size'), 10) || 16,
+            _rnSavedRange: null,
+            _rnViewportBound: false,
             rnRecentSlash: (() => {
                 try {
                     const arr = JSON.parse(localStorage.getItem('strict_rn_recent_slash') || '[]');
@@ -8063,6 +8091,8 @@
                 { id: 'h1', cls: 'rnic-amber', icon: 'H1', label: 'Title', run: () => app.rnSetBlockStyle('H1') },
                 { id: 'h2', cls: 'rnic-amber', icon: 'H2', label: 'Subtitle', run: () => app.rnSetBlockStyle('H2') },
                 { id: 'h3', cls: 'rnic-amber', icon: 'H3', label: 'Heading', run: () => app.rnSetBlockStyle('H3') },
+                { id: 'body', cls: 'rnic-amber', icon: 'Aa', label: 'Body', run: () => app.rnSetBlockStyle('DIV') },
+                { id: 'note', cls: 'rnic-amber', icon: '❝', label: 'Note', run: () => app.rnSetBlockStyle('NOTE') },
                 { id: 'ul', cls: 'rnic-blue', icon: '<i class="fas fa-list-ul"></i>', label: 'Bulleted list', run: () => app.rnExec('insertUnorderedList') },
                 { id: 'ol', cls: 'rnic-blue', icon: '<i class="fas fa-list-ol"></i>', label: 'Numbered list', run: () => app.rnExec('insertOrderedList') },
                 { id: 'todo', cls: 'rnic-blue', icon: '<i class="far fa-check-circle"></i>', label: 'To-dos', run: () => app.rnInsertTodo() },
@@ -8079,6 +8109,101 @@
                 { id: 'files', cls: 'rnic-green', icon: '<i class="fas fa-folder"></i>', label: 'Files', run: () => app.rnTriggerAdd('files') },
                 { id: 'scan', cls: 'rnic-green', icon: '<i class="fas fa-expand"></i>', label: 'Scan documents', run: () => app.rnTriggerAdd('scan') }
             ],
+
+            rnBindViewport: () => {
+                if (app._rnViewportBound) return;
+                app._rnViewportBound = true;
+                const onVvChange = () => app.rnSyncKeyboardLayout();
+                if (window.visualViewport) {
+                    window.visualViewport.addEventListener('resize', onVvChange);
+                    window.visualViewport.addEventListener('scroll', onVvChange);
+                }
+                window.addEventListener('resize', onVvChange);
+                document.addEventListener('pointerdown', (e) => {
+                    if (!app.rnEditing || app.rnFullOpen) return;
+                    const card = document.getElementById('rn-notes-card');
+                    const dock = document.getElementById('rn-dock-shell');
+                    const doodleM = document.getElementById('rn-doodle-modal');
+                    if (card && card.contains(e.target)) return;
+                    if (dock && dock.contains(e.target)) return;
+                    if (doodleM && doodleM.classList.contains('open')) return;
+                    app.rnSetEditing(false);
+                }, true);
+            },
+
+            rnSyncKeyboardLayout: () => {
+                const card = document.getElementById('rn-notes-card');
+                const dock = document.getElementById('rn-dock-shell');
+                if (!card || !dock) return;
+                const isFramed = document.body.classList.contains('phone-framed');
+                const vv = window.visualViewport;
+                const kbOffset = vv ? Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop))) : 0;
+                const kbLikelyUp = kbOffset > 90 || (vv && window.screen && window.screen.height - vv.height > 260 && document.activeElement === document.getElementById('rn-editor'));
+                dock.classList.toggle('rn-kb-up', Boolean(kbLikelyUp));
+
+                if (app.rnFullOpen) {
+                    // Keep dock inside fullscreen card; resize card to exact visualViewport so dock rides flush above Android keyboard
+                    if (dock.parentNode !== card) card.appendChild(dock);
+                    dock.classList.remove('rn-dock-kbd-fixed');
+                    dock.style.bottom = '';
+                    document.body.classList.remove('rn-inline-editing');
+                    if (!isFramed && vv) {
+                        card.style.top = Math.max(0, Math.round(vv.offsetTop)) + 'px';
+                        card.style.height = Math.round(vv.height) + 'px';
+                        card.style.maxHeight = Math.round(vv.height) + 'px';
+                        card.style.bottom = 'auto';
+                    } else {
+                        card.style.top = '';
+                        card.style.height = '';
+                        card.style.maxHeight = '';
+                        card.style.bottom = '';
+                    }
+                } else {
+                    card.style.top = '';
+                    card.style.height = '';
+                    card.style.maxHeight = '';
+                    card.style.bottom = '';
+                    if (app.rnEditing) {
+                        // Portal unified dock to root viewport so it rides smoothly above Android keyboard in inline Journal mode
+                        const host = isFramed ? (document.getElementById('phone-screen') || document.body) : document.body;
+                        if (dock.parentNode !== host) host.appendChild(dock);
+                        dock.classList.add('rn-dock-kbd-fixed');
+                        dock.style.bottom = isFramed ? '0px' : (kbOffset + 'px');
+                        document.body.classList.add('rn-inline-editing');
+                    } else {
+                        if (dock.parentNode !== card) card.appendChild(dock);
+                        dock.classList.remove('rn-dock-kbd-fixed');
+                        dock.style.bottom = '';
+                        document.body.classList.remove('rn-inline-editing');
+                    }
+                }
+            },
+
+            rnSaveSelection: () => {
+                const ed = document.getElementById('rn-editor');
+                const sel = window.getSelection();
+                if (!ed || !sel || !sel.rangeCount) return;
+                const r = sel.getRangeAt(0);
+                if (ed.contains(r.commonAncestorContainer)) {
+                    app._rnSavedRange = r.cloneRange();
+                }
+            },
+
+            rnRestoreSelection: (keepKeyboardClosed = false) => {
+                const ed = document.getElementById('rn-editor');
+                if (!ed) return null;
+                if (keepKeyboardClosed) ed.setAttribute('inputmode', 'none');
+                else ed.removeAttribute('inputmode');
+                try { ed.focus({ preventScroll: true }); } catch (e) { ed.focus(); }
+                const sel = window.getSelection();
+                if (app._rnSavedRange && ed.contains(app._rnSavedRange.commonAncestorContainer)) {
+                    try {
+                        sel.removeAllRanges();
+                        sel.addRange(app._rnSavedRange);
+                    } catch (e) {}
+                }
+                return ed;
+            },
 
             rnDraftKey: (d) => 'strict_rn_draft_' + (d || app.currentLogDate || app.getTodayISO()),
 
@@ -8222,9 +8347,9 @@
             },
 
             rnLoadForDate: (dateStr, entry) => {
+                app.rnBindViewport();
                 const ed = document.getElementById('rn-editor');
                 let htmlVal = (entry && entry.notesHtml) ? app.rnSanitizeHtml(entry.notesHtml) : app.rnPlainToHtml((entry && entry.notes) || '');
-                // Preserve any legacy journalTitle if not already present inside htmlVal
                 if (entry && entry.journalTitle && !htmlVal.toLowerCase().includes(entry.journalTitle.toLowerCase().slice(0, 16))) {
                     htmlVal = `<h1>${escapeHTML(entry.journalTitle)}</h1>` + htmlVal;
                 }
@@ -8248,7 +8373,10 @@
                     }
                 } catch (e) {}
 
-                if (ed) ed.innerHTML = htmlVal;
+                if (ed) {
+                    ed.removeAttribute('inputmode');
+                    ed.innerHTML = htmlVal;
+                }
                 app.rnPinned = pinned;
                 app.rnFont = ['sans', 'serif', 'mono'].includes(font) ? font : 'sans';
                 if (restored) app.journalDirty = true;
@@ -8292,24 +8420,47 @@
                     : '<i class="fas fa-expand-alt w-4 text-center text-slate-400"></i><span>Fullscreen</span>';
             },
 
+            rnSyncDockState: () => {
+                const card = document.getElementById('rn-notes-card');
+                const dock = document.getElementById('rn-dock-shell');
+                if (card) card.setAttribute('data-rn-editing', app.rnEditing ? '1' : '0');
+                if (dock) {
+                    const mode = app.rnActiveSheet || (app.rnEditing ? 'edit' : 'idle');
+                    dock.setAttribute('data-rn-dock', mode);
+                }
+                app.rnSyncKeyboardLayout();
+            },
+
+            rnOnEditorFocus: () => {
+                app.rnBindViewport();
+                const ed = document.getElementById('rn-editor');
+                if (ed && ed.getAttribute('inputmode') === 'none' && app.rnActiveSheet) return;
+                app.rnActiveSheet = null;
+                app.rnEditing = true;
+                app.rnSyncDockState();
+                setTimeout(() => app.rnSyncKeyboardLayout(), 160);
+                setTimeout(() => app.rnSyncKeyboardLayout(), 360);
+            },
+
             rnSetEditing: (active) => {
+                app.rnBindViewport();
                 app.rnEditing = Boolean(active);
-                const idleDock = document.getElementById('rn-idle-dock');
-                const editBar = document.getElementById('rn-edit-bar');
-                const shareBtn = document.getElementById('rn-top-share');
-                const doneBtn = document.getElementById('rn-top-done');
-                if (idleDock) idleDock.classList.toggle('hidden', app.rnEditing);
-                if (editBar) editBar.classList.toggle('hidden', !app.rnEditing || Boolean(app.rnActiveSheet));
-                if (shareBtn) shareBtn.classList.toggle('hidden', app.rnEditing);
-                if (doneBtn) doneBtn.classList.toggle('hidden', !app.rnEditing);
-                if (!app.rnEditing) app.rnCloseSheets();
+                if (!app.rnEditing) {
+                    app.rnActiveSheet = null;
+                    const ed = document.getElementById('rn-editor');
+                    if (ed) ed.removeAttribute('inputmode');
+                }
+                app.rnSyncDockState();
             },
 
             rnDoneEditing: () => {
                 const ed = document.getElementById('rn-editor');
-                if (ed) ed.blur();
+                if (ed) {
+                    ed.removeAttribute('inputmode');
+                    ed.blur();
+                }
                 app.rnCloseSlashMenu();
-                app.rnCloseSheets();
+                app.rnActiveSheet = null;
                 app.rnSetEditing(false);
                 if (app.journalDirty) app.saveLog();
             },
@@ -8322,37 +8473,39 @@
             },
 
             rnToggleSheet: (name) => {
-                if (app.rnActiveSheet === name) app.rnCloseSheets();
+                if (app.rnActiveSheet === name) app.rnCloseSheets(true);
                 else app.rnOpenSheet(name);
             },
 
             rnOpenSheet: (name) => {
+                app.rnBindViewport();
+                app.rnSaveSelection();
                 app.rnCloseSlashMenu();
+                app.rnEditing = true;
                 app.rnActiveSheet = name;
-                const shFmt = document.getElementById('rn-sheet-format');
-                const shAdd = document.getElementById('rn-sheet-add');
-                const editBar = document.getElementById('rn-edit-bar');
-                const idleDock = document.getElementById('rn-idle-dock');
-                if (shFmt) shFmt.classList.toggle('hidden', name !== 'format');
-                if (shAdd) shAdd.classList.toggle('hidden', name !== 'add');
-                if (editBar) editBar.classList.add('hidden');
-                if (idleDock) idleDock.classList.add('hidden');
+                const ed = document.getElementById('rn-editor');
+                if (ed) {
+                    // Dismiss Android soft keyboard cleanly while keeping selection ready for Format/Add actions
+                    ed.setAttribute('inputmode', 'none');
+                    ed.blur();
+                }
+                app.rnSyncDockState();
                 if (name === 'format') app.rnSyncFormatStyleTabs();
+                setTimeout(() => app.rnSyncKeyboardLayout(), 180);
             },
 
-            rnCloseSheets: () => {
+            rnCloseSheets: (refocusEditor = false) => {
                 app.rnActiveSheet = null;
-                const shFmt = document.getElementById('rn-sheet-format');
-                const shAdd = document.getElementById('rn-sheet-add');
-                const editBar = document.getElementById('rn-edit-bar');
-                const idleDock = document.getElementById('rn-idle-dock');
-                if (shFmt) shFmt.classList.add('hidden');
-                if (shAdd) shAdd.classList.add('hidden');
-                if (editBar) editBar.classList.toggle('hidden', !app.rnEditing);
-                if (idleDock) idleDock.classList.toggle('hidden', app.rnEditing);
+                const ed = document.getElementById('rn-editor');
+                if (ed) ed.removeAttribute('inputmode');
+                app.rnSyncDockState();
+                if (refocusEditor && ed) {
+                    app.rnRestoreSelection(false);
+                    setTimeout(() => app.rnSyncKeyboardLayout(), 220);
+                }
             },
 
-            // --- SLASH '/' FLOATING COMMAND CARD (00:04 – 00:08) ---
+            // --- SLASH '/' FLOATING COMMAND CARD ---
             rnCheckSlashTrigger: () => {
                 const sel = window.getSelection();
                 if (!sel || !sel.rangeCount || !sel.isCollapsed) { app.rnCloseSlashMenu(); return; }
@@ -8424,6 +8577,7 @@
 
             rnOnInput: () => {
                 app.journalDirty = true;
+                app.rnSaveSelection();
                 app.rnGetPlainText();
                 app.rnSaveDraft();
                 app.rnUpdateMeta();
@@ -8440,7 +8594,7 @@
                 app.rnToggleMoreMenu(false);
                 const actEl = e.target.closest('[data-rn-action]');
                 if (!actEl) {
-                    if (app.rnActiveSheet) app.rnCloseSheets();
+                    if (app.rnActiveSheet) app.rnCloseSheets(true);
                     return;
                 }
                 const act = actEl.getAttribute('data-rn-action');
@@ -8569,11 +8723,14 @@
                 range.collapse(false);
                 sel.removeAllRanges();
                 sel.addRange(range);
+                app.rnSaveSelection();
             },
 
             rnFocusEditor: () => {
                 const ed = document.getElementById('rn-editor');
                 if (!ed) return null;
+                if (app.rnActiveSheet) return app.rnRestoreSelection(true);
+                ed.removeAttribute('inputmode');
                 if (document.activeElement !== ed) ed.focus();
                 return ed;
             },
@@ -8609,11 +8766,11 @@
             },
 
             rnSyncFormatStyleTabs: () => {
-                const sel = window.getSelection();
                 const ed = document.getElementById('rn-editor');
                 let active = 'DIV';
-                if (sel && sel.rangeCount && ed) {
-                    let n = sel.anchorNode;
+                const rng = app._rnSavedRange;
+                if (rng && ed && ed.contains(rng.commonAncestorContainer)) {
+                    let n = rng.startContainer;
                     while (n && n !== ed && n.parentNode !== ed) n = n.parentNode;
                     if (n && n.nodeType === 1) {
                         if (['H1', 'H2', 'H3'].includes(n.tagName)) active = n.tagName;
@@ -8634,17 +8791,11 @@
                 app.rnOnInput();
             },
 
-            rnToggleHighlight: () => {
-                app.rnHighlight('#fef08a');
-            },
+            rnToggleHighlight: () => { app.rnHighlight('#fef08a'); },
 
-            rnToggleBlueUnderline: () => {
-                app.rnWrapInlineClass('rn-ul-blue');
-            },
+            rnToggleBlueUnderline: () => { app.rnWrapInlineClass('rn-ul-blue'); },
 
-            rnWavyUnderline: () => {
-                app.rnWrapInlineClass('rn-wavy');
-            },
+            rnWavyUnderline: () => { app.rnWrapInlineClass('rn-wavy'); },
 
             rnWrapInlineClass: (clsName) => {
                 const ed = app.rnFocusEditor();
@@ -8735,7 +8886,7 @@
             },
 
             rnTriggerAdd: (kind) => {
-                app.rnCloseSheets();
+                app.rnCloseSheets(false);
                 if (kind === 'photo') document.getElementById('rn-file-photo')?.click();
                 else if (kind === 'camera') document.getElementById('rn-file-camera')?.click();
                 else if (kind === 'scan') document.getElementById('rn-file-scan')?.click();
@@ -8790,6 +8941,7 @@
             },
 
             toggleRealmeNotesFull: (force = null) => {
+                app.rnBindViewport();
                 const card = document.getElementById('rn-notes-card');
                 const anchor = document.getElementById('rn-notes-anchor');
                 if (!card) return;
@@ -8804,18 +8956,22 @@
                     document.body.classList.add('rn-standalone-open');
                     document.documentElement.classList.add('rn-standalone-lock');
                 } else {
-                    app.rnCloseSheets();
+                    app.rnActiveSheet = null;
+                    app.rnEditing = false;
                     app.rnCloseSlashMenu();
+                    const ed = document.getElementById('rn-editor');
+                    if (ed) { ed.removeAttribute('inputmode'); ed.blur(); }
                     card.classList.remove('rn-fullscreen');
                     document.body.classList.remove('rn-standalone-open');
                     document.documentElement.classList.remove('rn-standalone-lock');
                     if (anchor && card.parentNode !== anchor) anchor.appendChild(card);
                 }
+                app.rnSyncDockState();
                 app.rnUpdateMeta();
                 if (typeof app.syncNativeStatusBar === 'function') app.syncNativeStatusBar();
             },
 
-            // --- PHOTOS, CAMERA & DOCUMENT SCANNER (AUTO-COMPRESSED + CONTRAST SCAN) ---
+            // --- PHOTOS, CAMERA & DOCUMENT SCANNER ---
             rnAddImage: (input, isDocScan = false) => {
                 const file = input && input.files && input.files[0];
                 if (input) input.value = '';
@@ -8863,7 +9019,7 @@
 
             // --- DOODLE / SKETCH PAD ---
             openRealmeDoodle: () => {
-                app.rnCloseSheets();
+                app.rnCloseSheets(false);
                 const m = document.getElementById('rn-doodle-modal');
                 if (!m) return;
                 m.classList.add('open');
@@ -8980,13 +9136,11 @@
 
             // --- VOICE TO TEXT ---
             rnToggleVoice: () => {
-                const b1 = document.getElementById('rn-btn-mic');
-                const b2 = document.getElementById('rn-idle-mic');
+                const b = document.getElementById('rn-btn-mic');
                 if (app.rnVoiceActive && app.rnVoiceRec) {
                     try { app.rnVoiceRec.stop(); } catch (e) {}
                     app.rnVoiceActive = false;
-                    if (b1) b1.classList.remove('rn-rec');
-                    if (b2) b2.classList.remove('rn-rec');
+                    if (b) b.classList.remove('rn-rec');
                     return;
                 }
                 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -9015,13 +9169,11 @@
                     };
                     rec.onerror = rec.onend = () => {
                         app.rnVoiceActive = false;
-                        if (b1) b1.classList.remove('rn-rec');
-                        if (b2) b2.classList.remove('rn-rec');
+                        if (b) b.classList.remove('rn-rec');
                     };
                     app.rnVoiceRec = rec;
                     app.rnVoiceActive = true;
-                    if (b1) b1.classList.add('rn-rec');
-                    if (b2) b2.classList.add('rn-rec');
+                    if (b) b.classList.add('rn-rec');
                     rec.start();
                     app.showToast('Listening...');
                 } catch (e) {

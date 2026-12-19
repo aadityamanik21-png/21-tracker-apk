@@ -1,5 +1,5 @@
 {
-  "version": "1.2.15",
-  "title": "Exact Realme Notes App UI",
-  "notes": "Rebuilt Notes 1:1 after Realme Notes: clean canvas with golden cursor & DD/MM/YYYY metadata line, 3-icon floating pill when idle, 5-icon editing bar (Doodle, To-dos, Aa, Voice-A, Add+), '/' floating command card with Recently used, exact Format bottom sheet (Title/Subtitle/Heading/Body/Note, B/I/S/Highlight/Blue-Underline/Wavy-Underline, lists/indent/align, Divider, System font, 16 size, color wheel), and exact 3x2 Add sheet (Photos, Camera, Doodle, Spreadsheet, Files, Scan documents)."
+  "version": "1.2.16",
+  "title": "Realme Notes Keyboard Dock & Header Fix",
+  "notes": "Fixed overlapping Notes top-bar buttons (Share/Done and Notes/Undo never collide), replaced the stuck double-bar with a single unified 5-tool pill (Doodle, To-dos, Aa Format, Voice, Add+) that moves dynamically above the Android keyboard via visualViewport in both inline and standalone fullscreen modes, and preserved cursor selection while using Format/Add sheets."
 }
