@@ -481,7 +481,7 @@
         }
         #onboarding-overlay.open { opacity: 1; visibility: visible; pointer-events: auto; }
         .ob-card {
-            width: 100%; max-width: 400px;
+            width: 100%; max-width: 408px;
             max-height: calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
             overflow-y: auto; scrollbar-width: none;
             border-radius: 26px; padding: 20px;
@@ -517,6 +517,57 @@
         .ob-demo-check.checked {
             background: rgba(16, 185, 129, 0.16);
             border-color: rgba(16, 185, 129, 0.55);
+        }
+
+        /* Live Interactive Spotlight App Tour (Walks Live UI + Explains Terms & Use Cases) */
+        #app-tour-overlay {
+            position: fixed; inset: 0; z-index: 195;
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transition: opacity 0.24s ease, visibility 0.24s ease;
+        }
+        #app-tour-overlay.open {
+            opacity: 1; visibility: visible; pointer-events: auto;
+        }
+        #tour-click-shield {
+            position: fixed; inset: 0; z-index: 1;
+            background: transparent;
+        }
+        #tour-spotlight {
+            position: fixed; z-index: 2; pointer-events: none;
+            border-radius: 18px;
+            border: 2px solid rgba(56, 189, 248, 0.92);
+            box-shadow: 0 0 0 9999px rgba(4, 6, 12, 0.8), 0 0 0 4px rgba(56, 189, 248, 0.24), 0 0 28px rgba(16, 185, 129, 0.45);
+            transition: top 0.34s cubic-bezier(0.22, 1, 0.36, 1), left 0.34s cubic-bezier(0.22, 1, 0.36, 1), width 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+            will-change: top, left, width, height;
+        }
+        #tour-spotlight.tour-spot-hidden {
+            opacity: 0;
+            box-shadow: 0 0 0 9999px rgba(4, 6, 12, 0.84);
+        }
+        #tour-card {
+            position: fixed; z-index: 3; left: 50%;
+            width: min(392px, calc(100vw - 24px));
+            max-height: calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+            overflow-y: auto; scrollbar-width: none;
+            border-radius: 22px; padding: 16px;
+            background: linear-gradient(180deg, rgba(19, 22, 31, 0.98) 0%, rgba(10, 12, 18, 0.99) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.36);
+            box-shadow: 0 24px 64px -10px rgba(0, 0, 0, 0.92), 0 0 28px -8px rgba(56, 189, 248, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            color: #f8fafc;
+            transform: translate3d(-50%, 0, 0);
+            transition: top 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+            will-change: top, transform;
+        }
+        #tour-card::-webkit-scrollbar { display: none; }
+        .tour-term-row {
+            padding: 8px 10px; border-radius: 12px;
+            background: rgba(255, 255, 255, 0.045);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .tour-usecase-box {
+            padding: 9px 11px; border-radius: 12px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.13), rgba(56, 189, 248, 0.09));
+            border: 1px solid rgba(16, 185, 129, 0.3);
         }
 
         .desktop-streak-pill { display: none; }
@@ -3009,9 +3060,19 @@
                 <span><i class="fas fa-mobile-alt mr-2"></i>Install App on Device</span>
                 <i class="fas fa-download"></i>
             </button>
-            <button type="button" onclick="app.closeModal('settings-modal'); app.openOnboarding(true);" class="w-full p-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-between text-xs font-bold">
-                <span><i class="fas fa-bolt mr-2 text-emerald-500"></i>Quick-Start Guide (5-Min System)</span>
-                <i class="fas fa-play text-[10px]"></i>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="app.closeModal('settings-modal'); app.openOnboarding(true);" class="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex flex-col items-start gap-1 text-left">
+                    <span class="text-xs font-bold flex items-center gap-1.5"><i class="fas fa-bolt text-emerald-500"></i>5-Min Guide</span>
+                    <span class="text-[10px] opacity-75">Daily loop basics</span>
+                </button>
+                <button type="button" onclick="app.closeModal('settings-modal'); app.startAppTour(0);" class="p-3 rounded-xl bg-cyan-50/80 dark:bg-cyan-950/25 border border-cyan-200 dark:border-cyan-900/50 text-cyan-700 dark:text-cyan-300 flex flex-col items-start gap-1 text-left">
+                    <span class="text-xs font-bold flex items-center gap-1.5"><i class="fas fa-map-signs text-cyan-500"></i>Interactive Tour</span>
+                    <span class="text-[10px] opacity-75">Walk live UI + terms</span>
+                </button>
+            </div>
+            <button type="button" onclick="app.closeModal('settings-modal'); app.openTermsGlossary();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
+                <span><i class="fas fa-book-open mr-2 text-amber-500"></i>App Terms & Use-Case Cheat Sheet</span>
+                <i class="fas fa-chevron-right text-slate-400"></i>
             </button>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
@@ -3701,7 +3762,7 @@
     <!-- INTERACTIVE NEW-USER HIGH-RETENTION GUIDE -->
     <div id="onboarding-overlay" role="dialog" aria-modal="true" aria-label="21 Quick-Start Guide">
         <div id="ob-card" class="ob-card space-y-4">
-            <!-- Top Progress Segments + Skip -->
+            <!-- Top Progress Segments + Quick Tour / Skip -->
             <div class="flex items-center gap-2">
                 <div class="flex-1 flex items-center gap-1.5">
                     <div class="ob-seg" id="ob-seg-0"><div class="ob-seg-fill"></div></div>
@@ -3709,7 +3770,8 @@
                     <div class="ob-seg" id="ob-seg-2"><div class="ob-seg-fill"></div></div>
                     <div class="ob-seg" id="ob-seg-3"><div class="ob-seg-fill"></div></div>
                 </div>
-                <button type="button" onclick="app.finishOnboarding()" class="px-2 py-1 text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-400 hover:text-white shrink-0">Skip</button>
+                <button type="button" onclick="app.launchTourFromOnboarding()" class="px-2 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/35 text-[9.5px] font-mono font-black uppercase tracking-wider text-cyan-300 hover:bg-cyan-500/25 shrink-0">Live Tour</button>
+                <button type="button" onclick="app.finishOnboarding()" class="px-1.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-400 hover:text-white shrink-0">Skip</button>
             </div>
 
             <!-- SLIDE 0: THE 5-MIN SYSTEM -->
@@ -3718,7 +3780,7 @@
                     <i class="fas fa-bolt text-[9px]"></i> Rule #0 · Zero Overwhelm
                 </div>
                 <h2 class="text-xl font-black tracking-tight leading-tight text-white">Ignore 80% of this app in Week 1.</h2>
-                <p class="text-xs text-zinc-400 leading-relaxed">Most people quit trackers because they try to fill out every tab on Day 1. For real results, run only this <span class="text-white font-bold">5-minute daily loop</span>:</p>
+                <p class="text-xs text-zinc-400 leading-relaxed">21 packs planning, focus timers, journaling, habits, and finance in one place. To actually improve without burnout, start with only this <span class="text-white font-bold">5-minute daily loop</span>:</p>
                 <div class="grid grid-cols-3 gap-2 pt-1">
                     <div class="p-2.5 rounded-2xl bg-white/[0.04] border border-white/10 text-center space-y-1">
                         <div class="w-8 h-8 mx-auto rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center"><i class="fas fa-compass text-xs"></i></div>
@@ -3737,7 +3799,7 @@
                     </div>
                 </div>
                 <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-emerald-300 font-medium">
-                    <i class="fas fa-layer-group mr-1.5 text-emerald-400"></i>Add Habit Heatmaps in Week 2 and Finance/Goals in Week 3 — never all at once.
+                    <i class="fas fa-map-signs mr-1.5 text-emerald-400"></i>New to terms like <span class="text-white font-bold">Alignment %</span>, <span class="text-white font-bold">Graveyard</span>, or <span class="text-white font-bold">Lock-In</span>? A 45-sec live UI tour follows right after!
                 </div>
             </div>
 
@@ -3746,8 +3808,8 @@
                 <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-500/35 text-blue-300 text-[9.5px] font-mono font-black uppercase tracking-widest">
                     <i class="fas fa-compass text-[9px]"></i> Step 1 · Plan Tab (2 min)
                 </div>
-                <h2 class="text-xl font-black tracking-tight leading-tight text-white">Decide tomorrow before you sleep.</h2>
-                <p class="text-xs text-zinc-400 leading-relaxed">Write just <span class="text-white font-bold">2 Non-Negotiable Priorities</span> and 1–3 focus blocks. Tap below to see how execution drives your live Alignment score:</p>
+                <h2 class="text-xl font-black tracking-tight leading-tight text-white">Plan tomorrow before you sleep.</h2>
+                <p class="text-xs text-zinc-400 leading-relaxed"><span class="text-white font-bold">Vision</span> = your plan. <span class="text-white font-bold">Reality</span> = what you actually finish. Tap the priorities below to see how your live <span class="text-emerald-400 font-bold">Alignment %</span> updates:</p>
                 <div class="p-3 rounded-2xl bg-zinc-950/90 border border-white/10 space-y-2">
                     <div class="flex items-center justify-between text-[10px] font-mono uppercase">
                         <span class="text-zinc-400">Live Alignment Preview</span>
@@ -3773,26 +3835,26 @@
                     <i class="fas fa-stopwatch text-[9px]"></i> Step 2 · Focus Tab
                 </div>
                 <h2 class="text-xl font-black tracking-tight leading-tight text-white">Start timer. Zero manual logging.</h2>
-                <p class="text-xs text-zinc-400 leading-relaxed">Link your session to <span class="text-white font-bold">Study, Practice, Revision, or Exercise</span> and press Start. Every completed minute syncs straight to your Journal & Streaks.</p>
+                <p class="text-xs text-zinc-400 leading-relaxed">Link your timer to <span class="text-white font-bold">Study, Practice, Revision, or Exercise</span> and press Start. Finished minutes <span class="text-emerald-400 font-bold">Auto-Log</span> straight into your Journal & Streaks.</p>
                 <div class="space-y-2">
                     <div class="p-3 rounded-2xl bg-violet-500/10 border border-violet-500/30 flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center shrink-0 shadow-lg shadow-violet-600/30"><i class="fas fa-lock text-sm"></i></div>
                         <div>
-                            <div class="text-xs font-black text-white">Strict Lock-In Mode</div>
-                            <div class="text-[11px] text-zinc-400 leading-snug">Turns your phone into a distraction shield — leaving the screen counts as a logged slip.</div>
+                            <div class="text-xs font-black text-white">Strict Lock-In & Slips</div>
+                            <div class="text-[11px] text-zinc-400 leading-snug">Full-screen focus shield — if you leave the app mid-session, it logs a <span class="text-rose-400 font-bold">Slip</span>.</div>
                         </div>
                     </div>
                     <div class="p-3 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0"><i class="fas fa-bell text-sm"></i></div>
+                        <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0"><i class="fas fa-headphones text-sm"></i></div>
                         <div>
-                            <div class="text-xs font-black text-white">Lock-Screen Alarms</div>
-                            <div class="text-[11px] text-zinc-400 leading-snug">Allow notification permissions on your first timer so alarms fire even with the screen off.</div>
+                            <div class="text-xs font-black text-white">Pre-Work Priming</div>
+                            <div class="text-[11px] text-zinc-400 leading-snug">Optional 10–30 min music or YouTube warm-up before your study timer begins.</div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- SLIDE 3: VISION vs REALITY AUDIT -->
+            <!-- SLIDE 3: VISION vs REALITY AUDIT + TOUR LAUNCH -->
             <div class="ob-slide space-y-3.5" data-ob-slide="3">
                 <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[9.5px] font-mono font-black uppercase tracking-widest">
                     <i class="fas fa-crosshairs text-[9px]"></i> Step 3 · Honest Audit (3 min)
@@ -3804,18 +3866,90 @@
                         <i class="fas fa-exclamation-triangle text-amber-400 mt-0.5 shrink-0"></i>
                         <div><span class="font-bold text-white">1 Mistake → 1 Rule:</span> <span class="text-zinc-400">"Scrolled 40m → phone on desk → keep phone in other room."</span></div>
                     </div>
-                    <div class="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-start gap-2.5">
-                        <i class="fas fa-shield-alt text-cyan-400 mt-0.5 shrink-0"></i>
-                        <div><span class="font-bold text-white">100% Private & Offline:</span> <span class="text-zinc-400">Your data stays on this device unless you connect your own Google Sync.</span></div>
+                    <div class="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-start gap-2.5">
+                        <i class="fas fa-map-signs text-cyan-400 mt-0.5 shrink-0"></i>
+                        <div><span class="font-bold text-white">Recommended Next (45 sec):</span> <span class="text-zinc-300">Take the live guided tour so every tab, button, and term makes instant sense.</span></div>
                     </div>
                 </div>
             </div>
 
             <!-- Bottom Navigation Controls -->
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
-                <button type="button" id="ob-prev-btn" onclick="app.stepOnboarding(-1)" class="invisible px-3.5 py-2.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] text-zinc-300 text-xs font-bold uppercase tracking-wider">Back</button>
-                <span id="ob-counter" class="text-[10px] font-mono font-bold text-zinc-500">1 / 4</span>
-                <button type="button" id="ob-next-btn" onclick="app.stepOnboarding(1)" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 hover:opacity-95 text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-emerald-600/20">Next</button>
+            <div class="space-y-2 pt-2 border-t border-white/10">
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" id="ob-prev-btn" onclick="app.stepOnboarding(-1)" class="invisible px-3.5 py-2.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] text-zinc-300 text-xs font-bold uppercase tracking-wider">Back</button>
+                    <span id="ob-counter" class="text-[10px] font-mono font-bold text-zinc-500">1 / 4</span>
+                    <button type="button" id="ob-next-btn" onclick="app.stepOnboarding(1)" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 hover:opacity-95 text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-emerald-600/20">Next</button>
+                </div>
+                <button type="button" id="ob-skip-tour-btn" onclick="app.finishOnboarding()" class="hidden w-full py-1.5 text-[10.5px] font-mono font-bold uppercase tracking-wider text-zinc-400 hover:text-white text-center">Skip Tour · Go Straight to App</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIVE INTERACTIVE SPOTLIGHT APP TOUR -->
+    <div id="app-tour-overlay" role="dialog" aria-modal="true" aria-label="Interactive App Tour">
+        <div id="tour-click-shield"></div>
+        <div id="tour-spotlight" aria-hidden="true"></div>
+        <div id="tour-card" class="space-y-3">
+            <!-- Header Row: Step Badge + Terms Cheat Sheet + Exit -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span id="tour-step-badge" class="px-2 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-[9.5px] font-mono font-black uppercase tracking-wider shrink-0">1 / 8</span>
+                    <span id="tour-area-pill" class="text-[9.5px] font-mono font-bold uppercase tracking-widest text-zinc-400 truncate">Top Bar</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="app.openTermsGlossary()" class="px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 hover:bg-amber-500/25 text-[9.5px] font-mono font-bold uppercase flex items-center gap-1">
+                        <i class="fas fa-book-open text-[9px]"></i><span>Terms</span>
+                    </button>
+                    <button type="button" onclick="app.endAppTour(true)" class="px-2 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-400 hover:text-white text-[9.5px] font-mono font-bold uppercase">Exit</button>
+                </div>
+            </div>
+
+            <!-- Title & Plain-English Summary -->
+            <div>
+                <h3 id="tour-title" class="text-base font-black text-white tracking-tight leading-snug">--</h3>
+                <p id="tour-desc" class="text-xs text-zinc-300 leading-relaxed mt-1">--</p>
+            </div>
+
+            <!-- Key Terms Decoded -->
+            <div class="space-y-1.5">
+                <div class="text-[9px] font-mono font-black uppercase tracking-[0.2em] text-cyan-400">Key Terms Here</div>
+                <div id="tour-terms" class="space-y-1.5"></div>
+            </div>
+
+            <!-- Concrete Use Case -->
+            <div class="tour-usecase-box flex items-start gap-2">
+                <i class="fas fa-lightbulb text-emerald-400 text-xs mt-0.5 shrink-0"></i>
+                <div class="text-[11px] leading-snug text-zinc-200"><span class="font-black text-emerald-300 uppercase text-[9.5px] font-mono mr-1">Use Case:</span><span id="tour-usecase">--</span></div>
+            </div>
+
+            <!-- Progress Bar + Prev/Next -->
+            <div class="space-y-2.5 pt-1 border-t border-white/10">
+                <div class="w-full h-1 rounded-full bg-white/10 overflow-hidden">
+                    <div id="tour-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: 12%"></div>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" id="tour-prev-btn" onclick="app.stepAppTour(-1)" class="px-3.5 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 text-xs font-bold uppercase tracking-wider">Back</button>
+                    <button type="button" id="tour-next-btn" onclick="app.stepAppTour(1)" class="flex-1 py-2 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:opacity-95 text-zinc-950 text-xs font-black uppercase tracking-wider shadow-lg shadow-cyan-500/20">Next Stop →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: APP TERMS & USE-CASE CHEAT SHEET (ALWAYS ACCESSIBLE) -->
+    <div id="tour-glossary-modal" class="modal-overlay" style="z-index: 205;" onclick="if(event.target===this) app.closeModal('tour-glossary-modal')">
+        <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
+                <div>
+                    <h3 class="font-black text-base flex items-center gap-2"><i class="fas fa-book-open text-amber-500"></i>21 Terms & Use Cases</h3>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-400">Plain-English dictionary for every feature</p>
+                </div>
+                <button type="button" onclick="app.closeModal('tour-glossary-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 shrink-0"><i class="fas fa-times text-xs"></i></button>
+            </div>
+            <input type="text" id="glossary-search" oninput="app.renderTermsGlossary(this.value)" placeholder="Search any term (e.g., Alignment, Graveyard, Slip, IOU)..." class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
+            <div id="glossary-list" class="space-y-2 max-h-[54vh] overflow-y-auto pr-0.5"></div>
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="app.closeModal('tour-glossary-modal'); app.startAppTour(0);" class="flex-1 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5"><i class="fas fa-map-signs text-[10px]"></i><span>Replay Live Tour</span></button>
+                <button type="button" onclick="app.closeModal('tour-glossary-modal')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-xs font-bold uppercase">Close</button>
             </div>
         </div>
     </div>
@@ -4177,6 +4311,140 @@
             _obIdx: 0,
             _obDemoState: [true, false],
             _obTouchX: 0,
+            tourActive: false,
+            _tourIdx: 0,
+            _tourTouchX: 0,
+            _tourRenderToken: 0,
+
+            TERMS_GLOSSARY: [
+                { term: 'Vision vs Reality', tag: 'Stats', def: 'Vision is what you planned; Reality is what you actually executed. The app scores how close the two match.', use: 'Check once before bed to see if you followed your plan.' },
+                { term: 'Alignment % & Reality Gap', tag: 'Stats', def: 'Alignment % = % of planned priorities, tasks & blocks completed. 80%+ is Locked In, 50–79% is Drifting, under 50% is a Reality Gap.', use: 'Aim for honesty first — a logged 45% day helps you fix leaks tomorrow.' },
+                { term: 'Execution Streak', tag: 'Top Bar', def: 'Consecutive days where you completed at least 80% of your daily targets. Study (>3h), Practice (>1h), and Exercise streaks are tracked too.', use: 'Tap the flame icon in the top bar anytime to inspect all 4 streaks.' },
+                { term: '21 Transformer Top Bar', tag: 'Top Bar', def: 'The top-left "21" button folds/unfolds extra icons (Goals, Sync, Settings) so your screen stays distraction-free while scrolling.', use: 'Tap "21" whenever you need Settings, Long-Term Goals, or Cloud Sync.' },
+                { term: 'Top 2 Non-Negotiable Priorities', tag: 'Plan', def: 'The only 2 outcomes that MUST get done tomorrow for the day to count as a win.', use: 'Fill just #1 and #2 every night (2 min) before sleeping.' },
+                { term: 'Time Intervals & ±10m Grace', tag: 'Plan', def: 'Hourly blocks (like 06:00–08:00 Study) that auto-fill from your Focus/Journal hours. Wakeup & Sleep blocks give a ±10 min grace window.', use: 'Add 1–3 focus blocks for your hardest work; leave breathing room.' },
+                { term: 'Auto-Log (Focus Timer)', tag: 'Focus', def: 'Every completed Pomodoro, Timer, or Stopwatch session automatically adds its hours to your Journal and Streaks.', use: 'Select "Study" and hit Start — zero manual hour typing.' },
+                { term: 'Strict Lock-In & Slips', tag: 'Focus', def: 'Fullscreen distraction shield. If you leave the app or switch screens during a session, it records a Slip count.', use: 'Toggle Strict Lock-In ON when your phone keeps pulling you into reels.' },
+                { term: 'Pre-Work Priming', tag: 'Focus', def: 'Optional 10–30 minute warm-up timer with your own YouTube link or local audio file to get into flow before deep work.', use: 'Use a 10m instrumental track when you feel zero motivation to start.' },
+                { term: 'Circular Heatmap (History)', tag: 'Log', def: 'Visual ring where each slice is a day: Green = clean log, Amber = mistakes recorded, Rose = habit/vice slip, Gray = unlogged.', use: 'Tap any slice to view or edit that day’s exact mistakes and study hours.' },
+                { term: 'Habit Markers (Good vs Vice)', tag: 'Log', def: 'Custom daily habits to DO (e.g., Reading) or bad Vices to AVOID (e.g., No Junk / No Doomscrolling) with optional self-penalties.', use: 'Start with just 1 good habit + 1 vice in Week 2 so you never burn out.' },
+                { term: 'Mistakes & Lessons', tag: 'Log', def: 'Structured 3-part reflection: What went wrong → Root Cause → Rule/Fix for tomorrow.', use: 'Write 1 short mistake per night instead of long essays.' },
+                { term: 'The Graveyard', tag: 'Stats', def: 'Archive of targets you marked as Failed along with the exact excuse you gave—so patterns become impossible to ignore.', use: 'Review every Sunday and revive targets you are ready to finish.' },
+                { term: 'Targets vs Events', tag: 'Schedule', def: 'Targets are checkable tasks with priorities; Events are fixed-time calendar appointments (e.g., Exam, Class, Meeting).', use: 'Add exam dates as Events and chapter goals as Targets.' },
+                { term: 'Money Type & IOUs', tag: 'Finance', def: 'Money Types are your wallets (Cash, UPI, Bank). IOUs track money you Lent (to receive) or Borrowed (to pay) until settled.', use: 'Turn this on in Week 3 once your daily 5-min habit feels automatic.' }
+            ],
+
+            TOUR_STEPS: [
+                {
+                    area: 'Top Bar · 21 HUD',
+                    tab: 'stats',
+                    sub: 'vision',
+                    selector: '#app-header',
+                    expandHeader: true,
+                    title: 'Your Command Bar & Streaks',
+                    desc: 'Everything live sits at the top — and folds neatly into the "21" button when you scroll so the screen stays clean.',
+                    terms: [
+                        { k: '21 Core Button', v: 'Tap anytime to fold or unfold Goals, Cloud Sync & Settings.' },
+                        { k: 'Flame (Execution Streak)', v: 'Days in a row hitting ≥ 80% of daily targets. Tap it to see Study, Practice & Exercise streaks.' },
+                        { k: 'Bullseye (Long-Term Goals)', v: 'Pin your biggest exam or life deadline as a top North Star countdown.' }
+                    ],
+                    usecase: 'Tap the 21 button whenever you need Settings, Cloud Sync, or your Goals.'
+                },
+                {
+                    area: 'Navigation Dock',
+                    tab: 'stats',
+                    sub: 'vision',
+                    selector: '#tri-nav',
+                    desktopSelector: '.side-rail',
+                    expandNav: true,
+                    title: 'How to Move Around Fast',
+                    desc: 'Your workspace is split into 3 cores: Productivity (top), Finance (left), and Focus (right).',
+                    terms: [
+                        { k: 'Productivity Apex', v: 'Unfolds the 4 daily tabs: Stats, Log, Schedule, and Plan.' },
+                        { k: 'Auto-Hide Pill', v: 'The dock shrinks to a tiny bottom pill while scrolling — tap or swipe it up to reopen.' }
+                    ],
+                    usecase: 'In Week 1 you only need 3 buttons: Plan, Focus, and Log (plus Stats to check your score).'
+                },
+                {
+                    area: 'Stats · Vision vs Reality',
+                    tab: 'stats',
+                    sub: 'vision',
+                    selector: '#stats-panel-vision',
+                    title: 'Your Daily Scoreboard',
+                    desc: 'This home screen compares what you planned against what you actually did today.',
+                    terms: [
+                        { k: 'Alignment %', v: 'Score of how much of your plan you executed (80%+ Locked In, 50–79% Drifting, <50% Reality Gap).' },
+                        { k: 'History of Habits', v: 'Swipeable habit grid showing green hits vs red slips across W / M / Y.' }
+                    ],
+                    usecase: 'Check your Alignment % once before bed. Even a 45% honest day helps you improve tomorrow.'
+                },
+                {
+                    area: 'Stats · Detailed & Graveyard',
+                    tab: 'stats',
+                    sub: 'detailed',
+                    selector: '#stats-panel-detailed',
+                    title: '14-Day Trends & The Graveyard',
+                    desc: 'Switch to Detailed Stats to spot multi-week patterns across Sleep, Study, Practice, Revision, Exercise, and Diet.',
+                    terms: [
+                        { k: 'Task Hit Rate', v: 'Percentage of closed targets you finished vs failed.' },
+                        { k: 'The Graveyard', v: 'Every target you mark Failed lives here with the exact excuse you typed — and can be Revived anytime.' }
+                    ],
+                    usecase: 'Review this tab once a week (Sunday) to see which habits or excuses keep repeating.'
+                },
+                {
+                    area: 'Plan · Plan Your Day',
+                    tab: 'plan',
+                    selector: '#vision-planner-card',
+                    title: 'Step 1 of Daily Loop (2 Min)',
+                    desc: 'Decide tomorrow’s mission the night before so you wake up knowing exactly what to do.',
+                    terms: [
+                        { k: 'Top 2 Priorities', v: 'Your #1 and #2 non-negotiable wins for the day.' },
+                        { k: 'Targets to Execute', v: 'Pull existing tasks from Schedule or create quick tasks for today.' },
+                        { k: 'Time Intervals (±10m Grace)', v: 'Hourly blocks like 06:00–08:00 Study that auto-fill as you log hours. Wakeup/Sleep allow ±10m grace.' }
+                    ],
+                    usecase: 'Week 1 rule: Fill ONLY #1, #2, and 1–3 study/work blocks. Ignore everything else for now.'
+                },
+                {
+                    area: 'Focus · Timer Suite',
+                    tab: 'focus',
+                    selector: '#view-focus',
+                    title: 'Step 2 of Daily Loop (Zero Typing)',
+                    desc: 'Run Pomodoro, Countdown Timer, or Stopwatch sessions that automatically track your output.',
+                    terms: [
+                        { k: 'Auto-Log', v: 'Finished focus minutes add straight to your Journal hours & Streaks automatically.' },
+                        { k: 'Strict Lock-In & Slips', v: 'Fullscreen shield that logs a Slip every time you leave the app mid-session.' },
+                        { k: 'Pre-Work Priming', v: 'Optional 10–30m music/YouTube warm-up before starting work.' }
+                    ],
+                    usecase: 'Pick "Study", tap Start (25/5 or 45m), and turn Strict Lock-In ON when distracted.'
+                },
+                {
+                    area: 'Log · Circular History & Journal',
+                    tab: 'log',
+                    sub: 'journal',
+                    selector: '#view-log',
+                    title: 'Step 3 of Daily Loop (3 Min Night Audit)',
+                    desc: 'History shows a circular petal heatmap of your days; Journal is where you record routine, habits, and lessons.',
+                    terms: [
+                        { k: 'Habit Markers (Good vs Vice)', v: 'Custom daily habits to DO or bad Vices to AVOID (with optional self-penalties).' },
+                        { k: 'Mistakes & Lessons', v: 'Log Slip → Root Cause → Rule for Tomorrow so mistakes stop repeating.' },
+                        { k: 'Circular Heatmap Colors', v: 'Green = clean log · Amber = mistakes noted · Rose = habit/vice slip.' }
+                    ],
+                    usecase: 'Before bed: enter Wake/Sleep, Exercise (Yes/No), and 1 honest mistake + fix.'
+                },
+                {
+                    area: 'Schedule & Finance (Week 3+)',
+                    tab: 'schedule',
+                    selector: '#view-schedule',
+                    title: 'Unlock These Later — No Rush',
+                    desc: 'Once your 5-min daily loop feels automatic, use Schedule for long-term deadlines and Finance to track spending.',
+                    terms: [
+                        { k: 'Targets vs Events', v: 'Targets = checkable tasks with priorities; Events = timed calendar appointments (exams, classes).' },
+                        { k: 'Recycle Bin', v: 'Deleted items sit safely here until you restore or empty them.' },
+                        { k: 'Finance · Money Types & IOUs', v: 'Track Cash/UPI balances, monthly spend limits, and money Lent or Borrowed.' }
+                    ],
+                    usecase: 'You are ready! Reopen this tour or the Terms Cheat Sheet anytime inside Settings.'
+                }
+            ],
 
             getCurrentAppVersion: () => {
                 return localStorage.getItem('strict_ota_version') || app.APP_BUILD_VERSION;
@@ -4337,20 +4605,29 @@
                 const prev = document.getElementById('ob-prev-btn');
                 const next = document.getElementById('ob-next-btn');
                 const cnt = document.getElementById('ob-counter');
+                const skipTourBtn = document.getElementById('ob-skip-tour-btn');
+                const isLast = app._obIdx === total - 1;
                 if (prev) prev.classList.toggle('invisible', app._obIdx === 0);
                 if (cnt) cnt.innerText = `${app._obIdx + 1} / ${total}`;
-                if (next) next.innerText = app._obIdx === total - 1 ? 'Lock In · Start' : 'Next';
+                if (next) next.innerText = isLast ? 'Start 45s Live Tour →' : 'Next';
+                if (skipTourBtn) skipTourBtn.classList.toggle('hidden', !isLast);
             },
 
             stepOnboarding: (delta) => {
                 const nextIdx = app._obIdx + delta;
                 if (nextIdx < 0) return;
                 if (nextIdx >= 4) {
-                    app.finishOnboarding();
+                    app.launchTourFromOnboarding();
                     return;
                 }
                 app._obIdx = nextIdx;
                 app.renderOnboardingSlide();
+            },
+
+            launchTourFromOnboarding: () => {
+                const ov = document.getElementById('onboarding-overlay');
+                if (ov) ov.classList.remove('open');
+                setTimeout(() => app.startAppTour(0), 200);
             },
 
             toggleObDemo: (idx) => {
@@ -4385,6 +4662,226 @@
                 app.showToast('Locked in — start with Top 2 Priorities');
             },
 
+            // Live Interactive Spotlight App Tour (Walks Live UI + Teaches Terms & Use Cases)
+            startAppTour: (idx = 0) => {
+                const ov = document.getElementById('app-tour-overlay');
+                if (!ov) return;
+                app.tourActive = true;
+                app._tourIdx = Math.max(0, Math.min(idx, app.TOUR_STEPS.length - 1));
+                ov.classList.add('open');
+
+                const card = document.getElementById('tour-card');
+                if (card && !card.dataset.swipeBound) {
+                    card.dataset.swipeBound = '1';
+                    card.addEventListener('touchstart', (e) => {
+                        if (e.touches.length === 1) app._tourTouchX = e.touches[0].clientX;
+                    }, { passive: true });
+                    card.addEventListener('touchend', (e) => {
+                        if (!e.changedTouches.length) return;
+                        const dx = e.changedTouches[0].clientX - app._tourTouchX;
+                        if (Math.abs(dx) > 52) {
+                            if (dx < 0) app.stepAppTour(1);
+                            else if (dx > 0) app.stepAppTour(-1);
+                        }
+                    }, { passive: true });
+                }
+                app.renderAppTourStep();
+            },
+
+            stepAppTour: (delta) => {
+                const next = app._tourIdx + delta;
+                if (next < 0) return;
+                if (next >= app.TOUR_STEPS.length) {
+                    app.endAppTour(false);
+                    return;
+                }
+                app._tourIdx = next;
+                app.renderAppTourStep();
+            },
+
+            positionTourUI: (step) => {
+                const spot = document.getElementById('tour-spotlight');
+                const card = document.getElementById('tour-card');
+                if (!spot || !card) return;
+
+                const isDesktop = (window.innerWidth >= 1024 && !document.body.classList.contains('force-phone')) || document.body.classList.contains('force-desktop');
+                const sel = (isDesktop && step.desktopSelector) ? step.desktopSelector : step.selector;
+                const target = sel ? document.querySelector(sel) : null;
+
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                const pad = 6;
+                const safeTop = 14;
+                const safeBot = 14;
+
+                let rect = null;
+                if (target) {
+                    const r = target.getBoundingClientRect();
+                    if (r.width > 12 && r.height > 12) {
+                        const top = Math.max(safeTop, r.top - pad);
+                        const left = Math.max(6, r.left - pad);
+                        const right = Math.min(vw - 6, r.right + pad);
+                        const maxSpotH = Math.min(r.height + pad * 2, Math.round(vh * 0.38));
+                        const bottom = Math.min(vh - safeBot, Math.max(top + 44, Math.min(r.bottom + pad, top + maxSpotH)));
+                        rect = { top, left, width: Math.max(40, right - left), height: Math.max(36, bottom - top), bottom };
+                    }
+                }
+
+                if (rect) {
+                    spot.classList.remove('tour-spot-hidden');
+                    spot.style.top = rect.top + 'px';
+                    spot.style.left = rect.left + 'px';
+                    spot.style.width = rect.width + 'px';
+                    spot.style.height = rect.height + 'px';
+                } else {
+                    spot.classList.add('tour-spot-hidden');
+                    spot.style.top = '50%';
+                    spot.style.left = '50%';
+                    spot.style.width = '0px';
+                    spot.style.height = '0px';
+                }
+
+                // Measure card height and place cleanly below or above spotlight without ever clipping
+                const cardH = Math.min(card.offsetHeight || 340, vh - safeTop - safeBot - 16);
+                let cardTop = Math.round((vh - cardH) / 2);
+                if (rect) {
+                    const spaceBelow = vh - safeBot - rect.bottom - 12;
+                    const spaceAbove = rect.top - safeTop - 12;
+                    if (spaceBelow >= cardH) {
+                        cardTop = rect.bottom + 12;
+                    } else if (spaceAbove >= cardH) {
+                        cardTop = rect.top - cardH - 12;
+                    } else if (spaceBelow >= spaceAbove) {
+                        cardTop = Math.max(safeTop, vh - safeBot - cardH);
+                    } else {
+                        cardTop = safeTop;
+                    }
+                }
+                cardTop = Math.max(safeTop, Math.min(cardTop, vh - safeBot - cardH));
+                card.style.top = Math.round(cardTop) + 'px';
+            },
+
+            renderAppTourStep: async () => {
+                const token = ++app._tourRenderToken;
+                const step = app.TOUR_STEPS[app._tourIdx];
+                if (!step) return;
+
+                // Ensure live UI switches to the exact tab/subtab being explained
+                if (step.tab && app.currentTab !== step.tab) {
+                    await app.switchTab(step.tab, true);
+                }
+                if (step.tab === 'stats' && step.sub && app.statsSubTab !== step.sub) {
+                    app.setStatsSubTab(step.sub);
+                }
+                if (step.tab === 'log' && step.sub && app.logSubTab !== step.sub) {
+                    await app.setLogSubTab(step.sub);
+                }
+                if (token !== app._tourRenderToken || !app.tourActive) return;
+
+                // Keep top bar or triangular nav open when spotlighting them
+                if (step.expandHeader && typeof app.setHeaderMinimized === 'function') {
+                    app._hdrLockUntil = Date.now() + 4000;
+                    app.setHeaderMinimized(false, true, false);
+                }
+                if (step.expandNav && typeof app.expandTriNav === 'function') {
+                    app._triLockUntil = Date.now() + 4000;
+                    app.expandTriNav();
+                    const tri = document.getElementById('tri-nav');
+                    if (tri) tri.classList.add('tri-open');
+                }
+
+                // Reset scroll to top so spotlight lands cleanly on the section header
+                window.scrollTo({ top: 0, behavior: 'auto' });
+                const shell = document.querySelector('.app-shell');
+                if (shell) shell.scrollTop = 0;
+
+                const total = app.TOUR_STEPS.length;
+                const badge = document.getElementById('tour-step-badge');
+                const area = document.getElementById('tour-area-pill');
+                const title = document.getElementById('tour-title');
+                const desc = document.getElementById('tour-desc');
+                const termsEl = document.getElementById('tour-terms');
+                const useEl = document.getElementById('tour-usecase');
+                const bar = document.getElementById('tour-progress-bar');
+                const prev = document.getElementById('tour-prev-btn');
+                const next = document.getElementById('tour-next-btn');
+
+                if (badge) badge.innerText = `${app._tourIdx + 1} / ${total}`;
+                if (area) area.innerText = step.area;
+                if (title) title.innerText = step.title;
+                if (desc) desc.innerText = step.desc;
+                if (useEl) useEl.innerText = step.usecase;
+                if (termsEl) {
+                    termsEl.innerHTML = (step.terms || []).map(t => `
+                        <div class="tour-term-row text-[11px] leading-snug">
+                            <span class="font-black text-white">${escapeHTML(t.k)}:</span>
+                            <span class="text-zinc-300"> ${escapeHTML(t.v)}</span>
+                        </div>
+                    `).join('');
+                }
+                if (bar) bar.style.width = `${Math.round(((app._tourIdx + 1) / total) * 100)}%`;
+                if (prev) prev.classList.toggle('hidden', app._tourIdx === 0);
+                if (next) next.innerText = app._tourIdx === total - 1 ? 'Finish · Lock In' : 'Next Stop →';
+
+                requestAnimationFrame(() => {
+                    if (token !== app._tourRenderToken || !app.tourActive) return;
+                    app.positionTourUI(step);
+                    setTimeout(() => {
+                        if (token === app._tourRenderToken && app.tourActive) app.positionTourUI(step);
+                    }, 220);
+                });
+            },
+
+            endAppTour: (skipped = false) => {
+                app.tourActive = false;
+                try {
+                    localStorage.setItem('strict_onboarded_v1', '1');
+                    localStorage.setItem('strict_tour_done_v1', '1');
+                } catch (e) {}
+                const ov = document.getElementById('app-tour-overlay');
+                if (ov) ov.classList.remove('open');
+                if (app.currentTab !== 'stats' || app.statsSubTab !== 'vision') {
+                    app.statsSubTab = 'vision';
+                    app.switchTab('stats', true);
+                }
+                app.showToast(skipped ? 'Tour skipped — replay anytime in Settings' : 'Tour complete — start with Top 2 Priorities!', 3000);
+            },
+
+            openTermsGlossary: () => {
+                const inp = document.getElementById('glossary-search');
+                if (inp) inp.value = '';
+                app.renderTermsGlossary('');
+                const m = document.getElementById('tour-glossary-modal');
+                if (m) m.classList.add('open');
+            },
+
+            renderTermsGlossary: (query = '') => {
+                const list = document.getElementById('glossary-list');
+                if (!list) return;
+                const q = String(query || '').trim().toLowerCase();
+                const items = app.TERMS_GLOSSARY.filter(item =>
+                    !q ||
+                    item.term.toLowerCase().includes(q) ||
+                    item.tag.toLowerCase().includes(q) ||
+                    item.def.toLowerCase().includes(q) ||
+                    item.use.toLowerCase().includes(q)
+                );
+                if (items.length === 0) {
+                    list.innerHTML = `<div class="text-center py-6 text-xs font-mono text-slate-400">No matching terms found.</div>`;
+                    return;
+                }
+                list.innerHTML = items.map(item => `
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-black text-slate-900 dark:text-white">${escapeHTML(item.term)}</span>
+                            <span class="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[9px] font-mono font-bold uppercase shrink-0">${escapeHTML(item.tag)}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 dark:text-zinc-300 leading-relaxed">${escapeHTML(item.def)}</p>
+                        <p class="text-[10.5px] text-emerald-700 dark:text-emerald-400 leading-snug"><span class="font-mono font-bold uppercase text-[9px] mr-1">Use:</span>${escapeHTML(item.use)}</p>
+                    </div>
+                `).join('');
+            },
+
             initNativeBridge: () => {
                 if (!app.isNativeApp() || app._nativeBridgeBound) return;
                 app._nativeBridgeBound = true;
@@ -4416,6 +4913,15 @@
                 if (CapApp && typeof CapApp.addListener === 'function') {
                     // Android Hardware Back Button / Edge-Swipe Handler
                     CapApp.addListener('backButton', () => {
+                        const gl = document.getElementById('tour-glossary-modal');
+                        if (gl && gl.classList.contains('open')) {
+                            app.closeModal('tour-glossary-modal');
+                            return;
+                        }
+                        if (app.tourActive) {
+                            app.endAppTour(true);
+                            return;
+                        }
                         const ob = document.getElementById('onboarding-overlay');
                         if (ob && ob.classList.contains('open')) {
                             app.finishOnboarding();
@@ -4542,7 +5048,6 @@
                 window.alert = (msg) => app.showNotice(msg);
                 app.updateHeaderMetrics();
                 app.renderGoalBanner();
-                app.syncWidgetSnapshot();
                 app.initFocus();
                 app.initFinance();
                 app.initCustomTimePickers();
@@ -4607,6 +5112,15 @@
                 });
                 window.addEventListener('keydown', (e) => {
                     if (e.key !== 'Escape') return;
+                    const gl = document.getElementById('tour-glossary-modal');
+                    if (gl && gl.classList.contains('open')) {
+                        app.closeModal('tour-glossary-modal');
+                        return;
+                    }
+                    if (app.tourActive) {
+                        app.endAppTour(true);
+                        return;
+                    }
                     const ob = document.getElementById('onboarding-overlay');
                     if (ob && ob.classList.contains('open')) {
                         app.finishOnboarding();
@@ -4634,6 +5148,7 @@
                 });
                 const onViewportChange = () => {
                     if (typeof app.syncHeaderHeightVar === 'function') app.syncHeaderHeightVar();
+                    if (app.tourActive && app.TOUR_STEPS[app._tourIdx]) app.positionTourUI(app.TOUR_STEPS[app._tourIdx]);
                     const pip = document.getElementById('prime-yt-pip');
                     if (pip && !pip.classList.contains('hidden') && !pip.classList.contains('yt-minimized') && app.prime && app.prime.ytPos) {
                         app.showPrimeYtPip();
@@ -4668,6 +5183,7 @@
                 if (stc) stc.innerText = tc;
                 app.updateHeaderMetrics();
                 app.renderGoalBanner();
+                app.syncWidgetSnapshot();
                 if (!skipAutoSync) {
                     app.syncVersion++;
                     if (app.isGCalConnected()) {
@@ -4786,6 +5302,7 @@
             _triLockUntil: 0,
 
             minimizeTriNav: () => {
+                if (app.tourActive) return;
                 if (app.prefs && app.prefs.navAutoHide === false) return;
                 if (Date.now() < app._triLockUntil) return;
                 const nav = document.getElementById('tri-nav');
@@ -8437,6 +8954,7 @@
             },
 
             minimizeHeader: (fromTap = false) => {
+                if (app.tourActive) return;
                 const p = app.prefs || app.defaultPrefs();
                 if (p.hdrMode !== 'auto') return;
                 const lockUntil = fromTap ? app._hdrTapLockUntil : app._hdrLockUntil;
