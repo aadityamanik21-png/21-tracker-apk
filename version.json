@@ -1,5 +1,5 @@
 {
-  "version": "1.2.12",
-  "title": "Advanced Reflection & Note-Taking Studio",
-  "notes": "Upgraded Journal Reflection into a full Markdown & note-taking studio with interactive checklists, slash commands (/), callouts, mood/energy tracking, #tags, [[date]] wiki-links, live 21 stats snapshot, fullscreen Zen writer, auto-draft recovery, and a searchable Journal Vault with .md export."
+  "version": "1.2.13",
+  "title": "Realme Flagship Notes Experience",
+  "notes": "Clean, WYSIWYG Realme UI 7.0 flagship Notes editor in Journal: live rich canvas, circular checklists, 5-icon bottom bar, slide-up Aa format sheet (H1–H3, wavy underline, multi-color highlights & text, multi-level lists, dividers, Real Serif font), inline compressed images with Large/Small 2-per-row toggle, sketch/doodle pad, voice dictation, and a 2-column All Notes grid."
 }

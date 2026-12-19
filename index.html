@@ -2037,136 +2037,216 @@
             background: rgba(245, 158, 11, 0.06) !important;
             color: #f8f1e5 !important;
         }
-        /* Advanced Journal & Note-Taking Studio (120Hz Pure-GPU, Editorial Warm) */
-        .jnote-studio {
-            border-radius: 18px;
-            border: 1px solid #e5d8c0;
-            background: #fdf9f0;
-            overflow: hidden;
+        /* Realme UI 7.0 Flagship Notes Editor (Clean, Tactile, WYSIWYG) */
+        .rn-card {
+            border-radius: 22px;
+            background: #ffffff;
+            border: 1px solid #ece4d4;
+            box-shadow: 0 8px 24px -14px rgba(120, 74, 24, 0.14);
             display: flex; flex-direction: column;
+            overflow: hidden;
+            position: relative;
         }
-        html.dark .jnote-studio {
-            border-color: #362c20;
-            background: #14100c;
+        html.dark .rn-card {
+            background: #171513;
+            border-color: #2d2720;
+            box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.7);
         }
-        .jnote-studio.jnote-zen {
+        .rn-card.rn-fullscreen {
             position: fixed !important; inset: 0 !important; z-index: 96 !important;
-            border-radius: 0 !important; border: 0 !important;
+            border-radius: 0 !important; border: 0 !important; box-shadow: none !important;
+            height: 100dvh; max-height: 100dvh;
             padding-top: env(safe-area-inset-top);
             padding-bottom: env(safe-area-inset-bottom);
-            height: 100dvh; max-height: 100dvh;
-            background: #fbf6eb !important;
+            background: #fcfaf5 !important;
         }
-        html.dark .jnote-studio.jnote-zen {
-            background: #0f0c09 !important;
+        html.dark .rn-card.rn-fullscreen { background: #100e0c !important; }
+        .rn-fs-only { display: none !important; }
+        .rn-card.rn-fullscreen .rn-fs-only { display: inline-flex !important; }
+        .rn-card.rn-fullscreen .rn-inline-only { display: none !important; }
+
+        .rn-topbar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 12px 6px; gap: 8px; flex-shrink: 0;
         }
-        .jnote-studio.jnote-zen .jnote-editor-grid {
+        .rn-icon-btn {
+            width: 34px; height: 34px; border-radius: 9999px;
+            display: inline-flex; align-items: center; justify-content: center;
+            color: #57534e; background: transparent; border: 0; flex-shrink: 0;
+        }
+        .rn-icon-btn:hover { background: rgba(245, 158, 11, 0.12); color: #b45309; }
+        html.dark .rn-icon-btn { color: #a8a29e; }
+        html.dark .rn-icon-btn:hover { background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
+        .rn-icon-btn.rn-active { color: #d97706 !important; background: rgba(245, 158, 11, 0.15) !important; }
+        html.dark .rn-icon-btn.rn-active { color: #fbbf24 !important; background: rgba(245, 158, 11, 0.2) !important; }
+
+        .rn-body-scroll {
             flex: 1; min-height: 0; overflow-y: auto;
+            padding: 4px 16px 14px;
+            -webkit-overflow-scrolling: touch;
         }
-        .jnote-studio.jnote-zen #log-notes {
-            min-height: 58dvh !important;
-            max-height: none !important;
-            flex: 1;
+        .rn-title-input {
+            width: 100%; background: transparent; border: 0; outline: none;
+            font-size: 20px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.3;
+            color: #1c1917; padding: 2px 0;
         }
-        .jnote-studio.jnote-zen .jnote-zen-only { display: inline-flex !important; }
-        .jnote-zen-only { display: none !important; }
+        html.dark .rn-title-input { color: #fafaf9; }
+        .rn-title-input::placeholder { color: #a8a29e; font-weight: 700; }
+        html.dark .rn-title-input::placeholder { color: #57534e; }
 
-        .jnote-tb-btn {
-            height: 28px; min-width: 28px; padding: 0 7px; border-radius: 8px;
+        .rn-meta-line {
+            font-size: 11px; color: #a8a29e; margin: 4px 0 12px;
+            display: flex; align-items: center; gap: 6px;
+            font-variant-numeric: tabular-nums;
+        }
+        html.dark .rn-meta-line { color: #78716c; }
+
+        .rn-editor {
+            min-height: 170px; outline: none;
+            font-size: 14.5px; line-height: 1.72; color: #292524;
+            word-break: break-word;
+        }
+        html.dark .rn-editor { color: #e7e5e4; }
+        .rn-card.rn-fullscreen .rn-editor { min-height: 56dvh; font-size: 15.5px; }
+        .rn-editor:empty::before {
+            content: attr(data-placeholder);
+            color: #a8a29e; pointer-events: none;
+        }
+        html.dark .rn-editor:empty::before { color: #57534e; }
+
+        .rn-font-serif .rn-editor, .rn-font-serif .rn-title-input, .rn-font-serif.rn-view-rich { font-family: Georgia, 'Times New Roman', serif; }
+        .rn-font-mono .rn-editor, .rn-font-mono .rn-title-input, .rn-font-mono.rn-view-rich { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13.5px; }
+
+        .rn-editor h1, .rn-view-rich h1 { font-size: 1.38em; font-weight: 800; letter-spacing: -0.02em; margin: 10px 0 4px; line-height: 1.3; }
+        .rn-editor h2, .rn-view-rich h2 { font-size: 1.18em; font-weight: 800; letter-spacing: -0.015em; margin: 8px 0 3px; line-height: 1.35; }
+        .rn-editor h3, .rn-view-rich h3 { font-size: 1.04em; font-weight: 700; margin: 6px 0 2px; color: #b45309; }
+        html.dark .rn-editor h3, html.dark .rn-view-rich h3 { color: #fbbf24; }
+        .rn-editor hr, .rn-view-rich hr {
+            border: 0; height: 1px; margin: 12px 0;
+            background: linear-gradient(90deg, transparent, #d6ccb8 15%, #d6ccb8 85%, transparent);
+        }
+        html.dark .rn-editor hr, html.dark .rn-view-rich hr {
+            background: linear-gradient(90deg, transparent, #3f362c 15%, #3f362c 85%, transparent);
+        }
+        .rn-editor ul, .rn-view-rich ul { padding-left: 20px; margin: 4px 0; list-style-type: disc; }
+        .rn-editor ul ul, .rn-view-rich ul ul { list-style-type: circle; }
+        .rn-editor ul ul ul, .rn-view-rich ul ul ul { list-style-type: square; }
+        .rn-editor ol, .rn-view-rich ol { padding-left: 22px; margin: 4px 0; list-style-type: decimal; }
+        .rn-editor li, .rn-view-rich li { margin: 2px 0; }
+        .rn-wavy { text-decoration-line: underline; text-decoration-style: wavy; text-decoration-thickness: 1.6px; text-underline-offset: 3px; }
+
+        .rn-todo {
+            display: flex; align-items: flex-start; gap: 9px;
+            margin: 5px 0; min-height: 24px;
+        }
+        .rn-todo-cb {
+            width: 19px; height: 19px; margin-top: 3px; border-radius: 9999px;
+            border: 1.8px solid #d97706; background: transparent;
+            display: inline-flex; align-items: center; justify-content: center;
+            flex-shrink: 0; cursor: pointer; user-select: none;
+            color: transparent; font-size: 9px;
+        }
+        .rn-todo[data-checked="1"] .rn-todo-cb {
+            background: #f59e0b; border-color: #f59e0b; color: #ffffff;
+        }
+        .rn-todo-txt { flex: 1; min-width: 0; outline: none; }
+        .rn-todo[data-checked="1"] .rn-todo-txt {
+            text-decoration: line-through; opacity: 0.5;
+        }
+
+        .rn-media-wrap {
+            display: block; position: relative; margin: 10px 0;
+            border-radius: 14px; overflow: hidden;
+            border: 1px solid rgba(120, 113, 108, 0.2);
+            background: #f5f5f4; user-select: none;
+        }
+        html.dark .rn-media-wrap { background: #1c1917; border-color: rgba(255, 255, 255, 0.1); }
+        .rn-media-wrap img { display: block; width: 100%; height: auto; max-height: 360px; object-fit: contain; }
+        .rn-media-wrap.rn-media-sm {
+            display: inline-block; width: calc(50% - 5px); margin: 5px 4px 5px 0; vertical-align: top;
+        }
+        .rn-media-wrap.rn-media-sm img { height: 138px; object-fit: cover; }
+        .rn-media-bar {
+            position: absolute; top: 6px; right: 6px;
+            display: flex; align-items: center; gap: 4px;
+        }
+        .rn-media-chip {
+            height: 24px; padding: 0 8px; border-radius: 9999px; border: 0;
+            background: rgba(15, 23, 42, 0.76); color: #ffffff;
+            font-size: 9.5px; font-weight: 800; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 4px;
+        }
+
+        .rn-fmt-sheet {
+            border-top: 1px solid #ece4d4;
+            background: #faf6ee;
+            padding: 10px 12px;
+            flex-shrink: 0;
+            display: flex; flex-direction: column; gap: 9px;
+        }
+        html.dark .rn-fmt-sheet {
+            border-top-color: #2d2720;
+            background: #1c1916;
+        }
+        .rn-fmt-pill {
+            height: 32px; padding: 0 11px; border-radius: 10px;
+            font-size: 12px; font-weight: 800; flex-shrink: 0;
+            background: #ffffff; color: #44403c; border: 1px solid #e7e0d2;
             display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-            font-size: 11px; font-weight: 800; flex-shrink: 0;
-            color: #64748b; background: transparent; border: 1px solid transparent;
         }
-        .jnote-tb-btn:hover { background: rgba(217, 119, 6, 0.12); color: #92400e; }
-        html.dark .jnote-tb-btn { color: #a1a1aa; }
-        html.dark .jnote-tb-btn:hover { background: rgba(245, 158, 11, 0.14); color: #fcd34d; }
-        .jnote-tb-btn.jtb-active {
-            background: rgba(217, 119, 6, 0.16); border-color: rgba(217, 119, 6, 0.35); color: #92400e;
+        html.dark .rn-fmt-pill { background: #26221e; color: #e7e5e4; border-color: #3a332b; }
+        .rn-fmt-pill.rn-on { background: #f59e0b !important; color: #ffffff !important; border-color: #f59e0b !important; }
+        .rn-color-dot {
+            width: 22px; height: 22px; border-radius: 9999px; flex-shrink: 0;
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.16);
+            display: inline-flex; align-items: center; justify-content: center;
         }
-        html.dark .jnote-tb-btn.jtb-active {
-            background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.42); color: #fcd34d;
-        }
+        html.dark .rn-color-dot { border-color: rgba(24, 24, 27, 0.9); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22); }
 
-        #log-notes {
-            width: 100%; min-height: 150px; padding: 12px 14px;
-            background: transparent; border: 0; outline: none; resize: vertical;
-            line-height: 1.65; color: #1e1915;
-            font-size: 13.5px;
+        .rn-bottom-dock {
+            padding: 8px 12px 10px;
+            background: linear-gradient(to top, rgba(252, 250, 245, 0.98) 70%, transparent);
+            flex-shrink: 0;
         }
-        html.dark #log-notes { color: #f5efe6; }
-        .jnote-font-serif #log-notes, .jnote-font-serif .jnote-md { font-family: Georgia, 'Times New Roman', serif; }
-        .jnote-font-mono #log-notes, .jnote-font-mono .jnote-md { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; }
-        .jnote-size-sm #log-notes, .jnote-size-sm .jnote-md { font-size: 12px; }
-        .jnote-size-lg #log-notes, .jnote-size-lg .jnote-md { font-size: 15.5px; line-height: 1.75; }
+        html.dark .rn-bottom-dock {
+            background: linear-gradient(to top, rgba(23, 21, 19, 0.98) 70%, transparent);
+        }
+        .rn-bottom-pill {
+            max-width: 340px; margin: 0 auto;
+            height: 46px; border-radius: 9999px;
+            background: #f5f0e4; border: 1px solid #e7decb;
+            display: grid; grid-template-columns: repeat(5, 1fr);
+            align-items: center; padding: 0 6px;
+        }
+        html.dark .rn-bottom-pill {
+            background: #231f1b; border-color: #363029;
+        }
+        .rn-dock-btn {
+            height: 36px; border-radius: 9999px; border: 0; background: transparent;
+            color: #44403c; font-size: 15px; font-weight: 800;
+            display: flex; align-items: center; justify-content: center;
+        }
+        html.dark .rn-dock-btn { color: #d6d3d1; }
+        .rn-dock-btn.rn-on { background: #f59e0b; color: #ffffff !important; }
+        .rn-dock-btn.rn-rec { background: #ef4444; color: #ffffff !important; }
 
-        .jnote-editor-grid { display: flex; flex-direction: column; position: relative; }
-        @media (min-width: 768px) {
-            .jnote-studio.jnote-mode-split .jnote-editor-grid {
-                display: grid; grid-template-columns: 1fr 1fr;
-            }
-            .jnote-studio.jnote-mode-split #jnote-preview {
-                border-left: 1px solid #e5d8c0;
-            }
-            html.dark .jnote-studio.jnote-mode-split #jnote-preview {
-                border-left-color: #2f261c;
-            }
+        .rn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        @media (min-width: 640px) { .rn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        .rn-note-tile {
+            border-radius: 18px; padding: 12px; text-align: left;
+            background: #faf7f0; border: 1px solid #ebe3d3;
+            display: flex; flex-direction: column; gap: 5px; min-height: 112px;
         }
+        html.dark .rn-note-tile { background: #1a1714; border-color: #2f2821; }
+        .rn-note-tile:hover { border-color: #f59e0b; }
 
-        .jnote-md { font-size: 13px; line-height: 1.65; color: #292018; word-break: break-word; }
-        html.dark .jnote-md { color: #ece4d8; }
-        .jnote-md > *:first-child { margin-top: 0 !important; }
-        .jnote-md > *:last-child { margin-bottom: 0 !important; }
-        .jnote-md h1 { font-size: 1.25em; font-weight: 900; letter-spacing: -0.02em; margin: 10px 0 6px; padding-bottom: 4px; border-bottom: 1px solid rgba(217, 119, 6, 0.22); }
-        .jnote-md h2 { font-size: 1.08em; font-weight: 800; letter-spacing: -0.01em; margin: 9px 0 4px; color: #92400e; }
-        html.dark .jnote-md h2 { color: #fbbf24; }
-        .jnote-md h3 { font-size: 0.96em; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin: 8px 0 3px; color: #64748b; }
-        .jnote-md p { margin: 5px 0; }
-        .jnote-md strong { font-weight: 800; color: #0f172a; }
-        html.dark .jnote-md strong { color: #ffffff; }
-        .jnote-md mark { background: rgba(245, 158, 11, 0.28); color: inherit; padding: 0 4px; border-radius: 4px; }
-        html.dark .jnote-md mark { background: rgba(245, 158, 11, 0.32); color: #fef3c7; }
-        .jnote-md code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.88em; padding: 1px 5px; border-radius: 5px; background: rgba(15, 23, 42, 0.07); }
-        html.dark .jnote-md code { background: rgba(255, 255, 255, 0.09); color: #fde68a; }
-        .jnote-md pre { margin: 7px 0; padding: 9px 11px; border-radius: 10px; overflow-x: auto; background: #1e1b18; color: #f8fafc; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11.5px; line-height: 1.5; }
-        .jnote-md pre code { background: transparent; padding: 0; color: inherit; }
-        .jnote-md hr { border: 0; border-top: 1px dashed rgba(217, 119, 6, 0.35); margin: 10px 0; }
-        .jnote-md blockquote { margin: 6px 0; padding: 6px 10px; border-left: 3px solid #d97706; background: rgba(217, 119, 6, 0.07); border-radius: 0 8px 8px 0; font-style: italic; }
-        .jnote-md ul { margin: 5px 0; padding-left: 18px; list-style: disc; }
-        .jnote-md ol { margin: 5px 0; padding-left: 18px; list-style: decimal; }
-        .jnote-md li { margin: 2px 0; }
-        .jnote-md .jmd-check-row { display: flex; align-items: flex-start; gap: 7px; margin: 4px 0; cursor: pointer; }
-        .jnote-md .jmd-check-box { width: 15px; height: 15px; margin-top: 2px; border-radius: 4px; border: 1.5px solid #94a3b8; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 9px; }
-        .jnote-md .jmd-check-row.jmd-checked .jmd-check-box { background: #10b981; border-color: #10b981; color: #ffffff; }
-        .jnote-md .jmd-check-row.jmd-checked .jmd-check-txt { text-decoration: line-through; opacity: 0.6; }
-        .jnote-md .jmd-callout { margin: 7px 0; padding: 8px 11px; border-radius: 10px; border: 1px solid; }
-        .jnote-md .jmd-callout-hdr { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 9.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 3px; display: flex; align-items: center; gap: 5px; }
-        .jnote-md .jmd-co-win { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.35); }
-        .jnote-md .jmd-co-win .jmd-callout-hdr { color: #059669; }
-        html.dark .jnote-md .jmd-co-win .jmd-callout-hdr { color: #34d399; }
-        .jnote-md .jmd-co-lesson { background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.38); }
-        .jnote-md .jmd-co-lesson .jmd-callout-hdr { color: #b45309; }
-        html.dark .jnote-md .jmd-co-lesson .jmd-callout-hdr { color: #fbbf24; }
-        .jnote-md .jmd-co-idea { background: rgba(14, 165, 233, 0.1); border-color: rgba(56, 189, 248, 0.38); }
-        .jnote-md .jmd-co-idea .jmd-callout-hdr { color: #0284c7; }
-        html.dark .jnote-md .jmd-co-idea .jmd-callout-hdr { color: #38bdf8; }
-        .jnote-md .jmd-co-warn { background: rgba(244, 63, 94, 0.1); border-color: rgba(244, 63, 94, 0.38); }
-        .jnote-md .jmd-co-warn .jmd-callout-hdr { color: #be123c; }
-        html.dark .jnote-md .jmd-co-warn .jmd-callout-hdr { color: #fb7185; }
-        .jnote-md .jmd-tag { display: inline-block; padding: 0 6px; border-radius: 9999px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.85em; font-weight: 700; background: rgba(217, 119, 6, 0.14); color: #b45309; cursor: pointer; }
-        html.dark .jnote-md .jmd-tag { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
-        .jnote-md .jmd-wikilink { display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border-radius: 6px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.86em; font-weight: 700; background: rgba(59, 130, 246, 0.14); color: #2563eb; cursor: pointer; }
-        html.dark .jnote-md .jmd-wikilink { color: #60a5fa; }
-        .jnote-md .jmd-ts { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.84em; font-weight: 700; color: #64748b; }
-        .jnote-slash-pop {
-            position: absolute; left: 10px; right: 10px; top: 6px; z-index: 25;
-            max-width: 310px; border-radius: 14px; padding: 6px;
-            background: #ffffff; border: 1px solid #d6c5a7;
-            box-shadow: 0 14px 36px -8px rgba(15, 23, 42, 0.25);
+        #rn-doodle-canvas {
+            width: 100%; height: min(360px, 52dvh);
+            border-radius: 16px; touch-action: none; cursor: crosshair;
+            background: #ffffff; border: 1px solid #e2e8f0; display: block;
         }
-        html.dark .jnote-slash-pop {
-            background: #1d1813; border-color: #463726;
-            box-shadow: 0 18px 40px -8px rgba(0, 0, 0, 0.85);
-        }
+        html.dark #rn-doodle-canvas { background: #141210; border-color: #332c24; }
         #btn-save-log {
             background: #b45309 !important; color: #ffffff !important;
             border-radius: 9999px !important;
@@ -3045,102 +3125,101 @@
                         </div>
                     </div>
 
-                    <!-- Advanced Reflection & Note-Taking Studio -->
+                    <!-- Realme Flagship Notes Editor -->
                     <div class="pt-2 border-t border-slate-100 dark:border-zinc-800">
-                        <div id="journal-studio-wrap" class="jnote-studio">
-                            <!-- Studio Top Header -->
-                            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-amber-200/60 dark:border-zinc-800/90 bg-amber-50/60 dark:bg-zinc-950/60">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <button type="button" onclick="app.toggleJournalZen()" title="Exit Zen Mode" class="jnote-zen-only w-7 h-7 rounded-lg bg-slate-200/80 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 items-center justify-center shrink-0"><i class="fas fa-arrow-left text-xs"></i></button>
-                                    <span class="text-[10px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400 flex items-center gap-1.5 truncate">
-                                        <i class="fas fa-feather-alt text-[10px]"></i><span>Reflection Studio</span>
+                        <div id="rn-notes-card" class="rn-card">
+                            <!-- Clean Minimal Top Bar -->
+                            <div class="rn-topbar">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <button type="button" onclick="app.toggleRealmeNotesFull(false)" title="Back" class="rn-fs-only rn-icon-btn"><i class="fas fa-arrow-left text-sm"></i></button>
+                                    <span class="rn-inline-only inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
+                                        <i class="fas fa-sticky-note text-[11px]"></i><span>Notes</span>
                                     </span>
-                                    <span id="jnote-draft-pill" class="hidden px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[9px] font-mono font-bold uppercase shrink-0">Unsaved</span>
+                                    <span id="rn-unsaved-dot" class="hidden w-2 h-2 rounded-full bg-amber-500" title="Unsaved changes"></span>
                                 </div>
-                                <div class="flex items-center gap-1 shrink-0">
-                                    <div class="flex bg-white/80 dark:bg-zinc-900 p-0.5 rounded-lg border border-amber-200/70 dark:border-zinc-800 text-[10px] font-bold">
-                                        <button type="button" onclick="app.setJournalViewMode('write')" id="jnote-vm-write" class="px-2 py-0.5 rounded-md">Write</button>
-                                        <button type="button" onclick="app.setJournalViewMode('preview')" id="jnote-vm-preview" class="px-2 py-0.5 rounded-md">Read</button>
-                                        <button type="button" onclick="app.setJournalViewMode('split')" id="jnote-vm-split" class="hidden md:inline-block px-2 py-0.5 rounded-md">Split</button>
-                                    </div>
-                                    <button type="button" id="jnote-pin-btn" onclick="app.toggleJournalPin()" title="Pin / Star Entry" class="jnote-tb-btn"><i class="far fa-star text-xs"></i></button>
-                                    <button type="button" id="jnote-tpl-btn" onclick="app.toggleJournalTemplates()" title="Templates & Prompts" class="jnote-tb-btn"><i class="fas fa-magic text-[11px]"></i></button>
-                                    <button type="button" onclick="app.openJournalVault()" title="Search All Notes & Vault" class="jnote-tb-btn"><i class="fas fa-search text-[11px]"></i></button>
-                                    <button type="button" id="jnote-zen-btn" onclick="app.toggleJournalZen()" title="Fullscreen Zen Mode" class="jnote-tb-btn"><i class="fas fa-expand text-[11px]"></i></button>
-                                    <button type="button" onclick="app.saveLog()" class="jnote-zen-only px-3 h-7 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-black uppercase tracking-wider items-center gap-1 shrink-0"><i class="fas fa-check text-[9px]"></i><span>Save</span></button>
+                                <div class="flex items-center gap-0.5 shrink-0">
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('undo')" title="Undo" class="rn-icon-btn"><i class="fas fa-undo text-xs"></i></button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('redo')" title="Redo" class="rn-icon-btn"><i class="fas fa-redo text-xs"></i></button>
+                                    <button type="button" id="rn-pin-btn" onclick="app.rnTogglePin()" title="Pin Note" class="rn-icon-btn"><i class="far fa-star text-xs"></i></button>
+                                    <button type="button" onclick="app.openRealmeNotesList()" title="All Notes" class="rn-icon-btn"><i class="fas fa-search text-xs"></i></button>
+                                    <button type="button" onclick="app.toggleRealmeNotesFull(true)" title="Fullscreen" class="rn-inline-only rn-icon-btn"><i class="fas fa-expand-alt text-xs"></i></button>
+                                    <button type="button" onclick="app.saveLog(); app.toggleRealmeNotesFull(false);" title="Save Note" class="rn-fs-only rn-icon-btn text-amber-600 dark:text-amber-400"><i class="fas fa-check text-sm"></i></button>
                                 </div>
                             </div>
 
-                            <!-- Entry Headline + Mood & Energy Telemetry -->
-                            <div class="px-3 py-2 space-y-2 border-b border-amber-200/40 dark:border-zinc-800/70">
-                                <input type="text" id="jnote-title" oninput="app.onJournalNoteInput()" placeholder="Entry headline or note title (optional)..." class="w-full bg-transparent text-sm font-extrabold tracking-tight outline-none placeholder:font-normal placeholder:text-slate-400 dark:placeholder:text-zinc-500">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <div id="jnote-mood-row" class="flex items-center gap-1 overflow-x-auto scroller"></div>
-                                    <div class="flex items-center gap-1 shrink-0" title="Mental Energy (1–5)">
-                                        <span class="text-[9px] font-mono font-bold uppercase text-slate-400 mr-0.5">Energy</span>
-                                        <div id="jnote-energy-row" class="flex items-center gap-1"></div>
-                                    </div>
+                            <!-- Clean Title + Realme Date/Char Meta + Live WYSIWYG Canvas -->
+                            <div class="rn-body-scroll">
+                                <input type="text" id="rn-title" oninput="app.rnOnInput()" placeholder="Title" class="rn-title-input">
+                                <div class="rn-meta-line">
+                                    <span id="rn-meta-date">Today</span>
+                                    <span>|</span>
+                                    <span id="rn-meta-chars">0 characters</span>
                                 </div>
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    <div id="jnote-tags-list" class="flex flex-wrap items-center gap-1"></div>
-                                    <input type="text" id="jnote-tag-input" enterkeyhint="done" onkeydown="if(event.key==='Enter'||event.key===','){event.preventDefault();app.addJournalTag();}" placeholder="+ #tag" class="w-20 bg-transparent text-[10.5px] font-mono outline-none text-amber-700 dark:text-amber-300 placeholder:text-slate-400">
-                                </div>
+                                <div id="rn-editor" class="rn-editor" contenteditable="true" spellcheck="true" data-placeholder="Start typing... (type / for format tools)" oninput="app.rnOnInput()" onkeydown="app.rnOnKeydown(event)" onclick="app.rnOnEditorClick(event)" onpaste="app.rnOnPaste(event)"></div>
+                                <textarea id="log-notes" class="hidden" aria-hidden="true"></textarea>
                             </div>
 
-                            <!-- 1-Tap Structured Templates & Live Stats Drawer -->
-                            <div id="jnote-templates-bar" class="hidden px-3 py-2 border-b border-amber-200/50 dark:border-zinc-800/80 bg-amber-50/40 dark:bg-zinc-950/50">
+                            <!-- Slide-Up Format Sheet (Opens when tapping 'Aa' or typing '/') -->
+                            <div id="rn-fmt-sheet" class="hidden rn-fmt-sheet">
+                                <!-- Row 1: Headings & Font -->
+                                <div class="flex items-center justify-between gap-1.5 overflow-x-auto scroller">
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHeading('H1')" class="rn-fmt-pill">H1</button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHeading('H2')" class="rn-fmt-pill">H2</button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHeading('H3')" class="rn-fmt-pill">H3</button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHeading('DIV')" class="rn-fmt-pill">Body</button>
+                                    </div>
+                                    <button type="button" id="rn-font-pill" onclick="app.rnCycleFont()" class="rn-fmt-pill font-serif">Sans</button>
+                                </div>
+                                <!-- Row 2: Text Styles, Wavy Underline, Lists, Indent & Divider -->
                                 <div class="flex items-center gap-1.5 overflow-x-auto scroller">
-                                    <button type="button" onclick="app.insertJournalTemplate('stoic')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-amber-200/80 dark:border-zinc-800 text-[10px] font-bold whitespace-nowrap shrink-0">Nightly Audit</button>
-                                    <button type="button" onclick="app.insertJournalTemplate('study')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-amber-200/80 dark:border-zinc-800 text-[10px] font-bold whitespace-nowrap shrink-0">Study Note</button>
-                                    <button type="button" onclick="app.insertJournalTemplate('brain')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-amber-200/80 dark:border-zinc-800 text-[10px] font-bold whitespace-nowrap shrink-0">Brain Dump → Action</button>
-                                    <button type="button" onclick="app.insertJournalTemplate('whys')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-amber-200/80 dark:border-zinc-800 text-[10px] font-bold whitespace-nowrap shrink-0">5 Whys</button>
-                                    <button type="button" onclick="app.insertJournalStatsSnapshot()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold whitespace-nowrap shrink-0"><i class="fas fa-bolt mr-1 text-[9px]"></i>Insert Live 21 Stats</button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('bold')" class="rn-fmt-pill font-black">B</button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('italic')" class="rn-fmt-pill italic font-serif">I</button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('underline')" class="rn-fmt-pill underline">U</button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnWavyUnderline()" title="Wavy Underline" class="rn-fmt-pill"><span class="rn-wavy" style="text-decoration-color:#f59e0b;">U</span></button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('strikeThrough')" class="rn-fmt-pill line-through">S</button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('insertUnorderedList')" title="Bullet List" class="rn-fmt-pill"><i class="fas fa-list-ul text-[11px]"></i></button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('insertOrderedList')" title="Numbered List" class="rn-fmt-pill"><i class="fas fa-list-ol text-[11px]"></i></button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('outdent')" title="Outdent" class="rn-fmt-pill"><i class="fas fa-outdent text-[11px]"></i></button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnExec('indent')" title="Indent" class="rn-fmt-pill"><i class="fas fa-indent text-[11px]"></i></button>
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnInsertDivider()" title="Divider" class="rn-fmt-pill"><i class="fas fa-minus text-[11px]"></i></button>
+                                </div>
+                                <!-- Row 3: Highlight Colors & Text Colors + Block Reorder -->
+                                <div class="flex items-center justify-between gap-2 overflow-x-auto scroller">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-[9.5px] font-bold uppercase text-slate-400 mr-0.5"><i class="fas fa-highlighter"></i></span>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('transparent')" title="No Highlight" class="rn-color-dot bg-transparent text-[9px] text-slate-400"><i class="fas fa-ban"></i></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#fef08a')" title="Yellow" class="rn-color-dot" style="background:#facc15;"></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#fed7aa')" title="Amber" class="rn-color-dot" style="background:#fb923c;"></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#bbf7d0')" title="Mint" class="rn-color-dot" style="background:#4ade80;"></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#bae6fd')" title="Sky" class="rn-color-dot" style="background:#38bdf8;"></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnHighlight('#fecdd3')" title="Rose" class="rn-color-dot" style="background:#fb7185;"></button>
+                                        <span class="w-px h-4 bg-slate-300 dark:bg-zinc-700 mx-1"></span>
+                                        <span class="text-[9.5px] font-bold uppercase text-slate-400">A</span>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('')" title="Default Text" class="rn-color-dot bg-slate-800 dark:bg-zinc-200"></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#d97706')" title="Amber Text" class="rn-color-dot" style="background:#d97706;"></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#e11d48')" title="Red Text" class="rn-color-dot" style="background:#e11d48;"></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#059669')" title="Green Text" class="rn-color-dot" style="background:#059669;"></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnTextColor('#2563eb')" title="Blue Text" class="rn-color-dot" style="background:#2563eb;"></button>
+                                    </div>
+                                    <div class="flex items-center gap-1 shrink-0">
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnMoveBlock(-1)" title="Move Block Up" class="rn-fmt-pill px-2"><i class="fas fa-arrow-up text-[10px]"></i></button>
+                                        <button type="button" onmousedown="event.preventDefault()" onclick="app.rnMoveBlock(1)" title="Move Block Down" class="rn-fmt-pill px-2"><i class="fas fa-arrow-down text-[10px]"></i></button>
+                                    </div>
                                 </div>
                             </div>
 
-                            <!-- Thumb-Friendly Formatting Toolbar -->
-                            <div id="jnote-toolbar" class="flex items-center gap-0.5 px-2 py-1.5 border-b border-amber-200/50 dark:border-zinc-800/80 overflow-x-auto scroller bg-white/60 dark:bg-zinc-950/40">
-                                <button type="button" onclick="app.journalUndo()" title="Undo" class="jnote-tb-btn"><i class="fas fa-undo text-[10px]"></i></button>
-                                <button type="button" onclick="app.journalRedo()" title="Redo" class="jnote-tb-btn"><i class="fas fa-redo text-[10px]"></i></button>
-                                <span class="w-px h-4 bg-slate-200 dark:bg-zinc-800 mx-0.5 shrink-0"></span>
-                                <button type="button" onclick="app.openJournalSlashMenu()" title="Slash Insert (/)" class="jnote-tb-btn font-mono text-amber-600 dark:text-amber-400">/</button>
-                                <button type="button" onclick="app.jnoteLinePrefix('## ')" title="Heading" class="jnote-tb-btn font-mono">H</button>
-                                <button type="button" onclick="app.jnoteWrap('**', '**', 'bold text')" title="Bold" class="jnote-tb-btn font-black">B</button>
-                                <button type="button" onclick="app.jnoteWrap('*', '*', 'italic')" title="Italic" class="jnote-tb-btn italic font-serif">I</button>
-                                <button type="button" onclick="app.jnoteWrap('==', '==', 'highlight')" title="Highlight" class="jnote-tb-btn"><i class="fas fa-highlighter text-[10px] text-amber-500"></i></button>
-                                <button type="button" onclick="app.jnoteWrap('~~', '~~', 'strike')" title="Strikethrough" class="jnote-tb-btn line-through">S</button>
-                                <button type="button" onclick="app.jnoteLinePrefix('- [ ] ')" title="Checklist" class="jnote-tb-btn"><i class="far fa-check-square text-[11px]"></i></button>
-                                <button type="button" onclick="app.jnoteLinePrefix('- ')" title="Bullet List" class="jnote-tb-btn"><i class="fas fa-list-ul text-[10px]"></i></button>
-                                <button type="button" onclick="app.jnoteLinePrefix('1. ')" title="Numbered List" class="jnote-tb-btn"><i class="fas fa-list-ol text-[10px]"></i></button>
-                                <button type="button" onclick="app.jnoteLinePrefix('> ')" title="Quote" class="jnote-tb-btn"><i class="fas fa-quote-left text-[10px]"></i></button>
-                                <button type="button" onclick="app.jnoteInsertCallout('win')" title="Win Callout" class="jnote-tb-btn text-emerald-600 dark:text-emerald-400"><i class="fas fa-trophy text-[10px]"></i></button>
-                                <button type="button" onclick="app.jnoteWrap('\x60', '\x60', 'code')" title="Inline Code" class="jnote-tb-btn"><i class="fas fa-code text-[10px]"></i></button>
-                                <button type="button" onclick="app.jnoteInsertText('\n---\n')" title="Divider" class="jnote-tb-btn"><i class="fas fa-minus text-[10px]"></i></button>
-                                <button type="button" onclick="app.jnoteInsertTimestamp()" title="Insert Timestamp" class="jnote-tb-btn"><i class="far fa-clock text-[10px]"></i></button>
-                                <button type="button" onclick="app.jnoteInsertDateLink()" title="Link Another Date" class="jnote-tb-btn"><i class="fas fa-link text-[10px]"></i></button>
-                                <button type="button" id="jnote-mic-btn" onclick="app.toggleJournalVoice()" title="Voice Dictation" class="jnote-tb-btn"><i class="fas fa-microphone text-[10px]"></i></button>
-                                <span class="w-px h-4 bg-slate-200 dark:bg-zinc-800 mx-0.5 shrink-0 jnote-zen-only"></span>
-                                <button type="button" id="jnote-font-btn" onclick="app.cycleJournalFont()" title="Font Family" class="jnote-tb-btn jnote-zen-only font-serif">Aa</button>
-                                <button type="button" id="jnote-size-btn" onclick="app.cycleJournalSize()" title="Text Size" class="jnote-tb-btn jnote-zen-only font-mono text-[10px]">M</button>
-                            </div>
-
-                            <!-- Write / Preview / Split Canvas + Slash Command Palette -->
-                            <div class="jnote-editor-grid">
-                                <div id="jnote-slash-menu" class="hidden jnote-slash-pop space-y-0.5"></div>
-                                <textarea id="log-notes" rows="6" oninput="app.onJournalNoteInput()" onkeydown="app.onJournalNoteKeydown(event)" placeholder="Write freely... Type / for commands (callouts, checklists, live 21 stats), #tag to categorize, or [[YYYY-MM-DD]] to link another day."></textarea>
-                                <div id="jnote-preview" class="hidden jnote-md p-3.5 min-h-[150px]"></div>
-                            </div>
-
-                            <!-- Footer Telemetry & Quick Export -->
-                            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 border-t border-amber-200/40 dark:border-zinc-800/80 bg-white/50 dark:bg-zinc-950/40 text-[10px] font-mono text-slate-500 dark:text-zinc-400">
-                                <div class="flex items-center gap-2.5 flex-wrap">
-                                    <span id="jnote-stat-words">0 words</span>
-                                    <span id="jnote-stat-read">0m read</span>
-                                    <span id="jnote-stat-checks" class="hidden px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold">0/0 ✓</span>
-                                </div>
-                                <div class="flex items-center gap-1.5">
-                                    <button type="button" onclick="app.copyJournalMarkdown()" title="Copy Markdown" class="px-2 py-0.5 rounded-md hover:bg-amber-500/15 hover:text-amber-700 dark:hover:text-amber-300 font-bold"><i class="far fa-copy mr-1"></i>Copy</button>
-                                    <button type="button" onclick="app.exportJournalMarkdown(false)" title="Export Entry (.md)" class="px-2 py-0.5 rounded-md hover:bg-amber-500/15 hover:text-amber-700 dark:hover:text-amber-300 font-bold"><i class="fas fa-file-download mr-1"></i>.md</button>
+                            <!-- Signature Realme 5-Icon Floating Pill Toolbar -->
+                            <div class="rn-bottom-dock">
+                                <div class="rn-bottom-pill">
+                                    <button type="button" onmousedown="event.preventDefault()" onclick="app.rnInsertTodo()" title="To-Do Checklist" class="rn-dock-btn"><i class="far fa-check-circle"></i></button>
+                                    <button type="button" id="rn-btn-fmt" onmousedown="event.preventDefault()" onclick="app.rnToggleFormatSheet()" title="Format Text" class="rn-dock-btn font-sans text-sm">Aa</button>
+                                    <label title="Insert Image" class="rn-dock-btn cursor-pointer">
+                                        <i class="far fa-image"></i>
+                                        <input type="file" accept="image/*" onchange="app.rnAddImage(this)" class="hidden">
+                                    </label>
+                                    <button type="button" onclick="app.openRealmeDoodle()" title="Doodle / Sketch" class="rn-dock-btn"><i class="fas fa-pen-nib text-sm"></i></button>
+                                    <button type="button" id="rn-btn-mic" onclick="app.rnToggleVoice()" title="Voice Note" class="rn-dock-btn"><i class="fas fa-microphone text-sm"></i></button>
                                 </div>
                             </div>
                         </div>
@@ -3578,29 +3657,57 @@
     </div>
     </div>
 
-    <!-- MODAL: JOURNAL VAULT (SEARCH, TAGS, PINNED & EXPORT) -->
-    <div id="journal-vault-modal" class="modal-overlay" style="z-index: 112;" onclick="if(event.target===this) app.closeModal('journal-vault-modal')">
+    <!-- MODAL: REALME ALL NOTES (CLEAN 2-COLUMN CARD GRID) -->
+    <div id="rn-list-modal" class="modal-overlay" style="z-index: 112;" onclick="if(event.target===this) app.closeModal('rn-list-modal')">
         <div class="modal-box modal-box-lg bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3.5">
-            <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-zinc-800 pb-3">
+            <div class="flex items-center justify-between gap-2">
                 <div>
-                    <h3 class="font-black text-base flex items-center gap-2"><i class="fas fa-book-open text-amber-500"></i>Journal Vault</h3>
-                    <p id="jvault-sub" class="text-[10px] font-mono uppercase tracking-widest text-slate-400">All reflections, study notes & tags</p>
+                    <h3 class="font-black text-lg tracking-tight">All Notes</h3>
+                    <p id="rn-list-sub" class="text-[11px] text-slate-400">0 notes</p>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="app.exportJournalMarkdown(true)" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-300/60 dark:border-amber-800 text-[10px] font-mono font-bold uppercase"><i class="fas fa-download mr-1"></i>Export All</button>
-                    <button type="button" onclick="app.closeModal('journal-vault-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
+                <button type="button" onclick="app.closeModal('rn-list-modal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
+            </div>
+            <div class="flex items-center gap-2 px-3 py-2 rounded-full bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
+                <i class="fas fa-search text-xs text-slate-400"></i>
+                <input type="text" id="rn-search-input" oninput="app.renderRealmeNotesList()" placeholder="Search notes" class="flex-1 bg-transparent text-xs outline-none">
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                <button type="button" onclick="app.setRealmeListFilter('all')" id="rnl-all" class="px-3 py-1 rounded-full">All</button>
+                <button type="button" onclick="app.setRealmeListFilter('pinned')" id="rnl-pinned" class="px-3 py-1 rounded-full">Pinned</button>
+                <button type="button" onclick="app.setRealmeListFilter('todos')" id="rnl-todos" class="px-3 py-1 rounded-full">To-dos</button>
+            </div>
+            <div id="rn-list-grid" class="rn-grid max-h-[58vh] overflow-y-auto pr-0.5"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: REALME DOODLE / SKETCH PAD -->
+    <div id="rn-doodle-modal" class="modal-overlay" style="z-index: 115;" onclick="if(event.target===this) app.closeModal('rn-doodle-modal')">
+        <div class="modal-box bg-white dark:bg-zinc-900 p-4 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="font-extrabold text-sm">Sketch</span>
+                <div class="flex items-center gap-1">
+                    <button type="button" onclick="app.rnDoodleUndo()" title="Undo" class="rn-icon-btn"><i class="fas fa-undo text-xs"></i></button>
+                    <button type="button" onclick="app.rnDoodleClear()" title="Clear" class="rn-icon-btn"><i class="fas fa-trash-alt text-xs"></i></button>
+                    <button type="button" onclick="app.closeModal('rn-doodle-modal')" class="rn-icon-btn"><i class="fas fa-times text-xs"></i></button>
+                    <button type="button" onclick="app.rnDoodleDone()" class="px-3.5 h-8 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-xs font-black">Done</button>
                 </div>
             </div>
-            <div class="flex flex-col sm:flex-row gap-2">
-                <input type="text" id="jvault-search" oninput="app.renderJournalVault()" placeholder="Search notes, headlines, #tags, mistakes..." class="flex-1 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
-                <div class="flex bg-slate-100 dark:bg-zinc-950 p-1 rounded-xl border border-slate-200 dark:border-zinc-800 text-[10.5px] font-bold shrink-0">
-                    <button type="button" onclick="app.setJournalVaultFilter('all')" id="jvf-all" class="px-2.5 py-1 rounded-lg">All</button>
-                    <button type="button" onclick="app.setJournalVaultFilter('pinned')" id="jvf-pinned" class="px-2.5 py-1 rounded-lg">★ Pinned</button>
-                    <button type="button" onclick="app.setJournalVaultFilter('todos')" id="jvf-todos" class="px-2.5 py-1 rounded-lg">Open Todos</button>
+            <canvas id="rn-doodle-canvas"></canvas>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="rnd-tool-pen" onclick="app.rnDoodleTool('pen')" class="rn-fmt-pill rn-on"><i class="fas fa-pen text-[11px]"></i></button>
+                    <button type="button" id="rnd-tool-hl" onclick="app.rnDoodleTool('hl')" class="rn-fmt-pill"><i class="fas fa-highlighter text-[11px]"></i></button>
+                    <button type="button" id="rnd-tool-eraser" onclick="app.rnDoodleTool('eraser')" class="rn-fmt-pill"><i class="fas fa-eraser text-[11px]"></i></button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="app.rnDoodleColor('#18181b')" class="rn-color-dot" style="background:#18181b;"></button>
+                    <button type="button" onclick="app.rnDoodleColor('#f59e0b')" class="rn-color-dot" style="background:#f59e0b;"></button>
+                    <button type="button" onclick="app.rnDoodleColor('#ef4444')" class="rn-color-dot" style="background:#ef4444;"></button>
+                    <button type="button" onclick="app.rnDoodleColor('#10b981')" class="rn-color-dot" style="background:#10b981;"></button>
+                    <button type="button" onclick="app.rnDoodleColor('#2563eb')" class="rn-color-dot" style="background:#2563eb;"></button>
+                    <button type="button" onclick="app.rnDoodleColor('#ffffff')" class="rn-color-dot" style="background:#ffffff;"></button>
                 </div>
             </div>
-            <div id="jvault-tags-cloud" class="flex flex-wrap gap-1.5"></div>
-            <div id="jvault-list" class="space-y-2.5 max-h-[55vh] overflow-y-auto pr-0.5"></div>
         </div>
     </div>
 
@@ -3979,7 +4086,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.12</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.13</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -5198,7 +5305,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.2.12',
+            APP_BUILD_VERSION: '1.2.13',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -5913,8 +6020,13 @@
                 if (CapApp && typeof CapApp.addListener === 'function') {
                     // Android Hardware Back Button / Edge-Swipe Handler
                     CapApp.addListener('backButton', () => {
-                        if (app.journalZenOpen) {
-                            app.toggleJournalZen(false);
+                        const dMod = document.getElementById('rn-doodle-modal');
+                        if (dMod && dMod.classList.contains('open')) {
+                            app.closeModal('rn-doodle-modal');
+                            return;
+                        }
+                        if (app.rnFullOpen) {
+                            app.toggleRealmeNotesFull(false);
                             return;
                         }
                         const gl = document.getElementById('tour-glossary-modal');
@@ -6120,8 +6232,8 @@
                 });
                 window.addEventListener('keydown', (e) => {
                     if (e.key !== 'Escape') return;
-                    if (app.journalZenOpen) {
-                        app.toggleJournalZen(false);
+                    if (app.rnFullOpen) {
+                        app.toggleRealmeNotesFull(false);
                         return;
                     }
                     const gl = document.getElementById('tour-glossary-modal');
@@ -6891,25 +7003,19 @@
                         </div>
                     </div>` : '';
 
-                // 6. Rich Reflection & Notes (Markdown + Mood/Energy/Tags + Interactive Checklists)
-                const allDetailTags = app.extractJournalTags(entry.notes || '', entry.journalTags || []);
-                const hasRichReflection = Boolean(entry.notes || entry.journalTitle || entry.journalMood || entry.journalEnergy || allDetailTags.length);
-                const notesHtml = hasRichReflection ? `
-                    <div class="space-y-2">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
-                                <i class="fas fa-feather-alt text-amber-500"></i>Reflection & Notes
-                                ${entry.journalPinned ? '<i class="fas fa-star text-amber-400 text-[10px]"></i>' : ''}
-                            </p>
-                            <div class="flex items-center gap-1.5">
-                                ${entry.journalMood ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[9.5px] font-mono font-bold">${escapeHTML(entry.journalMood)}</span>` : ''}
-                                ${entry.journalEnergy ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-mono font-bold">E${entry.journalEnergy}/5</span>` : ''}
-                            </div>
-                        </div>
+                // 6. Realme Rich Note Display (Interactive Checklists + Images/Doodles)
+                const hasNote = Boolean(entry.notes || entry.notesHtml || entry.journalTitle);
+                const fontCls = entry.journalFont === 'serif' ? 'rn-font-serif' : entry.journalFont === 'mono' ? 'rn-font-mono' : '';
+                const renderedNote = app.rnRenderReadOnlyHtml(entry, dateStr, true);
+                const notesHtml = hasNote ? `
+                    <div class="space-y-1.5">
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                            <i class="fas fa-sticky-note text-amber-500"></i>Notes
+                            ${entry.journalPinned ? '<i class="fas fa-star text-amber-400 text-[10px]"></i>' : ''}
+                        </p>
                         <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2">
-                            ${entry.journalTitle ? `<div class="text-sm font-black tracking-tight">${escapeHTML(entry.journalTitle)}</div>` : ''}
-                            ${entry.notes ? `<div class="jnote-md">${app.renderJournalMarkdown(entry.notes, { interactive: true, dateStr, source: 'detail' })}</div>` : ''}
-                            ${allDetailTags.length ? `<div class="flex flex-wrap gap-1 pt-1 border-t border-slate-200/70 dark:border-zinc-800/80">${allDetailTags.map(tg => `<button type="button" onclick="app.closeModal('log-detail-modal'); app.openJournalVault('#${escapeHTML(tg)}')" class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-mono font-bold">#${escapeHTML(tg)}</button>`).join('')}</div>` : ''}
+                            ${entry.journalTitle ? `<div class="text-base font-extrabold tracking-tight">${escapeHTML(entry.journalTitle)}</div>` : ''}
+                            ${renderedNote ? `<div class="rn-view-rich ${fontCls} text-xs leading-relaxed">${renderedNote}</div>` : ''}
                         </div>
                     </div>` : '';
 
@@ -7494,7 +7600,7 @@
                 document.getElementById('log-snacks').value = entry.snacks || '';
                 document.getElementById('log-dinner').value = entry.dinner || '';
                 document.getElementById('log-sleep').value = entry.sleep || '';
-                app.loadJournalStudioForDate(targetDate, entry);
+                app.rnLoadForDate(targetDate, entry);
 
                 app.markers.forEach(m => {
                     const el = document.getElementById('m_in_' + m.id);
@@ -7622,18 +7728,17 @@
                     snacks: document.getElementById('log-snacks').value,
                     dinner: document.getElementById('log-dinner').value,
                     sleep: document.getElementById('log-sleep').value,
-                    notes: document.getElementById('log-notes').value.trim(),
-                    journalTitle: (document.getElementById('jnote-title') ? document.getElementById('jnote-title').value.trim() : ''),
-                    journalMood: app.tempJournalMood || '',
-                    journalEnergy: app.tempJournalEnergy || 0,
-                    journalTags: app.extractJournalTags(document.getElementById('log-notes').value || '', app.tempJournalTags || []),
-                    journalPinned: Boolean(app.tempJournalPinned),
+                    notes: app.rnGetPlainText(),
+                    notesHtml: app.rnGetCleanHtml(),
+                    journalTitle: (document.getElementById('rn-title') ? document.getElementById('rn-title').value.trim() : ''),
+                    journalPinned: Boolean(app.rnPinned),
+                    journalFont: app.rnFont || 'sans',
                     custom
                 };
 
-                app.clearJournalDraft(dateStr);
+                app.rnClearDraft(dateStr);
                 app.journalDirty = false;
-                app.updateJournalStudioMeta();
+                app.rnUpdateMeta();
                 app.save();
 
                 if (penalties.length > 0) {
@@ -7646,644 +7751,659 @@
                 }
             },
 
-            // --- ADVANCED JOURNAL & NOTE-TAKING STUDIO ---
-            tempJournalMood: '',
-            tempJournalEnergy: 0,
-            tempJournalTags: [],
-            tempJournalPinned: false,
-            journalViewMode: 'write',
-            journalZenOpen: false,
-            journalFont: localStorage.getItem('strict_jnote_font') || 'sans',
-            journalSize: localStorage.getItem('strict_jnote_size') || 'md',
-            journalUndoStack: [],
-            journalRedoStack: [],
-            journalVaultFilter: 'all',
-            journalVoiceRec: null,
-            journalVoiceActive: false,
-            JOURNAL_MOODS: ['Locked In', 'Calm', 'Fired Up', 'Neutral', 'Tired', 'Stressed'],
-            JOURNAL_SLASH_ITEMS: [
-                { cmd: 'win', icon: 'fa-trophy text-emerald-500', title: 'Win Callout', desc: 'Highlight a key victory', run: () => app.jnoteInsertCallout('win') },
-                { cmd: 'lesson', icon: 'fa-lightbulb text-amber-500', title: 'Lesson Callout', desc: 'Capture a hard-earned rule', run: () => app.jnoteInsertCallout('lesson') },
-                { cmd: 'idea', icon: 'fa-bolt text-sky-500', title: 'Idea Callout', desc: 'Note a breakthrough or concept', run: () => app.jnoteInsertCallout('idea') },
-                { cmd: 'warn', icon: 'fa-exclamation-triangle text-rose-500', title: 'Warning / Trap', desc: 'Mark a mistake or exam trap', run: () => app.jnoteInsertCallout('warn') },
-                { cmd: 'todo', icon: 'far fa-check-square text-blue-500', title: 'Checklist Item', desc: 'Interactive task checkbox', run: () => app.jnoteInsertRaw('- [ ] ') },
-                { cmd: 'stats', icon: 'fa-chart-pie text-emerald-500', title: 'Live 21 Snapshot', desc: 'Insert today’s Alignment, Study & Streak', run: () => app.insertJournalStatsSnapshot() },
-                { cmd: 'time', icon: 'far fa-clock text-slate-400', title: 'Current Timestamp', desc: 'Stamp [HH:MM] inline', run: () => app.jnoteInsertTimestamp() },
-                { cmd: 'date', icon: 'fa-link text-indigo-400', title: 'Link Another Date', desc: 'Wiki-link [[YYYY-MM-DD]]', run: () => app.jnoteInsertDateLink() },
-                { cmd: 'code', icon: 'fa-code text-violet-400', title: 'Code / Formula Block', desc: 'Fenced monospace block', run: () => app.jnoteInsertRaw('```\n\n```', 4) },
-                { cmd: 'divider', icon: 'fa-minus text-slate-400', title: 'Section Divider', desc: 'Clean horizontal rule', run: () => app.jnoteInsertRaw('\n---\n') }
-            ],
+            // --- REALME UI 7.0 FLAGSHIP NOTES ENGINE (WYSIWYG · SIMPLE · FAST) ---
+            rnPinned: false,
+            rnFullOpen: false,
+            rnFormatOpen: false,
+            rnFont: localStorage.getItem('strict_rn_font') || 'sans',
+            rnListFilter: 'all',
+            rnVoiceRec: null,
+            rnVoiceActive: false,
+            rnDoodleCtx: null,
+            rnDoodleDrawing: false,
+            rnDoodleMode: 'pen',
+            rnDoodleInk: '#f59e0b',
+            rnDoodleHistory: [],
 
-            extractJournalTags: (text, explicitTags = []) => {
-                const set = new Set();
-                (Array.isArray(explicitTags) ? explicitTags : []).forEach(t => {
-                    const clean = String(t || '').replace(/^#+/, '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
-                    if (clean) set.add(clean);
-                });
-                const re = /(?:^|\s)#([a-zA-Z][a-zA-Z0-9_-]{1,24})\b/g;
-                let m;
-                const src = String(text || '');
-                while ((m = re.exec(src)) !== null) {
-                    set.add(m[1].toLowerCase());
-                }
-                return Array.from(set);
-            },
+            rnDraftKey: (d) => 'strict_rn_draft_' + (d || app.currentLogDate || app.getTodayISO()),
 
-            getJournalDraftKey: (dateStr) => 'strict_jnote_draft_' + (dateStr || app.currentLogDate || app.getTodayISO()),
-
-            saveJournalDraft: () => {
-                const dateStr = app.currentLogDate || app.getTodayISO();
-                const ta = document.getElementById('log-notes');
-                const ti = document.getElementById('jnote-title');
-                if (!ta) return;
+            rnSaveDraft: () => {
+                const d = app.currentLogDate || app.getTodayISO();
+                const ti = document.getElementById('rn-title');
                 try {
-                    localStorage.setItem(app.getJournalDraftKey(dateStr), JSON.stringify({
-                        notes: ta.value,
+                    localStorage.setItem(app.rnDraftKey(d), JSON.stringify({
                         title: ti ? ti.value : '',
-                        mood: app.tempJournalMood || '',
-                        energy: app.tempJournalEnergy || 0,
-                        tags: app.tempJournalTags || [],
-                        pinned: Boolean(app.tempJournalPinned),
+                        html: app.rnGetCleanHtml(),
+                        text: app.rnGetPlainText(),
+                        pinned: Boolean(app.rnPinned),
+                        font: app.rnFont || 'sans',
                         ts: Date.now()
                     }));
                 } catch (e) {}
             },
 
-            clearJournalDraft: (dateStr) => {
-                try { localStorage.removeItem(app.getJournalDraftKey(dateStr)); } catch (e) {}
+            rnClearDraft: (d) => {
+                try { localStorage.removeItem(app.rnDraftKey(d)); } catch (e) {}
             },
 
-            loadJournalStudioForDate: (dateStr, entry) => {
-                const ta = document.getElementById('log-notes');
-                const ti = document.getElementById('jnote-title');
-                let notes = (entry && entry.notes) || '';
+            rnSanitizeHtml: (rawHtml) => {
+                if (!rawHtml) return '';
+                const tpl = document.createElement('template');
+                tpl.innerHTML = String(rawHtml);
+                const ALLOWED = new Set(['DIV','P','BR','H1','H2','H3','STRONG','B','EM','I','U','S','STRIKE','SPAN','UL','OL','LI','HR','IMG','BUTTON']);
+                const safeStyleRe = new RegExp('^(color|background-color|text-decoration|text-decoration-color)\\s*:', 'i');
+                const safeImgRe = new RegExp('^data:image/(png|jpeg|jpg|webp);base64,', 'i');
+                const walk = (node) => {
+                    Array.from(node.childNodes).forEach(child => {
+                        if (child.nodeType === 3) return;
+                        if (child.nodeType !== 1 || !ALLOWED.has(child.tagName)) {
+                            child.replaceWith(document.createTextNode(child.textContent || ''));
+                            return;
+                        }
+                        const tag = child.tagName;
+                        Array.from(child.attributes).forEach(attr => {
+                            const n = attr.name.toLowerCase();
+                            const v = attr.value || '';
+                            if (n.startsWith('on') || v.toLowerCase().includes('javascript:')) {
+                                child.removeAttribute(attr.name);
+                                return;
+                            }
+                            if (n === 'class' || n === 'data-checked' || n === 'contenteditable' || n === 'type' || n === 'data-rn-action') return;
+                            if (n === 'style') {
+                                const safeProps = v.split(';').map(s => s.trim()).filter(s => safeStyleRe.test(s));
+                                if (safeProps.length) child.setAttribute('style', safeProps.join('; '));
+                                else child.removeAttribute('style');
+                                return;
+                            }
+                            if (tag === 'IMG' && n === 'src' && safeImgRe.test(v)) return;
+                            child.removeAttribute(attr.name);
+                        });
+                        walk(child);
+                    });
+                };
+                walk(tpl.content);
+                return tpl.innerHTML;
+            },
+
+            rnPlainToHtml: (plain) => {
+                const txt = String(plain || '').trim();
+                if (!txt) return '';
+                const chkRe = new RegExp('^\\s*[-*]\\s+\\[( |x|X)\\]\\s*(.*)$');
+                const hrRe = new RegExp('^\\s*---\\s*$');
+                const hRe = new RegExp('^(#{1,3})\\s+(.+)$');
+                return txt.split(/\r?\n/).map(line => {
+                    const chk = line.match(chkRe);
+                    if (chk) {
+                        const isDone = chk[1].toLowerCase() === 'x';
+                        return app.rnTodoMarkup(chk[2], isDone);
+                    }
+                    if (hrRe.test(line)) return '<hr>';
+                    const h = line.match(hRe);
+                    if (h) return `<h${h[1].length}>${escapeHTML(h[2])}</h${h[1].length}>`;
+                    return line ? `<div>${escapeHTML(line)}</div>` : '<div><br></div>';
+                }).join('');
+            },
+
+            rnTodoMarkup: (text = '', checked = false) => {
+                return `<div class="rn-todo" data-checked="${checked ? '1' : '0'}"><span class="rn-todo-cb" contenteditable="false" data-rn-action="toggle-todo"><i class="fas fa-check"></i></span><span class="rn-todo-txt">${escapeHTML(text) || '<br>'}</span></div>`;
+            },
+
+            rnMediaMarkup: (dataUrl, small = false) => {
+                return `<div class="rn-media-wrap${small ? ' rn-media-sm' : ''}" contenteditable="false"><img src="${dataUrl}" alt="Note attachment"><div class="rn-media-bar"><button type="button" class="rn-media-chip" data-rn-action="resize-img">${small ? 'Large' : 'Small'}</button><button type="button" class="rn-media-chip" data-rn-action="del-img"><i class="fas fa-times"></i></button></div></div>`;
+            },
+
+            rnGetCleanHtml: () => {
+                const ed = document.getElementById('rn-editor');
+                if (!ed) return '';
+                const clone = ed.cloneNode(true);
+                const htmlStr = app.rnSanitizeHtml(clone.innerHTML).trim();
+                if (htmlStr === '<br>' || htmlStr === '<div><br></div>') return '';
+                return htmlStr;
+            },
+
+            rnGetPlainText: () => {
+                const ed = document.getElementById('rn-editor');
+                if (!ed) return '';
+                const lines = [];
+                ed.childNodes.forEach(n => {
+                    if (n.nodeType === 3) {
+                        if (n.textContent.trim()) lines.push(n.textContent.trim());
+                        return;
+                    }
+                    if (n.nodeType !== 1) return;
+                    if (n.classList.contains('rn-todo')) {
+                        const done = n.getAttribute('data-checked') === '1';
+                        const txt = (n.querySelector('.rn-todo-txt')?.innerText || '').trim();
+                        if (txt) lines.push(`- [${done ? 'x' : ' '}] ${txt}`);
+                    } else if (n.classList.contains('rn-media-wrap')) {
+                        lines.push('[Image]');
+                    } else if (n.tagName === 'HR') {
+                        lines.push('---');
+                    } else {
+                        const t = (n.innerText || '').trim();
+                        if (t) lines.push(t);
+                    }
+                });
+                const plain = lines.join('\n').trim();
+                const hidden = document.getElementById('log-notes');
+                if (hidden) hidden.value = plain;
+                return plain;
+            },
+
+            rnLoadForDate: (dateStr, entry) => {
+                const ed = document.getElementById('rn-editor');
+                const ti = document.getElementById('rn-title');
                 let title = (entry && entry.journalTitle) || '';
-                let mood = (entry && entry.journalMood) || '';
-                let energy = (entry && parseInt(entry.journalEnergy, 10)) || 0;
-                let tags = Array.isArray(entry && entry.journalTags) ? entry.journalTags.slice() : [];
+                let htmlVal = (entry && entry.notesHtml) ? app.rnSanitizeHtml(entry.notesHtml) : app.rnPlainToHtml((entry && entry.notes) || '');
                 let pinned = Boolean(entry && entry.journalPinned);
-                let restoredDraft = false;
+                let font = (entry && entry.journalFont) || app.rnFont || 'sans';
+                let restored = false;
 
                 try {
-                    const rawDraft = localStorage.getItem(app.getJournalDraftKey(dateStr));
-                    if (rawDraft) {
-                        const dr = JSON.parse(rawDraft);
+                    const raw = localStorage.getItem(app.rnDraftKey(dateStr));
+                    if (raw) {
+                        const dr = JSON.parse(raw);
                         const savedTs = Number((entry && (entry.journalUpdatedAt || entry.updatedAt)) || 0);
-                        if (dr && Number(dr.ts || 0) > savedTs && (dr.notes !== notes || dr.title !== title)) {
-                            notes = dr.notes || '';
+                        if (dr && Number(dr.ts || 0) > savedTs && (dr.html !== htmlVal || dr.title !== title)) {
                             title = dr.title || '';
-                            mood = dr.mood || mood;
-                            energy = parseInt(dr.energy, 10) || energy;
-                            tags = Array.isArray(dr.tags) ? dr.tags : tags;
+                            htmlVal = app.rnSanitizeHtml(dr.html || '');
                             pinned = Boolean(dr.pinned);
-                            restoredDraft = true;
+                            font = dr.font || font;
+                            restored = true;
                         } else {
-                            app.clearJournalDraft(dateStr);
+                            app.rnClearDraft(dateStr);
                         }
                     }
                 } catch (e) {}
 
-                if (ta) ta.value = notes;
                 if (ti) ti.value = title;
-                app.tempJournalMood = mood;
-                app.tempJournalEnergy = energy;
-                app.tempJournalTags = tags;
-                app.tempJournalPinned = pinned;
-                app.journalUndoStack = [notes];
-                app.journalRedoStack = [];
-                if (restoredDraft) app.journalDirty = true;
+                if (ed) ed.innerHTML = htmlVal;
+                app.rnPinned = pinned;
+                app.rnFont = ['sans', 'serif', 'mono'].includes(font) ? font : 'sans';
+                if (restored) app.journalDirty = true;
 
-                app.closeJournalSlashMenu();
-                app.applyJournalTypography();
-                app.renderJournalMoodEnergyUI();
-                app.renderJournalTagsUI();
-                app.setJournalViewMode(app.journalViewMode || 'write');
-                app.updateJournalStudioMeta(restoredDraft);
-                app.autoResizeJournalBox();
+                app.rnGetPlainText();
+                app.rnApplyFont();
+                app.rnToggleFormatSheet(false);
+                app.rnUpdateMeta();
             },
 
-            autoResizeJournalBox: () => {
-                const ta = document.getElementById('log-notes');
-                if (!ta || app.journalZenOpen) return;
-                ta.style.height = 'auto';
-                const targetH = Math.min(440, Math.max(150, ta.scrollHeight + 4));
-                ta.style.height = targetH + 'px';
-            },
-
-            pushJournalUndo: (val) => {
-                const stack = app.journalUndoStack;
-                if (stack.length && stack[stack.length - 1] === val) return;
-                stack.push(val);
-                if (stack.length > 60) stack.shift();
-                app.journalRedoStack = [];
-            },
-
-            journalUndo: () => {
-                const ta = document.getElementById('log-notes');
-                if (!ta || app.journalUndoStack.length <= 1) return;
-                const cur = app.journalUndoStack.pop();
-                app.journalRedoStack.push(cur);
-                ta.value = app.journalUndoStack[app.journalUndoStack.length - 1] || '';
-                app.onJournalNoteInput(true);
-                ta.focus();
-            },
-
-            journalRedo: () => {
-                const ta = document.getElementById('log-notes');
-                if (!ta || app.journalRedoStack.length === 0) return;
-                const next = app.journalRedoStack.pop();
-                app.journalUndoStack.push(next);
-                ta.value = next;
-                app.onJournalNoteInput(true);
-                ta.focus();
-            },
-
-            onJournalNoteInput: (fromHistory = false) => {
-                const ta = document.getElementById('log-notes');
-                if (!ta) return;
-                if (!fromHistory) app.pushJournalUndo(ta.value);
-                app.journalDirty = true;
-                app.saveJournalDraft();
-                app.autoResizeJournalBox();
-                app.renderJournalTagsUI();
-                app.updateJournalStudioMeta();
-                if (app.journalViewMode !== 'write') app.renderJournalPreview();
-                app.checkJournalSlashTrigger();
-            },
-
-            updateJournalStudioMeta: (restoredDraft = false) => {
-                const ta = document.getElementById('log-notes');
-                const txt = ta ? ta.value : '';
-                const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
-                const readMin = words ? Math.max(1, Math.ceil(words / 200)) : 0;
-                const wEl = document.getElementById('jnote-stat-words');
-                const rEl = document.getElementById('jnote-stat-read');
-                if (wEl) wEl.innerText = `${words} ${words === 1 ? 'word' : 'words'}`;
-                if (rEl) rEl.innerText = `${readMin}m read`;
-
-                const allChecks = txt.match(/^\s*[-*]\s+\[( |x|X)\]/gm) || [];
-                const doneChecks = txt.match(/^\s*[-*]\s+\[(x|X)\]/gm) || [];
-                const cEl = document.getElementById('jnote-stat-checks');
-                if (cEl) {
-                    if (allChecks.length > 0) {
-                        cEl.classList.remove('hidden');
-                        cEl.innerText = `${doneChecks.length}/${allChecks.length} ✓`;
-                    } else {
-                        cEl.classList.add('hidden');
-                    }
-                }
-
-                const dp = document.getElementById('jnote-draft-pill');
-                if (dp) {
-                    if (restoredDraft) {
-                        dp.innerText = 'Draft Restored';
-                        dp.classList.remove('hidden');
-                    } else if (app.journalDirty) {
-                        dp.innerText = 'Unsaved';
-                        dp.classList.remove('hidden');
-                    } else {
-                        dp.classList.add('hidden');
-                    }
-                }
-
-                const pinBtn = document.getElementById('jnote-pin-btn');
-                if (pinBtn) {
-                    pinBtn.classList.toggle('jtb-active', Boolean(app.tempJournalPinned));
-                    pinBtn.innerHTML = app.tempJournalPinned
-                        ? '<i class="fas fa-star text-xs text-amber-500"></i>'
-                        : '<i class="far fa-star text-xs"></i>';
-                }
-            },
-
-            renderJournalMoodEnergyUI: () => {
-                const mRow = document.getElementById('jnote-mood-row');
-                if (mRow) {
-                    mRow.innerHTML = app.JOURNAL_MOODS.map(m => {
-                        const act = app.tempJournalMood === m;
-                        return `<button type="button" onclick="app.setJournalMood('${m}')" class="px-2 py-0.5 rounded-full text-[9.5px] font-bold border whitespace-nowrap shrink-0 transition-colors ${act ? 'bg-amber-600 text-white border-amber-600' : 'bg-white/70 dark:bg-zinc-900 border-amber-200/70 dark:border-zinc-800 text-slate-600 dark:text-zinc-400'}">${m}</button>`;
-                    }).join('');
-                }
-                const eRow = document.getElementById('jnote-energy-row');
-                if (eRow) {
-                    eRow.innerHTML = [1, 2, 3, 4, 5].map(n => {
-                        const lit = n <= (app.tempJournalEnergy || 0);
-                        const col = app.tempJournalEnergy >= 4 ? 'bg-emerald-500 border-emerald-500' : app.tempJournalEnergy >= 2 ? 'bg-amber-500 border-amber-500' : 'bg-rose-500 border-rose-500';
-                        return `<button type="button" onclick="app.setJournalEnergy(${n})" title="Energy ${n}/5" class="w-4 h-2.5 rounded-sm border transition-colors ${lit ? col : 'bg-slate-200/80 dark:bg-zinc-800 border-slate-300 dark:border-zinc-700'}"></button>`;
-                    }).join('');
-                }
-            },
-
-            setJournalMood: (mood) => {
-                app.tempJournalMood = app.tempJournalMood === mood ? '' : mood;
-                app.journalDirty = true;
-                app.saveJournalDraft();
-                app.renderJournalMoodEnergyUI();
-                app.updateJournalStudioMeta();
-            },
-
-            setJournalEnergy: (lvl) => {
-                app.tempJournalEnergy = app.tempJournalEnergy === lvl ? 0 : lvl;
-                app.journalDirty = true;
-                app.saveJournalDraft();
-                app.renderJournalMoodEnergyUI();
-                app.updateJournalStudioMeta();
-            },
-
-            toggleJournalPin: () => {
-                app.tempJournalPinned = !app.tempJournalPinned;
-                app.journalDirty = true;
-                app.saveJournalDraft();
-                app.updateJournalStudioMeta();
-            },
-
-            addJournalTag: () => {
-                const inp = document.getElementById('jnote-tag-input');
-                if (!inp) return;
-                const clean = inp.value.replace(/^#+/, '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
-                inp.value = '';
-                if (!clean) return;
-                if (!app.tempJournalTags.includes(clean)) app.tempJournalTags.push(clean);
-                app.journalDirty = true;
-                app.saveJournalDraft();
-                app.renderJournalTagsUI();
-                app.updateJournalStudioMeta();
-            },
-
-            removeJournalTag: (tag) => {
-                app.tempJournalTags = (app.tempJournalTags || []).filter(t => t !== tag);
-                app.journalDirty = true;
-                app.saveJournalDraft();
-                app.renderJournalTagsUI();
-                app.updateJournalStudioMeta();
-            },
-
-            renderJournalTagsUI: () => {
-                const wrap = document.getElementById('jnote-tags-list');
-                if (!wrap) return;
-                const ta = document.getElementById('log-notes');
-                const merged = app.extractJournalTags(ta ? ta.value : '', app.tempJournalTags || []);
-                wrap.innerHTML = merged.map(tg => {
-                    const isExplicit = (app.tempJournalTags || []).includes(tg);
-                    return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[10px] font-mono font-bold">#${escapeHTML(tg)}${isExplicit ? `<button type="button" onclick="app.removeJournalTag('${escapeHTML(tg)}')" class="opacity-60 hover:opacity-100 ml-0.5"><i class="fas fa-times text-[8px]"></i></button>` : ''}</span>`;
-                }).join('');
-            },
-
-            setJournalViewMode: (mode) => {
-                const valid = ['write', 'preview', 'split'].includes(mode) ? mode : 'write';
-                app.journalViewMode = valid;
-                const wrap = document.getElementById('journal-studio-wrap');
-                const ta = document.getElementById('log-notes');
-                const pv = document.getElementById('jnote-preview');
-                const tb = document.getElementById('jnote-toolbar');
-                if (wrap) wrap.classList.toggle('jnote-mode-split', valid === 'split');
-                if (ta) ta.classList.toggle('hidden', valid === 'preview');
-                if (pv) pv.classList.toggle('hidden', valid === 'write');
-                if (tb) tb.classList.toggle('hidden', valid === 'preview');
-                ['write', 'preview', 'split'].forEach(m => {
-                    const b = document.getElementById('jnote-vm-' + m);
-                    if (!b) return;
-                    const vis = m === 'split' ? 'hidden md:inline-block ' : '';
-                    b.className = `${vis}px-2 py-0.5 rounded-md transition-colors ${valid === m ? 'bg-amber-600 text-white' : 'text-slate-500 dark:text-zinc-400'}`;
-                });
-                if (valid !== 'write') app.renderJournalPreview();
-                else app.autoResizeJournalBox();
-            },
-
-            toggleJournalTemplates: () => {
-                const bar = document.getElementById('jnote-templates-bar');
-                const btn = document.getElementById('jnote-tpl-btn');
-                if (!bar) return;
-                const willOpen = bar.classList.contains('hidden');
-                bar.classList.toggle('hidden', !willOpen);
-                if (btn) btn.classList.toggle('jtb-active', willOpen);
-            },
-
-            toggleJournalZen: (forceState = null) => {
-                const wrap = document.getElementById('journal-studio-wrap');
-                const btn = document.getElementById('jnote-zen-btn');
-                if (!wrap) return;
-                app.journalZenOpen = forceState !== null ? Boolean(forceState) : !app.journalZenOpen;
-                wrap.classList.toggle('jnote-zen', app.journalZenOpen);
-                if (btn) {
-                    btn.classList.toggle('jtb-active', app.journalZenOpen);
-                    btn.innerHTML = app.journalZenOpen
-                        ? '<i class="fas fa-compress text-[11px]"></i>'
-                        : '<i class="fas fa-expand text-[11px]"></i>';
-                }
-                if (app.journalZenOpen) {
-                    const ta = document.getElementById('log-notes');
-                    if (ta && app.journalViewMode !== 'preview') setTimeout(() => ta.focus(), 60);
-                } else {
-                    app.autoResizeJournalBox();
-                }
-            },
-
-            applyJournalTypography: () => {
-                const wrap = document.getElementById('journal-studio-wrap');
-                if (!wrap) return;
-                wrap.classList.remove('jnote-font-serif', 'jnote-font-mono', 'jnote-size-sm', 'jnote-size-lg');
-                if (app.journalFont === 'serif') wrap.classList.add('jnote-font-serif');
-                else if (app.journalFont === 'mono') wrap.classList.add('jnote-font-mono');
-                if (app.journalSize === 'sm') wrap.classList.add('jnote-size-sm');
-                else if (app.journalSize === 'lg') wrap.classList.add('jnote-size-lg');
-                const fb = document.getElementById('jnote-font-btn');
-                const sb = document.getElementById('jnote-size-btn');
-                if (fb) fb.innerText = app.journalFont === 'serif' ? 'Serif' : app.journalFont === 'mono' ? 'Mono' : 'Sans';
-                if (sb) sb.innerText = app.journalSize.toUpperCase();
-            },
-
-            cycleJournalFont: () => {
-                const order = ['sans', 'serif', 'mono'];
-                app.journalFont = order[(order.indexOf(app.journalFont) + 1) % order.length];
-                try { localStorage.setItem('strict_jnote_font', app.journalFont); } catch (e) {}
-                app.applyJournalTypography();
-            },
-
-            cycleJournalSize: () => {
-                const order = ['sm', 'md', 'lg'];
-                app.journalSize = order[(order.indexOf(app.journalSize) + 1) % order.length];
-                try { localStorage.setItem('strict_jnote_size', app.journalSize); } catch (e) {}
-                app.applyJournalTypography();
-            },
-
-            jnoteWrap: (before, after, placeholder = '') => {
-                const ta = document.getElementById('log-notes');
-                if (!ta) return;
-                if (app.journalViewMode === 'preview') app.setJournalViewMode('write');
-                const s = ta.selectionStart || 0;
-                const e = ta.selectionEnd || 0;
-                const selected = ta.value.slice(s, e) || placeholder;
-                ta.value = ta.value.slice(0, s) + before + selected + after + ta.value.slice(e);
-                ta.focus();
-                ta.setSelectionRange(s + before.length, s + before.length + selected.length);
-                app.onJournalNoteInput();
-            },
-
-            jnoteLinePrefix: (prefix) => {
-                const ta = document.getElementById('log-notes');
-                if (!ta) return;
-                if (app.journalViewMode === 'preview') app.setJournalViewMode('write');
-                const s = ta.selectionStart || 0;
-                const e = ta.selectionEnd || 0;
-                const lineStart = ta.value.lastIndexOf('\n', Math.max(0, s - 1)) + 1;
-                const lineEndIdx = ta.value.indexOf('\n', e);
-                const lineEnd = lineEndIdx === -1 ? ta.value.length : lineEndIdx;
-                const lines = ta.value.slice(lineStart, lineEnd).split('\n');
-                const toggled = lines.map(ln => ln.startsWith(prefix) ? ln.slice(prefix.length) : prefix + ln).join('\n');
-                ta.value = ta.value.slice(0, lineStart) + toggled + ta.value.slice(lineEnd);
-                ta.focus();
-                const pos = lineStart + toggled.length;
-                ta.setSelectionRange(pos, pos);
-                app.onJournalNoteInput();
-            },
-
-            jnoteInsertText: (snippet, cursorOffset = null) => {
-                const ta = document.getElementById('log-notes');
-                if (!ta) return;
-                if (app.journalViewMode === 'preview') app.setJournalViewMode('write');
-                const s = ta.selectionStart || 0;
-                const e = ta.selectionEnd || 0;
-                ta.value = ta.value.slice(0, s) + snippet + ta.value.slice(e);
-                const pos = s + (cursorOffset !== null ? cursorOffset : snippet.length);
-                ta.focus();
-                ta.setSelectionRange(pos, pos);
-                app.onJournalNoteInput();
-            },
-
-            jnoteInsertRaw: (snippet, cursorOffset = null) => {
-                app.stripPendingSlashWord();
-                app.jnoteInsertText(snippet, cursorOffset);
-            },
-
-            jnoteInsertCallout: (kind = 'win') => {
-                app.stripPendingSlashWord();
-                const ta = document.getElementById('log-notes');
-                const prefix = (ta && ta.value && !ta.value.slice(0, ta.selectionStart).endsWith('\n')) ? '\n' : '';
-                const block = `${prefix}> [!${kind}]\n> `;
-                app.jnoteInsertText(block);
-            },
-
-            jnoteInsertTimestamp: () => {
-                app.stripPendingSlashWord();
-                const now = new Date();
-                const ts = `[${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}] `;
-                app.jnoteInsertText(ts);
-            },
-
-            jnoteInsertDateLink: () => {
-                app.stripPendingSlashWord();
-                const yest = app.addDaysISO(app.currentLogDate || app.getTodayISO(), -1);
-                app.jnoteInsertText(`[[${yest}]] `);
-            },
-
-            insertJournalStatsSnapshot: () => {
-                app.stripPendingSlashWord();
+            rnUpdateMeta: () => {
                 const d = app.currentLogDate || app.getTodayISO();
-                const m = app.calcVRMetrics(d);
-                const log = app.logs[d] || {};
-                const study = document.getElementById('log-study') ? (document.getElementById('log-study').value || log.study || 0) : (log.study || 0);
-                const prac = document.getElementById('log-practice') ? (document.getElementById('log-practice').value || log.practice || 0) : (log.practice || 0);
-                const rev = document.getElementById('log-revision') ? (document.getElementById('log-revision').value || log.revision || 0) : (log.revision || 0);
-                const sleep = app.getSleepHoursForDate(d);
-                const focusMins = Array.isArray(log.focusSessions) ? log.focusSessions.reduce((a, s) => a + (parseInt(s.mins, 10) || 0), 0) : 0;
-                const streaks = app.getStreaks();
-                const snap = `\n> [!idea]\n> **21 Telemetry (${d})** · Alignment **${m.alignment}%** · Targets ${m.taskDone}/${m.taskTotal} · Study ${study}h · Practice ${prac}h · Revision ${rev}h${focusMins ? ` · Focus ${focusMins}m` : ''}${sleep !== null ? ` · Sleep ${sleep}h` : ''} · Streak ${streaks.task.count}d\n`;
-                app.jnoteInsertText(snap);
-            },
+                const [y, m, day] = d.split('-').map(Number);
+                const now = new Date();
+                const dLabel = y ? new Date(y, m - 1, day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : d;
+                const tLabel = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+                const dm = document.getElementById('rn-meta-date');
+                if (dm) dm.innerText = d === app.getTodayISO() ? `${dLabel}, ${tLabel}` : `${dLabel}, ${y}`;
 
-            insertJournalTemplate: (key) => {
-                const templates = {
-                    stoic: `## Wins Today\n> [!win]\n> \n\n## Friction & Honest Audit\n- \n\n## Tomorrow's #1 Rule\n- [ ] \n\n## Gratitude\n- `,
-                    study: `## Topic: \n#study\n\n### Core Concept & Formula\n> [!idea]\n> \n\n### Common Traps / Mistakes\n> [!warn]\n> \n\n### Practice Checklist\n- [ ] Solve PYQs\n- [ ] Revise notes tomorrow`,
-                    brain: `## Raw Brain Dump\n\n\n---\n### In My Control\n- \n\n### Next Concrete Action\n- [ ] `,
-                    whys: `## Deep Reflection (5 Whys)\n**What happened:** \n1. Why? \n2. Why? \n3. Why? \n\n> [!lesson]\n> **Identity Shift:** `
-                };
-                const tpl = templates[key];
-                if (!tpl) return;
-                const ta = document.getElementById('log-notes');
-                const sep = (ta && ta.value.trim()) ? '\n\n' : '';
-                app.jnoteInsertText(sep + tpl);
-                const bar = document.getElementById('jnote-templates-bar');
-                const btn = document.getElementById('jnote-tpl-btn');
-                if (bar) bar.classList.add('hidden');
-                if (btn) btn.classList.remove('jtb-active');
-            },
+                const ed = document.getElementById('rn-editor');
+                const ti = document.getElementById('rn-title');
+                const chars = ((ti ? ti.value : '') + (ed ? ed.innerText : '')).replace(/\s+/g, '').length;
+                const cm = document.getElementById('rn-meta-chars');
+                if (cm) cm.innerText = `${chars} ${chars === 1 ? 'character' : 'characters'}`;
 
-            stripPendingSlashWord: () => {
-                const ta = document.getElementById('log-notes');
-                if (!ta) return;
-                const pos = ta.selectionStart || 0;
-                const before = ta.value.slice(0, pos);
-                const m = before.match(/(?:^|\n)(\/[a-zA-Z0-9]*)$/);
-                if (m) {
-                    const cut = m[1].length;
-                    ta.value = ta.value.slice(0, pos - cut) + ta.value.slice(pos);
-                    ta.setSelectionRange(pos - cut, pos - cut);
-                }
-                app.closeJournalSlashMenu();
-            },
+                const dot = document.getElementById('rn-unsaved-dot');
+                if (dot) dot.classList.toggle('hidden', !app.journalDirty);
 
-            checkJournalSlashTrigger: () => {
-                const ta = document.getElementById('log-notes');
-                if (!ta) return;
-                const pos = ta.selectionStart || 0;
-                const before = ta.value.slice(0, pos);
-                const m = before.match(/(?:^|\n)\/([a-zA-Z0-9]*)$/);
-                if (m) {
-                    app.renderJournalSlashMenu(m[1].toLowerCase());
-                } else {
-                    app.closeJournalSlashMenu();
+                const pinBtn = document.getElementById('rn-pin-btn');
+                if (pinBtn) {
+                    pinBtn.classList.toggle('rn-active', Boolean(app.rnPinned));
+                    pinBtn.innerHTML = app.rnPinned ? '<i class="fas fa-star text-xs"></i>' : '<i class="far fa-star text-xs"></i>';
                 }
             },
 
-            openJournalSlashMenu: () => {
-                if (app.journalViewMode === 'preview') app.setJournalViewMode('write');
-                const menu = document.getElementById('jnote-slash-menu');
-                if (menu && !menu.classList.contains('hidden')) {
-                    app.closeJournalSlashMenu();
-                    return;
+            rnOnInput: () => {
+                app.journalDirty = true;
+                app.rnGetPlainText();
+                app.rnSaveDraft();
+                app.rnUpdateMeta();
+                const sel = window.getSelection();
+                if (sel && sel.rangeCount && sel.isCollapsed) {
+                    const node = sel.anchorNode;
+                    if (node && node.nodeType === 3 && node.textContent === '/') {
+                        node.textContent = '';
+                        app.rnToggleFormatSheet(true);
+                    }
                 }
-                app.renderJournalSlashMenu('');
             },
 
-            closeJournalSlashMenu: () => {
-                const menu = document.getElementById('jnote-slash-menu');
-                if (menu) menu.classList.add('hidden');
+            rnOnPaste: (e) => {
+                e.preventDefault();
+                const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+                document.execCommand('insertText', false, text);
             },
 
-            renderJournalSlashMenu: (query = '') => {
-                const menu = document.getElementById('jnote-slash-menu');
-                if (!menu) return;
-                const items = app.JOURNAL_SLASH_ITEMS.filter(it =>
-                    !query || it.cmd.includes(query) || it.title.toLowerCase().includes(query)
-                );
-                if (items.length === 0) {
-                    menu.classList.add('hidden');
-                    return;
-                }
-                app._activeSlashItems = items;
-                menu.innerHTML = `
-                    <div class="flex items-center justify-between px-2 py-1 text-[9px] font-mono font-black uppercase tracking-widest text-slate-400">
-                        <span>Insert Block</span>
-                        <button type="button" onclick="app.closeJournalSlashMenu()" class="hover:text-rose-500"><i class="fas fa-times"></i></button>
-                    </div>
-                    ${items.map((it, idx) => `
-                        <button type="button" onmousedown="event.preventDefault(); app.runJournalSlashItem(${idx})" class="w-full px-2 py-1.5 rounded-lg hover:bg-amber-500/15 text-left flex items-center gap-2.5 transition-colors">
-                            <span class="w-6 h-6 rounded-md bg-slate-100 dark:bg-zinc-900 flex items-center justify-center shrink-0"><i class="fas ${it.icon} text-[10px]"></i></span>
-                            <div class="min-w-0 flex-1">
-                                <div class="text-xs font-bold leading-tight">${it.title} <span class="font-mono text-[9.5px] text-slate-400 font-normal">/${it.cmd}</span></div>
-                                <div class="text-[10px] text-slate-400 truncate">${it.desc}</div>
-                            </div>
-                        </button>
-                    `).join('')}`;
-                menu.classList.remove('hidden');
-            },
-
-            runJournalSlashItem: (idx) => {
-                const it = app._activeSlashItems && app._activeSlashItems[idx];
-                if (it && typeof it.run === 'function') it.run();
-                app.closeJournalSlashMenu();
-            },
-
-            onJournalNoteKeydown: (e) => {
-                const ta = e.target;
-                const menu = document.getElementById('jnote-slash-menu');
-                const slashOpen = menu && !menu.classList.contains('hidden');
-
-                if (slashOpen && e.key === 'Escape') {
+            rnOnEditorClick: (e) => {
+                const actEl = e.target.closest('[data-rn-action]');
+                if (!actEl) return;
+                const act = actEl.getAttribute('data-rn-action');
+                if (act === 'toggle-todo') {
                     e.preventDefault();
-                    app.closeJournalSlashMenu();
-                    return;
-                }
-                if (slashOpen && e.key === 'Enter') {
+                    const row = actEl.closest('.rn-todo');
+                    if (row) {
+                        const next = row.getAttribute('data-checked') === '1' ? '0' : '1';
+                        row.setAttribute('data-checked', next);
+                        app.rnOnInput();
+                    }
+                } else if (act === 'resize-img') {
                     e.preventDefault();
-                    app.runJournalSlashItem(0);
-                    return;
-                }
-
-                if (e.ctrlKey || e.metaKey) {
-                    const k = e.key.toLowerCase();
-                    if (k === 'b') { e.preventDefault(); app.jnoteWrap('**', '**', 'bold'); return; }
-                    if (k === 'i') { e.preventDefault(); app.jnoteWrap('*', '*', 'italic'); return; }
-                    if (k === 'h') { e.preventDefault(); app.jnoteWrap('==', '==', 'highlight'); return; }
-                    if (k === 's') { e.preventDefault(); app.saveLog(); return; }
-                    if (k === 'z' && !e.shiftKey) { e.preventDefault(); app.journalUndo(); return; }
-                    if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); app.journalRedo(); return; }
-                }
-
-                if (e.key === 'Tab') {
+                    const wrap = actEl.closest('.rn-media-wrap');
+                    if (wrap) {
+                        const isSm = wrap.classList.toggle('rn-media-sm');
+                        actEl.innerText = isSm ? 'Large' : 'Small';
+                        app.rnOnInput();
+                    }
+                } else if (act === 'del-img') {
                     e.preventDefault();
-                    app.jnoteInsertText('  ');
+                    const wrap = actEl.closest('.rn-media-wrap');
+                    if (wrap) {
+                        wrap.remove();
+                        app.rnOnInput();
+                    }
+                }
+            },
+
+            rnOnKeydown: (e) => {
+                const sel = window.getSelection();
+                if (!sel || !sel.rangeCount) return;
+                const ed = document.getElementById('rn-editor');
+
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                    e.preventDefault();
+                    app.saveLog();
                     return;
                 }
 
                 if (e.key === 'Enter' && !e.shiftKey) {
-                    const pos = ta.selectionStart || 0;
-                    const lineStart = ta.value.lastIndexOf('\n', Math.max(0, pos - 1)) + 1;
-                    const curLine = ta.value.slice(lineStart, pos);
+                    const cur = sel.anchorNode;
+                    const todo = cur && (cur.nodeType === 1 ? cur : cur.parentElement)?.closest('.rn-todo');
+                    if (todo && ed && ed.contains(todo)) {
+                        e.preventDefault();
+                        const txtEl = todo.querySelector('.rn-todo-txt');
+                        const val = (txtEl ? txtEl.innerText : '').trim();
+                        if (!val) {
+                            const div = document.createElement('div');
+                            div.innerHTML = '<br>';
+                            todo.replaceWith(div);
+                            app.rnPlaceCursor(div);
+                        } else {
+                            const nextRow = document.createElement('div');
+                            nextRow.innerHTML = app.rnTodoMarkup('', false);
+                            const realNext = nextRow.firstElementChild;
+                            todo.after(realNext);
+                            const nt = realNext.querySelector('.rn-todo-txt');
+                            if (nt) app.rnPlaceCursor(nt);
+                        }
+                        app.rnOnInput();
+                        return;
+                    }
+                }
 
-                    const chk = curLine.match(/^(\s*[-*]\s+)\[(?: |x|X)\]\s(.*)$/);
-                    const bul = !chk && curLine.match(/^(\s*[-*]\s+)(.*)$/);
-                    const num = curLine.match(/^(\s*)(\d+)\.\s+(.*)$/);
-                    const qt = curLine.match(/^(\s*>\s+)(.*)$/);
-
-                    if (chk) {
-                        e.preventDefault();
-                        if (!chk[2].trim()) {
-                            ta.value = ta.value.slice(0, lineStart) + ta.value.slice(pos);
-                            ta.setSelectionRange(lineStart, lineStart);
-                            app.onJournalNoteInput();
-                        } else {
-                            app.jnoteInsertText('\n' + chk[1] + '[ ] ');
-                        }
-                        return;
-                    }
-                    if (bul) {
-                        e.preventDefault();
-                        if (!bul[2].trim()) {
-                            ta.value = ta.value.slice(0, lineStart) + ta.value.slice(pos);
-                            ta.setSelectionRange(lineStart, lineStart);
-                            app.onJournalNoteInput();
-                        } else {
-                            app.jnoteInsertText('\n' + bul[1]);
-                        }
-                        return;
-                    }
-                    if (num) {
-                        e.preventDefault();
-                        if (!num[3].trim()) {
-                            ta.value = ta.value.slice(0, lineStart) + ta.value.slice(pos);
-                            ta.setSelectionRange(lineStart, lineStart);
-                            app.onJournalNoteInput();
-                        } else {
-                            app.jnoteInsertText(`\n${num[1]}${parseInt(num[2], 10) + 1}. `);
-                        }
-                        return;
-                    }
-                    if (qt && !curLine.match(/^>\s*\[!/)) {
-                        e.preventDefault();
-                        if (!qt[2].trim()) {
-                            ta.value = ta.value.slice(0, lineStart) + ta.value.slice(pos);
-                            ta.setSelectionRange(lineStart, lineStart);
-                            app.onJournalNoteInput();
-                        } else {
-                            app.jnoteInsertText('\n' + qt[1]);
+                if (e.key === 'Backspace' && sel.isCollapsed && sel.anchorOffset === 0) {
+                    const cur = sel.anchorNode;
+                    const todo = cur && (cur.nodeType === 1 ? cur : cur.parentElement)?.closest('.rn-todo');
+                    if (todo && ed && ed.contains(todo)) {
+                        const txtEl = todo.querySelector('.rn-todo-txt');
+                        const txt = txtEl ? txtEl.innerText : '';
+                        if (!txt.trim()) {
+                            e.preventDefault();
+                            const div = document.createElement('div');
+                            div.innerHTML = '<br>';
+                            todo.replaceWith(div);
+                            app.rnPlaceCursor(div);
+                            app.rnOnInput();
                         }
                     }
                 }
             },
 
-            toggleJournalVoice: () => {
-                const btn = document.getElementById('jnote-mic-btn');
-                if (app.journalVoiceActive && app.journalVoiceRec) {
-                    try { app.journalVoiceRec.stop(); } catch (e) {}
-                    app.journalVoiceActive = false;
-                    if (btn) btn.classList.remove('jtb-active', 'text-rose-500');
+            rnPlaceCursor: (el) => {
+                if (!el) return;
+                const range = document.createRange();
+                const sel = window.getSelection();
+                range.selectNodeContents(el);
+                range.collapse(false);
+                sel.removeAllRanges();
+                sel.addRange(range);
+            },
+
+            rnFocusEditor: () => {
+                const ed = document.getElementById('rn-editor');
+                if (!ed) return null;
+                if (document.activeElement !== ed) ed.focus();
+                return ed;
+            },
+
+            rnExec: (cmd, val = null) => {
+                const ed = app.rnFocusEditor();
+                if (!ed) return;
+                try { document.execCommand(cmd, false, val); } catch (e) {}
+                app.rnOnInput();
+            },
+
+            rnHeading: (tag) => {
+                app.rnExec('formatBlock', tag);
+            },
+
+            rnWavyUnderline: () => {
+                const ed = app.rnFocusEditor();
+                if (!ed) return;
+                const sel = window.getSelection();
+                if (!sel || !sel.rangeCount || sel.isCollapsed) {
+                    app.showToast('Select text first to add wavy underline', 2000);
+                    return;
+                }
+                const range = sel.getRangeAt(0);
+                const parentWavy = (range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement)?.closest('.rn-wavy');
+                if (parentWavy && ed.contains(parentWavy)) {
+                    parentWavy.replaceWith(document.createTextNode(parentWavy.textContent || ''));
+                } else {
+                    const span = document.createElement('span');
+                    span.className = 'rn-wavy';
+                    span.style.textDecorationColor = '#f59e0b';
+                    try {
+                        range.surroundContents(span);
+                    } catch (e) {
+                        const frag = range.extractContents();
+                        span.appendChild(frag);
+                        range.insertNode(span);
+                    }
+                }
+                app.rnOnInput();
+            },
+
+            rnHighlight: (hex) => {
+                const ed = app.rnFocusEditor();
+                if (!ed) return;
+                try { document.execCommand('hiliteColor', false, hex); } catch (e) {
+                    try { document.execCommand('backColor', false, hex); } catch (e2) {}
+                }
+                app.rnOnInput();
+            },
+
+            rnTextColor: (hex) => {
+                const ed = app.rnFocusEditor();
+                if (!ed) return;
+                if (!hex) {
+                    const isDark = document.documentElement.classList.contains('dark');
+                    try { document.execCommand('foreColor', false, isDark ? '#e7e5e4' : '#292524'); } catch (e) {}
+                } else {
+                    try { document.execCommand('foreColor', false, hex); } catch (e) {}
+                }
+                app.rnOnInput();
+            },
+
+            rnInsertTodo: () => {
+                const ed = app.rnFocusEditor();
+                if (!ed) return;
+                const sel = window.getSelection();
+                let block = null;
+                if (sel && sel.rangeCount) {
+                    let n = sel.anchorNode;
+                    while (n && n !== ed && n.parentNode !== ed) n = n.parentNode;
+                    if (n && n !== ed && n.parentNode === ed) block = n;
+                }
+                if (block && block.nodeType === 1 && block.classList.contains('rn-todo')) {
+                    const txt = block.querySelector('.rn-todo-txt')?.innerText || '';
+                    const div = document.createElement('div');
+                    div.textContent = txt || '';
+                    if (!txt) div.innerHTML = '<br>';
+                    block.replaceWith(div);
+                    app.rnPlaceCursor(div);
+                } else {
+                    const existing = block ? (block.textContent || '').trim() : '';
+                    const tmp = document.createElement('div');
+                    tmp.innerHTML = app.rnTodoMarkup(existing, false);
+                    const todoEl = tmp.firstElementChild;
+                    if (block && !block.classList?.contains('rn-media-wrap')) {
+                        block.replaceWith(todoEl);
+                    } else {
+                        ed.appendChild(todoEl);
+                    }
+                    const txtEl = todoEl.querySelector('.rn-todo-txt');
+                    if (txtEl) app.rnPlaceCursor(txtEl);
+                }
+                app.rnOnInput();
+            },
+
+            rnInsertDivider: () => {
+                const ed = app.rnFocusEditor();
+                if (!ed) return;
+                try {
+                    document.execCommand('insertHTML', false, '<hr><div><br></div>');
+                } catch (e) {
+                    ed.insertAdjacentHTML('beforeend', '<hr><div><br></div>');
+                }
+                app.rnOnInput();
+            },
+
+            rnMoveBlock: (dir) => {
+                const ed = document.getElementById('rn-editor');
+                const sel = window.getSelection();
+                if (!ed || !sel || !sel.rangeCount) return;
+                let block = sel.anchorNode;
+                while (block && block !== ed && block.parentNode !== ed) block = block.parentNode;
+                if (!block || block === ed) return;
+                if (dir < 0 && block.previousElementSibling) {
+                    block.parentNode.insertBefore(block, block.previousElementSibling);
+                    app.rnOnInput();
+                } else if (dir > 0 && block.nextElementSibling) {
+                    block.parentNode.insertBefore(block.nextElementSibling, block);
+                    app.rnOnInput();
+                }
+            },
+
+            rnToggleFormatSheet: (force = null) => {
+                const sh = document.getElementById('rn-fmt-sheet');
+                const btn = document.getElementById('rn-btn-fmt');
+                if (!sh) return;
+                app.rnFormatOpen = force !== null ? Boolean(force) : sh.classList.contains('hidden');
+                sh.classList.toggle('hidden', !app.rnFormatOpen);
+                if (btn) btn.classList.toggle('rn-on', app.rnFormatOpen);
+            },
+
+            rnTogglePin: () => {
+                app.rnPinned = !app.rnPinned;
+                app.journalDirty = true;
+                app.rnSaveDraft();
+                app.rnUpdateMeta();
+            },
+
+            rnApplyFont: () => {
+                const card = document.getElementById('rn-notes-card');
+                const pill = document.getElementById('rn-font-pill');
+                if (card) {
+                    card.classList.remove('rn-font-serif', 'rn-font-mono');
+                    if (app.rnFont === 'serif') card.classList.add('rn-font-serif');
+                    else if (app.rnFont === 'mono') card.classList.add('rn-font-mono');
+                }
+                if (pill) pill.innerText = app.rnFont === 'serif' ? 'Real Serif' : app.rnFont === 'mono' ? 'Mono' : 'Sans';
+            },
+
+            rnCycleFont: () => {
+                const order = ['sans', 'serif', 'mono'];
+                app.rnFont = order[(order.indexOf(app.rnFont) + 1) % order.length];
+                try { localStorage.setItem('strict_rn_font', app.rnFont); } catch (e) {}
+                app.rnApplyFont();
+                app.rnOnInput();
+            },
+
+            toggleRealmeNotesFull: (force = null) => {
+                const card = document.getElementById('rn-notes-card');
+                if (!card) return;
+                app.rnFullOpen = force !== null ? Boolean(force) : !app.rnFullOpen;
+                card.classList.toggle('rn-fullscreen', app.rnFullOpen);
+                if (app.rnFullOpen) {
+                    const ed = document.getElementById('rn-editor');
+                    if (ed) setTimeout(() => ed.focus(), 60);
+                }
+            },
+
+            rnAddImage: (input) => {
+                const file = input && input.files && input.files[0];
+                if (input) input.value = '';
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const maxDim = 880;
+                        let w = img.width, h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            const ratio = Math.min(maxDim / w, maxDim / h);
+                            w = Math.round(w * ratio);
+                            h = Math.round(h * ratio);
+                        }
+                        const cv = document.createElement('canvas');
+                        cv.width = w; cv.height = h;
+                        const ctx = cv.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const dataUrl = cv.toDataURL('image/jpeg', 0.78);
+                        const ed = app.rnFocusEditor();
+                        if (ed) {
+                            ed.insertAdjacentHTML('beforeend', app.rnMediaMarkup(dataUrl, false) + '<div><br></div>');
+                            app.rnOnInput();
+                        }
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            },
+
+            openRealmeDoodle: () => {
+                const m = document.getElementById('rn-doodle-modal');
+                if (!m) return;
+                m.classList.add('open');
+                setTimeout(() => {
+                    const cv = document.getElementById('rn-doodle-canvas');
+                    if (!cv) return;
+                    const rect = cv.getBoundingClientRect();
+                    const dpr = Math.min(2, window.devicePixelRatio || 1);
+                    cv.width = Math.max(300, Math.round(rect.width * dpr));
+                    cv.height = Math.max(220, Math.round(rect.height * dpr));
+                    const ctx = cv.getContext('2d');
+                    ctx.scale(dpr, dpr);
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    app.rnDoodleCtx = ctx;
+                    app.rnDoodleHistory = [];
+                    app.rnDoodleTool('pen');
+                    if (!cv.dataset.bound) {
+                        cv.dataset.bound = '1';
+                        const getPt = (e) => {
+                            const r = cv.getBoundingClientRect();
+                            const t = e.touches ? e.touches[0] : e;
+                            return { x: t.clientX - r.left, y: t.clientY - r.top };
+                        };
+                        const start = (e) => {
+                            e.preventDefault();
+                            if (!app.rnDoodleCtx) return;
+                            app.rnDoodleHistory.push(cv.toDataURL('image/png'));
+                            if (app.rnDoodleHistory.length > 20) app.rnDoodleHistory.shift();
+                            app.rnDoodleDrawing = true;
+                            const pt = getPt(e);
+                            const c = app.rnDoodleCtx;
+                            c.beginPath();
+                            c.moveTo(pt.x, pt.y);
+                            if (app.rnDoodleMode === 'eraser') {
+                                c.globalCompositeOperation = 'destination-out';
+                                c.lineWidth = 18;
+                                c.globalAlpha = 1;
+                            } else if (app.rnDoodleMode === 'hl') {
+                                c.globalCompositeOperation = 'source-over';
+                                c.strokeStyle = app.rnDoodleInk;
+                                c.lineWidth = 14;
+                                c.globalAlpha = 0.28;
+                            } else {
+                                c.globalCompositeOperation = 'source-over';
+                                c.strokeStyle = app.rnDoodleInk;
+                                c.lineWidth = 3;
+                                c.globalAlpha = 1;
+                            }
+                        };
+                        const move = (e) => {
+                            if (!app.rnDoodleDrawing || !app.rnDoodleCtx) return;
+                            e.preventDefault();
+                            const pt = getPt(e);
+                            app.rnDoodleCtx.lineTo(pt.x, pt.y);
+                            app.rnDoodleCtx.stroke();
+                        };
+                        const end = () => { app.rnDoodleDrawing = false; };
+                        cv.addEventListener('pointerdown', start);
+                        cv.addEventListener('pointermove', move);
+                        window.addEventListener('pointerup', end);
+                    }
+                }, 80);
+            },
+
+            rnDoodleTool: (mode) => {
+                app.rnDoodleMode = mode;
+                ['pen', 'hl', 'eraser'].forEach(t => {
+                    const b = document.getElementById('rnd-tool-' + t);
+                    if (b) b.classList.toggle('rn-on', t === mode);
+                });
+            },
+
+            rnDoodleColor: (hex) => {
+                app.rnDoodleInk = hex;
+                if (app.rnDoodleMode === 'eraser') app.rnDoodleTool('pen');
+            },
+
+            rnDoodleUndo: () => {
+                const cv = document.getElementById('rn-doodle-canvas');
+                if (!cv || !app.rnDoodleCtx || !app.rnDoodleHistory.length) return;
+                const prev = app.rnDoodleHistory.pop();
+                const img = new Image();
+                img.onload = () => {
+                    app.rnDoodleCtx.save();
+                    app.rnDoodleCtx.setTransform(1, 0, 0, 1, 0, 0);
+                    app.rnDoodleCtx.clearRect(0, 0, cv.width, cv.height);
+                    app.rnDoodleCtx.drawImage(img, 0, 0);
+                    app.rnDoodleCtx.restore();
+                };
+                img.src = prev;
+            },
+
+            rnDoodleClear: () => {
+                const cv = document.getElementById('rn-doodle-canvas');
+                if (!cv || !app.rnDoodleCtx) return;
+                app.rnDoodleHistory.push(cv.toDataURL('image/png'));
+                app.rnDoodleCtx.save();
+                app.rnDoodleCtx.setTransform(1, 0, 0, 1, 0, 0);
+                app.rnDoodleCtx.clearRect(0, 0, cv.width, cv.height);
+                app.rnDoodleCtx.restore();
+            },
+
+            rnDoodleDone: () => {
+                const cv = document.getElementById('rn-doodle-canvas');
+                if (!cv) return;
+                const out = document.createElement('canvas');
+                out.width = cv.width; out.height = cv.height;
+                const octx = out.getContext('2d');
+                octx.fillStyle = document.documentElement.classList.contains('dark') ? '#141210' : '#ffffff';
+                octx.fillRect(0, 0, out.width, out.height);
+                octx.drawImage(cv, 0, 0);
+                const dataUrl = out.toDataURL('image/png');
+                app.closeModal('rn-doodle-modal');
+                const ed = app.rnFocusEditor();
+                if (ed) {
+                    ed.insertAdjacentHTML('beforeend', app.rnMediaMarkup(dataUrl, false) + '<div><br></div>');
+                    app.rnOnInput();
+                }
+            },
+
+            rnToggleVoice: () => {
+                const btn = document.getElementById('rn-btn-mic');
+                if (app.rnVoiceActive && app.rnVoiceRec) {
+                    try { app.rnVoiceRec.stop(); } catch (e) {}
+                    app.rnVoiceActive = false;
+                    if (btn) btn.classList.remove('rn-rec');
                     return;
                 }
                 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
                 if (!SR) {
-                    app.showToast('Use your keyboard mic button to dictate on this device', 2800);
+                    app.showToast('Tap your keyboard mic to dictate', 2400);
                     return;
                 }
                 try {
@@ -8296,354 +8416,146 @@
                         for (let i = ev.resultIndex; i < ev.results.length; i++) {
                             if (ev.results[i].isFinal) spoken += ev.results[i][0].transcript + ' ';
                         }
-                        if (spoken.trim()) app.jnoteInsertText(spoken);
+                        if (spoken.trim()) {
+                            const ed = app.rnFocusEditor();
+                            if (ed) {
+                                try { document.execCommand('insertText', false, spoken); } catch (e) { ed.appendChild(document.createTextNode(spoken)); }
+                                app.rnOnInput();
+                            }
+                        }
                     };
-                    rec.onerror = () => {
-                        app.journalVoiceActive = false;
-                        if (btn) btn.classList.remove('jtb-active', 'text-rose-500');
+                    rec.onerror = rec.onend = () => {
+                        app.rnVoiceActive = false;
+                        if (btn) btn.classList.remove('rn-rec');
                     };
-                    rec.onend = () => {
-                        app.journalVoiceActive = false;
-                        if (btn) btn.classList.remove('jtb-active', 'text-rose-500');
-                    };
-                    app.journalVoiceRec = rec;
-                    app.journalVoiceActive = true;
-                    if (btn) btn.classList.add('jtb-active', 'text-rose-500');
+                    app.rnVoiceRec = rec;
+                    app.rnVoiceActive = true;
+                    if (btn) btn.classList.add('rn-rec');
                     rec.start();
-                    app.showToast('Listening... tap Mic again to stop');
+                    app.showToast('Listening...');
                 } catch (e) {
-                    app.showToast('Voice dictation unavailable here', 2400);
+                    app.showToast('Voice dictation unavailable', 2200);
                 }
             },
 
-            formatInlineMd: (escapedLine) => {
-                let s = escapedLine;
-                const codeSlots = [];
-                s = s.replace(/`([^`]+)`/g, (_, inner) => {
-                    codeSlots.push(`<code>${inner}</code>`);
-                    return `%%CODE_${codeSlots.length - 1}%%`;
+            rnRenderReadOnlyHtml: (entry, dateStr, interactive = false) => {
+                const raw = (entry && entry.notesHtml) ? app.rnSanitizeHtml(entry.notesHtml) : app.rnPlainToHtml((entry && entry.notes) || '');
+                if (!raw) return '';
+                const tpl = document.createElement('template');
+                tpl.innerHTML = raw;
+                tpl.content.querySelectorAll('.rn-media-bar').forEach(b => b.remove());
+                tpl.content.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+                let idx = 0;
+                tpl.content.querySelectorAll('.rn-todo').forEach(row => {
+                    const myIdx = idx++;
+                    const cb = row.querySelector('.rn-todo-cb');
+                    if (cb) {
+                        cb.removeAttribute('data-rn-action');
+                        if (interactive) cb.setAttribute('onclick', `app.rnToggleDetailTodo('${dateStr}', ${myIdx})`);
+                        else cb.style.pointerEvents = 'none';
+                    }
                 });
-                s = s.replace(/==([^=]+)==/g, '<mark>$1</mark>');
-                s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-                s = s.replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
-                s = s.replace(/~~([^~]+)~~/g, '<del class="opacity-65">$1</del>');
-                s = s.replace(/\[\[(\d{4}-\d{2}-\d{2})\]\]/g, `<button type="button" onclick="app.jumpToLogDate('$1')" class="jmd-wikilink"><i class="far fa-calendar text-[9px]"></i>$1</button>`);
-                s = s.replace(/\[(\d{1,2}:\d{2})\]/g, '<span class="jmd-ts">[$1]</span>');
-                s = s.replace(/(^|\s)#([a-zA-Z][a-zA-Z0-9_-]{1,24})\b/g, `$1<button type="button" onclick="app.openJournalVault('#$2')" class="jmd-tag">#$2</button>`);
-                codeSlots.forEach((htmlCode, idx) => { s = s.replace(`%%CODE_${idx}%%`, htmlCode); });
-                return s;
+                return tpl.innerHTML;
             },
 
-            renderJournalMarkdown: (rawText, opts = {}) => {
-                const interactive = Boolean(opts.interactive);
-                const dateStr = opts.dateStr || app.currentLogDate || app.getTodayISO();
-                const source = opts.source || 'editor';
-                const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
-                const out = [];
-                let i = 0;
-                let checkIdx = 0;
-
-                while (i < lines.length) {
-                    const line = lines[i];
-
-                    if (/^\s*```/.test(line)) {
-                        const codeLines = [];
-                        i++;
-                        while (i < lines.length && !/^\s*```/.test(lines[i])) {
-                            codeLines.push(escapeHTML(lines[i]));
-                            i++;
-                        }
-                        if (i < lines.length) i++;
-                        out.push(`<pre><code>${codeLines.join('\n')}</code></pre>`);
-                        continue;
-                    }
-
-                    const coMatch = line.match(/^\s*>\s*\[!(win|lesson|idea|warn)\]\s*(.*)$/i);
-                    if (coMatch) {
-                        const kind = coMatch[1].toLowerCase();
-                        const titleMap = { win: 'Win', lesson: 'Lesson', idea: 'Idea', warn: 'Trap / Warning' };
-                        const iconMap = { win: 'fa-trophy', lesson: 'fa-lightbulb', idea: 'fa-bolt', warn: 'fa-exclamation-triangle' };
-                        const bodyLines = [];
-                        if (coMatch[2].trim()) bodyLines.push(app.formatInlineMd(escapeHTML(coMatch[2].trim())));
-                        i++;
-                        while (i < lines.length && /^\s*>/.test(lines[i])) {
-                            bodyLines.push(app.formatInlineMd(escapeHTML(lines[i].replace(/^\s*>\s?/, ''))));
-                            i++;
-                        }
-                        out.push(`<div class="jmd-callout jmd-co-${kind}"><div class="jmd-callout-hdr"><i class="fas ${iconMap[kind]}"></i>${titleMap[kind]}</div><div>${bodyLines.join('<br>') || '<span class="opacity-50">...</span>'}</div></div>`);
-                        continue;
-                    }
-
-                    if (/^\s*(---|___|\*\*\*)\s*$/.test(line)) {
-                        out.push('<hr>');
-                        i++;
-                        continue;
-                    }
-
-                    const hMatch = line.match(/^(#{1,3})\s+(.+)$/);
-                    if (hMatch) {
-                        const lvl = hMatch[1].length;
-                        out.push(`<h${lvl}>${app.formatInlineMd(escapeHTML(hMatch[2]))}</h${lvl}>`);
-                        i++;
-                        continue;
-                    }
-
-                    const chkMatch = line.match(/^\s*[-*]\s+\[( |x|X)\]\s+(.*)$/);
-                    if (chkMatch) {
-                        const checked = chkMatch[1].toLowerCase() === 'x';
-                        const myIdx = checkIdx++;
-                        const clickAttr = interactive ? `onclick="app.toggleJournalChecklistItem('${dateStr}', ${myIdx}, '${source}')"` : '';
-                        out.push(`<div ${clickAttr} class="jmd-check-row ${checked ? 'jmd-checked' : ''} ${interactive ? '' : 'pointer-events-none'}"><span class="jmd-check-box">${checked ? '<i class="fas fa-check"></i>' : ''}</span><span class="jmd-check-txt">${app.formatInlineMd(escapeHTML(chkMatch[2]))}</span></div>`);
-                        i++;
-                        continue;
-                    }
-
-                    if (/^\s*[-*]\s+/.test(line)) {
-                        const items = [];
-                        while (i < lines.length && /^\s*[-*]\s+/.test(lines[i]) && !/^\s*[-*]\s+\[( |x|X)\]/.test(lines[i])) {
-                            items.push(`<li>${app.formatInlineMd(escapeHTML(lines[i].replace(/^\s*[-*]\s+/, '')))}</li>`);
-                            i++;
-                        }
-                        out.push(`<ul>${items.join('')}</ul>`);
-                        continue;
-                    }
-
-                    if (/^\s*\d+\.\s+/.test(line)) {
-                        const items = [];
-                        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
-                            items.push(`<li>${app.formatInlineMd(escapeHTML(lines[i].replace(/^\s*\d+\.\s+/, '')))}</li>`);
-                            i++;
-                        }
-                        out.push(`<ol>${items.join('')}</ol>`);
-                        continue;
-                    }
-
-                    if (/^\s*>\s?/.test(line)) {
-                        const qLines = [];
-                        while (i < lines.length && /^\s*>\s?/.test(lines[i]) && !/^\s*>\s*\[!(win|lesson|idea|warn)\]/i.test(lines[i])) {
-                            qLines.push(app.formatInlineMd(escapeHTML(lines[i].replace(/^\s*>\s?/, ''))));
-                            i++;
-                        }
-                        out.push(`<blockquote>${qLines.join('<br>')}</blockquote>`);
-                        continue;
-                    }
-
-                    if (!line.trim()) {
-                        i++;
-                        continue;
-                    }
-
-                    out.push(`<p>${app.formatInlineMd(escapeHTML(line))}</p>`);
-                    i++;
+            rnToggleDetailTodo: (dateStr, targetIdx) => {
+                const entry = app.logs[dateStr];
+                if (!entry) return;
+                const raw = entry.notesHtml ? app.rnSanitizeHtml(entry.notesHtml) : app.rnPlainToHtml(entry.notes || '');
+                const tpl = document.createElement('template');
+                tpl.innerHTML = raw;
+                const todos = tpl.content.querySelectorAll('.rn-todo');
+                if (!todos[targetIdx]) return;
+                const next = todos[targetIdx].getAttribute('data-checked') === '1' ? '0' : '1';
+                todos[targetIdx].setAttribute('data-checked', next);
+                entry.notesHtml = tpl.innerHTML;
+                const nextTs = Math.max(Date.now(), (entry.updatedAt || 0) + 1000);
+                entry.updatedAt = nextTs;
+                entry.journalUpdatedAt = nextTs;
+                app.save();
+                if (app.currentLogDate === dateStr) {
+                    const ed = document.getElementById('rn-editor');
+                    if (ed) ed.innerHTML = entry.notesHtml;
+                    app.rnGetPlainText();
+                    app.rnUpdateMeta();
                 }
-
-                return out.join('') || '<p class="text-xs font-mono text-slate-400 italic">Nothing written yet.</p>';
+                app.openLogDetailModal(dateStr);
             },
 
-            renderJournalPreview: () => {
-                const pv = document.getElementById('jnote-preview');
-                const ta = document.getElementById('log-notes');
-                if (!pv || !ta) return;
-                pv.innerHTML = app.renderJournalMarkdown(ta.value, {
-                    interactive: true,
-                    dateStr: app.currentLogDate || app.getTodayISO(),
-                    source: 'editor'
-                });
-            },
-
-            toggleJournalChecklistItem: (dateStr, targetIdx, source = 'editor') => {
-                const toggleInText = (txt) => {
-                    let count = 0;
-                    return String(txt || '').replace(/^(\s*[-*]\s+\[)( |x|X)(\])/gm, (full, pre, mark, post) => {
-                        if (count++ === targetIdx) {
-                            return pre + (mark.toLowerCase() === 'x' ? ' ' : 'x') + post;
-                        }
-                        return full;
-                    });
-                };
-
-                if (source === 'editor') {
-                    const ta = document.getElementById('log-notes');
-                    if (!ta) return;
-                    ta.value = toggleInText(ta.value);
-                    app.onJournalNoteInput();
-                    app.renderJournalPreview();
-                } else {
-                    const entry = app.logs[dateStr];
-                    if (!entry || !entry.notes) return;
-                    entry.notes = toggleInText(entry.notes);
-                    const nextTs = Math.max(Date.now(), (entry.updatedAt || 0) + 1000);
-                    entry.updatedAt = nextTs;
-                    entry.journalUpdatedAt = nextTs;
-                    app.save();
-                    if (app.currentLogDate === dateStr) {
-                        const ta = document.getElementById('log-notes');
-                        if (ta) ta.value = entry.notes;
-                        app.updateJournalStudioMeta();
-                    }
-                    app.openLogDetailModal(dateStr);
-                }
-            },
-
-            copyJournalMarkdown: async () => {
-                const d = app.currentLogDate || app.getTodayISO();
-                const ta = document.getElementById('log-notes');
-                const ti = document.getElementById('jnote-title');
-                const header = `# ${d}${ti && ti.value.trim() ? ' — ' + ti.value.trim() : ''}\n`;
-                const text = header + (ta ? ta.value : '');
-                try {
-                    if (navigator.clipboard && navigator.clipboard.writeText) {
-                        await navigator.clipboard.writeText(text);
-                        app.showToast('Copied Markdown to clipboard');
-                        return;
-                    }
-                } catch (e) {}
-                app.showToast('Copy unavailable in this WebView');
-            },
-
-            exportJournalMarkdown: (exportAll = false) => {
-                let md = '';
-                let filename = '';
-                if (!exportAll) {
-                    const d = app.currentLogDate || app.getTodayISO();
-                    const ti = document.getElementById('jnote-title') ? document.getElementById('jnote-title').value.trim() : '';
-                    const ta = document.getElementById('log-notes') ? document.getElementById('log-notes').value : '';
-                    const tags = app.extractJournalTags(ta, app.tempJournalTags || []);
-                    md = `# ${d}${ti ? ' — ' + ti : ''}\n`;
-                    if (app.tempJournalMood || app.tempJournalEnergy) {
-                        md += `> Mood: ${app.tempJournalMood || '--'} | Energy: ${app.tempJournalEnergy || '--'}/5\n`;
-                    }
-                    if (tags.length) md += `Tags: ${tags.map(t => '#' + t).join(' ')}\n`;
-                    md += `\n${ta}\n`;
-                    filename = `21-journal-${d}.md`;
-                } else {
-                    const dates = Object.keys(app.logs || {}).sort((a, b) => b.localeCompare(a));
-                    const parts = [];
-                    dates.forEach(d => {
-                        const e = app.logs[d];
-                        if (!e) return;
-                        const hasText = Boolean(e.notes || e.journalTitle || (Array.isArray(e.mistakes) && e.mistakes.length));
-                        if (!hasText) return;
-                        let sec = `# ${d}${e.journalTitle ? ' — ' + e.journalTitle : ''}\n`;
-                        if (e.journalMood || e.journalEnergy) sec += `> Mood: ${e.journalMood || '--'} | Energy: ${e.journalEnergy || '--'}/5\n`;
-                        const tags = app.extractJournalTags(e.notes || '', e.journalTags || []);
-                        if (tags.length) sec += `Tags: ${tags.map(t => '#' + t).join(' ')}\n`;
-                        if (e.notes) sec += `\n${e.notes}\n`;
-                        if (Array.isArray(e.mistakes) && e.mistakes.length) {
-                            sec += `\n### Mistakes & Lessons\n` + e.mistakes.map(mk => `- **${mk.text}**${mk.cause ? ` (Cause: ${mk.cause})` : ''}${mk.fix ? ` → Fix: ${mk.fix}` : ''}`).join('\n') + '\n';
-                        }
-                        parts.push(sec);
-                    });
-                    md = parts.join('\n---\n\n') || '# 21 Journal\n\nNo entries yet.\n';
-                    filename = `21-journal-vault-${app.getTodayISO()}.md`;
-                }
-                try {
-                    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-                    const a = document.createElement('a');
-                    a.href = URL.createObjectURL(blob);
-                    a.download = filename;
-                    a.click();
-                    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-                    app.showToast(`Exported ${filename}`);
-                } catch (e) {
-                    app.showToast('Export failed');
-                }
-            },
-
-            openJournalVault: (presetQuery = '') => {
-                const inp = document.getElementById('jvault-search');
-                if (inp) inp.value = presetQuery || '';
-                app.journalVaultFilter = 'all';
-                app.renderJournalVault();
-                const m = document.getElementById('journal-vault-modal');
+            openRealmeNotesList: () => {
+                const inp = document.getElementById('rn-search-input');
+                if (inp) inp.value = '';
+                app.rnListFilter = 'all';
+                app.renderRealmeNotesList();
+                const m = document.getElementById('rn-list-modal');
                 if (m) m.classList.add('open');
-                if (inp) setTimeout(() => inp.focus(), 80);
             },
 
-            setJournalVaultFilter: (f) => {
-                app.journalVaultFilter = f;
-                app.renderJournalVault();
+            setRealmeListFilter: (f) => {
+                app.rnListFilter = f;
+                app.renderRealmeNotesList();
             },
 
-            renderJournalVault: () => {
-                const list = document.getElementById('jvault-list');
-                const cloud = document.getElementById('jvault-tags-cloud');
-                const sub = document.getElementById('jvault-sub');
-                const q = (document.getElementById('jvault-search') ? document.getElementById('jvault-search').value : '').trim().toLowerCase();
-                if (!list) return;
+            renderRealmeNotesList: () => {
+                const grid = document.getElementById('rn-list-grid');
+                const sub = document.getElementById('rn-list-sub');
+                const q = (document.getElementById('rn-search-input')?.value || '').trim().toLowerCase();
+                if (!grid) return;
 
                 ['all', 'pinned', 'todos'].forEach(f => {
-                    const b = document.getElementById('jvf-' + f);
-                    if (b) b.className = `px-2.5 py-1 rounded-lg transition-colors ${app.journalVaultFilter === f ? 'bg-white dark:bg-zinc-800 shadow-sm text-amber-600 dark:text-amber-400' : 'text-slate-500 dark:text-zinc-400'}`;
+                    const b = document.getElementById('rnl-' + f);
+                    if (b) b.className = `px-3 py-1 rounded-full transition-colors ${app.rnListFilter === f ? 'bg-amber-500 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400'}`;
                 });
 
-                const tagCounts = {};
-                const allEntries = Object.keys(app.logs || {})
+                const openTodoRe = new RegExp('^\\s*[-*]\\s+\\[ \\]', 'm');
+                const imgSrcRe = new RegExp('src="(data:image/[^"]+)"');
+                const items = Object.keys(app.logs || {})
                     .sort((a, b) => b.localeCompare(a))
                     .map(d => {
                         const e = app.logs[d];
                         if (!e) return null;
-                        const tags = app.extractJournalTags(e.notes || '', e.journalTags || []);
-                        tags.forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; });
-                        const hasNote = Boolean(e.notes || e.journalTitle || e.journalMood || tags.length || (Array.isArray(e.mistakes) && e.mistakes.length));
-                        if (!hasNote) return null;
-                        const openTodos = ((e.notes || '').match(/^\s*[-*]\s+\[ \]/gm) || []).length;
-                        return { date: d, entry: e, tags, openTodos };
+                        if (!e.notes && !e.notesHtml && !e.journalTitle) return null;
+                        const hasOpenTodo = (e.notesHtml && e.notesHtml.includes('data-checked="0"')) || openTodoRe.test(e.notes || '');
+                        const imgMatch = String(e.notesHtml || '').match(imgSrcRe);
+                        return { date: d, entry: e, hasOpenTodo, thumb: imgMatch ? imgMatch[1] : '' };
                     })
-                    .filter(Boolean);
+                    .filter(Boolean)
+                    .filter(({ date, entry, hasOpenTodo }) => {
+                        if (app.rnListFilter === 'pinned' && !entry.journalPinned) return false;
+                        if (app.rnListFilter === 'todos' && !hasOpenTodo) return false;
+                        if (!q) return true;
+                        const hay = `${date} ${entry.journalTitle || ''} ${entry.notes || ''}`.toLowerCase();
+                        return hay.includes(q);
+                    });
 
-                if (cloud) {
-                    const topTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 14);
-                    cloud.innerHTML = topTags.map(([tg, cnt]) => {
-                        const active = q === '#' + tg;
-                        return `<button type="button" onclick="document.getElementById('jvault-search').value='${active ? '' : '#' + escapeHTML(tg)}'; app.renderJournalVault();" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border transition-colors ${active ? 'bg-amber-600 text-white border-amber-600' : 'bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-900/50'}">#${escapeHTML(tg)} <span class="opacity-60">${cnt}</span></button>`;
-                    }).join('');
-                }
+                items.sort((a, b) => (b.entry.journalPinned ? 1 : 0) - (a.entry.journalPinned ? 1 : 0));
 
-                const filtered = allEntries.filter(({ date, entry, tags, openTodos }) => {
-                    if (app.journalVaultFilter === 'pinned' && !entry.journalPinned) return false;
-                    if (app.journalVaultFilter === 'todos' && openTodos === 0) return false;
-                    if (!q) return true;
-                    if (q.startsWith('#')) {
-                        const wanted = q.slice(1);
-                        return tags.some(t => t.includes(wanted));
-                    }
-                    const mText = Array.isArray(entry.mistakes) ? entry.mistakes.map(x => `${x.text} ${x.cause} ${x.fix}`).join(' ') : '';
-                    const hay = `${date} ${entry.journalTitle || ''} ${entry.journalMood || ''} ${entry.notes || ''} ${tags.join(' ')} ${mText}`.toLowerCase();
-                    return hay.includes(q);
-                });
-
-                if (sub) sub.innerText = `${filtered.length} of ${allEntries.length} journal entries`;
-
-                if (filtered.length === 0) {
-                    list.innerHTML = `<div class="text-center py-8 text-xs font-mono text-slate-400">No matching notes found.</div>`;
+                if (sub) sub.innerText = `${items.length} ${items.length === 1 ? 'note' : 'notes'}`;
+                if (items.length === 0) {
+                    grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-slate-400">No notes yet.</div>`;
                     return;
                 }
 
-                list.innerHTML = filtered.map(({ date, entry, tags, openTodos }) => {
-                    const cleanSnippet = String(entry.notes || '').replace(/[#>*`~=\[\]]/g, '').replace(/\s+/g, ' ').trim().slice(0, 150);
+                grid.innerHTML = items.map(({ date, entry, thumb }) => {
+                    const [y, mo, day] = date.split('-').map(Number);
+                    const niceDate = y ? new Date(y, mo - 1, day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : date;
+                    const snippet = String(entry.notes || '').replace(/\s+/g, ' ').trim().slice(0, 95);
                     return `
-                    <button type="button" onclick="app.openVaultEntry('${date}')" class="w-full p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 hover:border-amber-400 dark:hover:border-amber-500 text-left space-y-1.5 transition-colors">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-1.5 min-w-0">
-                                ${entry.journalPinned ? '<i class="fas fa-star text-amber-400 text-[10px] shrink-0"></i>' : ''}
-                                <span class="text-xs font-mono font-black text-amber-700 dark:text-amber-400 shrink-0">${date}</span>
-                                ${entry.journalTitle ? `<span class="text-xs font-bold truncate text-slate-900 dark:text-white">· ${escapeHTML(entry.journalTitle)}</span>` : ''}
-                            </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                                ${entry.journalMood ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[9px] font-mono font-bold">${escapeHTML(entry.journalMood)}</span>` : ''}
-                                ${openTodos > 0 ? `<span class="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[9px] font-mono font-bold">${openTodos} todo</span>` : ''}
-                            </div>
+                    <button type="button" onclick="app.openRealmeNoteDate('${date}')" class="rn-note-tile">
+                        <div class="flex items-start justify-between gap-1.5 w-full">
+                            <span class="text-xs font-extrabold leading-snug line-clamp-2 text-slate-900 dark:text-zinc-100">${escapeHTML(entry.journalTitle || niceDate)}</span>
+                            ${entry.journalPinned ? '<i class="fas fa-star text-[10px] text-amber-500 shrink-0 mt-0.5"></i>' : ''}
                         </div>
-                        ${cleanSnippet ? `<p class="text-[11px] text-slate-600 dark:text-zinc-400 leading-snug line-clamp-2">${escapeHTML(cleanSnippet)}</p>` : ''}
-                        ${tags.length ? `<div class="flex flex-wrap gap-1">${tags.slice(0, 6).map(tg => `<span class="text-[9.5px] font-mono text-amber-600 dark:text-amber-400">#${escapeHTML(tg)}</span>`).join('')}</div>` : ''}
+                        ${snippet ? `<p class="text-[11px] text-slate-500 dark:text-zinc-400 leading-snug line-clamp-3 flex-1">${escapeHTML(snippet)}</p>` : '<div class="flex-1"></div>'}
+                        ${thumb ? `<img src="${thumb}" class="w-full h-16 object-cover rounded-lg mt-1">` : ''}
+                        <span class="text-[9.5px] font-mono text-slate-400 pt-1">${niceDate}</span>
                     </button>`;
                 }).join('');
             },
 
-            openVaultEntry: async (dateStr) => {
-                app.closeModal('journal-vault-modal');
-                if (app.journalZenOpen) app.toggleJournalZen(false);
+            openRealmeNoteDate: async (dateStr) => {
+                app.closeModal('rn-list-modal');
+                if (app.rnFullOpen) app.toggleRealmeNotesFull(false);
                 if (app.currentTab !== 'log') {
                     app.currentLogDate = dateStr;
                     app.logSubTab = 'journal';
@@ -9776,7 +9688,7 @@
                         <div class="text-[9.5px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400">Mistakes (${mistakes.length})</div>
                         ${mistakes.map((mk, idx) => `<div class="text-[11px] leading-snug"><span class="font-bold">${idx + 1}. ${escapeHTML(mk.text)}</span>${mk.fix ? ` <span class="text-emerald-600 dark:text-emerald-400 font-mono text-[10px]">→ ${escapeHTML(mk.fix)}</span>` : ''}</div>`).join('')}
                     </div>` : ''}
-                    ${(log.notes || log.journalTitle) ? `<div class="pt-2 border-t border-slate-100 dark:border-zinc-800 space-y-1.5">${log.journalTitle ? `<div class="text-xs font-black tracking-tight">${escapeHTML(log.journalTitle)}</div>` : ''}${log.notes ? `<div class="jnote-md text-xs">${app.renderJournalMarkdown(log.notes, { interactive: false, dateStr })}</div>` : ''}</div>` : ''}
+                    ${(log.notes || log.notesHtml || log.journalTitle) ? `<div class="pt-2 border-t border-slate-100 dark:border-zinc-800 space-y-1.5">${log.journalTitle ? `<div class="text-xs font-extrabold tracking-tight">${escapeHTML(log.journalTitle)}</div>` : ''}<div class="rn-view-rich text-xs leading-relaxed">${app.rnRenderReadOnlyHtml(log, dateStr, false)}</div></div>` : ''}
                 </div>`;
 
                 const leftCol = `${prioCard}${tasksCard}${logCard}`;
