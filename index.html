@@ -1316,8 +1316,7 @@
             body:not(.force-phone) .content-wrap { max-width: none; flex: 1; padding: 20px 28px; min-width: 0; }
 
             /* Keep Sub-Tab Switchers Crisp Instead of Stretched */
-            body:not(.force-phone) #view-stats > div:first-child,
-            body:not(.force-phone) #view-log > div:first-child { max-width: 420px; }
+            body:not(.force-phone) .subtab-switcher { max-width: 420px; }
 
             /* Desktop Bento: Vision vs Reality (Zero-Gap 2-Column Stack) */
             body:not(.force-phone) #vr-content {
@@ -1417,8 +1416,7 @@
         body.force-desktop .vr-prio-mobile { display: none; }
         body.force-desktop .vr-prio-desktop { display: block; }
         body.force-desktop .vr-empty-full { grid-column: 1 / -1; }
-        body.force-desktop #view-stats > div:first-child,
-        body.force-desktop #view-log > div:first-child { max-width: 420px; }
+        body.force-desktop .subtab-switcher { max-width: 420px; }
         body.force-desktop #stats-panel-detailed:not(.hidden) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
         body.force-desktop #stats-panel-detailed > * { margin-top: 0 !important; }
         body.force-desktop #stats-panel-detailed > :nth-child(1) { grid-column: span 4; grid-template-columns: 1fr; }
@@ -1725,6 +1723,420 @@
             box-shadow: 0 22px 50px -12px rgba(0, 0, 0, 0.85);
         }
         body.force-phone.frame-samsung #phone-screen { border: 4px solid #050507; border-radius: 10px; }
+    
+        /* =========================================================================
+           DISTINCT 6-TAB VISUAL IDENTITY & ATMOSPHERE SYSTEM
+           Stats (Cyan Telemetry) · Plan (Cobalt Blueprint) · Log (Warm Amber Journal)
+           Schedule (Rose Agenda) · Focus (Violet Studio) · Finance (Emerald Vault)
+           ========================================================================= */
+        body {
+            --tab-accent: #0ea5e9;
+            --tab-accent-strong: #0284c7;
+            --tab-accent-soft: rgba(14, 165, 233, 0.14);
+            --tab-accent-border: rgba(56, 189, 248, 0.34);
+            --tab-glow: rgba(14, 165, 233, 0.14);
+            transition: background-color 0.28s ease;
+        }
+        body[data-tab="stats"] {
+            --tab-accent: #38bdf8;
+            --tab-accent-strong: #0284c7;
+            --tab-accent-soft: rgba(56, 189, 248, 0.15);
+            --tab-accent-border: rgba(56, 189, 248, 0.42);
+            --tab-glow: rgba(14, 165, 233, 0.16);
+        }
+        body[data-tab="plan"] {
+            --tab-accent: #6366f1;
+            --tab-accent-strong: #4f46e5;
+            --tab-accent-soft: rgba(99, 102, 241, 0.15);
+            --tab-accent-border: rgba(99, 102, 241, 0.44);
+            --tab-glow: rgba(79, 70, 229, 0.18);
+        }
+        body[data-tab="log"] {
+            --tab-accent: #f59e0b;
+            --tab-accent-strong: #d97706;
+            --tab-accent-soft: rgba(245, 158, 11, 0.15);
+            --tab-accent-border: rgba(251, 191, 36, 0.44);
+            --tab-glow: rgba(245, 158, 11, 0.16);
+        }
+        body[data-tab="schedule"] {
+            --tab-accent: #f43f5e;
+            --tab-accent-strong: #e11d48;
+            --tab-accent-soft: rgba(244, 63, 94, 0.14);
+            --tab-accent-border: rgba(251, 113, 133, 0.44);
+            --tab-glow: rgba(244, 63, 94, 0.15);
+        }
+        body[data-tab="focus"] {
+            --tab-accent: #a855f7;
+            --tab-accent-strong: #7c3aed;
+            --tab-accent-soft: rgba(168, 85, 247, 0.18);
+            --tab-accent-border: rgba(192, 132, 252, 0.48);
+            --tab-glow: rgba(139, 92, 246, 0.22);
+        }
+        body[data-tab="finance"] {
+            --tab-accent: #10b981;
+            --tab-accent-strong: #059669;
+            --tab-accent-soft: rgba(16, 185, 129, 0.15);
+            --tab-accent-border: rgba(52, 211, 153, 0.44);
+            --tab-glow: rgba(16, 185, 129, 0.17);
+        }
+
+        /* Screen-Wide Per-Tab Ambient Backdrop + Surface Texture (Normal & Phone-Framed) */
+        body:not(.phone-framed),
+        body.phone-framed #phone-screen {
+            background-repeat: no-repeat, repeat;
+        }
+        /* 1. STATS: Cool Cyan Telemetry Dot Matrix */
+        body[data-tab="stats"]:not(.phone-framed),
+        body[data-tab="stats"].phone-framed #phone-screen {
+            background-image:
+                radial-gradient(120% 340px at 50% -20px, rgba(14, 165, 233, 0.13), transparent 70%),
+                radial-gradient(rgba(14, 165, 233, 0.08) 1px, transparent 1px);
+            background-size: 100% 100%, 22px 22px;
+        }
+        html.dark body[data-tab="stats"]:not(.phone-framed),
+        html.dark body[data-tab="stats"].phone-framed #phone-screen {
+            background-image:
+                radial-gradient(120% 340px at 50% -20px, rgba(14, 165, 233, 0.16), transparent 72%),
+                radial-gradient(rgba(56, 189, 248, 0.065) 1px, transparent 1px);
+            background-size: 100% 100%, 22px 22px;
+        }
+
+        /* 2. PLAN: Architectural Cobalt Blueprint Drafting Grid */
+        body[data-tab="plan"]:not(.phone-framed),
+        body[data-tab="plan"].phone-framed #phone-screen {
+            background-image:
+                radial-gradient(120% 320px at 50% -20px, rgba(99, 102, 241, 0.14), transparent 70%),
+                linear-gradient(rgba(99, 102, 241, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99, 102, 241, 0.06) 1px, transparent 1px);
+            background-size: 100% 100%, 26px 26px, 26px 26px;
+        }
+        html.dark body[data-tab="plan"]:not(.phone-framed),
+        html.dark body[data-tab="plan"].phone-framed #phone-screen {
+            background-image:
+                radial-gradient(120% 320px at 50% -20px, rgba(99, 102, 241, 0.19), transparent 72%),
+                linear-gradient(rgba(99, 102, 241, 0.055) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99, 102, 241, 0.055) 1px, transparent 1px);
+            background-size: 100% 100%, 26px 26px, 26px 26px;
+        }
+
+        /* 3. LOG: Warm Editorial Paper / Espresso Calm (Zero Tech Grid) */
+        body[data-tab="log"]:not(.phone-framed),
+        body[data-tab="log"].phone-framed #phone-screen {
+            background-color: #fbf8f1;
+            background-image:
+                radial-gradient(115% 320px at 50% -20px, rgba(245, 158, 11, 0.15), transparent 72%);
+            background-size: 100% 100%;
+        }
+        html.dark body[data-tab="log"]:not(.phone-framed),
+        html.dark body[data-tab="log"].phone-framed #phone-screen {
+            background-color: #0c0a08;
+            background-image:
+                radial-gradient(115% 340px at 50% -20px, rgba(245, 158, 11, 0.15), transparent 72%);
+            background-size: 100% 100%;
+        }
+
+        /* 4. SCHEDULE: Crisp Rose-Indigo Ruled Calendar Agenda */
+        body[data-tab="schedule"]:not(.phone-framed),
+        body[data-tab="schedule"].phone-framed #phone-screen {
+            background-image:
+                radial-gradient(110% 300px at 50% -20px, rgba(244, 63, 94, 0.12), transparent 70%),
+                linear-gradient(to bottom, rgba(244, 63, 94, 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 34px;
+        }
+        html.dark body[data-tab="schedule"]:not(.phone-framed),
+        html.dark body[data-tab="schedule"].phone-framed #phone-screen {
+            background-image:
+                radial-gradient(110% 320px at 50% -20px, rgba(244, 63, 94, 0.15), transparent 72%),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 34px;
+        }
+
+        /* 5. FOCUS: Deep Violet Theater Spotlight (Distraction-Free Studio) */
+        body[data-tab="focus"]:not(.phone-framed),
+        body[data-tab="focus"].phone-framed #phone-screen {
+            background-image:
+                radial-gradient(95% 420px at 50% 40px, rgba(139, 92, 246, 0.16), transparent 72%);
+            background-size: 100% 100%;
+        }
+        html.dark body[data-tab="focus"]:not(.phone-framed),
+        html.dark body[data-tab="focus"].phone-framed #phone-screen {
+            background-color: #08060e;
+            background-image:
+                radial-gradient(95% 440px at 50% 40px, rgba(139, 92, 246, 0.24), transparent 74%);
+            background-size: 100% 100%;
+        }
+
+        /* 6. FINANCE: Private Emerald Banking Vault */
+        body[data-tab="finance"]:not(.phone-framed),
+        body[data-tab="finance"].phone-framed #phone-screen {
+            background-image:
+                radial-gradient(115% 340px at 50% -20px, rgba(16, 185, 129, 0.14), transparent 70%);
+            background-size: 100% 100%;
+        }
+        html.dark body[data-tab="finance"]:not(.phone-framed),
+        html.dark body[data-tab="finance"].phone-framed #phone-screen {
+            background-color: #070b0a;
+            background-image:
+                radial-gradient(115% 360px at 50% -20px, rgba(16, 185, 129, 0.19), transparent 74%);
+            background-size: 100% 100%;
+        }
+
+        /* Sync Header Accent Subtitle & 21 Core Glow to Active Tab */
+        body[data-tab] #header-subtitle {
+            color: var(--tab-accent) !important;
+            font-weight: 800;
+        }
+        html.dark body[data-tab] .hdr-core-btn {
+            border-color: var(--tab-accent-border);
+            box-shadow: 0 4px 16px -3px rgba(0, 0, 0, 0.75), 0 0 14px -2px var(--tab-glow), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        }
+
+        /* Distinct Wing Active Colors in Bottom Triangular Nav */
+        #nav-stats.tri-wing-btn.tri-active {
+            color: #0284c7; background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.58);
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.34), 0 10px 22px -6px rgba(15, 23, 42, 0.22);
+        }
+        html.dark #nav-stats.tri-wing-btn.tri-active { color: #7dd3fc; background: rgba(56, 189, 248, 0.22); }
+
+        #nav-log.tri-wing-btn.tri-active {
+            color: #d97706; background: rgba(245, 158, 11, 0.16); border-color: rgba(251, 191, 36, 0.62);
+            box-shadow: 0 0 16px rgba(245, 158, 11, 0.34), 0 10px 22px -6px rgba(15, 23, 42, 0.22);
+        }
+        html.dark #nav-log.tri-wing-btn.tri-active { color: #fcd34d; background: rgba(245, 158, 11, 0.22); }
+
+        #nav-schedule.tri-wing-btn.tri-active {
+            color: #e11d48; background: rgba(244, 63, 94, 0.16); border-color: rgba(251, 113, 133, 0.6);
+            box-shadow: 0 0 16px rgba(244, 63, 94, 0.34), 0 10px 22px -6px rgba(15, 23, 42, 0.22);
+        }
+        html.dark #nav-schedule.tri-wing-btn.tri-active { color: #fda4af; background: rgba(244, 63, 94, 0.22); }
+
+        #nav-plan.tri-wing-btn.tri-active {
+            color: #4f46e5; background: rgba(99, 102, 241, 0.16); border-color: rgba(129, 140, 248, 0.62);
+            box-shadow: 0 0 16px rgba(99, 102, 241, 0.36), 0 10px 22px -6px rgba(15, 23, 42, 0.22);
+        }
+        html.dark #nav-plan.tri-wing-btn.tri-active { color: #a5b4fc; background: rgba(99, 102, 241, 0.22); }
+
+        /* Compact Signature Tab Masthead Banner (Distinct Per Workspace, Zero Bloat) */
+        .tab-masthead {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 10px 13px; border-radius: 16px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            position: relative; overflow: hidden;
+        }
+        html.dark .tab-masthead {
+            border-color: rgba(255, 255, 255, 0.08);
+            background: rgba(20, 20, 26, 0.66);
+        }
+        .tab-masthead::before {
+            content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px;
+            border-radius: 0 4px 4px 0;
+            background: var(--tab-accent);
+        }
+        .tab-mh-icon {
+            width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--tab-accent-soft);
+            border: 1px solid var(--tab-accent-border);
+            color: var(--tab-accent-strong);
+            font-size: 13px;
+        }
+        html.dark .tab-mh-icon { color: var(--tab-accent); }
+        .tab-mh-kicker {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 9px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
+            color: var(--tab-accent-strong); line-height: 1.1;
+        }
+        html.dark .tab-mh-kicker { color: var(--tab-accent); }
+        .tab-mh-title {
+            font-size: 14px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2;
+            color: #0f172a; margin-top: 1px;
+        }
+        html.dark .tab-mh-title { color: #f8fafc; }
+        .tab-mh-sub {
+            font-size: 10px; color: #64748b; line-height: 1.2; margin-top: 1px;
+        }
+        html.dark .tab-mh-sub { color: #94a3b8; }
+        .tab-mh-chip {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 9px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+            padding: 4px 8px; border-radius: 9999px; flex-shrink: 0;
+            background: var(--tab-accent-soft);
+            border: 1px solid var(--tab-accent-border);
+            color: var(--tab-accent-strong);
+        }
+        html.dark .tab-mh-chip { color: var(--tab-accent); }
+
+        /* Per-Tab Structural Card Signatures (Makes Every Tab Feel Architecturally Unique) */
+
+        /* STATS: Crisp Cyan Telemetry Deck */
+        #vr-hero-card {
+            background: linear-gradient(145deg, #071926 0%, #0b1322 52%, #090b10 100%) !important;
+            border-color: rgba(56, 189, 248, 0.3) !important;
+            box-shadow: 0 18px 40px -14px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(56, 189, 248, 0.24) !important;
+        }
+        html.dark #view-stats .bg-white,
+        html.dark #view-stats .dark\:bg-zinc-900 {
+            border-top-color: rgba(56, 189, 248, 0.18);
+        }
+        #stats-subtab-vision.tab-pill-active,
+        #stats-subtab-detailed.tab-pill-active {
+            background: #0284c7 !important; color: #ffffff !important;
+            box-shadow: 0 4px 14px -2px rgba(14, 165, 233, 0.45);
+        }
+        html.dark #stats-subtab-vision.tab-pill-active,
+        html.dark #stats-subtab-detailed.tab-pill-active {
+            background: rgba(14, 165, 233, 0.22) !important;
+            color: #7dd3fc !important;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+        }
+
+        /* PLAN: Blueprint Drafting Sheet with Cobalt Left Rail */
+        .tab-masthead-plan {
+            border-style: dashed !important;
+            border-color: rgba(99, 102, 241, 0.35) !important;
+        }
+        #vision-planner-card {
+            border-left: 3.5px solid #4f46e5 !important;
+            border-radius: 14px 22px 22px 14px !important;
+        }
+        html.dark #vision-planner-card {
+            background: linear-gradient(180deg, rgba(18, 20, 34, 0.94) 0%, rgba(13, 14, 22, 0.97) 100%) !important;
+            border-color: rgba(99, 102, 241, 0.24) !important;
+            border-left-color: #6366f1 !important;
+            box-shadow: 0 16px 36px -14px rgba(79, 70, 229, 0.22);
+        }
+        #btn-save-vision {
+            background: linear-gradient(135deg, #4f46e5, #2563eb) !important;
+            box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.5);
+        }
+
+        /* LOG: Warm Editorial Notebook Surface (Amber + Softer Paper Radii) */
+        .tab-masthead-log {
+            border-radius: 22px !important;
+            background: rgba(255, 251, 235, 0.85) !important;
+            border-color: rgba(245, 158, 11, 0.28) !important;
+        }
+        html.dark .tab-masthead-log {
+            background: rgba(26, 20, 13, 0.78) !important;
+            border-color: rgba(245, 158, 11, 0.25) !important;
+        }
+        .tab-masthead-log .tab-mh-title {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-style: italic;
+            font-size: 15.5px;
+            letter-spacing: 0;
+        }
+        #view-log .rounded-2xl { border-radius: 22px; }
+        #view-log .bg-white {
+            background-color: #fffdf8 !important;
+            border-color: #ebe2d2 !important;
+        }
+        html.dark #view-log .dark\:bg-zinc-900 {
+            background-color: #15120e !important;
+            border-color: #2c241b !important;
+        }
+        html.dark #view-log .dark\:bg-zinc-950 {
+            background-color: #0e0c09 !important;
+            border-color: #261f17 !important;
+        }
+        #subtab-history.tab-pill-active,
+        #subtab-journal.tab-pill-active {
+            background: #d97706 !important; color: #ffffff !important;
+            box-shadow: 0 4px 14px -2px rgba(245, 158, 11, 0.42);
+        }
+        html.dark #subtab-history.tab-pill-active,
+        html.dark #subtab-journal.tab-pill-active {
+            background: rgba(245, 158, 11, 0.22) !important;
+            color: #fcd34d !important;
+            border: 1px solid rgba(251, 191, 36, 0.44);
+        }
+        #btn-save-log {
+            background: linear-gradient(135deg, #d97706, #f59e0b) !important;
+            color: #ffffff !important;
+        }
+
+        /* SCHEDULE: Sharp Rose-Indigo Calendar Strips */
+        .tab-masthead-schedule {
+            border-radius: 12px !important;
+        }
+        #view-schedule .sched-toolbar {
+            border-radius: 14px !important;
+            border-color: rgba(244, 63, 94, 0.22) !important;
+        }
+        #sched-mode-month.tab-pill-active,
+        #sched-mode-all.tab-pill-active {
+            background: #e11d48 !important; color: #ffffff !important;
+            box-shadow: 0 3px 10px -2px rgba(244, 63, 94, 0.45);
+        }
+        html.dark #sched-mode-month.tab-pill-active,
+        html.dark #sched-mode-all.tab-pill-active {
+            background: rgba(244, 63, 94, 0.24) !important;
+            color: #fda4af !important;
+            border: 1px solid rgba(251, 113, 133, 0.42);
+        }
+
+        /* FOCUS: Deep Violet Theater Cockpit */
+        .tab-masthead-focus {
+            background: rgba(245, 243, 255, 0.8) !important;
+            border-color: rgba(139, 92, 246, 0.28) !important;
+        }
+        html.dark .tab-masthead-focus {
+            background: rgba(21, 14, 36, 0.78) !important;
+            border-color: rgba(168, 85, 247, 0.3) !important;
+        }
+        #fc-timer-card {
+            background: radial-gradient(circle at 50% 24%, rgba(139, 92, 246, 0.24), transparent 58%), linear-gradient(165deg, #150d26 0%, #0c0916 55%, #07060b 100%) !important;
+            border-color: rgba(168, 85, 247, 0.36) !important;
+            box-shadow: 0 22px 52px -14px rgba(124, 58, 237, 0.36), inset 0 1px 0 rgba(192, 132, 252, 0.24) !important;
+        }
+        html.dark #view-focus .fc-side .dark\:bg-zinc-900 {
+            background-color: #110e1a !important;
+            border-color: rgba(139, 92, 246, 0.2) !important;
+        }
+        #fc-mode-pomodoro.tab-pill-active,
+        #fc-mode-timer.tab-pill-active,
+        #fc-mode-stopwatch.tab-pill-active {
+            background: #7c3aed !important; color: #ffffff !important;
+            box-shadow: 0 4px 14px -2px rgba(124, 58, 237, 0.48);
+        }
+        html.dark #fc-mode-pomodoro.tab-pill-active,
+        html.dark #fc-mode-timer.tab-pill-active,
+        html.dark #fc-mode-stopwatch.tab-pill-active {
+            background: rgba(139, 92, 246, 0.26) !important;
+            color: #d8b4fe !important;
+            border: 1px solid rgba(192, 132, 252, 0.48);
+        }
+
+        /* FINANCE: Private Emerald Banking Vault */
+        .tab-masthead-finance {
+            background: rgba(236, 253, 245, 0.82) !important;
+            border-color: rgba(16, 185, 129, 0.28) !important;
+        }
+        html.dark .tab-masthead-finance {
+            background: rgba(10, 23, 19, 0.8) !important;
+            border-color: rgba(16, 185, 129, 0.28) !important;
+        }
+        #fn-vault-card {
+            background: radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.26), transparent 52%), linear-gradient(155deg, #071e17 0%, #0a1513 55%, #070b0a 100%) !important;
+            border-color: rgba(52, 211, 153, 0.32) !important;
+            box-shadow: 0 22px 48px -14px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(52, 211, 153, 0.26) !important;
+        }
+        html.dark #view-finance .dark\:bg-zinc-900 {
+            background-color: #0e1412 !important;
+            border-color: rgba(16, 185, 129, 0.18) !important;
+        }
+        html.dark #view-finance .dark\:bg-zinc-950 {
+            background-color: #080d0b !important;
+            border-color: rgba(16, 185, 129, 0.15) !important;
+        }
+        @media (max-width: 639px) {
+            body:not(.force-desktop) .tab-masthead { padding: 8px 11px; }
+            body:not(.force-desktop) .tab-mh-icon { width: 30px; height: 30px; font-size: 12px; }
+            body:not(.force-desktop) .tab-mh-title { font-size: 13px; }
+        }
+
     </style>
 </head>
 <body class="app-booting bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen transition-colors">
@@ -1984,8 +2396,18 @@
 
         <!-- VIEW 1: STATS / AUDIT -->
         <section id="view-stats" class="space-y-4">
-                        <!-- Stats Sub-Tab Switcher -->
-            <div class="grid grid-cols-2 gap-1 bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-2xl border border-slate-200 dark:border-zinc-800">
+            <div class="tab-masthead tab-masthead-stats">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="tab-mh-icon"><i class="fas fa-satellite-dish"></i></div>
+                    <div class="min-w-0">
+                        <div class="tab-mh-kicker">Observe · Telemetry</div>
+                        <div class="tab-mh-title">Audit Deck</div>
+                    </div>
+                </div>
+                <span class="tab-mh-chip">Reality Check</span>
+            </div>
+            <!-- Stats Sub-Tab Switcher -->
+            <div class="subtab-switcher grid grid-cols-2 gap-1 bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-2xl border border-slate-200 dark:border-zinc-800">
                 <button onclick="app.setStatsSubTab('vision')" id="stats-subtab-vision" class="py-2 px-1.5 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-tight sm:tracking-wider transition-all flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap">
                     <i class="fas fa-crosshairs text-[10px] shrink-0"></i><span>Vision vs Reality</span>
                 </button>
@@ -2060,6 +2482,16 @@
 
         <!-- VIEW 2: PLAN (VISION PLANNER) -->
         <section id="view-plan" class="hidden space-y-4">
+            <div class="tab-masthead tab-masthead-plan">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="tab-mh-icon"><i class="fas fa-drafting-compass"></i></div>
+                    <div class="min-w-0">
+                        <div class="tab-mh-kicker">Blueprint · Architecture</div>
+                        <div class="tab-mh-title">Daily Battle Plan</div>
+                    </div>
+                </div>
+                <span class="tab-mh-chip">Vision</span>
+            </div>
             <div id="plan-panel-vision" class="space-y-4">
                 <div id="vision-planner-card" class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 space-y-5 overflow-hidden">
                     <div class="flex flex-col gap-2.5 border-b border-slate-100 dark:border-zinc-800 pb-3">
@@ -2177,8 +2609,18 @@
 
         <!-- VIEW 3: LOG (HISTORY & JOURNAL SUB-TABS) -->
         <section id="view-log" class="hidden space-y-4">
+            <div class="tab-masthead tab-masthead-log">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="tab-mh-icon"><i class="fas fa-feather-alt"></i></div>
+                    <div class="min-w-0">
+                        <div class="tab-mh-kicker">Reflect · Daily Record</div>
+                        <div class="tab-mh-title">Personal Journal</div>
+                    </div>
+                </div>
+                <span class="tab-mh-chip">Honest Log</span>
+            </div>
             <!-- Sub-Tab Switcher -->
-            <div class="flex bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-2xl border border-slate-200 dark:border-zinc-800">
+            <div class="subtab-switcher flex bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-2xl border border-slate-200 dark:border-zinc-800">
                 <button onclick="app.setLogSubTab('history')" id="subtab-history" class="flex-1 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2">
                     <i class="fas fa-circle-notch text-[11px]"></i> History
                 </button>
@@ -2395,6 +2837,16 @@
 
         <!-- VIEW 4: SCHEDULE (FULL AGENDA) -->
         <section id="view-schedule" class="hidden space-y-2.5">
+            <div class="tab-masthead tab-masthead-schedule">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="tab-mh-icon"><i class="far fa-calendar-alt"></i></div>
+                    <div class="min-w-0">
+                        <div class="tab-mh-kicker">Timeline · Deadlines</div>
+                        <div class="tab-mh-title">Agenda Board</div>
+                    </div>
+                </div>
+                <span class="tab-mh-chip">Calendar</span>
+            </div>
             <!-- Compact Responsive Control & Action Strip -->
             <div class="sched-toolbar flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-2 overflow-hidden">
                 <div class="flex bg-slate-100 dark:bg-zinc-950 p-0.5 rounded-xl text-[11px] font-bold shrink-0 order-1">
@@ -2421,6 +2873,16 @@
 
         <!-- VIEW 5: FOCUS SUITE (POMODORO · TIMER · STOPWATCH · SOUNDS) -->
         <section id="view-focus" class="hidden space-y-4">
+            <div class="tab-masthead tab-masthead-focus">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="tab-mh-icon"><i class="fas fa-bolt"></i></div>
+                    <div class="min-w-0">
+                        <div class="tab-mh-kicker">Execute · Deep Work</div>
+                        <div class="tab-mh-title">Focus Studio</div>
+                    </div>
+                </div>
+                <span class="tab-mh-chip">Lock-In</span>
+            </div>
             <!-- Mode Switcher -->
             <div class="grid grid-cols-3 gap-1 bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-2xl border border-slate-200 dark:border-zinc-800 max-w-md">
                 <button onclick="app.setFocusMode('pomodoro')" id="fc-mode-pomodoro" class="py-2 px-1.5 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-tight sm:tracking-wider transition-all flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap">
@@ -2600,6 +3062,16 @@
 
         <!-- VIEW 6: FINANCE & MONEY TRACKER -->
         <section id="view-finance" class="hidden space-y-3 sm:space-y-4">
+            <div class="tab-masthead tab-masthead-finance">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="tab-mh-icon"><i class="fas fa-vault"></i></div>
+                    <div class="min-w-0">
+                        <div class="tab-mh-kicker">Wealth · Private Ledger</div>
+                        <div class="tab-mh-title">Money Vault</div>
+                    </div>
+                </div>
+                <span class="tab-mh-chip">Cashflow</span>
+            </div>
             <!-- Single-Row Month Nav & Settings Bar -->
             <div class="flex items-center justify-between gap-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-2">
                 <div class="flex items-center gap-1 min-w-0">
@@ -2617,7 +3089,7 @@
                 <!-- Left Column: Balance Hero, Wallets & IOUs -->
                 <div class="fn-left space-y-3 sm:space-y-4">
                     <!-- Net Worth & Cashflow HUD -->
-                    <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-slate-900 via-zinc-900 to-slate-950 text-white border border-slate-800/90 shadow-xl space-y-4">
+                    <div id="fn-vault-card" class="relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-slate-900 via-zinc-900 to-slate-950 text-white border border-slate-800/90 shadow-xl space-y-4">
                         <div class="pointer-events-none absolute -top-16 -right-12 w-44 h-44 rounded-full bg-blue-500/15 blur-3xl"></div>
                         <div class="relative flex items-start justify-between gap-3">
                             <div class="min-w-0">
@@ -3179,7 +3651,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.3</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.4</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -4333,7 +4805,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.2.3',
+            APP_BUILD_VERSION: '1.2.4',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -5379,8 +5851,9 @@
                 const order = ['stats', 'focus', 'finance', 'log', 'schedule', 'plan'];
                 const dir = order.indexOf(tab) >= order.indexOf(prevTab) ? 1 : -1;
                 app.currentTab = tab;
+                document.body.dataset.tab = tab;
 
-                const titles = { stats: 'Audit', focus: 'Focus', finance: 'Finance', plan: 'Execution', log: 'Log', schedule: 'Agenda' };
+                const titles = { stats: 'Audit', focus: 'Focus', finance: 'Finance', plan: 'Blueprint', log: 'Journal', schedule: 'Agenda' };
                 const subEl = document.getElementById('header-subtitle');
                 subEl.innerText = titles[tab];
                 if (prevTab !== tab) app.animateEl(subEl, 'anim-sub-pop');
@@ -5388,6 +5861,15 @@
                 const prodTabs = ['stats', 'log', 'schedule', 'plan'];
                 const isProd = prodTabs.includes(tab);
                 if (isProd) app.lastProdTab = tab;
+
+                const railTheme = {
+                    stats: 'bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 border border-sky-200/70 dark:border-sky-800/60',
+                    focus: 'bg-violet-50 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400 border border-violet-200/70 dark:border-violet-800/60',
+                    finance: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-800/60',
+                    log: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/70 dark:border-amber-800/60',
+                    schedule: 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200/70 dark:border-rose-800/60',
+                    plan: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200/70 dark:border-indigo-800/60'
+                };
 
                 ['stats', 'focus', 'finance', 'plan', 'log', 'schedule'].forEach(t => {
                     const viewEl = document.getElementById('view-' + t);
@@ -5400,7 +5882,7 @@
                     }
                     const rail = document.getElementById('rail-' + t);
                     if (rail) {
-                        rail.className = `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-colors ${t === tab ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-900'}`;
+                        rail.className = `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-colors ${t === tab ? (railTheme[t] || 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400') : 'text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-900 border border-transparent'}`;
                     }
                 });
 
@@ -5544,7 +6026,7 @@
                     const btn = document.getElementById('subtab-' + s);
                     const panel = document.getElementById('log-panel-' + s);
                     const active = s === sub;
-                    btn.className = `flex-1 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-normal sm:tracking-wider transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${active ? 'bg-white dark:bg-zinc-800 shadow-sm text-slate-900 dark:text-white' : 'text-slate-500 dark:text-zinc-400'}`;
+                    btn.className = `flex-1 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-normal sm:tracking-wider transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${active ? 'tab-pill-active shadow-sm' : 'text-slate-500 dark:text-zinc-400'}`;
                     panel.classList.toggle('hidden', !active);
                     if (active && prevSub !== sub) {
                         app.animateEl(panel, sub === 'journal' ? 'anim-glide-right' : 'anim-glide-left');
@@ -6932,7 +7414,7 @@
 
                 ['month', 'all'].forEach(m => {
                     const b = document.getElementById('sched-mode-' + m);
-                    if (b) b.className = `px-2 sm:px-3 py-1 rounded-lg transition-colors whitespace-nowrap ${mode === m ? 'bg-white dark:bg-zinc-800 shadow-sm text-slate-900 dark:text-white' : 'text-slate-500'}`;
+                    if (b) b.className = `px-2 sm:px-3 py-1 rounded-lg transition-colors whitespace-nowrap ${mode === m ? 'tab-pill-active shadow-sm' : 'text-slate-500'}`;
                 });
                 const navEl = document.getElementById('sched-month-nav');
                 if (navEl) navEl.classList.toggle('hidden', mode !== 'month');
@@ -7041,7 +7523,7 @@
                     const btn = document.getElementById('stats-subtab-' + s);
                     const panel = document.getElementById('stats-panel-' + s);
                     const active = s === sub;
-                    btn.className = `py-2 px-1.5 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-tight sm:tracking-wider transition-all flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ${active ? 'bg-white dark:bg-zinc-800 shadow-sm text-slate-900 dark:text-white' : 'text-slate-500 dark:text-zinc-400'}`;
+                    btn.className = `py-2 px-1.5 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-tight sm:tracking-wider transition-all flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ${active ? 'tab-pill-active shadow-sm' : 'text-slate-500 dark:text-zinc-400'}`;
                     panel.classList.toggle('hidden', !active);
                     if (active && prevSub !== sub) {
                         app.animateEl(panel, sub === 'detailed' ? 'anim-glide-right' : 'anim-glide-left');
@@ -11005,7 +11487,7 @@
                 const f = app.focus;
                 ['pomodoro', 'timer', 'stopwatch'].forEach(m => {
                     const b = document.getElementById('fc-mode-' + m);
-                    if (b) b.className = `py-2 px-2 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${f.mode === m ? 'bg-white dark:bg-zinc-800 shadow-sm text-slate-900 dark:text-white' : 'text-slate-500 dark:text-zinc-400'}`;
+                    if (b) b.className = `py-2 px-2 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${f.mode === m ? 'tab-pill-active shadow-sm' : 'text-slate-500 dark:text-zinc-400'}`;
                 });
 
                 const brkBanner = document.getElementById('fc-break-banner');

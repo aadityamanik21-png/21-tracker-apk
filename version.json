@@ -1,5 +1,5 @@
 {
-  "version": "1.2.3",
-  "title": "Clean Tab Scroll Reset",
-  "notes": "Switching tabs or sub-tabs now always starts cleanly at the top instead of carrying over scroll position from the previous tab."
+  "version": "1.2.4",
+  "title": "Distinct Identity for Every Tab",
+  "notes": "Gave all 6 tabs their own distinct atmosphere, color accent, card architecture, and signature header (Audit Deck, Blueprint, Warm Journal, Agenda, Focus Studio, and Money Vault)."
 }
