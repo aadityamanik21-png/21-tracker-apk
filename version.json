@@ -1,5 +1,5 @@
 {
-  "version": "1.3.2",
-  "title": "Zero-Duplicate Bidirectional Sync & 1-Tap Deduplicator",
-  "notes": "Fixed sync duplication when switching script URLs or syncing existing Google Calendar/Tasks: added normalized gcalId matching (with/without @google.com), IST-safe Google Tasks due-date parsing, title-tag stripping, pull-aware push deduplication so new remote duplicates are never inserted, automatic client & server canonical deduplication preserving original task IDs, delta-clock reset on URL change, and a 1-tap Dedup tool in Settings to clean existing duplicates across the app, Drive, Google Calendar, and Google Tasks."
+  "version": "1.3.3",
+  "title": "Rock-Solid Calendar Sync & Zero-Ghost-Delete Engine",
+  "notes": "Fixed random automatic deletions to Recycle Bin and missed Google Calendar removals: Code.gs now resolves your real Google Calendar timezone instead of defaulting to America/New_York, snaps pull windows to full days, enforces 60s grace + 2-strike day-scan verification before external deletion, enriches deletes from server-stored IDs with 3-tier Calendar/Tasks removal + retry queue, and drains client sync queues safely without Android race conditions."
 }

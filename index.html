@@ -4527,7 +4527,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.2</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.3</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -5669,7 +5669,7 @@
                 return { merged, droppedId: secondary.id };
             },
 
-            dedupeAllLocalData: () => {
+            dedupeAllLocalData: (aggressive = false) => {
                 let removed = 0;
                 const droppedTaskIds = [];
 
@@ -5698,7 +5698,11 @@
                         else if (t.gtaskId && byGtask.has(t.gtaskId)) matchIdx = byGtask.get(t.gtaskId);
                         else if (occKey && byGcal.has('occ:' + occKey)) matchIdx = byGcal.get('occ:' + occKey);
                         else if (normGid && !occKey && byGcal.has('gid:' + normGid)) matchIdx = byGcal.get('gid:' + normGid);
-                        else if (sig && !t.failed && bySig.has(sig)) matchIdx = bySig.get(sig);
+                        else if (sig && !t.failed && bySig.has(sig)) {
+                            const cand = result[bySig.get(sig)];
+                            const bothUserOwned = String(t.id).startsWith('t_') && cand && String(cand.id).startsWith('t_');
+                            if (aggressive || !bothUserOwned) matchIdx = bySig.get(sig);
+                        }
                         else if (!isEv && !t.failed && cleanT && t.deadline) {
                             // Catch 1-day UTC/IST shifted `gt_...` duplicate twin
                             const prevDay = app.addDaysISO(t.deadline, -1);
@@ -5988,7 +5992,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.2',
+            APP_BUILD_VERSION: '1.3.3',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -7796,7 +7800,15 @@
                             app.flushSyncOnExit();
                         }
                     } else if (document.visibilityState === 'visible') {
-                        app.syncGCal(true, false);
+                        const nowVis = Date.now();
+                        if (nowVis - (app._lastResumeSyncAt || 0) > 2500) {
+                            app._lastResumeSyncAt = nowVis;
+                            setTimeout(() => {
+                                if (document.visibilityState === 'visible' && app.isGCalConnected()) {
+                                    app.syncGCal(true, false);
+                                }
+                            }, 350);
+                        }
                     }
                 });
                 window.addEventListener('pagehide', () => {
@@ -9054,13 +9066,19 @@
                 if (!(await app.askConfirm(`Move "${target.title}" to Recycle Bin? It will be removed from Google Calendar until restored.`, 'Move to Bin'))) return;
 
                 app.tasks = app.tasks.filter(x => x.id !== id);
+                app.pendingDeletes = (app.pendingDeletes || []).filter(d => d && d.id !== target.id);
                 app.pendingDeletes.push({
                     id: target.id,
                     gtaskId: target.gtaskId || null,
                     gcalId: target.gcalId || null,
-                    itemType: target.itemType || 'task'
+                    gcalOccKey: target.gcalOccKey || '',
+                    itemType: target.itemType || 'task',
+                    title: target.title || '',
+                    deadline: target.deadline || '',
+                    startTime: target.startTime || ''
                 });
-                const trashed = { ...target, gtaskId: null, gcalId: null, deletedAt: Date.now() };
+                app.pendingRestores = (app.pendingRestores || []).filter(r => r !== target.id);
+                const trashed = { ...target, gtaskId: null, gcalId: null, gcalOccKey: '', deletedAt: Date.now() };
                 app.trash.unshift(trashed);
 
                 app.save();
@@ -14442,11 +14460,16 @@
 
             gcalDeleteItem: (item) => {
                 if (!item) return;
+                app.pendingDeletes = (app.pendingDeletes || []).filter(d => d && d.id !== item.id);
                 app.pendingDeletes.push({
                     id: item.id,
                     gtaskId: item.gtaskId || null,
                     gcalId: item.gcalId || null,
-                    itemType: item.itemType || 'task'
+                    gcalOccKey: item.gcalOccKey || '',
+                    itemType: item.itemType || 'task',
+                    title: item.title || '',
+                    deadline: item.deadline || '',
+                    startTime: item.startTime || ''
                 });
                 app.save();
             },
@@ -14483,7 +14506,13 @@
                     app.processRecurring();
                     const reqVersion = app.syncVersion;
                     const syncStartedLocalMs = Date.now();
-                    const useDelta = Boolean(app.syncProtocolVer >= 2 && app.lastSyncedAt > 0 && (quickPush || silent));
+                    const sentDeleteIds = new Set((app.pendingDeletes || []).map(d => d && d.id).filter(Boolean));
+                    const sentRestoreIds = new Set(app.pendingRestores || []);
+                    const sentPurgeIds = new Set((app.pendingPurges || []).map(p => typeof p === 'string' ? p : (p && p.id)).filter(Boolean));
+                    const sentFocusDelIds = new Set(app.pendingFocusDeletes || []);
+                    const sentGoalDelIds = new Set(app.pendingGoalDeletes || []);
+                    const sentFinDelIds = new Set(app.pendingFinanceDeletes || []);
+                    const useDelta = Boolean(app.syncProtocolVer >= 2 && app.lastSyncedAt > 0 && app.lastLocalSyncAt > 0 && (quickPush || silent));
                     const bodyStr = app.buildSyncPayload(silent, quickPush, useDelta);
                     app._lastSyncPayloadBytes = bodyStr.length;
 
@@ -14678,9 +14707,15 @@
                         }
                         app.visions = mergedVisions;
                         app.dirtyVisionDates = [];
-                        app.pendingDeletes = [];
-                        app.pendingRestores = [];
-                        app.pendingPurges = [];
+                        app.pendingDeletes = (app.pendingDeletes || []).filter(d => d && !sentDeleteIds.has(d.id));
+                        app.pendingRestores = (app.pendingRestores || []).filter(id => !sentRestoreIds.has(id));
+                        app.pendingPurges = (app.pendingPurges || []).filter(p => {
+                            const pid = typeof p === 'string' ? p : (p && p.id);
+                            return pid && !sentPurgeIds.has(pid);
+                        });
+                        app.pendingFocusDeletes = (app.pendingFocusDeletes || []).filter(id => !sentFocusDelIds.has(id));
+                        app.pendingGoalDeletes = (app.pendingGoalDeletes || []).filter(id => !sentGoalDelIds.has(id));
+                        app.pendingFinanceDeletes = (app.pendingFinanceDeletes || []).filter(id => !sentFinDelIds.has(id));
                         app.lastSyncedAt = parseInt(data.serverTime, 10) || Date.now();
                         app.lastLocalSyncAt = syncStartedLocalMs;
                         try {
@@ -14738,7 +14773,17 @@
                                 const srv = idMap.get(t.id);
                                 if (srv && !t.failed) {
                                     if (!t.gcalId && srv.gcalId) t.gcalId = srv.gcalId;
+                                    if (!t.gcalOccKey && srv.gcalOccKey) t.gcalOccKey = srv.gcalOccKey;
                                     if (!t.gtaskId && srv.gtaskId) t.gtaskId = srv.gtaskId;
+                                }
+                            });
+                            // Also backfill remote IDs onto any delete tapped while this sync was in-flight!
+                            (app.pendingDeletes || []).forEach(d => {
+                                const srv = d && idMap.get(d.id);
+                                if (srv) {
+                                    if (!d.gcalId && srv.gcalId) d.gcalId = srv.gcalId;
+                                    if (!d.gcalOccKey && srv.gcalOccKey) d.gcalOccKey = srv.gcalOccKey;
+                                    if (!d.gtaskId && srv.gtaskId) d.gtaskId = srv.gtaskId;
                                 }
                             });
                         }
@@ -14810,7 +14855,11 @@
                             id: t.id,
                             gtaskId: t.gtaskId || null,
                             gcalId: t.gcalId || null,
-                            itemType: t.itemType || 'task'
+                            gcalOccKey: t.gcalOccKey || '',
+                            itemType: t.itemType || 'task',
+                            title: t.title || '',
+                            deadline: t.deadline || '',
+                            startTime: t.startTime || ''
                         });
                     }
                 });
@@ -14879,8 +14928,9 @@
                 return JSON.stringify({
                     secret: app.syncKey,
                     syncProtocol: 2,
-                    deltaMode: Boolean(deltaMode && since > 0),
+                    deltaMode: Boolean(deltaMode && since > 0 && localSince > 0),
                     since,
+                    tz: (function(){ try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })(),
                     manual: !silent,
                     quickPush: Boolean(quickPush),
                     today: app.getTodayISO(),
@@ -15047,7 +15097,7 @@
                     : 'Scan and remove any duplicate targets, events, goals, and focus entries stored on this device?';
                 if (!(await app.askConfirm(msg, 'Clean Duplicates', 'Remove Duplicates'))) return;
 
-                const locRes = app.dedupeAllLocalData();
+                const locRes = app.dedupeAllLocalData(true);
                 if (locRes.droppedTaskIds.length > 0) {
                     locRes.droppedTaskIds.forEach(id => {
                         if (!app.pendingDeletes.some(d => d && d.id === id)) {
