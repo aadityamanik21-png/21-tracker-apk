@@ -1,6 +1,6 @@
 {
   "name": "app-21-tracker",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "21 — Strict Life & Habit Tracker (Offline Self-Updating Android APK)",
   "private": true,
   "scripts": {
@@ -21,7 +21,7 @@
     "@capacitor/share": "^7.0.0",
     "@capacitor/splash-screen": "^7.0.0",
     "@capacitor/status-bar": "^7.0.0",
-    "@capgo/capacitor-updater": "^7.0.0",
+    "@capawesome/capacitor-live-update": "^7.3.0",
     "@fortawesome/fontawesome-free": "^6.4.2",
     "chart.js": "^4.4.1"
   },

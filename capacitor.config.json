@@ -31,16 +31,11 @@
       "smallIcon": "ic_stat_21",
       "iconColor": "#10b981"
     },
-    "CapacitorUpdater": {
-      "autoUpdate": false,
-      "http3": false,
-      "responseTimeout": 60,
-      "statsUrl": "",
-      "updateUrl": "",
-      "channelUrl": "",
-      "autoDeleteFailed": true,
-      "autoDeletePrevious": true,
-      "appReadyTimeout": 10000
+    "LiveUpdate": {
+      "autoDeleteBundles": true,
+      "autoUpdateStrategy": "none",
+      "httpTimeout": 60000,
+      "readyTimeout": 10000
     }
   }
 }

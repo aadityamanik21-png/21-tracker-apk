@@ -3098,7 +3098,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.1.2</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.2.0</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -4196,7 +4196,9 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.1.2',
+            APP_BUILD_VERSION: '1.2.0',
+            OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
+            OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
             OTA_DIRECT_BUNDLE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/www-bundle.zip',
             OTA_BUNDLE_URL: 'https://github.com/aadityamanik21-png/21-tracker-apk/releases/download/ota-latest/www-bundle.zip',
@@ -4283,12 +4285,12 @@
                 return app.APP_BUILD_VERSION;
             },
 
-            getResolvedCurrentVersion: async (Updater) => {
+            getResolvedCurrentVersion: async (LiveUpdate) => {
                 let best = app.getCurrentAppVersion();
                 try {
-                    if (Updater && typeof Updater.current === 'function') {
-                        const info = await Updater.current().catch(() => null);
-                        const bVer = String((info && info.bundle && info.bundle.version) || '').replace(/^v/i, '').trim();
+                    if (LiveUpdate && typeof LiveUpdate.getCurrentBundle === 'function') {
+                        const info = await LiveUpdate.getCurrentBundle().catch(() => null);
+                        const bVer = String((info && info.bundleId) || '').replace(/^v/i, '').trim();
                         if (bVer && /^\d+\.\d+/.test(bVer) && app.compareVersions(bVer, best) > 0) {
                             best = bVer;
                             try { localStorage.setItem('strict_ota_version', bVer); } catch (e) {}
@@ -4310,7 +4312,31 @@
             },
 
             fetchOtaManifest: async () => {
-                // Tier 1: Atomic zero-redirect CDN branch (ota-dist/version.json is pushed in the exact same commit as www-bundle.zip)
+                // Tier 1: Zero-cache commit-pinned ota-dist (0-second propagation + direct HTTPS 200)
+                try {
+                    const cRes = await fetch(app.OTA_COMMIT_API_URL);
+                    if (cRes.ok) {
+                        const cData = await cRes.json();
+                        const sha = String((cData && cData.sha) || '').trim();
+                        if (sha) {
+                            const mRes = await fetch(`${app.OTA_RAW_BASE_URL}/${sha}/version.json`);
+                            if (mRes.ok) {
+                                const dist = await mRes.json();
+                                if (dist && dist.version) {
+                                    return {
+                                        version: String(dist.version).replace(/^v/i, '').trim(),
+                                        title: dist.title || '',
+                                        notes: dist.notes || '',
+                                        url: `${app.OTA_RAW_BASE_URL}/${sha}/www-bundle.zip`,
+                                        fallbackUrl: dist.fallbackUrl || app.OTA_BUNDLE_URL
+                                    };
+                                }
+                            }
+                        }
+                    }
+                } catch (e) {}
+
+                // Tier 2: Direct ota-dist branch fallback (works even if GitHub API rate-limits)
                 try {
                     const distRes = await fetch(`${app.OTA_DIRECT_MANIFEST_URL}?t=${Date.now()}`);
                     if (distRes.ok) {
@@ -4327,7 +4353,7 @@
                     }
                 } catch (e) {}
 
-                // Tier 2: GitHub Releases API (atomic with ota-latest release assets)
+                // Tier 3: GitHub Releases API fallback
                 try {
                     const apiRes = await fetch(app.OTA_API_URL);
                     if (apiRes.ok) {
@@ -4337,22 +4363,10 @@
                         const verMatch = String((rel && rel.name) || '').match(/(\d+\.\d+(?:\.\d+)?)/);
                         const relVer = verMatch ? verMatch[1] : '';
                         if (relVer) {
-                            let title = `Update v${relVer}`;
-                            let notes = 'Installing latest improvements...';
-                            try {
-                                const rawRes = await fetch(`${app.OTA_RAW_URL}?t=${Date.now()}`);
-                                if (rawRes.ok) {
-                                    const raw = await rawRes.json();
-                                    if (raw && String(raw.version || '').replace(/^v/i, '').trim() === relVer) {
-                                        if (raw.title) title = raw.title;
-                                        if (raw.notes) notes = raw.notes;
-                                    }
-                                }
-                            } catch (e) {}
                             return {
                                 version: relVer,
-                                title,
-                                notes,
+                                title: `Update v${relVer}`,
+                                notes: 'Installing latest improvements...',
                                 url: app.OTA_DIRECT_BUNDLE_URL,
                                 fallbackUrl: (zipAsset && zipAsset.browser_download_url) || app.OTA_BUNDLE_URL
                             };
@@ -4362,7 +4376,7 @@
                     }
                 } catch (e) {}
 
-                // Tier 3: Native CapacitorHttp fallback (bypasses WebView networking completely)
+                // Tier 4: Native CapacitorHttp fallback
                 const CapHttp = app.getNativePlugin('CapacitorHttp');
                 if (CapHttp && typeof CapHttp.get === 'function') {
                     const urls = [
@@ -4397,8 +4411,8 @@
                     if (manual) app.showToast('Offline — connect to internet to check updates');
                     return;
                 }
-                const Updater = app.getNativePlugin('CapacitorUpdater');
-                const isNative = app.isNativeApp() && Updater && typeof Updater.download === 'function';
+                const LiveUpdate = app.getNativePlugin('LiveUpdate');
+                const isNative = app.isNativeApp() && LiveUpdate && typeof LiveUpdate.downloadBundle === 'function';
                 if (!isNative) {
                     if (manual) app.showToast(`Updated to latest version already (v${app.getCurrentAppVersion()})`, 2600);
                     return;
@@ -4416,11 +4430,10 @@
                     }
                 };
                 let stage = 'check';
-                let nativeFailDetail = '';
                 const attemptErrors = [];
 
                 try {
-                    const curVer = await app.getResolvedCurrentVersion(Updater);
+                    const curVer = await app.getResolvedCurrentVersion(LiveUpdate);
                     const verBadge = document.getElementById('settings-app-ver');
                     if (verBadge) verBadge.innerText = 'v' + curVer;
 
@@ -4432,14 +4445,13 @@
                         return;
                     }
 
-                    // Reuse already-downloaded bundle for this exact version if present
-                    let bundle = null;
-                    if (typeof Updater.list === 'function') {
+                    // Check if this exact bundleId is already downloaded locally
+                    let alreadyDownloaded = false;
+                    if (typeof LiveUpdate.getBundles === 'function') {
                         try {
-                            const listed = await Updater.list();
-                            const bundles = Array.isArray(listed && listed.bundles) ? listed.bundles : [];
-                            const existing = bundles.find(b => b && String(b.version || '').replace(/^v/i, '') === remoteVer && b.status !== 'error');
-                            if (existing && existing.id) bundle = existing;
+                            const res = await LiveUpdate.getBundles();
+                            const ids = Array.isArray(res && res.bundleIds) ? res.bundleIds : [];
+                            alreadyDownloaded = ids.includes(remoteVer);
                         } catch (e) {}
                     }
 
@@ -4452,37 +4464,33 @@
                     const pctEl = document.getElementById('ota-pct');
                     if (titleEl) titleEl.innerText = remote.title ? `${remote.title} (v${remoteVer})` : `Updating to v${remoteVer}`;
                     if (notesEl) notesEl.innerText = remote.notes || 'Installing latest improvements...';
-                    if (barEl) barEl.style.width = bundle ? '85%' : '12%';
-                    if (pctEl) pctEl.innerText = bundle ? 'Applying update...' : 'Downloading update...';
+                    if (barEl) barEl.style.width = alreadyDownloaded ? '85%' : '12%';
+                    if (pctEl) pctEl.innerText = alreadyDownloaded ? 'Applying update...' : 'Downloading update...';
                     if (ov) ov.classList.remove('hidden');
 
-                    if (!bundle) {
+                    if (!alreadyDownloaded) {
                         stage = 'download';
-                        if (typeof Updater.addListener === 'function') {
-                            const dl = await Promise.resolve(Updater.addListener('download', (info) => {
-                                const p = Math.min(100, Math.max(8, Math.round((info && info.percent) || 0)));
+                        if (typeof LiveUpdate.addListener === 'function') {
+                            const onProg = (info) => {
+                                if (!info) return;
+                                let rawP = typeof info.progress === 'number' ? info.progress : 0;
+                                if (rawP <= 1) rawP = rawP * 100;
+                                const p = Math.min(98, Math.max(8, Math.round(rawP)));
                                 if (barEl) barEl.style.width = `${p}%`;
                                 if (pctEl) pctEl.innerText = `Downloading ${p}%`;
-                            })).catch(() => null);
-                            if (dl) listeners.push(dl);
-
-                            const df = await Promise.resolve(Updater.addListener('downloadFailed', (info) => {
-                                try { nativeFailDetail = JSON.stringify(info); } catch (e) {}
-                            })).catch(() => null);
-                            if (df) listeners.push(df);
-
-                            const uf = await Promise.resolve(Updater.addListener('updateFailed', (info) => {
-                                try { nativeFailDetail = JSON.stringify(info); } catch (e) {}
-                            })).catch(() => null);
-                            if (uf) listeners.push(uf);
+                            };
+                            for (const evName of ['downloadBundleProgress', 'downloadProgress']) {
+                                const l = await Promise.resolve(LiveUpdate.addListener(evName, onProg)).catch(() => null);
+                                if (l) listeners.push(l);
+                            }
                         }
 
-                        // Try direct zero-redirect CDN URL first, then fallback GitHub Release URL
                         const candidates = [];
                         [remote.url, app.OTA_DIRECT_BUNDLE_URL, remote.fallbackUrl, app.OTA_BUNDLE_URL].forEach(u => {
                             if (u && !candidates.includes(u)) candidates.push(u);
                         });
 
+                        let downloaded = false;
                         let lastErr = null;
                         for (let i = 0; i < candidates.length; i++) {
                             const url = candidates[i];
@@ -4491,17 +4499,23 @@
                                 if (barEl) barEl.style.width = '18%';
                             }
                             try {
-                                bundle = await Updater.download({ version: remoteVer, url });
-                                if (bundle) break;
+                                await LiveUpdate.downloadBundle({ url, bundleId: remoteVer });
+                                downloaded = true;
+                                break;
                             } catch (err) {
                                 lastErr = err;
+                                const code = err && err.code ? `[${err.code}] ` : '';
                                 const errMsg = (err && (err.message || err.errorMessage)) ? String(err.message || err.errorMessage) : String(err || 'Unknown error');
-                                attemptErrors.push(`Mirror ${i + 1}: ${errMsg}`);
+                                attemptErrors.push(`Mirror ${i + 1}: ${code}${errMsg}`);
+                                // Clean up any partial bundle with same id before next mirror retry
+                                if (typeof LiveUpdate.deleteBundle === 'function') {
+                                    await LiveUpdate.deleteBundle({ bundleId: remoteVer }).catch(() => {});
+                                }
                             }
                         }
 
                         await cleanupListeners();
-                        if (!bundle) {
+                        if (!downloaded) {
                             throw lastErr || new Error('All download mirrors failed');
                         }
                     }
@@ -4509,22 +4523,23 @@
                     stage = 'apply';
                     if (barEl) barEl.style.width = '100%';
                     if (pctEl) pctEl.innerText = 'Applying update...';
+                    await LiveUpdate.setNextBundle({ bundleId: remoteVer });
                     localStorage.setItem('strict_ota_version', remoteVer);
                     localStorage.setItem('strict_just_updated_msg', `Updated to v${remoteVer}${remote.notes ? ' — ' + remote.notes : ''}`);
 
-                    await Updater.set(bundle && bundle.id ? { id: bundle.id } : bundle);
+                    await LiveUpdate.reload();
                 } catch (e) {
                     const ov = document.getElementById('ota-update-overlay');
                     if (ov) ov.classList.add('hidden');
                     if (manual) {
-                        const msg = String((e && (e.message || e.errorMessage)) || e || 'Unknown error');
+                        const code = e && e.code ? `[${e.code}] ` : '';
+                        const msg = `${code}${String((e && (e.message || e.errorMessage)) || e || 'Unknown error')}`;
                         if (stage === 'check') {
                             app.showToast('No internet — couldn’t check updates', 3000);
                         } else {
                             const lines = [
                                 `Stage: ${stage}`,
-                                attemptErrors.length ? attemptErrors.join('\n') : msg,
-                                nativeFailDetail ? `Native event: ${nativeFailDetail}` : ''
+                                attemptErrors.length ? attemptErrors.join('\n') : msg
                             ].filter(Boolean);
                             app.openDialog({
                                 kind: 'alert',
@@ -4800,11 +4815,11 @@
 
                 app.syncNativeStatusBar();
 
-                // Step 5: Self-Updating OTA Engine (Zero-Tracking GitHub Releases)
-                const Updater = app.getNativePlugin('CapacitorUpdater');
-                if (Updater) {
-                    if (typeof Updater.notifyAppReady === 'function') {
-                        Updater.notifyAppReady().catch(() => {});
+                // Step 5: Self-Updating OTA Engine (@capawesome/capacitor-live-update, Zero-Tracking Self-Hosted)
+                const LiveUpdate = app.getNativePlugin('LiveUpdate');
+                if (LiveUpdate) {
+                    if (typeof LiveUpdate.ready === 'function') {
+                        LiveUpdate.ready().catch(() => {});
                     }
                     const justUpdated = localStorage.getItem('strict_just_updated_msg');
                     if (justUpdated) {
