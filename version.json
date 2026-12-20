@@ -1,5 +1,5 @@
 {
-  "version": "1.3.5",
-  "title": "Accurate Sleep Calculation & Interactive Sleep Graph Tooltip",
-  "notes": "Fixed sleep duration calculation across midnight, late-night bedtimes, and single/first-day logs (preventing tonight's after-midnight bedtime from overwriting last night's sleep and rejecting invalid >18h wrap-arounds). Upgraded the 14-day trajectory graph with touch-friendly tooltips showing Sleep time, Wake Up time, and exact sleep hours."
+  "version": "1.3.6",
+  "title": "Sleep Quality Graph, 6-Month Weight Chart, Custom Marker Graphs & Redesigned UI",
+  "notes": "Added Sleep Quality logging in Journal and plotted it directly onto the Sleep trajectory graph + touch tooltips. Removed +Event/+Target buttons from the Schedule day popup and redesigned all Schedule popups in Swiss Poster Agenda style. Added 1-tap custom marker graphs for any habit marker, a 6-month Weight trajectory graph, and a precision radial HUD gauge for Vision vs Reality alignment."
 }

@@ -2631,6 +2631,86 @@
             background: #e11d48 !important; color: #ffffff !important;
             border-radius: 4px !important;
         }
+        /* Schedule Tab Popups — Swiss Poster / Neo-Brutalist Agenda Style */
+        .agenda-modal .modal-box {
+            border-radius: 6px !important;
+            border: 2px solid #0f172a !important;
+            background: #f9f9f7 !important;
+            background-image: linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px) !important;
+            background-size: 100% 28px !important;
+            box-shadow: 5px 5px 0 #0f172a, 0 24px 56px -12px rgba(2, 6, 23, 0.45) !important;
+        }
+        html.dark .agenda-modal .modal-box {
+            border: 2px solid #3f3f46 !important;
+            background: #111114 !important;
+            background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px) !important;
+            background-size: 100% 28px !important;
+            box-shadow: 5px 5px 0 #e11d48, 0 28px 64px -12px rgba(0, 0, 0, 0.92) !important;
+        }
+        .agenda-modal-hdr {
+            display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2.5px solid #0f172a;
+        }
+        html.dark .agenda-modal-hdr { border-bottom-color: #f4f4f5; }
+        .agenda-modal-kicker {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 9px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
+            color: #e11d48; line-height: 1;
+        }
+        .agenda-modal-title {
+            font-size: 18px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.15;
+            color: #09090b; margin-top: 3px;
+        }
+        html.dark .agenda-modal-title { color: #fafafa; }
+        .agenda-close-btn {
+            width: 30px; height: 30px; border-radius: 4px !important; flex-shrink: 0;
+            border: 1.5px solid #0f172a; background: #ffffff; color: #09090b;
+            display: inline-flex; align-items: center; justify-content: center;
+            box-shadow: 2px 2px 0 #0f172a;
+        }
+        .agenda-close-btn:hover { background: #e11d48; border-color: #e11d48; color: #ffffff; }
+        html.dark .agenda-close-btn {
+            border-color: #3f3f46; background: #18181b; color: #f4f4f5;
+            box-shadow: 2px 2px 0 #e11d48;
+        }
+        html.dark .agenda-close-btn:hover { background: #e11d48; border-color: #e11d48; color: #ffffff; }
+        .agenda-modal input:not([type="checkbox"]),
+        .agenda-modal select,
+        .agenda-modal textarea {
+            border-radius: 4px !important;
+            border-width: 1.5px !important;
+        }
+        .agenda-modal input:focus,
+        .agenda-modal select:focus,
+        .agenda-modal textarea:focus {
+            border-color: #e11d48 !important;
+            box-shadow: 2px 2px 0 rgba(225, 29, 72, 0.35) !important;
+        }
+        .agenda-item-card {
+            border-radius: 5px !important;
+            border: 1.5px solid #0f172a;
+            background: #ffffff;
+            box-shadow: 2px 2px 0 rgba(15, 23, 42, 0.16);
+        }
+        html.dark .agenda-item-card {
+            border-color: #2e2e34;
+            background: #17171b;
+            box-shadow: 2px 2px 0 rgba(225, 29, 72, 0.22);
+        }
+
+        /* Stylish Precision Alignment Radial Gauge */
+        .vr-gauge-wrap {
+            position: relative;
+            flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .vr-gauge-svg {
+            width: 100%; height: 100%;
+            overflow: visible;
+        }
+
 
         /* 5. FOCUS — MINIMAL ZEN MONOLITH STUDIO */
         html:not(.dark) body[data-tab="focus"]:not(.phone-framed),
@@ -3067,11 +3147,11 @@
                 <!-- Multi-Aspect Trajectory Chart -->
                 <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                        <div>
-                            <h3 class="font-bold text-sm">14-Day Aspect Trajectory</h3>
-                            <p id="dcf-subtitle" class="text-[10px] uppercase tracking-widest text-slate-400">Stacked Output vs Recovery</p>
+                        <div class="min-w-0">
+                            <h3 id="dcf-title" class="font-bold text-sm truncate">14-Day Aspect Trajectory</h3>
+                            <p id="dcf-subtitle" class="text-[10px] uppercase tracking-widest text-slate-400 truncate">Stacked Output vs Recovery</p>
                         </div>
-                        <div class="flex gap-1 bg-slate-100 dark:bg-zinc-950 p-1 rounded-lg text-[10px] font-bold overflow-x-auto scroller">
+                        <div class="flex items-center gap-1 bg-slate-100 dark:bg-zinc-950 p-1 rounded-lg text-[10px] font-bold overflow-x-auto scroller">
                             <button onclick="app.setDetailedChartFilter('all')" id="dcf-all" class="px-2 py-1 rounded shrink-0">All</button>
                             <button onclick="app.setDetailedChartFilter('sleep')" id="dcf-sleep" class="px-2 py-1 rounded shrink-0">Sleep</button>
                             <button onclick="app.setDetailedChartFilter('study')" id="dcf-study" class="px-2 py-1 rounded shrink-0">Study</button>
@@ -3079,6 +3159,11 @@
                             <button onclick="app.setDetailedChartFilter('revision')" id="dcf-revision" class="px-2 py-1 rounded shrink-0">Revision</button>
                             <button onclick="app.setDetailedChartFilter('exercise')" id="dcf-exercise" class="px-2 py-1 rounded shrink-0">Exercise</button>
                             <button onclick="app.setDetailedChartFilter('diet')" id="dcf-diet" class="px-2 py-1 rounded shrink-0">Diet</button>
+                            <button onclick="app.setDetailedChartFilter('weight')" id="dcf-weight" class="px-2 py-1 rounded shrink-0">Weight</button>
+                            <span id="dcf-custom-pills" class="contents"></span>
+                            <button type="button" onclick="app.openMarkerGraphModal()" title="Add / Manage Marker Graphs" class="px-2 py-1 rounded shrink-0 text-sky-600 dark:text-sky-400 hover:bg-sky-500/15 border border-dashed border-sky-400/50 flex items-center gap-1 whitespace-nowrap">
+                                <i class="fas fa-plus text-[8.5px]"></i><span>Graph</span>
+                            </button>
                         </div>
                     </div>
                     <div class="h-56 relative"><canvas id="chart-biometrics"></canvas></div>
@@ -3320,8 +3405,8 @@
                     <div id="log-journal-routine" class="space-y-3">
                         <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Daily Routine</p>
 
-                        <!-- Top Row: Wake Up & Sleep -->
-                        <div class="grid grid-cols-2 gap-3">
+                        <!-- Top Row: Wake Up, Sleep & Sleep Quality -->
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                             <div>
                                 <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Wake Up</label>
                                 <input type="time" id="log-wake" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
@@ -3329,6 +3414,16 @@
                             <div>
                                 <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Sleep</label>
                                 <input type="time" id="log-sleep" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
+                            </div>
+                            <div class="col-span-2 sm:col-span-1">
+                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Sleep Quality</label>
+                                <select id="log-sleep-quality" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
+                                    <option value="">Unlogged</option>
+                                    <option value="Deep">Deep (Restful)</option>
+                                    <option value="Good">Good</option>
+                                    <option value="Average">Average</option>
+                                    <option value="Poor">Poor</option>
+                                </select>
                             </div>
                         </div>
 
@@ -4181,21 +4276,24 @@
         </div>
     </div>
 
-    <!-- MODAL: CREATE / EDIT TARGET OR EVENT -->
-    <div id="task-modal" class="modal-overlay" onclick="if(event.target===this) app.closeModal('task-modal')">
-        <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800">
-            <div class="flex justify-between items-center mb-4">
-                <h3 id="task-modal-title" class="font-bold text-base">New Target</h3>
-                <button onclick="app.closeModal('task-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500"><i class="fas fa-times text-xs"></i></button>
+    <!-- MODAL: CREATE / EDIT TARGET OR EVENT (SWISS AGENDA STYLE) -->
+    <div id="task-modal" class="modal-overlay agenda-modal" onclick="if(event.target===this) app.closeModal('task-modal')">
+        <div class="modal-box p-5">
+            <div class="agenda-modal-hdr mb-4">
+                <div class="min-w-0">
+                    <div class="agenda-modal-kicker"><span class="dl-sched-sq"></span><span>AGENDA // ENTRY</span></div>
+                    <h3 id="task-modal-title" class="agenda-modal-title">NEW TARGET</h3>
+                </div>
+                <button type="button" onclick="app.closeModal('task-modal')" class="agenda-close-btn"><i class="fas fa-times text-xs"></i></button>
             </div>
             <form onsubmit="app.saveTask(event)" class="space-y-4">
                 <input type="hidden" id="t-id">
                 <input type="hidden" id="t-item-type" value="task">
 
                 <!-- Target (Google Task) vs Event (Google Calendar Event) Switcher -->
-                <div class="flex bg-slate-100 dark:bg-zinc-950 p-1 rounded-xl border border-slate-200 dark:border-zinc-800 text-xs font-bold">
-                    <button type="button" id="t-mode-task" onclick="app.setTaskModalMode('task')" class="flex-1 py-2 rounded-lg transition-all">Target (Task)</button>
-                    <button type="button" id="t-mode-event" onclick="app.setTaskModalMode('event')" class="flex-1 py-2 rounded-lg transition-all">Event</button>
+                <div class="flex bg-slate-200/70 dark:bg-zinc-950 p-1 rounded-[5px] border-[1.5px] border-slate-900/20 dark:border-zinc-700 text-xs font-mono font-bold uppercase tracking-wider">
+                    <button type="button" id="t-mode-task" onclick="app.setTaskModalMode('task')" class="flex-1 py-2 rounded-[3px] transition-all">Target (Task)</button>
+                    <button type="button" id="t-mode-event" onclick="app.setTaskModalMode('event')" class="flex-1 py-2 rounded-[3px] transition-all">Event</button>
                 </div>
 
                 <div>
@@ -4314,11 +4412,34 @@
                     </select>
                     <input type="text" id="m-penalty" placeholder="Penalty if failed (Optional)" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
                 </div>
+                <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 cursor-pointer">
+                    <span class="text-xs font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-2"><i class="fas fa-chart-line text-sky-500 text-[11px]"></i>Show graph in Detailed Stats</span>
+                    <input type="checkbox" id="m-show-graph" checked class="w-4 h-4 accent-sky-500">
+                </label>
                 <button type="submit" class="w-full py-2.5 bg-slate-900 dark:bg-white text-white dark:text-zinc-950 font-bold text-xs rounded-xl">Add Marker</button>
             </form>
             <div class="border-t border-slate-100 dark:border-zinc-800 pt-3">
-                <p class="text-[10px] font-bold uppercase text-slate-400 mb-2">Active Markers</p>
-                <div id="marker-list" class="space-y-2 max-h-40 overflow-y-auto"></div>
+                <p class="text-[10px] font-bold uppercase text-slate-400 mb-2">Active Markers (Tap chart icon to toggle graph)</p>
+                <div id="marker-list" class="space-y-2 max-h-44 overflow-y-auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: MANAGE CUSTOM MARKER GRAPHS -->
+    <div id="marker-graph-modal" class="modal-overlay" onclick="if(event.target===this) app.closeModal('marker-graph-modal')">
+        <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3.5">
+            <div class="flex justify-between items-center border-b border-slate-100 dark:border-zinc-800 pb-3">
+                <div>
+                    <h3 class="font-bold text-base flex items-center gap-2"><i class="fas fa-chart-line text-sky-500"></i>Custom Marker Graphs</h3>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-400">Pin any marker to Detailed Stats trajectory</p>
+                </div>
+                <button type="button" onclick="app.closeModal('marker-graph-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500"><i class="fas fa-times text-xs"></i></button>
+            </div>
+            <div id="marker-graph-list" class="space-y-2 max-h-56 overflow-y-auto pr-0.5"></div>
+            <div class="pt-2 border-t border-slate-100 dark:border-zinc-800">
+                <button type="button" onclick="app.closeModal('marker-graph-modal'); app.openMarkerModal();" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5">
+                    <i class="fas fa-plus text-[10px]"></i><span>Create New Marker</span>
+                </button>
             </div>
         </div>
     </div>
@@ -4362,38 +4483,36 @@
         </div>
     </div>
 
-    <!-- MODAL: SCHEDULE DAY DETAIL (FULL UNTRUNCATED NAMES) -->
-    <div id="schedule-day-modal" class="modal-overlay" onclick="if(event.target===this) app.closeModal('schedule-day-modal')">
-        <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3">
-            <div class="flex justify-between items-start gap-2 border-b border-slate-100 dark:border-zinc-800 pb-3">
-                <div>
-                    <h3 id="sd-title" class="font-black text-base">--</h3>
-                    <p id="sd-subtitle" class="text-[10px] font-mono uppercase tracking-widest text-slate-400">--</p>
+    <!-- MODAL: SCHEDULE DAY DETAIL (SWISS AGENDA BRIEF — NO ADD BUTTONS) -->
+    <div id="schedule-day-modal" class="modal-overlay agenda-modal" onclick="if(event.target===this) app.closeModal('schedule-day-modal')">
+        <div class="modal-box p-5 space-y-3.5">
+            <div class="agenda-modal-hdr">
+                <div class="min-w-0">
+                    <div class="agenda-modal-kicker"><span class="dl-sched-sq"></span><span id="sd-iso-tag">AGENDA // DAY BRIEF</span></div>
+                    <h3 id="sd-title" class="agenda-modal-title truncate">--</h3>
+                    <p id="sd-subtitle" class="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-500 dark:text-zinc-400 mt-1">--</p>
                 </div>
-                <button onclick="app.closeModal('schedule-day-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 shrink-0"><i class="fas fa-times text-xs"></i></button>
+                <button type="button" onclick="app.closeModal('schedule-day-modal')" class="agenda-close-btn"><i class="fas fa-times text-xs"></i></button>
             </div>
-            <div class="flex gap-2">
-                <button id="sd-add-event" class="flex-1 py-2 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800/60 text-xs font-bold">+ Event on this day</button>
-                <button id="sd-add-task" class="flex-1 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">+ Target on this day</button>
-            </div>
-            <div id="sd-list" class="space-y-2.5"></div>
+            <div id="sd-list" class="space-y-2.5 max-h-[62vh] overflow-y-auto pr-0.5"></div>
         </div>
     </div>
 
-    <!-- MODAL: RECYCLE BIN -->
-    <div id="recycle-bin-modal" class="modal-overlay" onclick="if(event.target===this) app.closeModal('recycle-bin-modal')">
-        <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3">
-            <div class="flex justify-between items-center border-b border-slate-100 dark:border-zinc-800 pb-3">
-                <div>
-                    <h3 class="font-bold text-base flex items-center gap-2"><i class="fas fa-trash-restore text-rose-500"></i>Recycle Bin</h3>
-                    <p class="text-[10px] font-mono text-slate-400">Hidden from Google Calendar until restored</p>
+    <!-- MODAL: RECYCLE BIN (SWISS AGENDA ARCHIVE BIN) -->
+    <div id="recycle-bin-modal" class="modal-overlay agenda-modal" onclick="if(event.target===this) app.closeModal('recycle-bin-modal')">
+        <div class="modal-box p-5 space-y-3.5">
+            <div class="agenda-modal-hdr">
+                <div class="min-w-0">
+                    <div class="agenda-modal-kicker"><span class="dl-sched-sq"></span><span>AGENDA // ARCHIVE BIN</span></div>
+                    <h3 class="agenda-modal-title flex items-center gap-2">RECYCLE BIN</h3>
+                    <p class="text-[10px] font-mono text-slate-500 dark:text-zinc-400 mt-1">Removed from Google Calendar until restored</p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button onclick="app.emptyTrash()" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 text-[10px] font-bold uppercase">Empty</button>
-                    <button onclick="app.closeModal('recycle-bin-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500"><i class="fas fa-times text-xs"></i></button>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="app.emptyTrash()" class="px-2.5 h-[30px] rounded-[4px] bg-rose-600 hover:bg-rose-700 text-white border-[1.5px] border-rose-700 text-[10px] font-mono font-black uppercase tracking-wider">Empty</button>
+                    <button type="button" onclick="app.closeModal('recycle-bin-modal')" class="agenda-close-btn"><i class="fas fa-times text-xs"></i></button>
                 </div>
             </div>
-            <div id="recycle-bin-list" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
+            <div id="recycle-bin-list" class="space-y-2 max-h-[60vh] overflow-y-auto pr-0.5"></div>
         </div>
     </div>
 
@@ -4527,7 +4646,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.5</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.6</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -5992,7 +6111,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.5',
+            APP_BUILD_VERSION: '1.3.6',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -8554,6 +8673,7 @@
                         <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-center">
                             <div class="text-[9px] font-bold uppercase text-slate-400">Sleep</div>
                             <div class="text-sm font-black font-mono mt-0.5">${sleepHrs !== null ? sleepHrs + 'h' : '--'}</div>
+                            ${entry.sleepQuality ? `<div class="text-[9px] font-mono font-bold uppercase mt-0.5" style="color:${app.getSleepQualityMeta(entry.sleepQuality).color}">${escapeHTML(entry.sleepQuality)}</div>` : ''}
                             ${sleepInfo ? `<div class="text-[8.5px] font-mono text-slate-400 leading-tight mt-0.5">${app.formatTime12(sleepInfo.sleep)} → ${app.formatTime12(sleepInfo.wake)}</div>` : ''}
                         </div>
                         <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-center">
@@ -8891,14 +9011,14 @@
 
                 const btnTask = document.getElementById('t-mode-task');
                 const btnEvent = document.getElementById('t-mode-event');
-                btnTask.className = `flex-1 py-2 rounded-lg transition-all ${!isEvent ? 'bg-white dark:bg-zinc-800 shadow-sm text-blue-600 dark:text-blue-400' : 'text-slate-500'}`;
-                btnEvent.className = `flex-1 py-2 rounded-lg transition-all ${isEvent ? 'bg-white dark:bg-zinc-800 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-slate-500'}`;
+                btnTask.className = `flex-1 py-2 rounded-[3px] transition-all ${!isEvent ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400'}`;
+                btnEvent.className = `flex-1 py-2 rounded-[3px] transition-all ${isEvent ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400'}`;
 
                 const isEdit = Boolean(document.getElementById('t-id').value);
-                document.getElementById('task-modal-title').innerText = isEdit ? (isEvent ? 'Edit Event' : 'Edit Target') : (isEvent ? 'Schedule Event' : 'New Target');
+                document.getElementById('task-modal-title').innerText = isEdit ? (isEvent ? 'EDIT EVENT' : 'EDIT TARGET') : (isEvent ? 'SCHEDULE EVENT' : 'NEW TARGET');
                 const subBtn = document.getElementById('t-submit-btn');
-                subBtn.innerText = isEvent ? 'Save Event' : 'Save Target';
-                subBtn.className = `w-full py-3 ${isEvent ? 'bg-indigo-600' : 'bg-blue-600'} text-white font-bold text-sm rounded-xl`;
+                subBtn.innerText = isEvent ? 'SAVE EVENT' : 'SAVE TARGET';
+                subBtn.className = `w-full py-3 rounded-[4px] border-[1.5px] ${isEvent ? 'bg-slate-900 dark:bg-rose-600 border-slate-900 dark:border-rose-500' : 'bg-rose-600 border-rose-700'} text-white font-mono font-black uppercase tracking-wider text-xs`;
             },
 
             openTaskModal: (id = null, forceMode = 'task', presetDate = null) => {
@@ -9110,18 +9230,18 @@
                         const hex = app.getColorHex(t.colorId);
                         const style = hex ? `style="border-left: 4px solid ${hex};"` : '';
                         return `
-                        <div ${style} class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-start justify-between gap-3">
+                        <div ${style} class="agenda-item-card p-3 flex items-start justify-between gap-3">
                             <div class="min-w-0 flex-1">
-                                <div class="text-xs font-bold break-words whitespace-normal">${escapeHTML(t.title)}</div>
-                                <div class="flex flex-wrap items-center gap-2 mt-1 text-[10px] font-mono text-slate-400">
-                                    <span class="px-1.5 py-0.5 rounded uppercase font-bold ${isEv ? 'bg-indigo-500/15 text-indigo-500' : 'bg-blue-500/15 text-blue-500'}">${isEv ? 'Event' : escapeHTML(t.category || 'Task')}</span>
+                                <div class="text-xs font-black tracking-tight break-words whitespace-normal">${escapeHTML(t.title)}</div>
+                                <div class="flex flex-wrap items-center gap-2 mt-1.5 text-[10px] font-mono text-slate-500 dark:text-zinc-400">
+                                    <span class="px-1.5 py-0.5 rounded-[3px] uppercase font-black ${isEv ? 'bg-rose-600 text-white' : 'bg-slate-900 dark:bg-zinc-800 text-white dark:text-zinc-200'}">${isEv ? 'Event' : escapeHTML(t.category || 'Task')}</span>
                                     <span><i class="far fa-calendar mr-1"></i>${t.deadline || '--'}</span>
                                     ${t.startTime ? `<span>${escapeHTML(t.startTime)}${t.endTime ? '–' + escapeHTML(t.endTime) : ''}</span>` : ''}
                                 </div>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
-                                <button onclick="app.restoreFromTrash('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-bold uppercase">Restore</button>
-                                <button onclick="app.purgeFromTrash('${t.id}')" title="Delete Forever" class="w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
+                                <button onclick="app.restoreFromTrash('${t.id}')" class="px-2.5 py-1.5 rounded-[4px] bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-mono font-black uppercase tracking-wider">Restore</button>
+                                <button onclick="app.purgeFromTrash('${t.id}')" title="Delete Forever" class="w-7 h-7 rounded-[4px] bg-rose-600/15 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-500/30 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
                             </div>
                         </div>`;
                     }).join('');
@@ -9242,6 +9362,8 @@
                 document.getElementById('log-snacks').value = entry.snacks || '';
                 document.getElementById('log-dinner').value = entry.dinner || '';
                 document.getElementById('log-sleep').value = entry.sleep || '';
+                const sqEl = document.getElementById('log-sleep-quality');
+                if (sqEl) sqEl.value = entry.sleepQuality || '';
                 app.rnLoadForDate(targetDate, entry);
 
                 app.markers.forEach(m => {
@@ -9370,6 +9492,7 @@
                     snacks: document.getElementById('log-snacks').value,
                     dinner: document.getElementById('log-dinner').value,
                     sleep: document.getElementById('log-sleep').value,
+                    sleepQuality: (document.getElementById('log-sleep-quality') && document.getElementById('log-sleep-quality').value) || '',
                     notes: app.rnGetPlainText(),
                     notesHtml: app.rnGetCleanHtml(),
                     journalTitle: app.rnExtractTitle(),
@@ -12449,8 +12572,56 @@
             openMarkerModal: () => {
                 document.getElementById('m-label').value = '';
                 document.getElementById('m-penalty').value = '';
+                const gEl = document.getElementById('m-show-graph');
+                if (gEl) gEl.checked = true;
                 app.renderMarkerModalList();
                 document.getElementById('marker-modal').classList.add('open');
+            },
+
+            openMarkerGraphModal: () => {
+                app.renderMarkerGraphModal();
+                document.getElementById('marker-graph-modal').classList.add('open');
+            },
+
+            renderMarkerGraphModal: () => {
+                const el = document.getElementById('marker-graph-list');
+                if (!el) return;
+                if (!app.markers || app.markers.length === 0) {
+                    el.innerHTML = `<div class="text-center py-6 px-3 rounded-xl border border-dashed border-slate-200 dark:border-zinc-800 text-xs text-slate-400">No custom markers yet. Create a marker first to track its graph here.</div>`;
+                    return;
+                }
+                el.innerHTML = app.markers.map(m => {
+                    const on = Boolean(m.showGraph);
+                    return `
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border ${on ? 'border-sky-400/60 dark:border-sky-500/50' : 'border-slate-200 dark:border-zinc-800'}">
+                        <div class="min-w-0 flex-1">
+                            <div class="text-xs font-bold truncate">${escapeHTML(m.label)}</div>
+                            <div class="text-[10px] font-mono uppercase text-slate-400 mt-0.5">
+                                <span class="${m.nature === 'bad' ? 'text-rose-500' : 'text-emerald-500'} font-bold">${m.nature === 'bad' ? 'Vice' : 'Good'}</span>
+                                · ${m.type === 'number' ? 'Number / Count' : 'Yes / No'}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${on ? `<button type="button" onclick="app.closeModal('marker-graph-modal'); app.setDetailedChartFilter('marker:${m.id}');" class="px-2 py-1 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[10px] font-bold uppercase">View</button>` : ''}
+                            <button type="button" onclick="app.toggleMarkerGraph('${m.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase transition-colors ${on ? 'bg-sky-600 text-white' : 'bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300'}">${on ? 'Graph ON' : 'Add Graph'}</button>
+                        </div>
+                    </div>`;
+                }).join('');
+            },
+
+            toggleMarkerGraph: (id) => {
+                const m = (app.markers || []).find(x => x.id === id);
+                if (!m) return;
+                m.showGraph = !m.showGraph;
+                app.markersUpdatedAt = Date.now();
+                app.save();
+                if (!m.showGraph && app.detailedChartFilter === 'marker:' + id) {
+                    app.detailedChartFilter = 'all';
+                }
+                app.renderMarkerModalList();
+                app.renderMarkerGraphModal();
+                if (app.currentTab === 'stats' && app.statsSubTab === 'detailed') app.renderDetailedStats();
+                app.showToast(m.showGraph ? `Graph enabled for "${m.label}"` : `Graph hidden for "${m.label}"`);
             },
 
             snapshotMarkerValues: () => {
@@ -12475,12 +12646,14 @@
             saveMarker: (e) => {
                 e.preventDefault();
                 const prevVals = app.snapshotMarkerValues();
+                const showGraph = Boolean(document.getElementById('m-show-graph') && document.getElementById('m-show-graph').checked);
                 app.markers.push({
                     id: 'm_' + Date.now(),
                     label: document.getElementById('m-label').value.trim(),
                     nature: document.getElementById('m-nature').value,
                     type: document.getElementById('m-type').value,
-                    penalty: document.getElementById('m-penalty').value.trim()
+                    penalty: document.getElementById('m-penalty').value.trim(),
+                    showGraph
                 });
                 app.markersUpdatedAt = Date.now();
                 app.save();
@@ -12489,6 +12662,7 @@
                 app.renderMarkerModalList();
                 app.renderMarkerInputs();
                 app.restoreMarkerValues(prevVals);
+                if (app.currentTab === 'stats' && app.statsSubTab === 'detailed') app.renderDetailedStats();
             },
 
             deleteMarker: async (id) => {
@@ -12509,12 +12683,15 @@
                     return;
                 }
                 el.innerHTML = app.markers.map(m => `
-                    <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs">
-                        <div>
+                    <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs">
+                        <div class="min-w-0 truncate">
                             <span class="font-bold">${escapeHTML(m.label)}</span>
                             <span class="text-[10px] ml-1.5 uppercase font-mono ${m.nature === 'bad' ? 'text-red-500' : 'text-emerald-500'}">${m.nature}</span>
                         </div>
-                        <button onclick="app.deleteMarker('${m.id}')" class="text-red-500 px-2"><i class="fas fa-times"></i></button>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="app.toggleMarkerGraph('${m.id}')" title="${m.showGraph ? 'Graph Enabled in Stats' : 'Add Graph in Stats'}" class="px-2 py-1 rounded-md text-[10px] font-bold transition-colors ${m.showGraph ? 'bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-400/40' : 'bg-slate-200/80 dark:bg-zinc-800 text-slate-400 hover:text-sky-500'}"><i class="fas fa-chart-line"></i></button>
+                            <button type="button" onclick="app.deleteMarker('${m.id}')" class="text-red-500 px-2"><i class="fas fa-times"></i></button>
+                        </div>
                     </div>
                 `).join('');
             },
@@ -12562,53 +12739,58 @@
 
                 const evCount = dayItems.filter(t => t.itemType === 'event').length;
                 const taskCount = dayItems.length - evCount;
+                const isToday = iso === app.getTodayISO();
 
-                document.getElementById('sd-title').innerText = dt.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-                document.getElementById('sd-subtitle').innerText = `${evCount} Events · ${taskCount} Targets`;
-                document.getElementById('sd-add-event').onclick = () => { app.closeModal('schedule-day-modal'); app.openTaskModal(null, 'event', iso); };
-                document.getElementById('sd-add-task').onclick = () => { app.closeModal('schedule-day-modal'); app.openTaskModal(null, 'task', iso); };
+                const isoTag = document.getElementById('sd-iso-tag');
+                if (isoTag) isoTag.innerText = isToday ? `AGENDA // TODAY · ${iso}` : `AGENDA // ${iso}`;
+                document.getElementById('sd-title').innerText = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
+                document.getElementById('sd-subtitle').innerText = `${evCount} EVENT${evCount === 1 ? '' : 'S'}  /  ${taskCount} TARGET${taskCount === 1 ? '' : 'S'}`;
 
                 const listEl = document.getElementById('sd-list');
                 if (dayItems.length === 0) {
-                    listEl.innerHTML = `<div class="text-center py-8 text-xs font-mono text-slate-400">Nothing scheduled for ${iso}.</div>`;
+                    listEl.innerHTML = `<div class="agenda-item-card text-center py-8 px-4 text-xs font-mono uppercase tracking-widest text-slate-400 dark:text-zinc-500">Clear Schedule · ${iso}</div>`;
                 } else {
                     listEl.innerHTML = dayItems.map(t => {
                         const isEv = t.itemType === 'event';
                         const hex = app.getColorHex(t.colorId);
-                        const borderStyle = hex ? `style="border-left: 4px solid ${hex};"` : '';
+                        const accent = hex || (isEv ? '#e11d48' : '#0f172a');
+                        const borderStyle = `style="border-left: 4px solid ${accent};"`;
                         if (isEv) {
-                            const timeStr = t.startTime ? `${t.startTime}${t.endTime ? ' – ' + t.endTime : ''}` : 'All Day';
+                            const timeStr = t.startTime ? `${app.formatTime12(t.startTime)}${t.endTime ? ' – ' + app.formatTime12(t.endTime) : ''}` : 'ALL DAY';
                             return `
-                            <div ${borderStyle} class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 space-y-1.5">
-                                <div class="flex items-start justify-between gap-2">
+                            <div ${borderStyle} class="agenda-item-card p-3 space-y-1.5">
+                                <div class="flex items-start justify-between gap-2.5">
                                     <div class="min-w-0 flex-1">
-                                        <span class="inline-block text-[9px] font-mono font-black uppercase px-1.5 py-0.5 rounded text-white mb-1" style="background:${hex || '#4f46e5'}">${escapeHTML(timeStr)}</span>
-                                        <div class="text-sm font-bold break-words whitespace-normal leading-snug">${escapeHTML(t.title)}</div>
-                                        ${t.eventNotes ? `<div class="text-xs text-slate-500 dark:text-zinc-400 mt-1 break-words whitespace-normal">${escapeHTML(t.eventNotes)}</div>` : ''}
+                                        <div class="flex items-center gap-1.5 mb-1">
+                                            <span class="inline-block text-[9px] font-mono font-black uppercase tracking-wider px-1.5 py-0.5 rounded-[3px] text-white" style="background:${hex || '#e11d48'}">${escapeHTML(timeStr)}</span>
+                                            <span class="text-[9px] font-mono font-bold uppercase tracking-widest text-rose-600 dark:text-rose-400">EVENT</span>
+                                        </div>
+                                        <div class="text-sm font-black tracking-tight break-words whitespace-normal leading-snug">${escapeHTML(t.title)}</div>
+                                        ${t.eventNotes ? `<div class="text-xs text-slate-500 dark:text-zinc-400 mt-1 break-words whitespace-normal font-mono">${escapeHTML(t.eventNotes)}</div>` : ''}
                                     </div>
                                     <div class="flex items-center gap-1 shrink-0">
-                                        <button onclick="app.closeModal('schedule-day-modal'); app.openTaskModal('${t.id}')" class="p-1.5 text-slate-400 hover:text-blue-500"><i class="fas fa-pen text-xs"></i></button>
-                                        <button onclick="app.deleteTask('${t.id}')" class="p-1.5 text-slate-400 hover:text-rose-500"><i class="fas fa-trash text-xs"></i></button>
+                                        <button onclick="app.closeModal('schedule-day-modal'); app.openTaskModal('${t.id}')" title="Edit" class="w-7 h-7 rounded-[4px] border border-slate-200 dark:border-zinc-700 text-slate-500 hover:border-slate-900 dark:hover:border-white hover:text-slate-900 dark:hover:text-white flex items-center justify-center"><i class="fas fa-pen text-[10px]"></i></button>
+                                        <button onclick="app.deleteTask('${t.id}')" title="Delete" class="w-7 h-7 rounded-[4px] border border-slate-200 dark:border-zinc-700 text-slate-500 hover:bg-rose-600 hover:border-rose-600 hover:text-white flex items-center justify-center"><i class="fas fa-trash text-[10px]"></i></button>
                                     </div>
                                 </div>
                             </div>`;
                         }
                         return `
-                        <div ${borderStyle} class="p-3 rounded-xl border ${t.completed ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/50' : 'bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800'} flex items-start justify-between gap-2.5">
-                            <button onclick="app.toggleTask('${t.id}'); app.openScheduleDayModal('${iso}');" class="mt-0.5 w-5 h-5 shrink-0 rounded-full border-2 flex items-center justify-center ${t.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-zinc-700'}">
+                        <div ${borderStyle} class="agenda-item-card p-3 flex items-start justify-between gap-2.5 ${t.completed ? 'opacity-70' : ''}">
+                            <button onclick="app.toggleTask('${t.id}'); app.openScheduleDayModal('${iso}');" class="mt-0.5 w-5 h-5 shrink-0 rounded-[3px] border-2 flex items-center justify-center ${t.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-900 dark:border-zinc-500'}">
                                 ${t.completed ? '<i class="fas fa-check text-[10px]"></i>' : ''}
                             </button>
                             <div class="min-w-0 flex-1">
-                                <div class="text-sm font-bold break-words whitespace-normal leading-snug ${t.completed ? 'line-through text-slate-400' : ''}">${escapeHTML(t.title)}</div>
-                                <div class="flex flex-wrap items-center gap-2 mt-1 text-[10px] font-mono text-slate-400">
-                                    <span class="uppercase font-bold" style="${hex ? `color:${hex}` : ''}">${escapeHTML(t.category || 'Study')}</span>
-                                    <span>${escapeHTML(t.priority || 'Medium')}</span>
+                                <div class="text-sm font-black tracking-tight break-words whitespace-normal leading-snug ${t.completed ? 'line-through text-slate-400' : ''}">${escapeHTML(t.title)}</div>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[9.5px] font-mono">
+                                    <span class="px-1.5 py-0.5 rounded-[3px] bg-slate-100 dark:bg-zinc-800 uppercase font-black" style="${hex ? `color:${hex}` : ''}">${escapeHTML(t.category || 'Study')}</span>
+                                    <span class="px-1.5 py-0.5 rounded-[3px] uppercase font-bold ${t.priority === 'High' ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400' : 'bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400'}">${escapeHTML(t.priority || 'Medium')}</span>
                                 </div>
                             </div>
                             <div class="flex items-center gap-1 shrink-0">
-                                ${!t.completed ? `<button onclick="app.failTask('${t.id}')" title="Log Failure (Graveyard)" class="p-1.5 text-slate-400 hover:text-amber-500"><i class="fas fa-skull text-xs"></i></button>` : ''}
-                                <button onclick="app.closeModal('schedule-day-modal'); app.openTaskModal('${t.id}')" title="Edit" class="p-1.5 text-slate-400 hover:text-blue-500"><i class="fas fa-pen text-xs"></i></button>
-                                <button onclick="app.deleteTask('${t.id}')" title="Delete" class="p-1.5 text-slate-400 hover:text-rose-500"><i class="fas fa-trash text-xs"></i></button>
+                                ${!t.completed ? `<button onclick="app.failTask('${t.id}')" title="Log Failure (Graveyard)" class="w-7 h-7 rounded-[4px] border border-slate-200 dark:border-zinc-700 text-slate-500 hover:border-amber-500 hover:text-amber-500 flex items-center justify-center"><i class="fas fa-skull text-[10px]"></i></button>` : ''}
+                                <button onclick="app.closeModal('schedule-day-modal'); app.openTaskModal('${t.id}')" title="Edit" class="w-7 h-7 rounded-[4px] border border-slate-200 dark:border-zinc-700 text-slate-500 hover:border-slate-900 dark:hover:border-white hover:text-slate-900 dark:hover:text-white flex items-center justify-center"><i class="fas fa-pen text-[10px]"></i></button>
+                                <button onclick="app.deleteTask('${t.id}')" title="Delete" class="w-7 h-7 rounded-[4px] border border-slate-200 dark:border-zinc-700 text-slate-500 hover:bg-rose-600 hover:border-rose-600 hover:text-white flex items-center justify-center"><i class="fas fa-trash text-[10px]"></i></button>
                             </div>
                         </div>`;
                     }).join('');
@@ -12820,6 +13002,90 @@
             getSleepHoursForDate: (dateStr) => {
                 const info = app.getSleepInfoForDate(dateStr);
                 return info ? info.hours : null;
+            },
+
+            getSleepQualityMeta: (q) => {
+                const key = String(q || '').trim();
+                const map = {
+                    Deep:    { score: 4, label: 'Deep',    color: '#06b6d4', bar: 'rgba(6, 182, 212, 0.36)' },
+                    Good:    { score: 3, label: 'Good',    color: '#10b981', bar: 'rgba(16, 185, 129, 0.34)' },
+                    Average: { score: 2, label: 'Average', color: '#f59e0b', bar: 'rgba(245, 158, 11, 0.38)' },
+                    Poor:    { score: 1, label: 'Poor',    color: '#f43f5e', bar: 'rgba(244, 63, 94, 0.40)' }
+                };
+                return map[key] || { score: null, label: '', color: '#94a3b8', bar: 'transparent' };
+            },
+
+            buildAlignmentGaugeHTML: (alignment, hasPlan, prevAlignment = 0, uid = 'main', sizeCls = 'w-20 h-20 sm:w-28 sm:h-28') => {
+                const pct = hasPlan ? Math.max(0, Math.min(100, Number(alignment) || 0)) : 0;
+                const prevPct = hasPlan ? Math.max(0, Math.min(100, Number(prevAlignment) || 0)) : 0;
+                const r = 46;
+                const circ = 2 * Math.PI * r;
+                const prevOff = circ - (prevPct / 100) * circ;
+                const targetOff = circ - (pct / 100) * circ;
+
+                const theme = !hasPlan
+                    ? { c1: '#52525b', c2: '#71717a', glow: 'rgba(113,113,122,0.22)', txt: 'text-slate-400', bar: '#52525b' }
+                    : pct >= 80
+                        ? { c1: '#38bdf8', c2: '#10b981', glow: 'rgba(16,185,129,0.28)', txt: 'text-emerald-300', bar: '#34d399' }
+                        : pct >= 50
+                            ? { c1: '#fbbf24', c2: '#f97316', glow: 'rgba(245,158,11,0.28)', txt: 'text-amber-300', bar: '#fbbf24' }
+                            : { c1: '#fb7185', c2: '#e11d48', glow: 'rgba(244,63,94,0.30)', txt: 'text-rose-300', bar: '#fb7185' };
+
+                const angleRad = ((pct / 100) * 360 - 90) * Math.PI / 180;
+                const tipX = (60 + r * Math.cos(angleRad)).toFixed(2);
+                const tipY = (60 + r * Math.sin(angleRad)).toFixed(2);
+                const showTip = hasPlan && pct > 0;
+
+                let ticks = '';
+                for (let i = 0; i < 24; i++) {
+                    const a = (i * 15 - 90) * Math.PI / 180;
+                    const isMajor = i % 6 === 0;
+                    const r1 = isMajor ? 53.5 : 55;
+                    const r2 = 58.5;
+                    const x1 = (60 + r1 * Math.cos(a)).toFixed(1);
+                    const y1 = (60 + r1 * Math.sin(a)).toFixed(1);
+                    const x2 = (60 + r2 * Math.cos(a)).toFixed(1);
+                    const y2 = (60 + r2 * Math.sin(a)).toFixed(1);
+                    const activeTick = hasPlan && ((i / 24) * 100 <= pct);
+                    ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${activeTick ? theme.c1 : 'rgba(148,163,184,0.24)'}" stroke-width="${isMajor ? '1.6' : '1'}" stroke-linecap="round"/>`;
+                }
+
+                const isMain = uid === 'main';
+                const numSize = isMain ? 'text-lg sm:text-2xl' : 'text-base sm:text-lg';
+                const pctSize = isMain ? 'text-[10px] sm:text-xs' : 'text-[9px]';
+                const subSize = isMain ? 'text-[6.5px] sm:text-[7.5px]' : 'text-[6px]';
+
+                return {
+                    targetOff,
+                    html: `
+                    <div class="vr-gauge-wrap ${sizeCls}">
+                        <svg viewBox="0 0 120 120" class="vr-gauge-svg">
+                            <defs>
+                                <linearGradient id="vr-grad-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="${theme.c1}"/>
+                                    <stop offset="100%" stop-color="${theme.c2}"/>
+                                </linearGradient>
+                                <radialGradient id="vr-core-${uid}" cx="50%" cy="35%" r="65%">
+                                    <stop offset="0%" stop-color="rgba(30,41,59,0.85)"/>
+                                    <stop offset="100%" stop-color="rgba(6,10,18,0.96)"/>
+                                </radialGradient>
+                            </defs>
+                            ${ticks}
+                            <circle cx="60" cy="60" r="38" fill="url(#vr-core-${uid})" stroke="rgba(255,255,255,0.09)" stroke-width="1"/>
+                            <circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="6.5"/>
+                            <circle ${isMain ? 'id="vr-ring-halo"' : ''} cx="60" cy="60" r="${r}" fill="none" stroke="${theme.glow}" stroke-width="11.5" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${(isMain ? prevOff : targetOff).toFixed(1)}" style="transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1);"/>
+                            <circle ${isMain ? 'id="vr-ring-progress"' : ''} cx="60" cy="60" r="${r}" fill="none" stroke="url(#vr-grad-${uid})" stroke-width="6.5" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${(isMain ? prevOff : targetOff).toFixed(1)}" style="transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1);"/>
+                            ${showTip ? `<circle cx="${tipX}" cy="${tipY}" r="5.5" fill="${theme.glow}"/><circle cx="${tipX}" cy="${tipY}" r="2.6" fill="#ffffff"/>` : ''}
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none">
+                            <div class="flex items-baseline justify-center font-mono font-black leading-none tracking-tighter ${theme.txt}">
+                                <span class="${numSize}">${hasPlan ? pct : '--'}</span>${hasPlan ? `<span class="${pctSize} opacity-80 ml-0.5">%</span>` : ''}
+                            </div>
+                            <span class="w-4 h-[1.5px] rounded-full mt-1 mb-0.5 opacity-75" style="background:${theme.bar}"></span>
+                            <span class="${subSize} font-mono font-bold uppercase tracking-[0.18em] text-slate-400">Aligned</span>
+                        </div>
+                    </div>`
+                };
             },
 
             renderStats: () => {
@@ -13467,7 +13733,7 @@
                     || (parseFloat(log.practice) || 0) > 0
                     || (parseFloat(log.revision) || 0) > 0
                     || log.exercise === 'Yes'
-                    || Boolean(log.diet || log.wake || log.sleep || log.notes)
+                    || Boolean(log.diet || log.wake || log.sleep || log.sleepQuality || log.notes)
                     || meals.length > 0
                     || mistakes.length > 0
                     || fSessions.length > 0;
@@ -13510,9 +13776,8 @@
                                 ${hasPlan ? `<span class="text-[11px] font-mono text-slate-400">${totalExecutedDisplay}/${totalPlanned} hit · Gap ${gap}%</span>` : `<span class="text-[11px] font-mono text-slate-400">Read-only snapshot</span>`}
                             </div>
                         </div>
-                        <div class="text-right shrink-0">
-                            <div class="text-3xl sm:text-4xl font-black font-mono leading-none ${scoreColor}">${hasPlan ? `${alignment}%` : '--'}</div>
-                            <div class="text-[8.5px] font-mono uppercase tracking-widest text-slate-400 mt-1">Alignment</div>
+                        <div class="shrink-0">
+                            ${app.buildAlignmentGaugeHTML(alignment, hasPlan, alignment, 'past', 'w-16 h-16 sm:w-20 sm:h-20').html}
                         </div>
                     </div>
 
@@ -13620,7 +13885,7 @@
                         <span class="text-[9.5px] font-mono text-slate-400">${[log.wake ? `Wake ${log.wake}` : '', log.sleep ? `Sleep ${log.sleep}` : ''].filter(Boolean).join(' · ')}</span>
                     </div>
                     <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-center">
-                        <div class="p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800"><div class="text-[8.5px] uppercase text-slate-400 font-bold">Sleep</div><div class="text-xs font-mono font-black mt-0.5">${sleepHrs !== null ? sleepHrs + 'h' : '--'}</div></div>
+                        <div class="p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800"><div class="text-[8.5px] uppercase text-slate-400 font-bold">Sleep</div><div class="text-xs font-mono font-black mt-0.5">${sleepHrs !== null ? sleepHrs + 'h' : '--'}${log.sleepQuality ? ` <span class="text-[8px]" style="color:${app.getSleepQualityMeta(log.sleepQuality).color}">· ${escapeHTML(log.sleepQuality)}</span>` : ''}</div></div>
                         <div class="p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800"><div class="text-[8.5px] uppercase text-slate-400 font-bold">Study</div><div class="text-xs font-mono font-black mt-0.5">${log.study || 0}h</div></div>
                         <div class="p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800"><div class="text-[8.5px] uppercase text-slate-400 font-bold">Practice</div><div class="text-xs font-mono font-black mt-0.5">${log.practice || 0}h</div></div>
                         <div class="p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800"><div class="text-[8.5px] uppercase text-slate-400 font-bold">Revision</div><div class="text-xs font-mono font-black mt-0.5">${log.revision || 0}h</div></div>
@@ -13665,30 +13930,19 @@
                 const { v, log, dayTasks, priorities, plannedHrs, loggedHrs, evalBlocks, prioTotal, prioDone, taskTotal, taskDone, blockTotal, blockDone, totalPlanned, totalExecutedDisplay, alignment, gap } = m;
 
                 const hasPlan = totalPlanned > 0;
-                const ringColor = !hasPlan ? '#52525b' : alignment >= 80 ? '#10b981' : alignment >= 50 ? '#f59e0b' : '#f43f5e';
                 const verdictText = !hasPlan ? 'NO PLAN' : alignment >= 80 ? 'LOCKED IN' : alignment >= 50 ? 'DRIFTING' : 'REALITY GAP';
-                const verdictCls = !hasPlan ? 'text-slate-400 bg-slate-800' : alignment >= 80 ? 'text-emerald-400 bg-emerald-500/15' : alignment >= 50 ? 'text-amber-400 bg-amber-500/15' : 'text-rose-400 bg-rose-500/15';
-                const circ = 2 * Math.PI * 38;
+                const verdictCls = !hasPlan ? 'text-slate-400 bg-slate-800 border border-slate-700/60' : alignment >= 80 ? 'text-emerald-300 bg-emerald-500/15 border border-emerald-400/35' : alignment >= 50 ? 'text-amber-300 bg-amber-500/15 border border-amber-400/35' : 'text-rose-300 bg-rose-500/15 border border-rose-400/35';
                 const prevAlignment = typeof app.lastVRAlignment === 'number' ? app.lastVRAlignment : 0;
-                const prevDashOffset = circ - (prevAlignment / 100) * circ;
-                const dashOffset = circ - (alignment / 100) * circ;
+                const vrGauge = app.buildAlignmentGaugeHTML(alignment, hasPlan, prevAlignment, 'main', 'w-20 h-20 sm:w-28 sm:h-28');
+                const dashOffset = vrGauge.targetOff;
                 app.lastVRAlignment = alignment;
 
                 // 1. Hero Alignment HUD
                 const heroHtml = `
                 <div id="vr-hero-card" class="rounded-2xl sm:rounded-3xl p-3 sm:p-5 bg-gradient-to-br from-slate-900 via-zinc-900 to-slate-950 text-white border border-slate-800 shadow-lg relative overflow-hidden">
                     <div class="flex items-center justify-between gap-2.5 sm:gap-4">
-                        <div class="flex items-center gap-2.5 sm:gap-4 min-w-0">
-                            <div class="relative w-16 h-16 sm:w-24 sm:h-24 shrink-0">
-                                <svg viewBox="0 0 96 96" class="w-full h-full -rotate-90">
-                                    <circle cx="48" cy="48" r="38" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8"/>
-                                    <circle id="vr-ring-progress" cx="48" cy="48" r="38" fill="none" stroke="${ringColor}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${prevDashOffset.toFixed(1)}" style="transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.35s ease;"/>
-                                </svg>
-                                <div class="absolute inset-0 flex flex-col items-center justify-center">
-                                    <span class="text-sm sm:text-xl font-black font-mono leading-none">${alignment}%</span>
-                                    <span class="text-[7px] sm:text-[8px] font-mono uppercase text-slate-400 mt-0.5">Aligned</span>
-                                </div>
-                            </div>
+                        <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                            ${vrGauge.html}
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <span class="text-[8px] sm:text-[9px] font-mono font-black uppercase tracking-widest px-2 py-0.5 rounded-full ${verdictCls}">${verdictText}</span>
@@ -13869,6 +14123,7 @@
                 // 5. Logged Reality Snapshot (Only if actual data was logged for this date)
                 const sleepHrs = app.getSleepHoursForDate(dateStr);
                 const hasLoggedReality = sleepHrs !== null
+                    || Boolean(log.sleepQuality)
                     || (parseFloat(log.study) || 0) > 0
                     || (parseFloat(log.practice) || 0) > 0
                     || (parseFloat(log.revision) || 0) > 0
@@ -13889,7 +14144,7 @@
                         <button onclick="app.jumpToLogDate('${dateStr}')" class="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase">Update Log</button>
                     </div>
                     <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
-                        <div class="p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800"><div class="text-[9px] uppercase text-slate-400 font-bold">Sleep</div><div class="text-xs font-mono font-black mt-0.5">${sleepHrs !== null ? sleepHrs + 'h' : '--'}</div></div>
+                        <div class="p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800"><div class="text-[9px] uppercase text-slate-400 font-bold">Sleep</div><div class="text-xs font-mono font-black mt-0.5">${sleepHrs !== null ? sleepHrs + 'h' : '--'}${log.sleepQuality ? ` <span class="text-[8.5px]" style="color:${app.getSleepQualityMeta(log.sleepQuality).color}">· ${escapeHTML(log.sleepQuality)}</span>` : ''}</div></div>
                         <div class="p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800"><div class="text-[9px] uppercase text-slate-400 font-bold">Study</div><div class="text-xs font-mono font-black mt-0.5">${log.study || 0}h</div></div>
                         <div class="p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800"><div class="text-[9px] uppercase text-slate-400 font-bold">Practice</div><div class="text-xs font-mono font-black mt-0.5">${log.practice || 0}h</div></div>
                         <div class="p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800"><div class="text-[9px] uppercase text-slate-400 font-bold">Revision</div><div class="text-xs font-mono font-black mt-0.5">${log.revision || 0}h</div></div>
@@ -13933,7 +14188,9 @@
                 requestAnimationFrame(() => {
                     requestAnimationFrame(() => {
                         const ring = document.getElementById('vr-ring-progress');
+                        const halo = document.getElementById('vr-ring-halo');
                         if (ring) ring.style.strokeDashoffset = dashOffset.toFixed(1);
+                        if (halo) halo.style.strokeDashoffset = dashOffset.toFixed(1);
                     });
                 });
 
@@ -14280,12 +14537,18 @@
 
                 const sleepInfoArr = days14.map(d => app.getSleepInfoForDate(d));
                 const sleepArr = sleepInfoArr.map(info => info ? info.hours : null);
+                const sleepQualArr = days14.map(d => (app.logs[d] && app.logs[d].sleepQuality) ? String(app.logs[d].sleepQuality) : '');
+                const sleepQualScores = sleepQualArr.map(q => app.getSleepQualityMeta(q).score);
                 const studyArr = days14.map(d => (app.logs[d] && app.logs[d].study) ? (parseFloat(app.logs[d].study) || 0) : 0);
                 const practiceArr = days14.map(d => (app.logs[d] && app.logs[d].practice) ? (parseFloat(app.logs[d].practice) || 0) : 0);
                 const revisionArr = days14.map(d => (app.logs[d] && app.logs[d].revision) ? (parseFloat(app.logs[d].revision) || 0) : 0);
 
                 const validSleeps = sleepArr.filter(v => v !== null);
                 const avgSleep = validSleeps.length ? (validSleeps.reduce((a, b) => a + b, 0) / validSleeps.length).toFixed(1) : '--';
+                const validQualScores = sleepQualScores.filter(v => v !== null);
+                const avgQualLabel = validQualScores.length
+                    ? (['', 'Poor', 'Average', 'Good', 'Deep'][Math.round(validQualScores.reduce((a, b) => a + b, 0) / validQualScores.length)] || '')
+                    : '';
                 const sum = arr => arr.reduce((a, b) => a + b, 0);
                 const studyTotal = sum(studyArr), practiceTotal = sum(practiceArr), revisionTotal = sum(revisionArr);
                 const exHits = days14.filter(d => app.logs[d] && app.logs[d].exercise === 'Yes').length;
@@ -14300,7 +14563,7 @@
                     <div class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
                         <div class="flex items-center justify-between text-[10px] font-bold uppercase text-emerald-500"><span>Sleep</span><i class="fas fa-moon"></i></div>
                         <div class="text-xl font-black font-mono mt-1">${avgSleep === '--' ? '--' : avgSleep + 'h'}</div>
-                        <div class="text-[10px] text-slate-400 mt-0.5">${validSleeps.length} logs · Avg/night</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5 truncate">${validSleeps.length} logs${avgQualLabel ? ` · <span style="color:${app.getSleepQualityMeta(avgQualLabel).color}" class="font-bold">${avgQualLabel}</span>` : ' · Avg/night'}</div>
                     </div>
                     <div class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
                         <div class="flex items-center justify-between text-[10px] font-bold uppercase text-blue-500"><span>Study</span><i class="fas fa-book"></i></div>
@@ -14329,22 +14592,43 @@
                     </div>
                 `;
 
+                // Render dynamic custom marker graph pills
+                const graphMarkers = (app.markers || []).filter(m => m && m.showGraph);
+                if (String(app.detailedChartFilter || '').startsWith('marker:')) {
+                    const reqId = app.detailedChartFilter.slice(7);
+                    if (!graphMarkers.some(m => m.id === reqId)) app.detailedChartFilter = 'all';
+                }
+                const customPillsEl = document.getElementById('dcf-custom-pills');
+                if (customPillsEl) {
+                    customPillsEl.innerHTML = graphMarkers.map(m => {
+                        const active = app.detailedChartFilter === ('marker:' + m.id);
+                        return `<button type="button" onclick="app.setDetailedChartFilter('marker:${m.id}')" class="px-2 py-1 rounded shrink-0 transition-colors max-w-[110px] truncate ${active ? 'bg-white dark:bg-zinc-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500'}">${escapeHTML(m.label)}</button>`;
+                    }).join('');
+                }
+
                 // Filter button styles
-                ['all', 'sleep', 'study', 'practice', 'revision', 'exercise', 'diet'].forEach(f => {
+                ['all', 'sleep', 'study', 'practice', 'revision', 'exercise', 'diet', 'weight'].forEach(f => {
                     const b = document.getElementById('dcf-' + f);
                     if (b) b.className = `px-2 py-1 rounded shrink-0 transition-colors ${app.detailedChartFilter === f ? 'bg-white dark:bg-zinc-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500'}`;
                 });
 
                 const labels14 = days14.map(d => d.slice(5));
                 const gridCol = 'rgba(148,163,184,0.15)';
+                const titleEl = document.getElementById('dcf-title');
                 const subEl = document.getElementById('dcf-subtitle');
-                const mode = app.detailedChartFilter;
+                const mode = app.detailedChartFilter || 'all';
                 let chartCfg = null;
+                let activeDateAxis = days14;
 
                 const fmtShortDay = (iso) => {
                     const [yy, mm, dd] = String(iso || '').split('-').map(Number);
                     if (!yy) return iso;
                     return new Date(yy, mm - 1, dd).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+                };
+                const fmtFullDay = (iso) => {
+                    const [yy, mm, dd] = String(iso || '').split('-').map(Number);
+                    if (!yy) return iso;
+                    return new Date(yy, mm - 1, dd).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
                 };
                 const fmtMiniDay = (iso) => {
                     const [yy, mm, dd] = String(iso || '').split('-').map(Number);
@@ -14354,47 +14638,265 @@
                 const formatSleepTooltipLines = (idx) => {
                     const info = sleepInfoArr[idx];
                     const dateIso = days14[idx];
+                    const qual = sleepQualArr[idx];
+                    const lines = [];
                     if (info) {
                         const exact = app.formatSleepDur(info.mins);
                         const durTxt = (info.mins % 60 === 0) ? exact : `${exact} (${info.hours}h)`;
                         const sleepTag = info.sleepDate && info.sleepDate !== dateIso
                             ? `${app.formatTime12(info.sleep)} (${fmtMiniDay(info.sleepDate)})`
                             : app.formatTime12(info.sleep);
-                        return [
-                            `Sleep: ${durTxt}`,
-                            `  Sleep time: ${sleepTag}`,
-                            `  Wake up: ${app.formatTime12(info.wake)}`
-                        ];
+                        lines.push(`Sleep: ${durTxt}`);
+                        lines.push(`  Sleep time: ${sleepTag}`);
+                        lines.push(`  Wake up: ${app.formatTime12(info.wake)}`);
+                        if (qual) lines.push(`  Quality: ${qual}`);
+                        return lines;
                     }
                     const dLog = app.logs[dateIso] || {};
                     const pDate = app.addDaysISO(dateIso, -1);
                     const pLog = app.logs[pDate] || {};
                     const rawSleep = dLog.sleep || pLog.sleep || '';
                     const rawWake = dLog.wake || '';
-                    if (rawSleep || rawWake) {
-                        return [
-                            'Sleep: --',
-                            `  Sleep time: ${rawSleep ? app.formatTime12(rawSleep) : 'Not logged'}`,
-                            `  Wake up: ${rawWake ? app.formatTime12(rawWake) : 'Not logged'}`
-                        ];
+                    if (rawSleep || rawWake || qual) {
+                        lines.push('Sleep: --');
+                        if (rawSleep || rawWake) {
+                            lines.push(`  Sleep time: ${rawSleep ? app.formatTime12(rawSleep) : 'Not logged'}`);
+                            lines.push(`  Wake up: ${rawWake ? app.formatTime12(rawWake) : 'Not logged'}`);
+                        }
+                        if (qual) lines.push(`  Quality: ${qual}`);
+                        return lines;
                     }
                     return 'Sleep: Not logged';
                 };
 
+                if (titleEl) titleEl.innerText = '14-Day Aspect Trajectory';
+
                 if (mode === 'sleep') {
-                    if (subEl) subEl.innerText = 'Recovery Curve vs 7.5h Target · Touch any day';
-                    const ptColors = sleepArr.map(v => v === null ? 'transparent' : v >= 7 ? '#10b981' : v >= 6 ? '#f59e0b' : '#f43f5e');
+                    if (subEl) subEl.innerText = 'Hours (Line) + Sleep Quality (Bars) · Touch any day';
+                    const ptColors = sleepArr.map((v, i) => {
+                        if (v === null) return 'transparent';
+                        if (sleepQualArr[i]) return app.getSleepQualityMeta(sleepQualArr[i]).color;
+                        return v >= 7 ? '#10b981' : v >= 6 ? '#f59e0b' : '#f43f5e';
+                    });
+                    const qualBarColors = sleepQualArr.map(q => app.getSleepQualityMeta(q).bar);
+                    const qualBorderColors = sleepQualArr.map(q => q ? app.getSleepQualityMeta(q).color : 'transparent');
                     chartCfg = {
-                        type: 'line',
+                        type: 'bar',
                         data: {
                             labels: labels14,
                             datasets: [
-                                { label: 'Sleep (h)', data: sleepArr, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.16)', fill: true, tension: 0.4, spanGaps: true, pointRadius: 4.5, pointHoverRadius: 7, pointHitRadius: 20, pointBackgroundColor: ptColors, pointBorderColor: ptColors },
-                                { label: 'Optimal (7.5h)', data: Array(14).fill(7.5), borderColor: 'rgba(148,163,184,0.6)', borderDash: [5, 5], borderWidth: 1.5, pointRadius: 0, pointHitRadius: 12, fill: false }
+                                {
+                                    type: 'line',
+                                    label: 'Sleep (h)',
+                                    data: sleepArr,
+                                    borderColor: '#10b981',
+                                    backgroundColor: 'rgba(16,185,129,0.12)',
+                                    fill: true,
+                                    tension: 0.38,
+                                    spanGaps: true,
+                                    pointRadius: 5,
+                                    pointHoverRadius: 7,
+                                    pointHitRadius: 20,
+                                    pointBackgroundColor: ptColors,
+                                    pointBorderColor: ptColors,
+                                    yAxisID: 'y',
+                                    order: 1
+                                },
+                                {
+                                    type: 'bar',
+                                    label: 'Quality',
+                                    data: sleepQualScores,
+                                    backgroundColor: qualBarColors,
+                                    borderColor: qualBorderColors,
+                                    borderWidth: 1,
+                                    borderRadius: 5,
+                                    barPercentage: 0.52,
+                                    yAxisID: 'y1',
+                                    order: 2
+                                },
+                                {
+                                    type: 'line',
+                                    label: 'Optimal (7.5h)',
+                                    data: Array(14).fill(7.5),
+                                    borderColor: 'rgba(148,163,184,0.55)',
+                                    borderDash: [5, 5],
+                                    borderWidth: 1.5,
+                                    pointRadius: 0,
+                                    pointHitRadius: 12,
+                                    fill: false,
+                                    yAxisID: 'y',
+                                    order: 3
+                                }
                             ]
                         },
-                        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, suggestedMax: 10, grid: { color: gridCol } }, x: { grid: { display: false } } } }
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: { beginAtZero: true, suggestedMax: 10, position: 'left', grid: { color: gridCol } },
+                                y1: {
+                                    beginAtZero: true,
+                                    min: 0,
+                                    max: 4.5,
+                                    position: 'right',
+                                    grid: { drawOnChartArea: false },
+                                    ticks: {
+                                        stepSize: 1,
+                                        callback: (v) => ({ 1: 'Poor', 2: 'Avg', 3: 'Good', 4: 'Deep' }[v] || '')
+                                    }
+                                },
+                                x: { grid: { display: false } }
+                            }
+                        }
                     };
+                } else if (mode === 'weight') {
+                    const endDt = new Date();
+                    endDt.setHours(12, 0, 0, 0);
+                    const startDt = new Date(endDt);
+                    startDt.setMonth(startDt.getMonth() - 6);
+                    const days6m = [];
+                    for (let cur = new Date(startDt); cur <= endDt; cur.setDate(cur.getDate() + 1)) {
+                        days6m.push(app.formatISO(cur));
+                    }
+                    activeDateAxis = days6m;
+
+                    const weightArr = days6m.map(d => {
+                        const raw = app.logs[d] && app.logs[d].weight;
+                        const n = parseFloat(raw);
+                        return (!isNaN(n) && n > 0) ? n : null;
+                    });
+                    const loggedPts = [];
+                    weightArr.forEach((v, idx) => { if (v !== null) loggedPts.push({ idx, date: days6m[idx], val: v }); });
+
+                    if (titleEl) titleEl.innerText = '6-Month Weight Trajectory';
+                    if (subEl) {
+                        if (loggedPts.length === 0) {
+                            subEl.innerText = '6-Month Domain · Log your weight in Journal to plot trend';
+                        } else {
+                            const latest = loggedPts[loggedPts.length - 1];
+                            const first = loggedPts[0];
+                            const delta = loggedPts.length > 1 ? (latest.val - first.val) : 0;
+                            const deltaTxt = loggedPts.length > 1 ? ` (${delta >= 0 ? '+' : ''}${delta.toFixed(1)} kg)` : '';
+                            subEl.innerText = `6M Domain · Latest: ${latest.val} kg${deltaTxt} · ${loggedPts.length} log${loggedPts.length === 1 ? '' : 's'}`;
+                        }
+                    }
+
+                    const valsOnly = loggedPts.map(p => p.val);
+                    const minW = valsOnly.length ? Math.min(...valsOnly) : 50;
+                    const maxW = valsOnly.length ? Math.max(...valsOnly) : 80;
+                    const monthTickIndices = new Set();
+                    let lastMon = '';
+                    days6m.forEach((iso, i) => {
+                        const ym = iso.slice(0, 7);
+                        if (ym !== lastMon) {
+                            monthTickIndices.add(i);
+                            lastMon = ym;
+                        }
+                    });
+
+                    chartCfg = {
+                        type: 'line',
+                        data: {
+                            labels: days6m,
+                            datasets: [
+                                {
+                                    label: 'Weight (kg)',
+                                    data: weightArr,
+                                    borderColor: '#06b6d4',
+                                    backgroundColor: 'rgba(6, 182, 212, 0.14)',
+                                    borderWidth: 2.5,
+                                    fill: true,
+                                    tension: 0.28,
+                                    spanGaps: true,
+                                    pointRadius: weightArr.map(v => v !== null ? 5 : 0),
+                                    pointHoverRadius: 7,
+                                    pointHitRadius: 24,
+                                    pointBackgroundColor: '#06b6d4',
+                                    pointBorderColor: '#ffffff',
+                                    pointBorderWidth: 1.5
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: {
+                                    beginAtZero: false,
+                                    suggestedMin: Math.max(0, Math.floor(minW - 1.5)),
+                                    suggestedMax: Math.ceil(maxW + 1.5),
+                                    grid: { color: gridCol },
+                                    ticks: { callback: (v) => v + ' kg' }
+                                },
+                                x: {
+                                    grid: { display: false },
+                                    ticks: {
+                                        autoSkip: false,
+                                        maxRotation: 0,
+                                        callback: function (val, idx) {
+                                            if (!monthTickIndices.has(idx)) return null;
+                                            const iso = days6m[idx];
+                                            if (!iso) return null;
+                                            const [yy, mm] = iso.split('-').map(Number);
+                                            return new Date(yy, mm - 1, 1).toLocaleDateString('en-US', { month: 'short' });
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        _weightPoints: loggedPts
+                    };
+                } else if (mode.startsWith('marker:')) {
+                    const marker = graphMarkers.find(m => m.id === mode.slice(7));
+                    if (marker) {
+                        if (titleEl) titleEl.innerText = `${marker.label} · 14-Day Graph`;
+                        const evals = days14.map(d => app.evalMarkerStatus(marker, d));
+                        const hits = evals.filter(e => e.state === 'hit').length;
+                        const logged = evals.filter(e => e.state !== 'empty').length;
+
+                        if (marker.type === 'number') {
+                            const numArr = evals.map(e => (e.state === 'empty' ? null : (parseFloat(e.val) || 0)));
+                            const validNums = numArr.filter(v => v !== null);
+                            const totalNum = validNums.reduce((a, b) => a + b, 0);
+                            const barCols = evals.map(e => e.state === 'hit' ? 'rgba(16,185,129,0.78)' : e.state === 'fail' ? 'rgba(244,63,94,0.78)' : 'rgba(148,163,184,0.22)');
+                            if (subEl) subEl.innerText = `14D Total: ${parseFloat(totalNum.toFixed(1))} · ${hits}/${logged || 14} Hit${marker.nature === 'bad' ? ' (Vice)' : ''}`;
+                            chartCfg = {
+                                type: 'bar',
+                                data: {
+                                    labels: labels14,
+                                    datasets: [
+                                        { label: marker.label, data: numArr.map(v => v === null ? 0 : v), backgroundColor: barCols, borderRadius: 6, barPercentage: 0.62 }
+                                    ]
+                                },
+                                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grid: { color: gridCol } }, x: { grid: { display: false } } } },
+                                _markerMeta: { marker, evals }
+                            };
+                        } else {
+                            const hitData = evals.map(e => e.state === 'hit' ? 1 : 0);
+                            const failData = evals.map(e => e.state === 'fail' ? 1 : 0);
+                            const pct = logged ? Math.round((hits / logged) * 100) : 0;
+                            if (subEl) subEl.innerText = `${hits}/14 Hits (${pct}% logged rate · ${marker.nature === 'bad' ? 'Avoid Vice' : 'Good Habit'})`;
+                            chartCfg = {
+                                type: 'bar',
+                                data: {
+                                    labels: labels14,
+                                    datasets: [
+                                        { label: 'Hit', data: hitData, backgroundColor: 'rgba(16,185,129,0.82)', stack: 'mk', borderRadius: 5, barPercentage: 0.62 },
+                                        { label: marker.nature === 'bad' ? 'Slip' : 'Missed', data: failData, backgroundColor: 'rgba(244,63,94,0.82)', stack: 'mk', borderRadius: 5, barPercentage: 0.62 }
+                                    ]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    scales: {
+                                        x: { stacked: true, grid: { display: false } },
+                                        y: { stacked: true, beginAtZero: true, max: 1, ticks: { stepSize: 1, callback: (v) => v === 1 ? 'Logged' : '' }, grid: { color: gridCol } }
+                                    }
+                                },
+                                _markerMeta: { marker, evals }
+                            };
+                        }
+                    }
                 } else if (mode === 'study') {
                     if (subEl) subEl.innerText = 'Daily Volume Bars + 3-Day Trend';
                     const studyMA = studyArr.map((_, i) => {
@@ -14467,7 +14969,9 @@
                         },
                         options: { responsive: true, maintainAspectRatio: false, scales: { r: { grid: { color: gridCol }, ticks: { display: false } } }, plugins: { legend: { position: 'right' } } }
                     };
-                } else {
+                }
+
+                if (!chartCfg) {
                     if (subEl) subEl.innerText = 'Stacked Daily Effort (Bars) vs Sleep (Line)';
                     chartCfg = {
                         type: 'bar',
@@ -14494,11 +14998,18 @@
 
                 const isDarkChart = document.documentElement.classList.contains('dark');
                 const chartTextCol = isDarkChart ? '#a1a1aa' : '#64748b';
+                const weightPointsRef = chartCfg._weightPoints || null;
+                const markerMetaRef = chartCfg._markerMeta || null;
+                delete chartCfg._weightPoints;
+                delete chartCfg._markerMeta;
+
                 chartCfg.options = chartCfg.options || {};
                 chartCfg.options.color = chartTextCol;
                 if (mode !== 'exercise' && mode !== 'diet') {
                     chartCfg.options.events = ['mousemove', 'mouseout', 'click', 'touchstart', 'touchmove'];
-                    chartCfg.options.interaction = { mode: 'index', intersect: false };
+                    chartCfg.options.interaction = mode === 'weight'
+                        ? { mode: 'nearest', axis: 'x', intersect: false }
+                        : { mode: 'index', intersect: false };
                     chartCfg.options.plugins = Object.assign({}, chartCfg.options.plugins || {}, {
                         tooltip: {
                             enabled: true,
@@ -14511,8 +15022,15 @@
                             cornerRadius: 10,
                             displayColors: true,
                             filter: (item) => {
-                                if (mode === 'sleep' && item.datasetIndex === 1) {
-                                    return sleepInfoArr[item.dataIndex] === null;
+                                if (mode === 'sleep') {
+                                    const hasHrs = sleepInfoArr[item.dataIndex] !== null;
+                                    const hasQ = Boolean(sleepQualArr[item.dataIndex]);
+                                    if (item.datasetIndex === 0) return hasHrs;
+                                    if (item.datasetIndex === 1) return !hasHrs && hasQ;
+                                    if (item.datasetIndex === 2) return !hasHrs && !hasQ;
+                                }
+                                if (markerMetaRef && markerMetaRef.marker.type === 'yesno') {
+                                    return item.datasetIndex === 0;
                                 }
                                 return true;
                             },
@@ -14520,14 +15038,37 @@
                                 title: (items) => {
                                     if (!items || !items.length) return '';
                                     const idx = items[0].dataIndex;
-                                    return days14[idx] ? fmtShortDay(days14[idx]) : (items[0].label || '');
+                                    if (mode === 'weight') return activeDateAxis[idx] ? fmtFullDay(activeDateAxis[idx]) : '';
+                                    return activeDateAxis[idx] ? fmtShortDay(activeDateAxis[idx]) : (items[0].label || '');
                                 },
                                 label: (ctx) => {
+                                    if (mode === 'sleep') {
+                                        return formatSleepTooltipLines(ctx.dataIndex);
+                                    }
                                     if (ctx.dataset && ctx.dataset.label === 'Sleep (h)') {
                                         return formatSleepTooltipLines(ctx.dataIndex);
                                     }
-                                    if (mode === 'sleep' && ctx.datasetIndex === 1) {
-                                        return formatSleepTooltipLines(ctx.dataIndex);
+                                    if (mode === 'weight') {
+                                        const val = ctx.parsed && ctx.parsed.y !== undefined ? ctx.parsed.y : ctx.raw;
+                                        if (val === null || val === undefined) return 'Weight: --';
+                                        const lines = [`Weight: ${val} kg`];
+                                        if (weightPointsRef) {
+                                            const pos = weightPointsRef.findIndex(p => p.idx === ctx.dataIndex);
+                                            if (pos > 0) {
+                                                const prev = weightPointsRef[pos - 1];
+                                                const diff = val - prev.val;
+                                                const sign = diff >= 0 ? '+' : '';
+                                                lines.push(`Change: ${sign}${diff.toFixed(1)} kg vs ${fmtMiniDay(prev.date)}`);
+                                            }
+                                        }
+                                        return lines;
+                                    }
+                                    if (markerMetaRef) {
+                                        const ev = markerMetaRef.evals[ctx.dataIndex];
+                                        const mk = markerMetaRef.marker;
+                                        if (!ev || ev.state === 'empty') return `${mk.label}: Unlogged`;
+                                        const stTxt = ev.state === 'hit' ? 'Hit' : (mk.nature === 'bad' ? 'Slip' : 'Missed');
+                                        return `${mk.label}: ${ev.val} (${stTxt})`;
                                     }
                                     const val = ctx.parsed && ctx.parsed.y !== undefined ? ctx.parsed.y : ctx.raw;
                                     return `${ctx.dataset.label}: ${val !== null && val !== undefined ? val + 'h' : '--'}`;
@@ -14540,12 +15081,15 @@
                                     const pLog = app.logs[app.addDaysISO(days14[idx], -1)] || {};
                                     const rawSleep = dLog.sleep || pLog.sleep || '';
                                     const rawWake = dLog.wake || '';
-                                    if (!rawSleep && !rawWake) return [];
-                                    return [
-                                        `Sleep: --`,
-                                        `  Sleep time: ${rawSleep ? app.formatTime12(rawSleep) : 'Not logged'}`,
-                                        `  Wake up: ${rawWake ? app.formatTime12(rawWake) : 'Not logged'}`
-                                    ];
+                                    const rawQual = sleepQualArr[idx] || '';
+                                    if (!rawSleep && !rawWake && !rawQual) return [];
+                                    const out = ['Sleep: --'];
+                                    if (rawSleep || rawWake) {
+                                        out.push(`  Sleep time: ${rawSleep ? app.formatTime12(rawSleep) : 'Not logged'}`);
+                                        out.push(`  Wake up: ${rawWake ? app.formatTime12(rawWake) : 'Not logged'}`);
+                                    }
+                                    if (rawQual) out.push(`  Quality: ${rawQual}`);
+                                    return out;
                                 }
                             }
                         }
