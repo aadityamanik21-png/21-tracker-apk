@@ -2710,6 +2710,214 @@
             width: 100%; height: 100%;
             overflow: visible;
         }
+        /* =========================================================================
+           JOURNAL HABIT MARKERS & NON-HABIT CUSTOM MARKERS (EDITORIAL REDESIGN)
+           ========================================================================= */
+        .jm-panel {
+            border-radius: 20px;
+            padding: 14px;
+            border: 1px solid #e5d8c0;
+            background: linear-gradient(180deg, rgba(255, 252, 245, 0.96) 0%, rgba(250, 243, 229, 0.72) 100%);
+        }
+        html.dark .jm-panel {
+            border-color: #362b1f;
+            background: linear-gradient(180deg, rgba(29, 23, 17, 0.96) 0%, rgba(20, 16, 12, 0.92) 100%);
+        }
+        .jm-panel-custom {
+            border-color: rgba(14, 165, 233, 0.28);
+            background: linear-gradient(180deg, rgba(248, 252, 255, 0.96) 0%, rgba(239, 246, 255, 0.72) 100%);
+        }
+        html.dark .jm-panel-custom {
+            border-color: rgba(56, 189, 248, 0.24);
+            background: linear-gradient(180deg, rgba(13, 20, 29, 0.96) 0%, rgba(10, 14, 20, 0.94) 100%);
+        }
+        .jm-card {
+            border-radius: 15px;
+            padding: 10px 11px;
+            border: 1.5px solid rgba(180, 148, 102, 0.26);
+            background: rgba(255, 255, 255, 0.92);
+            transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        html.dark .jm-card {
+            border-color: rgba(245, 158, 11, 0.16);
+            background: rgba(18, 14, 10, 0.88);
+        }
+        .jm-card.jm-hit {
+            border-color: rgba(16, 185, 129, 0.55) !important;
+            background: rgba(16, 185, 129, 0.08) !important;
+        }
+        .jm-card.jm-fail {
+            border-color: rgba(244, 63, 94, 0.55) !important;
+            background: rgba(244, 63, 94, 0.08) !important;
+        }
+        .jm-card.jm-custom {
+            border-color: rgba(14, 165, 233, 0.22);
+            background: rgba(255, 255, 255, 0.94);
+        }
+        html.dark .jm-card.jm-custom {
+            border-color: rgba(56, 189, 248, 0.2);
+            background: rgba(12, 18, 27, 0.9);
+        }
+        .jm-card.jm-custom.jm-logged {
+            border-color: rgba(56, 189, 248, 0.58) !important;
+            background: rgba(14, 165, 233, 0.08) !important;
+        }
+        .jm-seg {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+            padding: 3px; border-radius: 11px;
+            background: rgba(148, 163, 184, 0.12);
+        }
+        html.dark .jm-seg { background: rgba(255, 255, 255, 0.05); }
+        .jm-seg-btn {
+            padding: 6px 8px; border-radius: 8px;
+            font-size: 11px; font-weight: 800; letter-spacing: 0.02em;
+            color: #64748b; background: transparent;
+            transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+        }
+        html.dark .jm-seg-btn { color: #a1a1aa; }
+        .jm-seg-btn.is-hit { background: #10b981; color: #ffffff !important; box-shadow: 0 3px 10px -2px rgba(16, 185, 129, 0.45); }
+        .jm-seg-btn.is-fail { background: #f43f5e; color: #ffffff !important; box-shadow: 0 3px 10px -2px rgba(244, 63, 94, 0.45); }
+        .jm-seg-btn.is-neu { background: #0284c7; color: #ffffff !important; box-shadow: 0 3px 10px -2px rgba(2, 132, 199, 0.42); }
+
+        .jm-stepper {
+            display: flex; align-items: center; gap: 4px;
+            padding: 3px; border-radius: 11px;
+            background: rgba(148, 163, 184, 0.12);
+        }
+        html.dark .jm-stepper { background: rgba(255, 255, 255, 0.05); }
+        .jm-step-btn {
+            width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: rgba(255, 255, 255, 0.92); color: #334155;
+            font-size: 11px; font-weight: 900; border: 1px solid rgba(15, 23, 42, 0.08);
+        }
+        html.dark .jm-step-btn {
+            background: rgba(255, 255, 255, 0.08); color: #f4f4f5; border-color: rgba(255, 255, 255, 0.08);
+        }
+        .jm-step-inp {
+            flex: 1; min-width: 0; width: 100%; text-align: center;
+            background: transparent; border: 0 !important; outline: none;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 13px; font-weight: 900; padding: 2px 4px;
+        }
+        .jm-scale-btn {
+            height: 28px; min-width: 26px; flex: 1 1 0; border-radius: 8px;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 11px; font-weight: 800;
+            background: rgba(148, 163, 184, 0.14); color: #64748b;
+            border: 1px solid transparent;
+        }
+        html.dark .jm-scale-btn { background: rgba(255, 255, 255, 0.06); color: #a1a1aa; }
+        .jm-scale-btn.is-on {
+            color: #ffffff !important; border-color: rgba(255, 255, 255, 0.22);
+            box-shadow: 0 3px 10px -2px rgba(14, 165, 233, 0.45);
+        }
+        .jm-choice-btn {
+            padding: 5px 10px; border-radius: 9999px;
+            font-size: 10.5px; font-weight: 700;
+            background: rgba(148, 163, 184, 0.13); color: #475569;
+            border: 1px solid rgba(148, 163, 184, 0.24);
+        }
+        html.dark .jm-choice-btn { background: rgba(255, 255, 255, 0.06); color: #cbd5e1; border-color: rgba(255, 255, 255, 0.1); }
+        .jm-choice-btn.is-on {
+            background: #0284c7 !important; color: #ffffff !important; border-color: #38bdf8 !important;
+            box-shadow: 0 3px 10px -2px rgba(2, 132, 199, 0.42);
+        }
+
+        /* =========================================================================
+           TAB-MATCHED BOTTOM NAVIGATION TRIANGLE (6 DISTINCT TAB PERSONALITIES)
+           ========================================================================= */
+        #tri-nav .tri-wing-btn {
+            transition: border-radius 0.26s ease, border-color 0.24s ease, box-shadow 0.24s ease, background-color 0.24s ease, color 0.2s ease, transform 0.16s ease;
+        }
+        #tri-nav .tri-shell-border,
+        #tri-nav .tri-shell-bg,
+        #tri-nav .tri-dividers {
+            transition: fill 0.28s ease, stroke 0.28s ease, stroke-width 0.25s ease;
+        }
+
+        /* 1. STATS — Clean Analytics Telemetry (Cyan Glass) */
+        #tri-nav[data-active-tab="stats"] .tri-shell-bg { fill: rgba(244, 249, 253, 0.96); }
+        html.dark #tri-nav[data-active-tab="stats"] .tri-shell-bg { fill: rgba(10, 19, 30, 0.96); }
+        #tri-nav[data-active-tab="stats"] .tri-shell-border { stroke: rgba(56, 189, 248, 0.72); stroke-width: 1.7; }
+        #tri-nav[data-active-tab="stats"] #tri-seg-prod.tri-seg-active { fill: url(#tri-grad-stats); filter: drop-shadow(0 0 11px rgba(56, 189, 248, 0.9)); }
+        #tri-nav[data-active-tab="stats"] .tri-shell-svg { filter: drop-shadow(0 10px 24px rgba(14, 165, 233, 0.34)) drop-shadow(0 0 12px rgba(56, 189, 248, 0.26)); }
+        #tri-nav[data-active-tab="stats"] .tri-wing-btn { border-radius: 11px; }
+        #tri-nav[data-active-tab="stats"] .tri-restore-pill { border-radius: 9999px; border-color: rgba(56, 189, 248, 0.62); box-shadow: 0 6px 20px rgba(14, 165, 233, 0.32); }
+        #tri-nav[data-active-tab="stats"] .tri-restore-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+
+        /* 2. PLAN — Architectural Blueprint / CAD Spec (Indigo Sharp CAD) */
+        #tri-nav[data-active-tab="plan"] .tri-shell-bg { fill: rgba(242, 245, 255, 0.97); }
+        html.dark #tri-nav[data-active-tab="plan"] .tri-shell-bg { fill: rgba(12, 17, 38, 0.97); }
+        #tri-nav[data-active-tab="plan"] .tri-shell-border { stroke: #6366f1; stroke-width: 2; }
+        #tri-nav[data-active-tab="plan"] .tri-dividers { stroke: rgba(99, 102, 241, 0.45); stroke-dasharray: 3 2; }
+        #tri-nav[data-active-tab="plan"] #tri-seg-prod.tri-seg-active { fill: url(#tri-grad-plan); filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.85)); }
+        #tri-nav[data-active-tab="plan"] .tri-shell-svg { filter: drop-shadow(3px 3px 0 rgba(79, 70, 229, 0.5)) drop-shadow(0 10px 20px rgba(67, 56, 202, 0.28)); }
+        #tri-nav[data-active-tab="plan"] .tri-wing-btn { border-radius: 4px; border-width: 1.5px; box-shadow: 2px 2px 0 rgba(79, 70, 229, 0.28); }
+        #tri-nav[data-active-tab="plan"] .tri-restore-pill { border-radius: 4px; border: 1.5px solid #6366f1; box-shadow: 2px 2px 0 rgba(99, 102, 241, 0.55); }
+        #tri-nav[data-active-tab="plan"] .tri-restore-dot { background: #818cf8; border-radius: 1px; box-shadow: 0 0 6px #818cf8; }
+
+        /* 3. LOG — Warm Editorial Journal (Parchment & Amber Ink) */
+        #tri-nav[data-active-tab="log"] .tri-shell-bg { fill: rgba(255, 251, 242, 0.97); }
+        html.dark #tri-nav[data-active-tab="log"] .tri-shell-bg { fill: rgba(28, 22, 16, 0.97); }
+        #tri-nav[data-active-tab="log"] .tri-shell-border { stroke: rgba(217, 119, 6, 0.78); stroke-width: 1.8; }
+        #tri-nav[data-active-tab="log"] .tri-dividers { stroke: rgba(217, 119, 6, 0.26); }
+        #tri-nav[data-active-tab="log"] #tri-seg-prod.tri-seg-active { fill: url(#tri-grad-log); filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.85)); }
+        #tri-nav[data-active-tab="log"] .tri-shell-svg { filter: drop-shadow(0 10px 24px rgba(180, 83, 9, 0.34)) drop-shadow(0 0 12px rgba(245, 158, 11, 0.26)); }
+        html:not(.dark) #tri-nav[data-active-tab="log"] .tri-wing-btn:not(.tri-active) { background: rgba(255, 252, 245, 0.96); border-color: #e5d8c0; border-radius: 17px; }
+        html.dark #tri-nav[data-active-tab="log"] .tri-wing-btn:not(.tri-active) { background: rgba(29, 23, 17, 0.96); border-color: #3d3022; border-radius: 17px; }
+        #tri-nav[data-active-tab="log"] .tri-wing-btn { border-radius: 17px; }
+        #tri-nav[data-active-tab="log"] .tri-restore-pill { border-radius: 9999px; border-color: rgba(245, 158, 11, 0.65); box-shadow: 0 6px 18px rgba(217, 119, 6, 0.3); }
+        #tri-nav[data-active-tab="log"] .tri-restore-dot { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+
+        /* 4. SCHEDULE — Swiss Poster / Neo-Brutalist Agenda (Stark Contrast + Crimson Stamp) */
+        #tri-nav[data-active-tab="schedule"] .tri-shell-bg { fill: #ffffff; }
+        html.dark #tri-nav[data-active-tab="schedule"] .tri-shell-bg { fill: #121215; }
+        #tri-nav[data-active-tab="schedule"] .tri-shell-border { stroke: #0f172a; stroke-width: 2.5; }
+        html.dark #tri-nav[data-active-tab="schedule"] .tri-shell-border { stroke: #e11d48; stroke-width: 2.3; }
+        #tri-nav[data-active-tab="schedule"] .tri-dividers { stroke: rgba(15, 23, 42, 0.24); stroke-width: 1.4; }
+        html.dark #tri-nav[data-active-tab="schedule"] .tri-dividers { stroke: rgba(255, 255, 255, 0.16); stroke-width: 1.4; }
+        #tri-nav[data-active-tab="schedule"] #tri-seg-prod.tri-seg-active { fill: url(#tri-grad-schedule); filter: none; }
+        #tri-nav[data-active-tab="schedule"] .tri-shell-svg { filter: drop-shadow(3.5px 3.5px 0 #0f172a); }
+        html.dark #tri-nav[data-active-tab="schedule"] .tri-shell-svg { filter: drop-shadow(3.5px 3.5px 0 #e11d48); }
+        #tri-nav[data-active-tab="schedule"] .tri-wing-btn {
+            border-radius: 4px; border: 1.8px solid #0f172a;
+            box-shadow: 2.5px 2.5px 0 #0f172a;
+        }
+        html.dark #tri-nav[data-active-tab="schedule"] .tri-wing-btn {
+            border-color: #3f3f46;
+            box-shadow: 2.5px 2.5px 0 #e11d48;
+        }
+        #tri-nav[data-active-tab="schedule"] .tri-restore-pill {
+            border-radius: 4px; border: 2px solid #0f172a; box-shadow: 3px 3px 0 #0f172a;
+        }
+        html.dark #tri-nav[data-active-tab="schedule"] .tri-restore-pill {
+            border-color: #e11d48; box-shadow: 3px 3px 0 #e11d48;
+        }
+        #tri-nav[data-active-tab="schedule"] .tri-restore-dot { background: #e11d48; border-radius: 1px; box-shadow: none; }
+
+        /* 5. FOCUS — Minimal Zen Monolith Studio (Obsidian + Violet Aura) */
+        #tri-nav[data-active-tab="focus"] .tri-shell-bg { fill: rgba(246, 243, 253, 0.96); }
+        html.dark #tri-nav[data-active-tab="focus"] .tri-shell-bg { fill: rgba(16, 10, 28, 0.97); }
+        #tri-nav[data-active-tab="focus"] .tri-shell-border { stroke: rgba(192, 132, 252, 0.72); stroke-width: 1.7; }
+        #tri-nav[data-active-tab="focus"] .tri-dividers { stroke: rgba(192, 132, 252, 0.22); }
+        #tri-nav[data-active-tab="focus"] #tri-seg-focus.tri-seg-active { fill: url(#tri-grad-focus); filter: drop-shadow(0 0 12px rgba(192, 132, 252, 0.95)); }
+        #tri-nav[data-active-tab="focus"] .tri-shell-svg { filter: drop-shadow(0 12px 28px rgba(124, 58, 237, 0.44)) drop-shadow(0 0 16px rgba(192, 132, 252, 0.34)); }
+        #tri-nav[data-active-tab="focus"] .tri-wing-btn { border-radius: 20px; }
+        #tri-nav[data-active-tab="focus"] .tri-restore-pill { border-radius: 9999px; border-color: rgba(192, 132, 252, 0.65); box-shadow: 0 6px 22px rgba(139, 92, 246, 0.4); }
+        #tri-nav[data-active-tab="focus"] .tri-restore-dot { background: #c084fc; box-shadow: 0 0 9px #c084fc; }
+
+        /* 6. FINANCE — Luxury Private Banking Vault (Emerald + Champagne Gold Trim) */
+        #tri-nav[data-active-tab="finance"] .tri-shell-bg { fill: rgba(242, 251, 247, 0.97); }
+        html.dark #tri-nav[data-active-tab="finance"] .tri-shell-bg { fill: rgba(7, 22, 17, 0.97); }
+        #tri-nav[data-active-tab="finance"] .tri-shell-border { stroke: #d4af37; stroke-width: 1.9; }
+        #tri-nav[data-active-tab="finance"] .tri-dividers { stroke: rgba(212, 175, 55, 0.32); }
+        #tri-nav[data-active-tab="finance"] #tri-seg-finance.tri-seg-active { fill: url(#tri-grad-finance); filter: drop-shadow(0 0 11px rgba(16, 185, 129, 0.88)); }
+        #tri-nav[data-active-tab="finance"] .tri-shell-svg { filter: drop-shadow(0 10px 26px rgba(6, 95, 70, 0.42)) drop-shadow(0 0 12px rgba(212, 175, 55, 0.28)); }
+        #tri-nav[data-active-tab="finance"] .tri-wing-btn { border-radius: 10px; border-color: rgba(212, 175, 55, 0.42); }
+        #tri-nav[data-active-tab="finance"] .tri-restore-pill { border-radius: 8px; border: 1.5px solid rgba(212, 175, 55, 0.72); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.34); }
+        #tri-nav[data-active-tab="finance"] .tri-restore-dot { background: #d4af37; box-shadow: 0 0 8px #d4af37; }
+
 
 
         /* 5. FOCUS — MINIMAL ZEN MONOLITH STUDIO */
@@ -3166,6 +3374,7 @@
                             </button>
                         </div>
                     </div>
+                    <div id="dcf-marker-controls" class="hidden flex-wrap items-center justify-between gap-2 mb-2.5 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800"></div>
                     <div class="h-56 relative"><canvas id="chart-biometrics"></canvas></div>
                 </div>
 
@@ -3502,13 +3711,51 @@
                         <div id="diet-meals-list" class="flex flex-wrap gap-1.5"></div>
                     </div>
 
-                    <!-- Custom Habit Markers -->
-                    <div class="pt-2 border-t border-slate-100 dark:border-zinc-800">
-                        <div class="flex justify-between items-center mb-2">
-                            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Habit Markers</p>
-                            <button onclick="app.openMarkerModal()" class="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase">+ New Marker</button>
+                    <!-- Habit Markers (Redesigned) + Non-Habit Custom Markers (Stacked in Child-4 Wrapper) -->
+                    <div class="space-y-4">
+                        <!-- 1. Habit Markers Area -->
+                        <div id="habit-markers-section" class="jm-panel space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                                        <i class="fas fa-fire-alt text-xs"></i>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5">
+                                            <h3 class="text-xs font-black uppercase tracking-wider text-stone-800 dark:text-amber-50 truncate">Habit Markers</h3>
+                                            <span id="habit-markers-count" class="text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 shrink-0">0</span>
+                                        </div>
+                                        <p class="text-[10px] text-stone-500 dark:text-stone-400 truncate">Daily habits & vices · tracked in heatmaps</p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="app.openMarkerModal('habit')" class="px-3 py-1.5 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-[10.5px] font-bold tracking-wide shadow-sm flex items-center gap-1 shrink-0 whitespace-nowrap">
+                                    <i class="fas fa-plus text-[9px]"></i><span>Add new habit</span>
+                                </button>
+                            </div>
+                            <div id="custom-markers-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
                         </div>
-                        <div id="custom-markers-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+                        <!-- 2. Non-Habit Custom Markers Area -->
+                        <div id="custom-trackers-section" class="jm-panel jm-panel-custom space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                                        <i class="fas fa-sliders-h text-xs"></i>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5">
+                                            <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-sky-50 truncate">Custom Markers</h3>
+                                            <span id="nonhabit-markers-count" class="text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0">0</span>
+                                        </div>
+                                        <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Non-habit metrics, ratings & tags · no slip penalty</p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="app.openMarkerModal('custom')" class="px-3 py-1.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-[10.5px] font-bold tracking-wide shadow-sm flex items-center gap-1 shrink-0 whitespace-nowrap">
+                                    <i class="fas fa-plus text-[9px]"></i><span>Add marker</span>
+                                </button>
+                            </div>
+                            <div id="nonhabit-markers-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                        </div>
                     </div>
 
                     <!-- MISTAKES & LESSONS SECTION -->
@@ -4096,8 +4343,8 @@
     </main>
     </div>
 
-    <!-- Bottom Triangular Navigation -->
-    <nav id="tri-nav" data-tri-tab="prod" class="bottom-nav tri-nav-dock" aria-label="Primary Navigation">
+    <!-- Bottom Triangular Navigation (Morphs to Match Active Tab Design Language) -->
+    <nav id="tri-nav" data-tri-tab="prod" data-active-tab="stats" class="bottom-nav tri-nav-dock" aria-label="Primary Navigation">
         <div class="tri-nav-row">
             <!-- Left Wing: Stats & Log -->
             <div class="tri-wing tri-wing-left">
@@ -4120,9 +4367,25 @@
                             <stop offset="0%" stop-color="#38bdf8"/>
                             <stop offset="100%" stop-color="#2563eb"/>
                         </linearGradient>
+                        <linearGradient id="tri-grad-stats" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#38bdf8"/>
+                            <stop offset="100%" stop-color="#0284c7"/>
+                        </linearGradient>
+                        <linearGradient id="tri-grad-plan" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#818cf8"/>
+                            <stop offset="100%" stop-color="#4338ca"/>
+                        </linearGradient>
+                        <linearGradient id="tri-grad-log" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fbbf24"/>
+                            <stop offset="100%" stop-color="#b45309"/>
+                        </linearGradient>
+                        <linearGradient id="tri-grad-schedule" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f43f5e"/>
+                            <stop offset="100%" stop-color="#be123c"/>
+                        </linearGradient>
                         <linearGradient id="tri-grad-finance" x1="0%" y1="0%" x2="100%" y2="100%">
                             <stop offset="0%" stop-color="#34d399"/>
-                            <stop offset="100%" stop-color="#059669"/>
+                            <stop offset="100%" stop-color="#047857"/>
                         </linearGradient>
                         <linearGradient id="tri-grad-focus" x1="0%" y1="0%" x2="100%" y2="100%">
                             <stop offset="0%" stop-color="#c084fc"/>
@@ -4390,37 +4653,88 @@
         </div>
     </div>
 
-    <!-- MODAL: CUSTOM HABIT MARKER -->
+    <!-- MODAL: HABIT & NON-HABIT MARKER CREATOR -->
     <div id="marker-modal" class="modal-overlay" onclick="if(event.target===this) app.closeModal('marker-modal')">
-        <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="font-bold text-base">Habit Markers</h3>
-                <button onclick="app.closeModal('marker-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500"><i class="fas fa-times text-xs"></i></button>
+        <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-4">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h3 id="marker-modal-title" class="font-black text-base">Habit Markers</h3>
+                    <p id="marker-modal-sub" class="text-[10px] uppercase tracking-widest text-slate-400">Create habits or custom trackers</p>
+                </div>
+                <button type="button" onclick="app.closeModal('marker-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500"><i class="fas fa-times text-xs"></i></button>
             </div>
-            <form onsubmit="app.saveMarker(event)" class="space-y-3 mb-5">
-                <div class="grid grid-cols-2 gap-2">
+
+            <!-- Kind Switcher: Habit vs Non-Habit Custom Marker -->
+            <input type="hidden" id="m-kind" value="habit">
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold">
+                <button type="button" id="m-kind-habit" onclick="app.setMarkerModalKind('habit')" class="py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5"><i class="fas fa-fire-alt text-[10px]"></i><span>Habit Marker</span></button>
+                <button type="button" id="m-kind-custom" onclick="app.setMarkerModalKind('custom')" class="py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5"><i class="fas fa-sliders-h text-[10px]"></i><span>Custom Marker</span></button>
+            </div>
+
+            <form onsubmit="app.saveMarker(event)" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <input type="text" id="m-label" required placeholder="Habit Name (e.g., No Sugar)" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
                     <select id="m-nature" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
                         <option value="good">Good Habit (Do)</option>
                         <option value="bad">Bad Vice (Avoid)</option>
                     </select>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <select id="m-type" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
-                        <option value="yesno">Yes / No</option>
-                        <option value="number">Number / Count</option>
-                    </select>
-                    <input type="text" id="m-penalty" placeholder="Penalty if failed (Optional)" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-1">Input Type</label>
+                        <select id="m-type" onchange="app.onMarkerTypeChange()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none"></select>
+                    </div>
+                    <div id="m-penalty-wrap">
+                        <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-1">Penalty (Optional)</label>
+                        <input type="text" id="m-penalty" placeholder="Penalty if failed" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
+                    </div>
+                    <div id="m-unit-wrap" class="hidden">
+                        <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-1">Unit (Optional)</label>
+                        <input type="text" id="m-unit" maxlength="14" placeholder="e.g., L, pages, kcal, min" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
+                    </div>
+                    <div id="m-scale-wrap" class="hidden">
+                        <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-1">Rating Scale</label>
+                        <select id="m-scale-max" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
+                            <option value="5">1 to 5 Stars / Level</option>
+                            <option value="10">1 to 10 Score</option>
+                        </select>
+                    </div>
                 </div>
-                <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 cursor-pointer">
-                    <span class="text-xs font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-2"><i class="fas fa-chart-line text-sky-500 text-[11px]"></i>Show graph in Detailed Stats</span>
-                    <input type="checkbox" id="m-show-graph" checked class="w-4 h-4 accent-sky-500">
-                </label>
-                <button type="submit" class="w-full py-2.5 bg-slate-900 dark:bg-white text-white dark:text-zinc-950 font-bold text-xs rounded-xl">Add Marker</button>
+
+                <div id="m-options-wrap" class="hidden">
+                    <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-1">Choice Options (comma separated)</label>
+                    <input type="text" id="m-options" placeholder="e.g., Energetic, Calm, Tired, Stressed" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
+                </div>
+
+                <!-- Graph Toggle + Input-Dependent Graph Type & Range -->
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
+                    <label class="flex items-center justify-between gap-2 cursor-pointer">
+                        <span class="text-xs font-bold text-slate-700 dark:text-zinc-300 flex items-center gap-2"><i class="fas fa-chart-line text-sky-500 text-[11px]"></i>Show graph in Detailed Stats</span>
+                        <input type="checkbox" id="m-show-graph" checked onchange="app.onMarkerGraphToggleForm()" class="w-4 h-4 accent-sky-500">
+                    </label>
+                    <div id="m-graph-opts-row" class="grid grid-cols-2 gap-2 pt-1.5 border-t border-slate-200/70 dark:border-zinc-800">
+                        <div>
+                            <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Graph Type</label>
+                            <select id="m-chart-type" class="w-full p-2 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Time Domain</label>
+                            <select id="m-chart-range" class="w-full p-2 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
+                                <option value="14d">14 Days</option>
+                                <option value="30d">30 Days</option>
+                                <option value="6m">6 Months</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="m-submit-btn" class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs uppercase tracking-wider rounded-xl">Add Habit</button>
             </form>
+
             <div class="border-t border-slate-100 dark:border-zinc-800 pt-3">
-                <p class="text-[10px] font-bold uppercase text-slate-400 mb-2">Active Markers (Tap chart icon to toggle graph)</p>
-                <div id="marker-list" class="space-y-2 max-h-44 overflow-y-auto"></div>
+                <p id="marker-list-heading" class="text-[10px] font-bold uppercase text-slate-400 mb-2">Active Habit Markers</p>
+                <div id="marker-list" class="space-y-2 max-h-40 overflow-y-auto pr-0.5"></div>
             </div>
         </div>
     </div>
@@ -4430,15 +4744,18 @@
         <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3.5">
             <div class="flex justify-between items-center border-b border-slate-100 dark:border-zinc-800 pb-3">
                 <div>
-                    <h3 class="font-bold text-base flex items-center gap-2"><i class="fas fa-chart-line text-sky-500"></i>Custom Marker Graphs</h3>
-                    <p class="text-[10px] uppercase tracking-widest text-slate-400">Pin any marker to Detailed Stats trajectory</p>
+                    <h3 class="font-bold text-base flex items-center gap-2"><i class="fas fa-chart-line text-sky-500"></i>Marker Graphs</h3>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-400">Pick graph style & domain per marker</p>
                 </div>
                 <button type="button" onclick="app.closeModal('marker-graph-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500"><i class="fas fa-times text-xs"></i></button>
             </div>
-            <div id="marker-graph-list" class="space-y-2 max-h-56 overflow-y-auto pr-0.5"></div>
-            <div class="pt-2 border-t border-slate-100 dark:border-zinc-800">
-                <button type="button" onclick="app.closeModal('marker-graph-modal'); app.openMarkerModal();" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5">
-                    <i class="fas fa-plus text-[10px]"></i><span>Create New Marker</span>
+            <div id="marker-graph-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-0.5"></div>
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
+                <button type="button" onclick="app.closeModal('marker-graph-modal'); app.openMarkerModal('habit');" class="py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5">
+                    <i class="fas fa-plus text-[10px]"></i><span>New Habit</span>
+                </button>
+                <button type="button" onclick="app.closeModal('marker-graph-modal'); app.openMarkerModal('custom');" class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5">
+                    <i class="fas fa-plus text-[10px]"></i><span>New Marker</span>
                 </button>
             </div>
         </div>
@@ -4646,7 +4963,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.6</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.7</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -5917,7 +6234,7 @@
                     const mMap = new Map();
                     app.markers.forEach(m => {
                         if (!m || !m.id) { removed++; return; }
-                        const key = `${app._cleanTitleKey(m.label)}|${m.nature || ''}`;
+                        const key = `${app._cleanTitleKey(m.label)}|${m.nature || ''}|${m.kind || 'habit'}`;
                         if (!mMap.has(key)) mMap.set(key, m);
                         else removed++;
                     });
@@ -5984,9 +6301,60 @@
             },
 
 
+            getHabitMarkers: () => (app.markers || []).filter(m => m && m.kind !== 'custom'),
+            getCustomMarkers: () => (app.markers || []).filter(m => m && m.kind === 'custom'),
+
+            getMarkerChartOptions: (inputType) => {
+                if (inputType === 'number') {
+                    return [
+                        { id: 'bar', label: 'Bar Chart' },
+                        { id: 'line', label: 'Smooth Line' },
+                        { id: 'area', label: 'Area Curve' },
+                        { id: 'stepped', label: 'Stepped Line' },
+                        { id: 'cumulative', label: 'Bar + Cumulative' }
+                    ];
+                }
+                if (inputType === 'scale') {
+                    return [
+                        { id: 'area', label: 'Area Trend' },
+                        { id: 'line', label: 'Line Chart' },
+                        { id: 'bar', label: 'Color Bars' },
+                        { id: 'polar', label: 'Score Breakdown' }
+                    ];
+                }
+                if (inputType === 'choice') {
+                    return [
+                        { id: 'polar', label: 'Polar Area' },
+                        { id: 'doughnut', label: 'Doughnut Share' },
+                        { id: 'freq_bar', label: 'Count Bars' },
+                        { id: 'timeline', label: 'Daily Timeline' }
+                    ];
+                }
+                // yesno
+                return [
+                    { id: 'bar', label: 'Daily Bars' },
+                    { id: 'doughnut', label: 'Ratio Doughnut' },
+                    { id: 'streak_line', label: 'Cumulative Trend' }
+                ];
+            },
+
+            getDefaultChartType: (inputType) => {
+                const opts = app.getMarkerChartOptions(inputType);
+                return opts[0] ? opts[0].id : 'bar';
+            },
+
+            getMarkerTypeLabel: (m) => {
+                if (!m) return '';
+                if (m.type === 'scale') return `Scale 1–${m.scaleMax || 5}`;
+                if (m.type === 'choice') return 'Choice / Tags';
+                if (m.type === 'number') return m.unit ? `Number (${m.unit})` : 'Number';
+                return 'Yes / No';
+            },
+
             evalMarkerStatus: (marker, dateStr) => {
                 const val = app.logs[dateStr] && app.logs[dateStr].custom ? app.logs[dateStr].custom[marker.id] : '';
                 if (val === '' || val === undefined || val === null) return { state: 'empty', val: '' };
+                if (marker.kind === 'custom') return { state: 'logged', val };
                 const isSuccess = marker.nature === 'bad'
                     ? (val === 'No' || (marker.type === 'number' && parseFloat(val) === 0))
                     : (val === 'Yes' || (marker.type === 'number' && parseFloat(val) > 0));
@@ -6000,7 +6368,7 @@
                 const study = parseFloat(entry.study) || 0;
                 let anyHabitFail = false;
                 if (entry.custom) {
-                    app.markers.forEach(m => {
+                    app.getHabitMarkers().forEach(m => {
                         if (app.evalMarkerStatus(m, dateStr).state === 'fail') anyHabitFail = true;
                     });
                 }
@@ -6111,7 +6479,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.6',
+            APP_BUILD_VERSION: '1.3.7',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -8120,6 +8488,7 @@
                 if (triNav) {
                     triNav.classList.toggle('tri-open', isProd && keepWings);
                     triNav.dataset.triTab = isProd ? 'prod' : tab;
+                    triNav.dataset.activeTab = tab;
                 }
                 if (!silentState && typeof app.saveUIState === 'function') app.saveUIState(true);
                 const pillLbl = document.getElementById('tri-restore-label');
@@ -8704,10 +9073,10 @@
                         </div>
                     </div>` : '';
 
-                // 4. Habit Markers
+                // 4. Habit Markers & Non-Habit Custom Markers
                 let markersHtml = '';
-                if (app.markers.length > 0 && entry.custom && Object.keys(entry.custom).length > 0) {
-                    const badges = app.markers.map(m => {
+                if (entry.custom && Object.keys(entry.custom).length > 0) {
+                    const habitBadges = app.getHabitMarkers().map(m => {
                         const res = app.evalMarkerStatus(m, dateStr);
                         if (res.state === 'empty') return '';
                         const cls = res.state === 'hit'
@@ -8715,8 +9084,19 @@
                             : 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-400';
                         return `<span class="px-2.5 py-1 rounded-lg border text-xs font-bold ${cls}">${escapeHTML(m.label)}: ${escapeHTML(res.val)}</span>`;
                     }).filter(Boolean).join('');
-                    if (badges) {
-                        markersHtml = `<div><p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">Habit Markers</p><div class="flex flex-wrap gap-1.5">${badges}</div></div>`;
+
+                    const customBadges = app.getCustomMarkers().map(m => {
+                        const res = app.evalMarkerStatus(m, dateStr);
+                        if (res.state === 'empty') return '';
+                        const suffix = m.type === 'scale' ? `/${m.scaleMax || 5}` : (m.type === 'number' && m.unit ? ` ${m.unit}` : '');
+                        return `<span class="px-2.5 py-1 rounded-lg border text-xs font-bold bg-sky-50 dark:bg-sky-950/30 border-sky-200 dark:border-sky-900/50 text-sky-700 dark:text-sky-300">${escapeHTML(m.label)}: ${escapeHTML(res.val)}${escapeHTML(suffix)}</span>`;
+                    }).filter(Boolean).join('');
+
+                    if (habitBadges) {
+                        markersHtml += `<div><p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">Habit Markers</p><div class="flex flex-wrap gap-1.5">${habitBadges}</div></div>`;
+                    }
+                    if (customBadges) {
+                        markersHtml += `<div><p class="text-[10px] font-bold uppercase tracking-widest text-sky-500 mb-1.5">Custom Markers</p><div class="flex flex-wrap gap-1.5">${customBadges}</div></div>`;
                     }
                 }
 
@@ -8833,7 +9213,8 @@
                 const todayISO = app.getTodayISO();
                 const cursor = new Date(app.heatmapCursor);
 
-                if (app.markers.length === 0) {
+                const habitList = app.getHabitMarkers();
+                if (habitList.length === 0) {
                     labelEl.innerText = app.heatmapScope.toUpperCase();
                     container.innerHTML = `<div class="text-center py-10 text-xs font-mono text-slate-400">No habit markers created yet. Add one in the Log → Journal tab to start tracking.</div>`;
                     return;
@@ -8853,7 +9234,7 @@
                     const end = days[6].date;
                     labelEl.innerText = `${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
 
-                    container.innerHTML = app.markers.map(m => {
+                    container.innerHTML = habitList.map(m => {
                         let hits = 0;
                         const cells = days.map(({ date, iso }) => {
                             const { state, val } = app.evalMarkerStatus(m, iso);
@@ -8891,7 +9272,7 @@
                     labelEl.innerText = cursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
                     const headers = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<div class="text-[9px] font-mono font-bold text-center text-slate-400 pb-1">${d}</div>`).join('');
 
-                    container.innerHTML = app.markers.map(m => {
+                    container.innerHTML = habitList.map(m => {
                         let hits = 0;
                         let cells = '';
                         for (let pad = 0; pad < firstWeekday; pad++) cells += `<div></div>`;
@@ -8949,7 +9330,7 @@
                         monthHeaderRow += `<div data-hm-col="1" ${lbl ? 'data-hm-month="1"' : ''} class="w-2.5 sm:w-3 shrink-0 text-[7.5px] sm:text-[8px] font-mono text-slate-400 leading-none overflow-visible whitespace-nowrap">${lbl}</div>`;
                     }
 
-                    container.innerHTML = app.markers.map(m => {
+                    container.innerHTML = habitList.map(m => {
                         let hits = 0;
                         let colsHtml = '';
                         for (let w = 0; w < totalWeeks; w++) {
@@ -9311,20 +9692,189 @@
                 app.openRecycleBin();
             },
 
-            // --- DAILY LOG & CUSTOM MARKERS ---
+            // --- DAILY LOG: REDESIGNED HABIT MARKERS & NON-HABIT CUSTOM MARKERS ---
             renderMarkerInputs: () => {
-                const grid = document.getElementById('custom-markers-grid');
-                if (app.markers.length === 0) {
-                    grid.innerHTML = `<div class="col-span-full text-[11px] text-slate-400 italic">No custom habit markers yet. Add one to track daily habits or vices.</div>`;
-                    return;
+                const habitGrid = document.getElementById('custom-markers-grid');
+                const customGrid = document.getElementById('nonhabit-markers-grid');
+                const habits = app.getHabitMarkers();
+                const customs = app.getCustomMarkers();
+
+                if (habitGrid) {
+                    if (habits.length === 0) {
+                        habitGrid.innerHTML = `
+                        <div class="col-span-full py-5 px-3 rounded-2xl border border-dashed border-amber-400/45 dark:border-amber-700/40 bg-white/50 dark:bg-black/20 text-center space-y-2">
+                            <p class="text-[11px] text-stone-500 dark:text-stone-400">No habit markers yet. Add daily habits or vices to track streaks & heatmaps.</p>
+                            <button type="button" onclick="app.openMarkerModal('habit')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-600/15 hover:bg-amber-600/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10.5px] font-bold">
+                                <i class="fas fa-plus text-[9px]"></i><span>Add new habit</span>
+                            </button>
+                        </div>`;
+                    } else {
+                        habitGrid.innerHTML = habits.map(m => {
+                            const isBad = m.nature === 'bad';
+                            const naturePill = isBad
+                                ? '<span class="px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[8.5px] font-mono font-black uppercase tracking-wider shrink-0">Vice</span>'
+                                : '<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[8.5px] font-mono font-black uppercase tracking-wider shrink-0">Habit</span>';
+                            const penaltyRow = m.penalty
+                                ? `<div class="text-[9.5px] font-mono text-amber-700/80 dark:text-amber-400/75 truncate mt-0.5"><i class="fas fa-gavel text-[8px] mr-1 opacity-75"></i>${escapeHTML(m.penalty)}</div>`
+                                : '';
+                            const controlHtml = m.type === 'yesno'
+                                ? `<input type="hidden" id="m_in_${m.id}" value="">
+                                   <div class="jm-seg mt-2">
+                                       <button type="button" data-mseg="${m.id}" data-mval="Yes" onclick="app.setMarkerControlVal('${m.id}', 'Yes', true)" class="jm-seg-btn">Yes</button>
+                                       <button type="button" data-mseg="${m.id}" data-mval="No" onclick="app.setMarkerControlVal('${m.id}', 'No', true)" class="jm-seg-btn">No</button>
+                                   </div>`
+                                : `<div class="jm-stepper mt-2">
+                                       <button type="button" onclick="app.stepMarkerNumber('${m.id}', -1)" class="jm-step-btn"><i class="fas fa-minus text-[9px]"></i></button>
+                                       <input type="number" step="any" id="m_in_${m.id}" placeholder="0" oninput="app.syncSingleMarkerUI('${m.id}', true)" class="jm-step-inp">
+                                       <button type="button" onclick="app.stepMarkerNumber('${m.id}', 1)" class="jm-step-btn"><i class="fas fa-plus text-[9px]"></i></button>
+                                   </div>`;
+                            return `
+                            <div id="m_card_${m.id}" class="jm-card">
+                                <div class="flex items-start justify-between gap-1.5">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="text-xs font-extrabold text-stone-800 dark:text-stone-100 truncate leading-tight">${escapeHTML(m.label)}</div>
+                                        ${penaltyRow}
+                                    </div>
+                                    ${naturePill}
+                                </div>
+                                ${controlHtml}
+                            </div>`;
+                        }).join('');
+                    }
                 }
-                grid.innerHTML = app.markers.map(m => {
-                    const badge = m.nature === 'bad' ? '<span class="text-red-500 ml-1">(Vice)</span>' : '';
-                    const field = m.type === 'yesno'
-                        ? `<select id="m_in_${m.id}" class="w-full p-2 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none"><option value="">-</option><option value="Yes">Yes</option><option value="No">No</option></select>`
-                        : `<input type="number" step="any" id="m_in_${m.id}" class="w-full p-2 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">`;
-                    return `<div><label class="block text-[10px] font-bold text-slate-500 uppercase truncate mb-1">${escapeHTML(m.label)}${badge}</label>${field}</div>`;
-                }).join('');
+
+                if (customGrid) {
+                    if (customs.length === 0) {
+                        customGrid.innerHTML = `
+                        <div class="col-span-full py-5 px-3 rounded-2xl border border-dashed border-sky-400/45 dark:border-sky-700/40 bg-white/50 dark:bg-black/20 text-center space-y-2">
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Track anything non-habit — mood, energy (1–5), water intake, focus score, or daily tags — with custom graphs.</p>
+                            <button type="button" onclick="app.openMarkerModal('custom')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-600/15 hover:bg-sky-600/25 text-sky-700 dark:text-sky-300 border border-sky-500/30 text-[10.5px] font-bold">
+                                <i class="fas fa-plus text-[9px]"></i><span>Add marker</span>
+                            </button>
+                        </div>`;
+                    } else {
+                        customGrid.innerHTML = customs.map(m => {
+                            const typeTag = `<span class="px-1.5 py-0.5 rounded-md bg-sky-500/12 text-sky-700 dark:text-sky-300 text-[8.5px] font-mono font-bold uppercase shrink-0">${escapeHTML(app.getMarkerTypeLabel(m))}</span>`;
+                            let controlHtml = '';
+                            if (m.type === 'number') {
+                                controlHtml = `
+                                <div class="jm-stepper mt-2">
+                                    <button type="button" onclick="app.stepMarkerNumber('${m.id}', -1)" class="jm-step-btn"><i class="fas fa-minus text-[9px]"></i></button>
+                                    <input type="number" step="any" id="m_in_${m.id}" placeholder="0" oninput="app.syncSingleMarkerUI('${m.id}', true)" class="jm-step-inp">
+                                    ${m.unit ? `<span class="text-[10px] font-mono font-bold text-sky-600 dark:text-sky-400 pr-1 shrink-0">${escapeHTML(m.unit)}</span>` : ''}
+                                    <button type="button" onclick="app.stepMarkerNumber('${m.id}', 1)" class="jm-step-btn"><i class="fas fa-plus text-[9px]"></i></button>
+                                </div>`;
+                            } else if (m.type === 'scale') {
+                                const maxN = parseInt(m.scaleMax, 10) === 10 ? 10 : 5;
+                                const btns = [];
+                                for (let k = 1; k <= maxN; k++) {
+                                    btns.push(`<button type="button" data-mscale="${m.id}" data-mval="${k}" onclick="app.setMarkerControlVal('${m.id}', '${k}', true)" class="jm-scale-btn">${k}</button>`);
+                                }
+                                controlHtml = `<input type="hidden" id="m_in_${m.id}" value=""><div class="flex flex-wrap gap-1 mt-2">${btns.join('')}</div>`;
+                            } else if (m.type === 'choice') {
+                                const opts = Array.isArray(m.options) && m.options.length ? m.options : ['High', 'Medium', 'Low'];
+                                controlHtml = `<input type="hidden" id="m_in_${m.id}" value=""><div class="flex flex-wrap gap-1.5 mt-2">${opts.map(opt => `<button type="button" data-mchoice="${m.id}" data-mval="${escapeHTML(opt)}" onclick="app.setMarkerControlVal('${m.id}', this.dataset.mval, true)" class="jm-choice-btn">${escapeHTML(opt)}</button>`).join('')}</div>`;
+                            } else {
+                                controlHtml = `
+                                <input type="hidden" id="m_in_${m.id}" value="">
+                                <div class="jm-seg mt-2">
+                                    <button type="button" data-mseg="${m.id}" data-mval="Yes" onclick="app.setMarkerControlVal('${m.id}', 'Yes', true)" class="jm-seg-btn">Yes</button>
+                                    <button type="button" data-mseg="${m.id}" data-mval="No" onclick="app.setMarkerControlVal('${m.id}', 'No', true)" class="jm-seg-btn">No</button>
+                                </div>`;
+                            }
+                            return `
+                            <div id="m_card_${m.id}" class="jm-card jm-custom">
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <div class="text-xs font-extrabold text-slate-800 dark:text-sky-50 truncate leading-tight">${escapeHTML(m.label)}</div>
+                                    ${typeTag}
+                                </div>
+                                ${controlHtml}
+                            </div>`;
+                        }).join('');
+                    }
+                }
+                app.syncAllMarkerCardsUI();
+            },
+
+            setMarkerControlVal: (id, val, markDirty = false) => {
+                const inp = document.getElementById('m_in_' + id);
+                if (!inp) return;
+                inp.value = (inp.value === String(val)) ? '' : String(val);
+                app.syncSingleMarkerUI(id, markDirty);
+            },
+
+            stepMarkerNumber: (id, delta) => {
+                const inp = document.getElementById('m_in_' + id);
+                if (!inp) return;
+                const cur = parseFloat(inp.value);
+                const next = isNaN(cur) ? Math.max(0, delta) : Math.max(0, parseFloat((cur + delta).toFixed(2)));
+                inp.value = String(next);
+                app.syncSingleMarkerUI(id, true);
+            },
+
+            syncSingleMarkerUI: (id, markDirty = false) => {
+                const m = (app.markers || []).find(x => x.id === id);
+                const inp = document.getElementById('m_in_' + id);
+                const card = document.getElementById('m_card_' + id);
+                if (!m || !inp || !card) return;
+                if (markDirty) app.journalDirty = true;
+                const val = inp.value;
+
+                card.classList.remove('jm-hit', 'jm-fail', 'jm-logged');
+                if (m.kind === 'custom') {
+                    if (val !== '') card.classList.add('jm-logged');
+                } else if (val !== '') {
+                    const isSuccess = m.nature === 'bad'
+                        ? (val === 'No' || (m.type === 'number' && parseFloat(val) === 0))
+                        : (val === 'Yes' || (m.type === 'number' && parseFloat(val) > 0));
+                    card.classList.add(isSuccess ? 'jm-hit' : 'jm-fail');
+                }
+
+                if (m.type === 'yesno') {
+                    card.querySelectorAll(`[data-mseg="${id}"]`).forEach(btn => {
+                        btn.classList.remove('is-hit', 'is-fail', 'is-neu');
+                        if (btn.dataset.mval === val && val !== '') {
+                            if (m.kind === 'custom') btn.classList.add('is-neu');
+                            else {
+                                const goodPick = m.nature === 'bad' ? (val === 'No') : (val === 'Yes');
+                                btn.classList.add(goodPick ? 'is-hit' : 'is-fail');
+                            }
+                        }
+                    });
+                } else if (m.type === 'scale') {
+                    const maxN = parseInt(m.scaleMax, 10) === 10 ? 10 : 5;
+                    card.querySelectorAll(`[data-mscale="${id}"]`).forEach(btn => {
+                        const on = btn.dataset.mval === val && val !== '';
+                        btn.classList.toggle('is-on', on);
+                        if (on) {
+                            const ratio = (parseFloat(val) || 1) / maxN;
+                            btn.style.background = ratio >= 0.75 ? '#10b981' : ratio >= 0.45 ? '#0ea5e9' : '#f59e0b';
+                        } else {
+                            btn.style.background = '';
+                        }
+                    });
+                } else if (m.type === 'choice') {
+                    card.querySelectorAll(`[data-mchoice="${id}"]`).forEach(btn => {
+                        btn.classList.toggle('is-on', btn.dataset.mval === val && val !== '');
+                    });
+                }
+                app.updateMarkerCountBadges();
+            },
+
+            syncAllMarkerCardsUI: () => {
+                (app.markers || []).forEach(m => app.syncSingleMarkerUI(m.id, false));
+                app.updateMarkerCountBadges();
+            },
+
+            updateMarkerCountBadges: () => {
+                const habits = app.getHabitMarkers();
+                const customs = app.getCustomMarkers();
+                const hDone = habits.filter(m => { const el = document.getElementById('m_in_' + m.id); return el && el.value !== ''; }).length;
+                const cDone = customs.filter(m => { const el = document.getElementById('m_in_' + m.id); return el && el.value !== ''; }).length;
+                const hEl = document.getElementById('habit-markers-count');
+                const cEl = document.getElementById('nonhabit-markers-count');
+                if (hEl) hEl.innerText = habits.length ? `${hDone}/${habits.length}` : '0';
+                if (cEl) cEl.innerText = customs.length ? `${cDone}/${customs.length}` : '0';
             },
 
             loadLogDate: async (dateStr) => {
@@ -9370,6 +9920,7 @@
                     const el = document.getElementById('m_in_' + m.id);
                     if (el) el.value = (entry.custom && entry.custom[m.id] !== undefined) ? entry.custom[m.id] : '';
                 });
+                app.syncAllMarkerCardsUI();
 
                 app.tempMeals = Array.isArray(entry.dietMeals) ? JSON.parse(JSON.stringify(entry.dietMeals)) : [];
                 app.selectedMealType = '';
@@ -9455,6 +10006,7 @@
                     const el = document.getElementById('m_in_' + m.id);
                     const val = el ? el.value : '';
                     if (val !== '') custom[m.id] = val;
+                    if (m.kind === 'custom') return;
 
                     const failed = m.nature === 'bad'
                         ? (val === 'Yes' || (m.type === 'number' && parseFloat(val) > 0))
@@ -12569,13 +13121,84 @@
                 }
             },
 
-            openMarkerModal: () => {
+            openMarkerModal: (kind = 'habit') => {
                 document.getElementById('m-label').value = '';
                 document.getElementById('m-penalty').value = '';
-                const gEl = document.getElementById('m-show-graph');
-                if (gEl) gEl.checked = true;
-                app.renderMarkerModalList();
+                const uEl = document.getElementById('m-unit'); if (uEl) uEl.value = '';
+                const oEl = document.getElementById('m-options'); if (oEl) oEl.value = '';
+                const sEl = document.getElementById('m-scale-max'); if (sEl) sEl.value = '5';
+                const gEl = document.getElementById('m-show-graph'); if (gEl) gEl.checked = true;
+                const rEl = document.getElementById('m-chart-range'); if (rEl) rEl.value = '14d';
+                app.setMarkerModalKind(kind === 'custom' ? 'custom' : 'habit');
                 document.getElementById('marker-modal').classList.add('open');
+            },
+
+            setMarkerModalKind: (kind) => {
+                const isCustom = kind === 'custom';
+                const kindEl = document.getElementById('m-kind');
+                if (kindEl) kindEl.value = isCustom ? 'custom' : 'habit';
+
+                const bHab = document.getElementById('m-kind-habit');
+                const bCus = document.getElementById('m-kind-custom');
+                if (bHab) bHab.className = `py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 ${!isCustom ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400'}`;
+                if (bCus) bCus.className = `py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 ${isCustom ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400'}`;
+
+                const titleEl = document.getElementById('marker-modal-title');
+                const subEl = document.getElementById('marker-modal-sub');
+                const lblInp = document.getElementById('m-label');
+                const natEl = document.getElementById('m-nature');
+                const subBtn = document.getElementById('m-submit-btn');
+                const listHdr = document.getElementById('marker-list-heading');
+
+                if (titleEl) titleEl.innerText = isCustom ? 'Custom Markers' : 'Habit Markers';
+                if (subEl) subEl.innerText = isCustom ? 'Non-habit metrics, ratings & daily tags' : 'Daily habits & vices tracked in heatmaps';
+                if (lblInp) lblInp.placeholder = isCustom ? 'Marker Name (e.g., Water, Mood, Energy)' : 'Habit Name (e.g., No Sugar, Meditation)';
+                if (natEl) natEl.classList.toggle('hidden', isCustom);
+                if (subBtn) {
+                    subBtn.innerText = isCustom ? 'Add Custom Marker' : 'Add Habit';
+                    subBtn.className = `w-full py-2.5 ${isCustom ? 'bg-sky-600 hover:bg-sky-700' : 'bg-amber-600 hover:bg-amber-700'} text-white font-bold text-xs uppercase tracking-wider rounded-xl`;
+                }
+                if (listHdr) listHdr.innerText = isCustom ? 'Active Custom Markers' : 'Active Habit Markers';
+
+                const typeEl = document.getElementById('m-type');
+                if (typeEl) {
+                    typeEl.innerHTML = isCustom
+                        ? `<option value="number">Number / Metric</option>
+                           <option value="scale">Rating Scale (1–5 / 1–10)</option>
+                           <option value="choice">Choice / Category Tags</option>
+                           <option value="yesno">Yes / No Flag</option>`
+                        : `<option value="yesno">Yes / No</option>
+                           <option value="number">Number / Count</option>`;
+                }
+                app.onMarkerTypeChange();
+                app.onMarkerGraphToggleForm();
+                app.renderMarkerModalList();
+            },
+
+            onMarkerTypeChange: () => {
+                const isCustom = (document.getElementById('m-kind') && document.getElementById('m-kind').value) === 'custom';
+                const typeVal = (document.getElementById('m-type') && document.getElementById('m-type').value) || 'yesno';
+                const penWrap = document.getElementById('m-penalty-wrap');
+                const unitWrap = document.getElementById('m-unit-wrap');
+                const scaleWrap = document.getElementById('m-scale-wrap');
+                const optWrap = document.getElementById('m-options-wrap');
+
+                if (penWrap) penWrap.classList.toggle('hidden', isCustom);
+                if (unitWrap) unitWrap.classList.toggle('hidden', !(isCustom && typeVal === 'number'));
+                if (scaleWrap) scaleWrap.classList.toggle('hidden', !(isCustom && typeVal === 'scale'));
+                if (optWrap) optWrap.classList.toggle('hidden', !(isCustom && typeVal === 'choice'));
+
+                const ctEl = document.getElementById('m-chart-type');
+                if (ctEl) {
+                    const opts = app.getMarkerChartOptions(typeVal);
+                    ctEl.innerHTML = opts.map(o => `<option value="${o.id}">${escapeHTML(o.label)}</option>`).join('');
+                }
+            },
+
+            onMarkerGraphToggleForm: () => {
+                const on = Boolean(document.getElementById('m-show-graph') && document.getElementById('m-show-graph').checked);
+                const row = document.getElementById('m-graph-opts-row');
+                if (row) row.classList.toggle('hidden', !on);
             },
 
             openMarkerGraphModal: () => {
@@ -12587,32 +13210,73 @@
                 const el = document.getElementById('marker-graph-list');
                 if (!el) return;
                 if (!app.markers || app.markers.length === 0) {
-                    el.innerHTML = `<div class="text-center py-6 px-3 rounded-xl border border-dashed border-slate-200 dark:border-zinc-800 text-xs text-slate-400">No custom markers yet. Create a marker first to track its graph here.</div>`;
+                    el.innerHTML = `<div class="text-center py-6 px-3 rounded-xl border border-dashed border-slate-200 dark:border-zinc-800 text-xs text-slate-400">No habits or custom markers yet. Create one below to choose its graph style.</div>`;
                     return;
                 }
                 el.innerHTML = app.markers.map(m => {
                     const on = Boolean(m.showGraph);
+                    const isCustom = m.kind === 'custom';
+                    const opts = app.getMarkerChartOptions(m.type);
+                    const curType = opts.some(o => o.id === m.chartType) ? m.chartType : opts[0].id;
+                    const curRange = ['14d', '30d', '6m'].includes(m.chartRange) ? m.chartRange : '14d';
+                    const kindBadge = isCustom
+                        ? `<span class="text-sky-500 font-bold">Marker</span>`
+                        : `<span class="${m.nature === 'bad' ? 'text-rose-500' : 'text-emerald-500'} font-bold">${m.nature === 'bad' ? 'Vice' : 'Habit'}</span>`;
+
                     return `
-                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border ${on ? 'border-sky-400/60 dark:border-sky-500/50' : 'border-slate-200 dark:border-zinc-800'}">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-xs font-bold truncate">${escapeHTML(m.label)}</div>
-                            <div class="text-[10px] font-mono uppercase text-slate-400 mt-0.5">
-                                <span class="${m.nature === 'bad' ? 'text-rose-500' : 'text-emerald-500'} font-bold">${m.nature === 'bad' ? 'Vice' : 'Good'}</span>
-                                · ${m.type === 'number' ? 'Number / Count' : 'Yes / No'}
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-950 border ${on ? 'border-sky-400/60 dark:border-sky-500/50' : 'border-slate-200 dark:border-zinc-800'} space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-extrabold truncate">${escapeHTML(m.label)}</div>
+                                <div class="text-[10px] font-mono uppercase text-slate-400 mt-0.5">${kindBadge} · ${escapeHTML(app.getMarkerTypeLabel(m))}</div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                ${on ? `<button type="button" onclick="app.closeModal('marker-graph-modal'); app.setDetailedChartFilter('marker:${m.id}');" class="px-2 py-1 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[10px] font-bold uppercase">View</button>` : ''}
+                                <button type="button" onclick="app.toggleMarkerGraph('${m.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase transition-colors ${on ? 'bg-sky-600 text-white' : 'bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300'}">${on ? 'Graph ON' : 'Add Graph'}</button>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            ${on ? `<button type="button" onclick="app.closeModal('marker-graph-modal'); app.setDetailedChartFilter('marker:${m.id}');" class="px-2 py-1 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[10px] font-bold uppercase">View</button>` : ''}
-                            <button type="button" onclick="app.toggleMarkerGraph('${m.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase transition-colors ${on ? 'bg-sky-600 text-white' : 'bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300'}">${on ? 'Graph ON' : 'Add Graph'}</button>
+                        <div class="grid grid-cols-12 gap-1.5 pt-1.5 border-t border-slate-200/70 dark:border-zinc-800">
+                            <select onchange="app.setMarkerChartType('${m.id}', this.value)" class="col-span-8 p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-bold outline-none">
+                                ${opts.map(o => `<option value="${o.id}" ${o.id === curType ? 'selected' : ''}>${escapeHTML(o.label)}</option>`).join('')}
+                            </select>
+                            <select onchange="app.setMarkerChartRange('${m.id}', this.value)" class="col-span-4 p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-mono font-bold outline-none">
+                                <option value="14d" ${curRange === '14d' ? 'selected' : ''}>14D</option>
+                                <option value="30d" ${curRange === '30d' ? 'selected' : ''}>30D</option>
+                                <option value="6m" ${curRange === '6m' ? 'selected' : ''}>6M</option>
+                            </select>
                         </div>
                     </div>`;
                 }).join('');
+            },
+
+            setMarkerChartType: (id, chartType) => {
+                const m = (app.markers || []).find(x => x.id === id);
+                if (!m) return;
+                const valid = app.getMarkerChartOptions(m.type);
+                if (!valid.some(o => o.id === chartType)) return;
+                m.chartType = chartType;
+                if (!m.showGraph) m.showGraph = true;
+                app.markersUpdatedAt = Date.now();
+                app.save();
+                app.renderMarkerGraphModal();
+                if (app.currentTab === 'stats' && app.statsSubTab === 'detailed') app.renderDetailedStats();
+            },
+
+            setMarkerChartRange: (id, range) => {
+                const m = (app.markers || []).find(x => x.id === id);
+                if (!m || !['14d', '30d', '6m'].includes(range)) return;
+                m.chartRange = range;
+                app.markersUpdatedAt = Date.now();
+                app.save();
+                app.renderMarkerGraphModal();
+                if (app.currentTab === 'stats' && app.statsSubTab === 'detailed') app.renderDetailedStats();
             },
 
             toggleMarkerGraph: (id) => {
                 const m = (app.markers || []).find(x => x.id === id);
                 if (!m) return;
                 m.showGraph = !m.showGraph;
+                if (m.showGraph && !m.chartType) m.chartType = app.getDefaultChartType(m.type);
                 app.markersUpdatedAt = Date.now();
                 app.save();
                 if (!m.showGraph && app.detailedChartFilter === 'marker:' + id) {
@@ -12641,56 +13305,91 @@
                     if (vals[m.id] !== undefined) el.value = vals[m.id];
                     else if (savedCustom[m.id] !== undefined) el.value = savedCustom[m.id];
                 });
+                app.syncAllMarkerCardsUI();
             },
 
             saveMarker: (e) => {
                 e.preventDefault();
                 const prevVals = app.snapshotMarkerValues();
+                const kind = (document.getElementById('m-kind') && document.getElementById('m-kind').value) === 'custom' ? 'custom' : 'habit';
+                const label = document.getElementById('m-label').value.trim();
+                if (!label) return;
+                const type = document.getElementById('m-type').value;
                 const showGraph = Boolean(document.getElementById('m-show-graph') && document.getElementById('m-show-graph').checked);
-                app.markers.push({
+                const chartType = (document.getElementById('m-chart-type') && document.getElementById('m-chart-type').value) || app.getDefaultChartType(type);
+                const chartRange = (document.getElementById('m-chart-range') && document.getElementById('m-chart-range').value) || '14d';
+
+                const obj = {
                     id: 'm_' + Date.now(),
-                    label: document.getElementById('m-label').value.trim(),
-                    nature: document.getElementById('m-nature').value,
-                    type: document.getElementById('m-type').value,
-                    penalty: document.getElementById('m-penalty').value.trim(),
-                    showGraph
-                });
+                    kind,
+                    label,
+                    nature: kind === 'custom' ? 'neutral' : document.getElementById('m-nature').value,
+                    type,
+                    penalty: kind === 'custom' ? '' : document.getElementById('m-penalty').value.trim(),
+                    showGraph,
+                    chartType,
+                    chartRange
+                };
+                if (kind === 'custom') {
+                    if (type === 'number') {
+                        const unitVal = (document.getElementById('m-unit') && document.getElementById('m-unit').value.trim()) || '';
+                        if (unitVal) obj.unit = unitVal;
+                    } else if (type === 'scale') {
+                        obj.scaleMax = parseInt((document.getElementById('m-scale-max') && document.getElementById('m-scale-max').value) || '5', 10) === 10 ? 10 : 5;
+                    } else if (type === 'choice') {
+                        const rawOpts = (document.getElementById('m-options') && document.getElementById('m-options').value) || '';
+                        const parsed = rawOpts.split(',').map(s => s.trim()).filter(Boolean).slice(0, 8);
+                        obj.options = parsed.length >= 2 ? parsed : ['High', 'Medium', 'Low'];
+                    }
+                }
+
+                app.markers.push(obj);
                 app.markersUpdatedAt = Date.now();
                 app.save();
                 document.getElementById('m-label').value = '';
                 document.getElementById('m-penalty').value = '';
+                const uEl = document.getElementById('m-unit'); if (uEl) uEl.value = '';
+                const oEl = document.getElementById('m-options'); if (oEl) oEl.value = '';
+                app.renderMarkerModalList();
+                app.renderMarkerInputs();
+                app.restoreMarkerValues(prevVals);
+                if (app.currentTab === 'stats' && app.statsSubTab === 'detailed') app.renderDetailedStats();
+                app.showToast(kind === 'custom' ? `Custom marker "${label}" added` : `Habit "${label}" added`);
+            },
+
+            deleteMarker: async (id) => {
+                const target = (app.markers || []).find(m => m.id === id);
+                const msg = target && target.kind === 'custom' ? 'Remove this custom marker?' : 'Remove this habit marker?';
+                if (!(await app.askConfirm(msg, 'Remove'))) return;
+                const prevVals = app.snapshotMarkerValues();
+                app.markers = app.markers.filter(m => m.id !== id);
+                if (app.detailedChartFilter === 'marker:' + id) app.detailedChartFilter = 'all';
+                app.markersUpdatedAt = Date.now();
+                app.save();
                 app.renderMarkerModalList();
                 app.renderMarkerInputs();
                 app.restoreMarkerValues(prevVals);
                 if (app.currentTab === 'stats' && app.statsSubTab === 'detailed') app.renderDetailedStats();
             },
 
-            deleteMarker: async (id) => {
-                if (!(await app.askConfirm('Remove this habit marker?', 'Remove'))) return;
-                const prevVals = app.snapshotMarkerValues();
-                app.markers = app.markers.filter(m => m.id !== id);
-                app.markersUpdatedAt = Date.now();
-                app.save();
-                app.renderMarkerModalList();
-                app.renderMarkerInputs();
-                app.restoreMarkerValues(prevVals);
-            },
-
             renderMarkerModalList: () => {
                 const el = document.getElementById('marker-list');
-                if (app.markers.length === 0) {
-                    el.innerHTML = `<p class="text-xs text-slate-400 italic">None created.</p>`;
+                if (!el) return;
+                const kind = (document.getElementById('m-kind') && document.getElementById('m-kind').value) === 'custom' ? 'custom' : 'habit';
+                const list = kind === 'custom' ? app.getCustomMarkers() : app.getHabitMarkers();
+                if (list.length === 0) {
+                    el.innerHTML = `<p class="text-xs text-slate-400 italic">${kind === 'custom' ? 'No custom markers created yet.' : 'No habit markers created yet.'}</p>`;
                     return;
                 }
-                el.innerHTML = app.markers.map(m => `
-                    <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs">
+                el.innerHTML = list.map(m => `
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs">
                         <div class="min-w-0 truncate">
                             <span class="font-bold">${escapeHTML(m.label)}</span>
-                            <span class="text-[10px] ml-1.5 uppercase font-mono ${m.nature === 'bad' ? 'text-red-500' : 'text-emerald-500'}">${m.nature}</span>
+                            <span class="text-[10px] ml-1.5 uppercase font-mono ${m.kind === 'custom' ? 'text-sky-500' : (m.nature === 'bad' ? 'text-rose-500' : 'text-emerald-500')}">${m.kind === 'custom' ? escapeHTML(app.getMarkerTypeLabel(m)) : m.nature}</span>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
                             <button type="button" onclick="app.toggleMarkerGraph('${m.id}')" title="${m.showGraph ? 'Graph Enabled in Stats' : 'Add Graph in Stats'}" class="px-2 py-1 rounded-md text-[10px] font-bold transition-colors ${m.showGraph ? 'bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-400/40' : 'bg-slate-200/80 dark:bg-zinc-800 text-slate-400 hover:text-sky-500'}"><i class="fas fa-chart-line"></i></button>
-                            <button type="button" onclick="app.deleteMarker('${m.id}')" class="text-red-500 px-2"><i class="fas fa-times"></i></button>
+                            <button type="button" onclick="app.deleteMarker('${m.id}')" class="text-rose-500 px-2"><i class="fas fa-times"></i></button>
                         </div>
                     </div>
                 `).join('');
@@ -13400,14 +14099,14 @@
             },
 
             stepHabitStack: (dir) => {
-                const len = app.markers.length;
+                const len = app.getHabitMarkers().length;
                 if (len <= 1) return;
                 const nextIdx = (app.habitStackIdx + dir + len) % len;
                 app.setHabitStackIdx(nextIdx, dir);
             },
 
             setHabitStackIdx: (nextIdx, dir = null) => {
-                const len = app.markers.length;
+                const len = app.getHabitMarkers().length;
                 if (len <= 1) return;
                 const prevIdx = Math.max(0, Math.min(app.habitStackIdx, len - 1));
                 const target = ((nextIdx % len) + len) % len;
@@ -13441,7 +14140,7 @@
 
             bindHabitStack: () => {
                 const stage = document.getElementById('habit-stack-stage');
-                if (!stage || app.markers.length <= 1) return;
+                if (!stage || app.getHabitMarkers().length <= 1) return;
                 let startX = 0, startY = 0, tracking = false, axis = null;
 
                 stage.addEventListener('touchstart', (e) => {
@@ -13529,8 +14228,9 @@
                 const todayISO = app.getTodayISO();
                 const [ry, rm, rd] = dateStr.split('-').map(Number);
                 const refDt = new Date(ry, rm - 1, rd);
-                const hasStack = app.markers.length > 1;
-                if (app.habitStackIdx >= app.markers.length) app.habitStackIdx = 0;
+                const habitMarkers = app.getHabitMarkers();
+                const hasStack = habitMarkers.length > 1;
+                if (app.habitStackIdx >= habitMarkers.length) app.habitStackIdx = 0;
 
                 let slidesHtml = '';
                 let stageH = 130;
@@ -13548,7 +14248,7 @@
                         days.push({ dt, iso: app.formatISO(dt) });
                     }
 
-                    slidesHtml = app.markers.map((m, idx) => {
+                    slidesHtml = habitMarkers.map((m, idx) => {
                         let hits = 0;
                         const cells = days.map(({ dt, iso }) => {
                             const { state, val } = app.evalMarkerStatus(m, iso);
@@ -13584,7 +14284,7 @@
                     stageH = 42 + weekRows * 28;
                     const headers = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<div class="text-[8.5px] font-mono font-bold text-center text-slate-400 leading-none pb-1">${d}</div>`).join('');
 
-                    slidesHtml = app.markers.map((m, idx) => {
+                    slidesHtml = habitMarkers.map((m, idx) => {
                         let hits = 0;
                         let cells = '';
                         for (let pad = 0; pad < firstWeekday; pad++) cells += `<div></div>`;
@@ -13637,7 +14337,7 @@
                         monthHeaderRow += `<div data-hm-col="1" ${mLbl ? 'data-hm-month="1"' : ''} class="w-2.5 shrink-0 text-[7.5px] font-mono text-slate-400 leading-none overflow-visible whitespace-nowrap">${mLbl}</div>`;
                     }
 
-                    slidesHtml = app.markers.map((m, idx) => {
+                    slidesHtml = habitMarkers.map((m, idx) => {
                         let hits = 0;
                         let colsHtml = '';
                         for (let w = 0; w < totalWeeks; w++) {
@@ -13699,7 +14399,7 @@
                                 <div onclick="event.stopPropagation()" class="flex bg-slate-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-slate-200/80 dark:border-zinc-800 text-[9.5px] font-mono font-black">
                                     ${scopeBtns}
                                 </div>
-                                ${hasStack ? `<span id="habit-stack-counter" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400">${app.habitStackIdx + 1}/${app.markers.length}</span>` : ''}
+                                ${hasStack ? `<span id="habit-stack-counter" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400">${app.habitStackIdx + 1}/${habitMarkers.length}</span>` : ''}
                                 <button onclick="event.stopPropagation(); app.openLogSubTab('journal')" class="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider px-1.5 py-1 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40">Manage</button>
                             </div>
                         </div>
@@ -13709,7 +14409,7 @@
                             </div>
                             ${hasStack ? `
                             <div id="habit-stack-dots" onclick="event.stopPropagation()" class="flex flex-col items-center justify-center gap-1.5 py-1 shrink-0">
-                                ${app.markers.map((m, idx) => `
+                                ${habitMarkers.map((m, idx) => `
                                     <button type="button" data-hs-dot="${idx}" onclick="event.stopPropagation(); app.setHabitStackIdx(${idx})" title="${escapeHTML(m.label)}" class="w-1.5 rounded-full transition-all duration-300 ${idx === app.habitStackIdx ? 'h-4 bg-blue-500' : 'h-1.5 bg-slate-300 dark:bg-zinc-700 hover:bg-slate-400'}"></button>
                                 `).join('')}
                             </div>` : ''}
@@ -14155,7 +14855,7 @@
                 </div>`;
 
                 // 6. Habit Consistency Card (Weekly / Monthly / Yearly — Only if habit markers exist)
-                const hasHabits = app.markers.length > 0;
+                const hasHabits = app.getHabitMarkers().length > 0;
                 const yearlyHabitHtml = hasHabits ? app.buildVRHabitCard(dateStr) : '';
 
 
@@ -14670,6 +15370,8 @@
                 };
 
                 if (titleEl) titleEl.innerText = '14-Day Aspect Trajectory';
+                const _mcEl = document.getElementById('dcf-marker-controls');
+                if (_mcEl) { _mcEl.classList.add('hidden'); _mcEl.classList.remove('flex'); _mcEl.innerHTML = ''; }
 
                 if (mode === 'sleep') {
                     if (subEl) subEl.innerText = 'Hours (Line) + Sleep Quality (Bars) · Touch any day';
@@ -14849,52 +15551,322 @@
                 } else if (mode.startsWith('marker:')) {
                     const marker = graphMarkers.find(m => m.id === mode.slice(7));
                     if (marker) {
-                        if (titleEl) titleEl.innerText = `${marker.label} · 14-Day Graph`;
-                        const evals = days14.map(d => app.evalMarkerStatus(marker, d));
-                        const hits = evals.filter(e => e.state === 'hit').length;
-                        const logged = evals.filter(e => e.state !== 'empty').length;
+                        const validOpts = app.getMarkerChartOptions(marker.type);
+                        const chartStyle = validOpts.some(o => o.id === marker.chartType) ? marker.chartType : validOpts[0].id;
+                        const chartRange = ['14d', '30d', '6m'].includes(marker.chartRange) ? marker.chartRange : '14d';
+
+                        let mDays = days14;
+                        let rangeLbl = '14-Day';
+                        if (chartRange === '30d') {
+                            mDays = [];
+                            for (let i = 29; i >= 0; i--) { const dt = new Date(); dt.setDate(dt.getDate() - i); mDays.push(app.formatISO(dt)); }
+                            rangeLbl = '30-Day';
+                        } else if (chartRange === '6m') {
+                            const eDt = new Date(); eDt.setHours(12, 0, 0, 0);
+                            const sDt = new Date(eDt); sDt.setMonth(sDt.getMonth() - 6);
+                            mDays = [];
+                            for (let cur = new Date(sDt); cur <= eDt; cur.setDate(cur.getDate() + 1)) mDays.push(app.formatISO(cur));
+                            rangeLbl = '6-Month';
+                        }
+                        activeDateAxis = mDays;
+                        const mLabels = mDays.map(d => d.slice(5));
+                        const evals = mDays.map(d => app.evalMarkerStatus(marker, d));
+                        const isCustom = marker.kind === 'custom';
+                        const unitStr = (marker.type === 'number' && marker.unit) ? (' ' + marker.unit) : '';
+
+                        const ctrlEl = document.getElementById('dcf-marker-controls');
+                        if (ctrlEl) {
+                            ctrlEl.classList.remove('hidden');
+                            ctrlEl.classList.add('flex');
+                            const typeBtns = validOpts.map(o => `<button type="button" onclick="app.setMarkerChartType('${marker.id}', '${o.id}')" class="px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors ${o.id === chartStyle ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'}">${escapeHTML(o.label)}</button>`).join('');
+                            const rangeBtns = [['14d', '14D'], ['30d', '30D'], ['6m', '6M']].map(([rk, rl]) => `<button type="button" onclick="app.setMarkerChartRange('${marker.id}', '${rk}')" class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold transition-colors ${rk === chartRange ? 'bg-slate-900 dark:bg-white text-white dark:text-zinc-950' : 'text-slate-400'}">${rl}</button>`).join('');
+                            ctrlEl.innerHTML = `<div class="flex items-center gap-1 flex-wrap">${typeBtns}</div><div class="flex items-center gap-0.5 bg-slate-200/70 dark:bg-zinc-900 p-0.5 rounded-lg shrink-0">${rangeBtns}</div>`;
+                        }
+
+                        if (titleEl) titleEl.innerText = `${marker.label} · ${rangeLbl}`;
+                        const monthTicks = new Set();
+                        if (chartRange === '6m') {
+                            let lm = '';
+                            mDays.forEach((iso, i) => { const ym = iso.slice(0, 7); if (ym !== lm) { monthTicks.add(i); lm = ym; } });
+                        }
+                        const xAxisCfg = chartRange === '6m'
+                            ? { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 0, callback: (v, idx) => { if (!monthTicks.has(idx)) return null; const [yy, mm] = mDays[idx].split('-').map(Number); return new Date(yy, mm - 1, 1).toLocaleDateString('en-US', { month: 'short' }); } } }
+                            : { grid: { display: false }, ticks: { maxTicksLimit: chartRange === '30d' ? 10 : 14 } };
+
+                        const palette = ['#0ea5e9', '#10b981', '#8b5cf6', '#f59e0b', '#f43f5e', '#06b6d4', '#ec4899', '#84cc16'];
+                        const loggedCount = evals.filter(e => e.state !== 'empty').length;
 
                         if (marker.type === 'number') {
                             const numArr = evals.map(e => (e.state === 'empty' ? null : (parseFloat(e.val) || 0)));
                             const validNums = numArr.filter(v => v !== null);
                             const totalNum = validNums.reduce((a, b) => a + b, 0);
-                            const barCols = evals.map(e => e.state === 'hit' ? 'rgba(16,185,129,0.78)' : e.state === 'fail' ? 'rgba(244,63,94,0.78)' : 'rgba(148,163,184,0.22)');
-                            if (subEl) subEl.innerText = `14D Total: ${parseFloat(totalNum.toFixed(1))} · ${hits}/${logged || 14} Hit${marker.nature === 'bad' ? ' (Vice)' : ''}`;
-                            chartCfg = {
-                                type: 'bar',
-                                data: {
-                                    labels: labels14,
-                                    datasets: [
-                                        { label: marker.label, data: numArr.map(v => v === null ? 0 : v), backgroundColor: barCols, borderRadius: 6, barPercentage: 0.62 }
-                                    ]
-                                },
-                                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grid: { color: gridCol } }, x: { grid: { display: false } } } },
-                                _markerMeta: { marker, evals }
-                            };
+                            const avgNum = validNums.length ? (totalNum / validNums.length) : 0;
+                            if (subEl) {
+                                subEl.innerText = validNums.length
+                                    ? `Total: ${parseFloat(totalNum.toFixed(1))}${unitStr} · Avg: ${parseFloat(avgNum.toFixed(1))}${unitStr} (${validNums.length} logs)`
+                                    : `${rangeLbl} · No logs recorded yet`;
+                            }
+                            const barCols = evals.map(e => isCustom
+                                ? (e.state === 'empty' ? 'rgba(148,163,184,0.18)' : 'rgba(14,165,233,0.78)')
+                                : (e.state === 'hit' ? 'rgba(16,185,129,0.78)' : e.state === 'fail' ? 'rgba(244,63,94,0.78)' : 'rgba(148,163,184,0.18)'));
+                            const strokeCol = isCustom ? '#0ea5e9' : (marker.nature === 'bad' ? '#f43f5e' : '#10b981');
+                            const fillCol = isCustom ? 'rgba(14,165,233,0.16)' : (marker.nature === 'bad' ? 'rgba(244,63,94,0.14)' : 'rgba(16,185,129,0.15)');
+
+                            if (chartStyle === 'line' || chartStyle === 'area' || chartStyle === 'stepped') {
+                                chartCfg = {
+                                    type: 'line',
+                                    data: {
+                                        labels: mLabels,
+                                        datasets: [{
+                                            label: marker.label,
+                                            data: numArr,
+                                            borderColor: strokeCol,
+                                            backgroundColor: fillCol,
+                                            borderWidth: 2.2,
+                                            fill: chartStyle === 'area',
+                                            stepped: chartStyle === 'stepped',
+                                            tension: chartStyle === 'stepped' ? 0 : 0.34,
+                                            spanGaps: true,
+                                            pointRadius: numArr.map(v => v !== null ? (chartRange === '6m' ? 3.5 : 4.5) : 0),
+                                            pointHoverRadius: 6.5,
+                                            pointHitRadius: 20,
+                                            pointBackgroundColor: strokeCol
+                                        }]
+                                    },
+                                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grid: { color: gridCol } }, x: xAxisCfg } },
+                                    _markerMeta: { marker, evals, isRadial: false }
+                                };
+                            } else if (chartStyle === 'cumulative') {
+                                let run = 0;
+                                const cumArr = numArr.map(v => { if (v !== null) run += v; return parseFloat(run.toFixed(1)); });
+                                chartCfg = {
+                                    type: 'bar',
+                                    data: {
+                                        labels: mLabels,
+                                        datasets: [
+                                            { label: 'Daily', data: numArr.map(v => v === null ? 0 : v), backgroundColor: barCols, borderRadius: 5, yAxisID: 'y', barPercentage: 0.6 },
+                                            { type: 'line', label: 'Cumulative', data: cumArr, borderColor: '#8b5cf6', backgroundColor: 'rgba(139,92,246,0.12)', fill: true, tension: 0.3, pointRadius: chartRange === '6m' ? 0 : 2.5, yAxisID: 'y1' }
+                                        ]
+                                    },
+                                    options: {
+                                        responsive: true,
+                                        maintainAspectRatio: false,
+                                        scales: {
+                                            y: { beginAtZero: true, position: 'left', grid: { color: gridCol } },
+                                            y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false } },
+                                            x: xAxisCfg
+                                        }
+                                    },
+                                    _markerMeta: { marker, evals, isRadial: false, isCumulative: true }
+                                };
+                            } else {
+                                chartCfg = {
+                                    type: 'bar',
+                                    data: {
+                                        labels: mLabels,
+                                        datasets: [{ label: marker.label, data: numArr.map(v => v === null ? 0 : v), backgroundColor: barCols, borderRadius: 6, barPercentage: 0.65 }]
+                                    },
+                                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grid: { color: gridCol } }, x: xAxisCfg } },
+                                    _markerMeta: { marker, evals, isRadial: false }
+                                };
+                            }
+                        } else if (marker.type === 'scale') {
+                            const maxN = parseInt(marker.scaleMax, 10) === 10 ? 10 : 5;
+                            const numArr = evals.map(e => (e.state === 'empty' ? null : (parseFloat(e.val) || null)));
+                            const validNums = numArr.filter(v => v !== null);
+                            const avgNum = validNums.length ? (validNums.reduce((a, b) => a + b, 0) / validNums.length) : 0;
+                            if (subEl) subEl.innerText = validNums.length ? `Avg Rating: ${avgNum.toFixed(1)} / ${maxN} · ${validNums.length} logs` : `Scale 1–${maxN} · No ratings logged yet`;
+
+                            if (chartStyle === 'polar') {
+                                const labelsS = [], countsS = [], colorsS = [];
+                                for (let k = 1; k <= maxN; k++) {
+                                    labelsS.push(`${k}/${maxN}`);
+                                    countsS.push(validNums.filter(v => Math.round(v) === k).length);
+                                    const r = k / maxN;
+                                    colorsS.push(r >= 0.75 ? 'rgba(16,185,129,0.78)' : r >= 0.45 ? 'rgba(14,165,233,0.78)' : 'rgba(245,158,11,0.78)');
+                                }
+                                chartCfg = {
+                                    type: 'polarArea',
+                                    data: { labels: labelsS, datasets: [{ data: countsS, backgroundColor: colorsS, borderWidth: 0 }] },
+                                    options: { responsive: true, maintainAspectRatio: false, scales: { r: { grid: { color: gridCol }, ticks: { display: false } } }, plugins: { legend: { position: 'right' } } },
+                                    _markerMeta: { marker, evals, isRadial: true }
+                                };
+                            } else if (chartStyle === 'bar') {
+                                const bCols = numArr.map(v => {
+                                    if (v === null) return 'rgba(148,163,184,0.18)';
+                                    const r = v / maxN;
+                                    return r >= 0.75 ? 'rgba(16,185,129,0.82)' : r >= 0.45 ? 'rgba(14,165,233,0.82)' : 'rgba(245,158,11,0.82)';
+                                });
+                                chartCfg = {
+                                    type: 'bar',
+                                    data: { labels: mLabels, datasets: [{ label: marker.label, data: numArr.map(v => v === null ? 0 : v), backgroundColor: bCols, borderRadius: 6, barPercentage: 0.65 }] },
+                                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: maxN, ticks: { stepSize: maxN === 10 ? 2 : 1 }, grid: { color: gridCol } }, x: xAxisCfg } },
+                                    _markerMeta: { marker, evals, isRadial: false }
+                                };
+                            } else {
+                                const ptCols = numArr.map(v => {
+                                    if (v === null) return 'transparent';
+                                    const r = v / maxN;
+                                    return r >= 0.75 ? '#10b981' : r >= 0.45 ? '#0ea5e9' : '#f59e0b';
+                                });
+                                chartCfg = {
+                                    type: 'line',
+                                    data: {
+                                        labels: mLabels,
+                                        datasets: [{
+                                            label: marker.label,
+                                            data: numArr,
+                                            borderColor: '#0ea5e9',
+                                            backgroundColor: 'rgba(14,165,233,0.16)',
+                                            borderWidth: 2.2,
+                                            fill: chartStyle === 'area',
+                                            tension: 0.35,
+                                            spanGaps: true,
+                                            pointRadius: numArr.map(v => v !== null ? (chartRange === '6m' ? 3.5 : 4.5) : 0),
+                                            pointHoverRadius: 6.5,
+                                            pointHitRadius: 20,
+                                            pointBackgroundColor: ptCols,
+                                            pointBorderColor: ptCols
+                                        }]
+                                    },
+                                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: maxN, ticks: { stepSize: maxN === 10 ? 2 : 1 }, grid: { color: gridCol } }, x: xAxisCfg } },
+                                    _markerMeta: { marker, evals, isRadial: false }
+                                };
+                            }
+                        } else if (marker.type === 'choice') {
+                            const opts = Array.isArray(marker.options) && marker.options.length ? marker.options : ['High', 'Medium', 'Low'];
+                            const counts = opts.map(o => evals.filter(e => e.val === o).length);
+                            const cols = opts.map((_, i) => palette[i % palette.length]);
+                            if (subEl) subEl.innerText = `${loggedCount} logs across ${opts.length} options (${rangeLbl})`;
+
+                            if (chartStyle === 'doughnut' || chartStyle === 'polar') {
+                                const unlogged = mDays.length - loggedCount;
+                                chartCfg = {
+                                    type: chartStyle === 'doughnut' ? 'doughnut' : 'polarArea',
+                                    data: {
+                                        labels: [...opts, 'Unlogged'],
+                                        datasets: [{ data: [...counts, unlogged], backgroundColor: [...cols.map(c => c + 'cc'), 'rgba(148,163,184,0.22)'], borderWidth: 0 }]
+                                    },
+                                    options: chartStyle === 'doughnut'
+                                        ? { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'right' } } }
+                                        : { responsive: true, maintainAspectRatio: false, scales: { r: { grid: { color: gridCol }, ticks: { display: false } } }, plugins: { legend: { position: 'right' } } },
+                                    _markerMeta: { marker, evals, isRadial: true }
+                                };
+                            } else if (chartStyle === 'freq_bar') {
+                                chartCfg = {
+                                    type: 'bar',
+                                    data: { labels: opts, datasets: [{ label: 'Days', data: counts, backgroundColor: cols.map(c => c + 'cc'), borderRadius: 7, barPercentage: 0.58 }] },
+                                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: gridCol } }, x: { grid: { display: false } } } },
+                                    _markerMeta: { marker, evals, isRadial: true }
+                                };
+                            } else {
+                                const idxData = evals.map(e => {
+                                    if (e.state === 'empty') return null;
+                                    const pos = opts.indexOf(e.val);
+                                    return pos >= 0 ? (pos + 1) : null;
+                                });
+                                const ptCols = idxData.map(v => v ? cols[(v - 1) % cols.length] : 'transparent');
+                                chartCfg = {
+                                    type: 'line',
+                                    data: {
+                                        labels: mLabels,
+                                        datasets: [{
+                                            label: marker.label,
+                                            data: idxData,
+                                            borderColor: 'rgba(148,163,184,0.55)',
+                                            borderWidth: 1.8,
+                                            stepped: true,
+                                            spanGaps: true,
+                                            pointRadius: idxData.map(v => v ? (chartRange === '6m' ? 4 : 5.5) : 0),
+                                            pointHoverRadius: 7,
+                                            pointHitRadius: 20,
+                                            pointBackgroundColor: ptCols,
+                                            pointBorderColor: ptCols
+                                        }]
+                                    },
+                                    options: {
+                                        responsive: true,
+                                        maintainAspectRatio: false,
+                                        scales: {
+                                            y: { min: 0.5, max: opts.length + 0.5, ticks: { stepSize: 1, callback: (v) => opts[v - 1] || '' }, grid: { color: gridCol } },
+                                            x: xAxisCfg
+                                        }
+                                    },
+                                    _markerMeta: { marker, evals, isRadial: false }
+                                };
+                            }
                         } else {
-                            const hitData = evals.map(e => e.state === 'hit' ? 1 : 0);
-                            const failData = evals.map(e => e.state === 'fail' ? 1 : 0);
-                            const pct = logged ? Math.round((hits / logged) * 100) : 0;
-                            if (subEl) subEl.innerText = `${hits}/14 Hits (${pct}% logged rate · ${marker.nature === 'bad' ? 'Avoid Vice' : 'Good Habit'})`;
-                            chartCfg = {
-                                type: 'bar',
-                                data: {
-                                    labels: labels14,
-                                    datasets: [
-                                        { label: 'Hit', data: hitData, backgroundColor: 'rgba(16,185,129,0.82)', stack: 'mk', borderRadius: 5, barPercentage: 0.62 },
-                                        { label: marker.nature === 'bad' ? 'Slip' : 'Missed', data: failData, backgroundColor: 'rgba(244,63,94,0.82)', stack: 'mk', borderRadius: 5, barPercentage: 0.62 }
-                                    ]
-                                },
-                                options: {
-                                    responsive: true,
-                                    maintainAspectRatio: false,
-                                    scales: {
-                                        x: { stacked: true, grid: { display: false } },
-                                        y: { stacked: true, beginAtZero: true, max: 1, ticks: { stepSize: 1, callback: (v) => v === 1 ? 'Logged' : '' }, grid: { color: gridCol } }
-                                    }
-                                },
-                                _markerMeta: { marker, evals }
-                            };
+                            // yesno (Habit or Neutral Custom Marker)
+                            const yesCount = evals.filter(e => e.val === 'Yes').length;
+                            const noCount = evals.filter(e => e.val === 'No').length;
+                            const hitCount = isCustom ? yesCount : evals.filter(e => e.state === 'hit').length;
+                            const failCount = isCustom ? noCount : evals.filter(e => e.state === 'fail').length;
+                            const pct = loggedCount ? Math.round((hitCount / loggedCount) * 100) : 0;
+                            if (subEl) {
+                                subEl.innerText = isCustom
+                                    ? `Yes: ${yesCount} · No: ${noCount} (${pct}% Yes · ${rangeLbl})`
+                                    : `${hitCount}/${mDays.length} Hits (${pct}% logged · ${marker.nature === 'bad' ? 'Avoid Vice' : 'Good Habit'})`;
+                            }
+
+                            if (chartStyle === 'doughnut') {
+                                const unlogged = mDays.length - loggedCount;
+                                const dLabels = isCustom ? ['Yes', 'No', 'Unlogged'] : ['Hit', marker.nature === 'bad' ? 'Slip' : 'Missed', 'Unlogged'];
+                                const dCols = isCustom ? ['#0ea5e9', '#64748b', 'rgba(148,163,184,0.22)'] : ['#10b981', '#f43f5e', 'rgba(148,163,184,0.22)'];
+                                chartCfg = {
+                                    type: 'doughnut',
+                                    data: { labels: dLabels, datasets: [{ data: [hitCount, failCount, unlogged], backgroundColor: dCols, borderWidth: 0, hoverOffset: 4 }] },
+                                    options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { position: 'bottom' } } },
+                                    _markerMeta: { marker, evals, isRadial: true }
+                                };
+                            } else if (chartStyle === 'streak_line') {
+                                let run = 0;
+                                const cumHits = evals.map(e => {
+                                    const ok = isCustom ? (e.val === 'Yes') : (e.state === 'hit');
+                                    if (ok) run++;
+                                    return run;
+                                });
+                                const lineCol = isCustom ? '#0ea5e9' : '#10b981';
+                                chartCfg = {
+                                    type: 'line',
+                                    data: {
+                                        labels: mLabels,
+                                        datasets: [{
+                                            label: isCustom ? 'Cumulative Yes' : 'Cumulative Hits',
+                                            data: cumHits,
+                                            borderColor: lineCol,
+                                            backgroundColor: isCustom ? 'rgba(14,165,233,0.16)' : 'rgba(16,185,129,0.16)',
+                                            fill: true,
+                                            tension: 0.25,
+                                            borderWidth: 2.2,
+                                            pointRadius: chartRange === '6m' ? 0 : 3
+                                        }]
+                                    },
+                                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: gridCol } }, x: xAxisCfg } },
+                                    _markerMeta: { marker, evals, isRadial: false, isCumulative: true }
+                                };
+                            } else {
+                                const posData = evals.map(e => (isCustom ? e.val === 'Yes' : e.state === 'hit') ? 1 : 0);
+                                const negData = evals.map(e => (isCustom ? e.val === 'No' : e.state === 'fail') ? 1 : 0);
+                                chartCfg = {
+                                    type: 'bar',
+                                    data: {
+                                        labels: mLabels,
+                                        datasets: [
+                                            { label: isCustom ? 'Yes' : 'Hit', data: posData, backgroundColor: isCustom ? 'rgba(14,165,233,0.82)' : 'rgba(16,185,129,0.82)', stack: 'mk', borderRadius: 5, barPercentage: 0.62 },
+                                            { label: isCustom ? 'No' : (marker.nature === 'bad' ? 'Slip' : 'Missed'), data: negData, backgroundColor: isCustom ? 'rgba(100,116,139,0.72)' : 'rgba(244,63,94,0.82)', stack: 'mk', borderRadius: 5, barPercentage: 0.62 }
+                                        ]
+                                    },
+                                    options: {
+                                        responsive: true,
+                                        maintainAspectRatio: false,
+                                        scales: {
+                                            x: Object.assign({ stacked: true }, xAxisCfg),
+                                            y: { stacked: true, beginAtZero: true, max: 1, ticks: { stepSize: 1, callback: (v) => v === 1 ? 'Logged' : '' }, grid: { color: gridCol } }
+                                        }
+                                    },
+                                    _markerMeta: { marker, evals, isRadial: false }
+                                };
+                            }
                         }
                     }
                 } else if (mode === 'study') {
@@ -15005,7 +15977,7 @@
 
                 chartCfg.options = chartCfg.options || {};
                 chartCfg.options.color = chartTextCol;
-                if (mode !== 'exercise' && mode !== 'diet') {
+                if (mode !== 'exercise' && mode !== 'diet' && !(markerMetaRef && markerMetaRef.isRadial)) {
                     chartCfg.options.events = ['mousemove', 'mouseout', 'click', 'touchstart', 'touchmove'];
                     chartCfg.options.interaction = mode === 'weight'
                         ? { mode: 'nearest', axis: 'x', intersect: false }
@@ -15029,7 +16001,7 @@
                                     if (item.datasetIndex === 1) return !hasHrs && hasQ;
                                     if (item.datasetIndex === 2) return !hasHrs && !hasQ;
                                 }
-                                if (markerMetaRef && markerMetaRef.marker.type === 'yesno') {
+                                if (markerMetaRef && markerMetaRef.marker.type === 'yesno' && !markerMetaRef.isCumulative) {
                                     return item.datasetIndex === 0;
                                 }
                                 return true;
@@ -15038,7 +16010,7 @@
                                 title: (items) => {
                                     if (!items || !items.length) return '';
                                     const idx = items[0].dataIndex;
-                                    if (mode === 'weight') return activeDateAxis[idx] ? fmtFullDay(activeDateAxis[idx]) : '';
+                                    if (mode === 'weight' || (markerMetaRef && markerMetaRef.marker.chartRange === '6m')) return activeDateAxis[idx] ? fmtFullDay(activeDateAxis[idx]) : '';
                                     return activeDateAxis[idx] ? fmtShortDay(activeDateAxis[idx]) : (items[0].label || '');
                                 },
                                 label: (ctx) => {
@@ -15066,7 +16038,20 @@
                                     if (markerMetaRef) {
                                         const ev = markerMetaRef.evals[ctx.dataIndex];
                                         const mk = markerMetaRef.marker;
+                                        if (markerMetaRef.isCumulative && ctx.datasetIndex === 1) {
+                                            const cv = ctx.parsed && ctx.parsed.y !== undefined ? ctx.parsed.y : ctx.raw;
+                                            return `Cumulative: ${cv}${mk.unit ? ' ' + mk.unit : ''}`;
+                                        }
+                                        if (markerMetaRef.isCumulative && mk.type === 'yesno') {
+                                            const cv = ctx.parsed && ctx.parsed.y !== undefined ? ctx.parsed.y : ctx.raw;
+                                            const dayTxt = (!ev || ev.state === 'empty') ? 'Unlogged' : ev.val;
+                                            return [`Total: ${cv}`, `Day: ${dayTxt}`];
+                                        }
                                         if (!ev || ev.state === 'empty') return `${mk.label}: Unlogged`;
+                                        if (mk.kind === 'custom') {
+                                            const suf = mk.type === 'scale' ? `/${mk.scaleMax || 5}` : (mk.type === 'number' && mk.unit ? ` ${mk.unit}` : '');
+                                            return `${mk.label}: ${ev.val}${suf}`;
+                                        }
                                         const stTxt = ev.state === 'hit' ? 'Hit' : (mk.nature === 'bad' ? 'Slip' : 'Missed');
                                         return `${mk.label}: ${ev.val} (${stTxt})`;
                                     }
