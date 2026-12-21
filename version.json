@@ -1,5 +1,5 @@
 {
-  "version": "1.3.7",
-  "title": "Redesigned Habit Markers, Non-Habit Custom Markers, Custom Graph Types & Tab-Matched Bottom Nav",
-  "notes": "Redesigned the Journal Habit Markers section with tactile status cards and '+ Add new habit'. Added a dedicated Non-Habit Custom Markers area below it supporting Number/Metric (with units), Rating Scales (1-5 / 1-10), Custom Choice Tags, and Yes/No flags. Added user-selectable graph types (filtered by each marker's input type) plus 14D/30D/6M domains, and updated the bottom navigation triangle to morph visually to match each active tab's design language."
+  "version": "1.3.8",
+  "title": "Separated Named Ledgers (Trips & Events) + Complete Edge-Case & Sync Bug Fixes",
+  "notes": "Added Separated Named Ledgers (Trips, Events & Custom Books) in Finance so trip/event transactions stay 100% isolated from Normal transaction history, monthly analytics, and budgets, with optional wallet-linking, dedicated trip budgets, copyable text summaries, and cloud sync. Also fixed critical in-flight sync deletion race conditions, Jan 31/Feb 29 calendar month-overflow bugs, 6-month chart clamping, empty radial chart states, marker stepper empty-minus handling, double-tap IOU settlement, removed-wallet edit safety, and quote-safe inline handlers."
 }

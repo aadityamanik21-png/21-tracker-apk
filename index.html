@@ -2920,6 +2920,52 @@
 
 
 
+
+        /* Separated Named Ledgers (Trips / Events / Custom Books) */
+        .fn-ledger-bar {
+            display: flex; align-items: center; gap: 6px;
+            overflow-x: auto; padding: 2px 1px;
+        }
+        .fn-ledger-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            height: 32px; padding: 0 11px; border-radius: 9999px;
+            font-size: 11px; font-weight: 800; white-space: nowrap; flex-shrink: 0;
+            border: 1px solid rgba(15, 23, 42, 0.12);
+            background: rgba(255, 255, 255, 0.92); color: #475569;
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+        }
+        html.dark .fn-ledger-pill {
+            border-color: rgba(16, 185, 129, 0.22);
+            background: rgba(14, 22, 19, 0.92); color: #a7f3d0;
+        }
+        .fn-ledger-pill.is-active {
+            color: #ffffff !important;
+            border-color: transparent !important;
+            box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.48);
+        }
+        .fn-ledger-add-btn {
+            display: inline-flex; align-items: center; gap: 5px;
+            height: 32px; padding: 0 11px; border-radius: 9999px;
+            font-size: 10.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0;
+            border: 1px dashed rgba(16, 185, 129, 0.5);
+            background: rgba(16, 185, 129, 0.08); color: #059669;
+        }
+        html.dark .fn-ledger-add-btn {
+            border-color: rgba(212, 175, 55, 0.48);
+            background: rgba(212, 175, 55, 0.1); color: #e7c973;
+        }
+        .fn-ldg-ic-btn {
+            width: 34px; height: 34px; border-radius: 10px;
+            display: inline-flex; align-items: center; justify-content: center;
+            border: 1.5px solid transparent;
+            background: rgba(148, 163, 184, 0.14); color: #64748b;
+        }
+        html.dark .fn-ldg-ic-btn { background: rgba(255, 255, 255, 0.06); color: #a1a1aa; }
+        .fn-ldg-ic-btn.is-on {
+            color: #ffffff !important; border-color: rgba(255, 255, 255, 0.35);
+            box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.45);
+        }
+
         /* 5. FOCUS — MINIMAL ZEN MONOLITH STUDIO */
         html:not(.dark) body[data-tab="focus"]:not(.phone-framed),
         html:not(.dark) body[data-tab="focus"].phone-framed #phone-screen { background-color: #f4f2fa; }
@@ -4212,8 +4258,11 @@
                 </div>
                 <span class="dl-fin-crest"><i class="fas fa-shield-alt text-[9px]"></i> VAULT</span>
             </div>
-            <!-- Single-Row Month Nav & Settings Bar -->
-            <div class="flex items-center justify-between gap-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-2">
+            <!-- Separated Named Ledgers Bar (Normal · Trips · Events · Custom Books) -->
+            <div id="fn-ledger-bar" class="fn-ledger-bar scroller"></div>
+
+            <!-- Single-Row Month Nav (Normal) / Active Trip Ledger Controls Bar -->
+            <div id="fn-normal-bar" class="flex items-center justify-between gap-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-2">
                 <div class="flex items-center gap-1 min-w-0">
                     <button type="button" onclick="app.shiftFinanceMonth(-1)" class="w-8 h-8 shrink-0 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 flex items-center justify-center text-[10px]"><i class="fas fa-chevron-left"></i></button>
                     <span id="fn-month-label" class="text-xs font-mono font-black min-w-[92px] text-center truncate px-1">--</span>
@@ -4225,6 +4274,24 @@
                 </div>
             </div>
 
+            <div id="fn-active-ledger-bar" class="hidden items-center justify-between gap-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-2.5">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                    <button type="button" onclick="app.setActiveFinanceLedger('')" title="Back to Normal Ledger" class="w-8 h-8 shrink-0 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 flex items-center justify-center text-xs"><i class="fas fa-arrow-left"></i></button>
+                    <span id="fn-active-ldg-icon" class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-white text-xs"></span>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">
+                            <span id="fn-active-ldg-name" class="text-xs font-black truncate">--</span>
+                            <span id="fn-active-ldg-mode" class="text-[8.5px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shrink-0">Wallet</span>
+                        </div>
+                        <div id="fn-active-ldg-sub" class="text-[10px] font-mono text-slate-400 truncate">Separate transaction history</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="app.copyFinanceLedgerSummary()" title="Copy Trip / Ledger Summary" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:text-emerald-500 flex items-center justify-center"><i class="far fa-copy text-xs"></i></button>
+                    <button type="button" onclick="app.openFinanceLedgerModal(app.activeFinanceLedger)" title="Edit Ledger" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:text-blue-500 flex items-center justify-center"><i class="fas fa-pen text-[11px]"></i></button>
+                </div>
+            </div>
+
             <div id="finance-grid">
                 <!-- Left Column: Balance Hero, Wallets & IOUs -->
                 <div class="fn-left space-y-3 sm:space-y-4">
@@ -4233,7 +4300,7 @@
                         <div class="pointer-events-none absolute -top-16 -right-12 w-44 h-44 rounded-full bg-blue-500/15 blur-3xl"></div>
                         <div class="relative flex items-start justify-between gap-3">
                             <div class="min-w-0">
-                                <p class="text-[9.5px] font-mono font-bold uppercase tracking-[0.2em] text-slate-400">Total Balance</p>
+                                <p id="fn-hero-kicker" class="text-[9.5px] font-mono font-bold uppercase tracking-[0.2em] text-slate-400">Total Balance</p>
                                 <h2 id="fn-total-balance" class="text-3xl sm:text-4xl font-black font-mono tracking-tight mt-1 tabular-nums">₹0</h2>
                             </div>
                             <span id="fn-savings-pill" class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-black uppercase shrink-0">0% Saved</span>
@@ -4242,15 +4309,15 @@
                         <!-- Cashflow Summary Strip -->
                         <div class="relative grid grid-cols-3 gap-1.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] py-2.5 px-1.5 text-center">
                             <div class="min-w-0">
-                                <div class="text-[8.5px] font-mono uppercase text-slate-400 flex items-center justify-center gap-1"><i class="fas fa-arrow-down text-[8px] text-emerald-400"></i>Income</div>
+                                <div id="fn-lbl-inc" class="text-[8.5px] font-mono uppercase text-slate-400 flex items-center justify-center gap-1"><i class="fas fa-arrow-down text-[8px] text-emerald-400"></i>Income</div>
                                 <div id="fn-month-income" class="text-xs sm:text-sm font-black font-mono text-emerald-400 mt-0.5 truncate">₹0</div>
                             </div>
                             <div class="border-x border-white/10 min-w-0 px-1">
-                                <div class="text-[8.5px] font-mono uppercase text-slate-400 flex items-center justify-center gap-1"><i class="fas fa-arrow-up text-[8px] text-rose-400"></i>Expense</div>
+                                <div id="fn-lbl-exp" class="text-[8.5px] font-mono uppercase text-slate-400 flex items-center justify-center gap-1"><i class="fas fa-arrow-up text-[8px] text-rose-400"></i>Expense</div>
                                 <div id="fn-month-expense" class="text-xs sm:text-sm font-black font-mono text-rose-400 mt-0.5 truncate">₹0</div>
                             </div>
                             <div class="min-w-0">
-                                <div class="text-[8.5px] font-mono uppercase text-slate-400">Net Flow</div>
+                                <div id="fn-lbl-net" class="text-[8.5px] font-mono uppercase text-slate-400">Net Flow</div>
                                 <div id="fn-month-net" class="text-xs sm:text-sm font-black font-mono mt-0.5 truncate">₹0</div>
                             </div>
                         </div>
@@ -4322,7 +4389,7 @@
                     <!-- Transaction Ledger -->
                     <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 class="text-xs font-black uppercase tracking-widest text-slate-500">Transactions</h3>
+                            <h3 id="fn-tx-heading" class="text-xs font-black uppercase tracking-widest text-slate-500">Transactions</h3>
                             <div class="flex bg-slate-100 dark:bg-zinc-950 p-0.5 rounded-lg text-[10px] font-bold">
                                 <button type="button" onclick="app.setFinanceTypeFilter('all')" id="fn-tf-all" class="px-2 py-1 rounded-md">All</button>
                                 <button type="button" onclick="app.setFinanceTypeFilter('expense')" id="fn-tf-expense" class="px-2 py-1 rounded-md">Expense</button>
@@ -4963,7 +5030,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.7</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.8</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -5385,6 +5452,14 @@
                 </div>
 
                 <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-[10px] font-bold uppercase text-slate-400">Ledger / Book</label>
+                        <button type="button" onclick="app.openFinanceLedgerModal(null, true)" class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline">+ New Trip / Ledger</button>
+                    </div>
+                    <select id="fn-tx-ledger" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none"></select>
+                </div>
+
+                <div>
                     <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Note (Optional)</label>
                     <input type="text" id="fn-tx-note" enterkeyhint="done" placeholder="e.g., Lunch, Notebook, Metro..." class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
                 </div>
@@ -5510,6 +5585,77 @@
                     <button type="button" onclick="app.clearFinanceLimits()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 font-bold text-xs uppercase tracking-wider">Reset</button>
                     <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-emerald-600/20">Save Limits</button>
                 </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- MODAL: CREATE / EDIT SEPARATED LEDGER (TRIP / EVENT / PROJECT BOOK) -->
+    <div id="finance-ledger-modal" class="modal-overlay" style="z-index: 113;" onclick="if(event.target===this) app.closeModal('finance-ledger-modal')">
+        <div class="modal-box max-w-sm bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
+                <div>
+                    <h3 id="fn-ldg-modal-title" class="font-black text-base flex items-center gap-2"><i class="fas fa-suitcase-rolling text-emerald-500 text-sm"></i><span>New Separated Ledger</span></h3>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-400">Keep trips & events separate from normal logs</p>
+                </div>
+                <button type="button" onclick="app.closeModal('finance-ledger-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500"><i class="fas fa-times text-xs"></i></button>
+            </div>
+            <form onsubmit="app.saveFinanceLedger(event)" class="space-y-3.5">
+                <input type="hidden" id="fn-ldg-id">
+                <input type="hidden" id="fn-ldg-icon" value="fa-plane">
+                <input type="hidden" id="fn-ldg-color" value="#0ea5e9">
+
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Ledger Name</label>
+                    <input type="text" id="fn-ldg-name" required maxlength="36" placeholder="e.g., Goa Trip, College Fest, Room Setup..." class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm font-bold outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Budget (Optional)</label>
+                        <input type="number" id="fn-ldg-budget" min="0" step="any" inputmode="decimal" placeholder="e.g., 15000" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-bold outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Note (Optional)</label>
+                        <input type="text" id="fn-ldg-note" maxlength="60" placeholder="Friends, destination..." class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Start Date (Opt)</label>
+                        <input type="date" id="fn-ldg-start" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">End Date (Opt)</label>
+                        <input type="date" id="fn-ldg-end" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Icon</label>
+                    <div id="fn-ldg-icons" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Accent Color</label>
+                    <div id="fn-ldg-colors" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <label class="flex items-start justify-between gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 cursor-pointer">
+                    <div class="min-w-0">
+                        <span class="text-xs font-bold block leading-tight">Update Main Wallet Balances</span>
+                        <span class="text-[10px] text-slate-400 leading-snug block mt-0.5">ON: deducts from Cash/UPI while keeping transaction history & monthly analytics 100% separate. OFF: completely standalone pool.</span>
+                    </div>
+                    <input type="checkbox" id="fn-ldg-affect-wallets" checked class="w-4 h-4 accent-emerald-600 mt-0.5 shrink-0">
+                </label>
+
+                <div id="fn-ldg-edit-actions" class="hidden grid grid-cols-2 gap-2 pt-1 border-t border-slate-100 dark:border-zinc-800">
+                    <button type="button" id="fn-ldg-archive-btn" onclick="app.toggleArchiveFinanceLedger()" class="py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-xs font-bold uppercase">Archive</button>
+                    <button type="button" onclick="app.deleteFinanceLedger()" class="py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-bold uppercase">Delete Ledger</button>
+                </div>
+
+                <button type="submit" id="fn-ldg-submit-btn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-md shadow-emerald-600/20">Create Ledger</button>
             </form>
         </div>
     </div>
@@ -5941,6 +6087,8 @@
             financeSearch: '',
             financeChartMode: 'category',
             financeChartInstance: null,
+            activeFinanceLedger: '',
+            showArchivedLedgers: false,
             currentTab: 'stats',
             statsSubTab: 'vision', // 'vision' | 'detailed'
             vrDate: '',
@@ -6479,7 +6627,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.7',
+            APP_BUILD_VERSION: '1.3.8',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -8076,29 +8224,54 @@
                     balances.set(a.id, parseFloat(a.openingBalance) || 0);
                     accNames.set(a.id, a.name || 'Money Type');
                 });
-                const byMonth = new Map();
+                const ledgerMap = new Map();
+                (f.ledgers || []).forEach(l => {
+                    if (l && l.id) ledgerMap.set(l.id, l);
+                });
+                const byMonth = new Map(); // Normal transactions ONLY (unmixed with custom ledgers)
+                const byLedger = new Map(); // Custom ledgerId -> transactions[]
+                const ledgerTotals = new Map(); // Custom ledgerId -> { expense, income, count }
                 const txs = f.transactions || [];
                 for (let i = 0; i < txs.length; i++) {
                     const tx = txs[i];
                     if (!tx) continue;
-                    const amt = parseFloat(tx.amount) || 0;
-                    if (tx.type === 'income' && balances.has(tx.accountId)) {
-                        balances.set(tx.accountId, balances.get(tx.accountId) + amt);
-                    } else if (tx.type === 'expense' && balances.has(tx.accountId)) {
-                        balances.set(tx.accountId, balances.get(tx.accountId) - amt);
-                    } else if (tx.type === 'transfer') {
-                        if (balances.has(tx.accountId)) balances.set(tx.accountId, balances.get(tx.accountId) - amt);
-                        if (balances.has(tx.toAccountId)) balances.set(tx.toAccountId, balances.get(tx.toAccountId) + amt);
+                    const rawAmt = parseFloat(tx.amount);
+                    const amt = Number.isFinite(rawAmt) ? rawAmt : 0;
+                    const ldgId = tx.ledgerId || '';
+                    const ldg = ldgId ? ledgerMap.get(ldgId) : null;
+                    const affectsWallet = !ldgId || !ldg || ldg.affectWallets !== false;
+
+                    if (affectsWallet) {
+                        if (tx.type === 'income' && balances.has(tx.accountId)) {
+                            balances.set(tx.accountId, balances.get(tx.accountId) + amt);
+                        } else if (tx.type === 'expense' && balances.has(tx.accountId)) {
+                            balances.set(tx.accountId, balances.get(tx.accountId) - amt);
+                        } else if (tx.type === 'transfer') {
+                            if (balances.has(tx.accountId)) balances.set(tx.accountId, balances.get(tx.accountId) - amt);
+                            if (balances.has(tx.toAccountId)) balances.set(tx.toAccountId, balances.get(tx.toAccountId) + amt);
+                        }
                     }
-                    const ym = String(tx.date || '').slice(0, 7);
-                    if (ym.length === 7) {
-                        let mArr = byMonth.get(ym);
-                        if (!mArr) { mArr = []; byMonth.set(ym, mArr); }
-                        mArr.push(tx);
+
+                    if (ldgId) {
+                        let lArr = byLedger.get(ldgId);
+                        if (!lArr) { lArr = []; byLedger.set(ldgId, lArr); }
+                        lArr.push(tx);
+                        let tot = ledgerTotals.get(ldgId);
+                        if (!tot) { tot = { expense: 0, income: 0, count: 0 }; ledgerTotals.set(ldgId, tot); }
+                        if (tx.type === 'expense') tot.expense += amt;
+                        else if (tx.type === 'income') tot.income += amt;
+                        tot.count++;
+                    } else {
+                        const ym = String(tx.date || '').slice(0, 7);
+                        if (ym.length === 7) {
+                            let mArr = byMonth.get(ym);
+                            if (!mArr) { mArr = []; byMonth.set(ym, mArr); }
+                            mArr.push(tx);
+                        }
                     }
                 }
                 balances.forEach((v, k) => balances.set(k, parseFloat(v.toFixed(2))));
-                app._finIdxCache = { rev: app._dataRev, balances, accNames, byMonth };
+                app._finIdxCache = { rev: app._dataRev, balances, accNames, ledgerMap, byMonth, byLedger, ledgerTotals };
                 return app._finIdxCache;
             },
 
@@ -8791,8 +8964,8 @@
             shiftLogHm: (delta) => {
                 const d = new Date(app.logHmCursor);
                 if (app.logHmScope === 'week') d.setDate(d.getDate() + delta * 7);
-                else if (app.logHmScope === 'month') d.setMonth(d.getMonth() + delta);
-                else d.setFullYear(d.getFullYear() + delta);
+                else if (app.logHmScope === 'month') { d.setDate(1); d.setMonth(d.getMonth() + delta); }
+                else { d.setDate(1); d.setFullYear(d.getFullYear() + delta); }
                 app.logHmCursor = d;
                 app.renderCircularHeatmap();
                 app.animateEl(document.getElementById('circular-heatmap-wrap'), delta > 0 ? 'anim-glide-right' : 'anim-glide-left');
@@ -9191,8 +9364,8 @@
             shiftHeatmap: (delta) => {
                 const d = new Date(app.heatmapCursor);
                 if (app.heatmapScope === 'week') d.setDate(d.getDate() + delta * 7);
-                else if (app.heatmapScope === 'month') d.setMonth(d.getMonth() + delta);
-                else d.setFullYear(d.getFullYear() + delta);
+                else if (app.heatmapScope === 'month') { d.setDate(1); d.setMonth(d.getMonth() + delta); }
+                else { d.setDate(1); d.setFullYear(d.getFullYear() + delta); }
                 app.heatmapCursor = d;
                 app.renderHeatmapModal();
             },
@@ -9807,8 +9980,14 @@
                 const inp = document.getElementById('m_in_' + id);
                 if (!inp) return;
                 const cur = parseFloat(inp.value);
-                const next = isNaN(cur) ? Math.max(0, delta) : Math.max(0, parseFloat((cur + delta).toFixed(2)));
-                inp.value = String(next);
+                if (isNaN(cur)) {
+                    if (delta < 0) return;
+                    inp.value = String(Math.max(0, delta));
+                } else if (cur <= 0 && delta < 0) {
+                    inp.value = '';
+                } else {
+                    inp.value = String(Math.max(0, parseFloat((cur + delta).toFixed(2))));
+                }
                 app.syncSingleMarkerUI(id, true);
             },
 
@@ -15455,7 +15634,9 @@
                     const endDt = new Date();
                     endDt.setHours(12, 0, 0, 0);
                     const startDt = new Date(endDt);
-                    startDt.setMonth(startDt.getMonth() - 6);
+                    startDt.setDate(1);
+                    startDt.setMonth(endDt.getMonth() - 6);
+                    startDt.setDate(Math.min(endDt.getDate(), new Date(startDt.getFullYear(), startDt.getMonth() + 1, 0).getDate()));
                     const days6m = [];
                     for (let cur = new Date(startDt); cur <= endDt; cur.setDate(cur.getDate() + 1)) {
                         days6m.push(app.formatISO(cur));
@@ -15563,7 +15744,8 @@
                             rangeLbl = '30-Day';
                         } else if (chartRange === '6m') {
                             const eDt = new Date(); eDt.setHours(12, 0, 0, 0);
-                            const sDt = new Date(eDt); sDt.setMonth(sDt.getMonth() - 6);
+                            const sDt = new Date(eDt); sDt.setDate(1); sDt.setMonth(eDt.getMonth() - 6);
+                            sDt.setDate(Math.min(eDt.getDate(), new Date(sDt.getFullYear(), sDt.getMonth() + 1, 0).getDate()));
                             mDays = [];
                             for (let cur = new Date(sDt); cur <= eDt; cur.setDate(cur.getDate() + 1)) mDays.push(app.formatISO(cur));
                             rangeLbl = '6-Month';
@@ -15685,9 +15867,13 @@
                                     const r = k / maxN;
                                     colorsS.push(r >= 0.75 ? 'rgba(16,185,129,0.78)' : r >= 0.45 ? 'rgba(14,165,233,0.78)' : 'rgba(245,158,11,0.78)');
                                 }
+                                const hasAnyS = validNums.length > 0;
                                 chartCfg = {
                                     type: 'polarArea',
-                                    data: { labels: labelsS, datasets: [{ data: countsS, backgroundColor: colorsS, borderWidth: 0 }] },
+                                    data: {
+                                        labels: hasAnyS ? labelsS : ['No Ratings Logged'],
+                                        datasets: [{ data: hasAnyS ? countsS : [1], backgroundColor: hasAnyS ? colorsS : ['rgba(148,163,184,0.22)'], borderWidth: 0 }]
+                                    },
                                     options: { responsive: true, maintainAspectRatio: false, scales: { r: { grid: { color: gridCol }, ticks: { display: false } } }, plugins: { legend: { position: 'right' } } },
                                     _markerMeta: { marker, evals, isRadial: true }
                                 };
@@ -16353,7 +16539,6 @@
                             mergedLogs[d] = base;
                         });
                         app.logs = mergedLogs;
-                        app.pendingFocusDeletes = [];
 
                         if (app._idbAvailable) {
                             for (const d of Object.keys(serverLogs)) {
@@ -16381,17 +16566,23 @@
                                 });
                                 app.goals = Array.from(gMap.values());
                             } else {
-                                app.goals = data.goals;
+                                const curDelG = new Set(app.pendingGoalDeletes || []);
+                                const gMap = new Map(data.goals.filter(g => g && g.id && !curDelG.has(g.id)).map(g => [g.id, g]));
+                                (app.goals || []).forEach(lg => {
+                                    if (!lg || !lg.id || curDelG.has(lg.id)) return;
+                                    if ((lg.updatedAt || 0) > syncStartedLocalMs) gMap.set(lg.id, lg);
+                                });
+                                app.goals = Array.from(gMap.values());
                             }
                             app.goalsUpdatedAt = parseInt(data.goalsUpdatedAt, 10) || app.goalsUpdatedAt;
-                            app.pendingGoalDeletes = [];
                         }
 
                         if (data.finance && typeof data.finance === 'object') {
+                            const curF = app.finance || app.defaultFinanceData();
+                            const sf = data.finance;
+                            const localUnsentFinDel = new Set((app.pendingFinanceDeletes || []).filter(id => !sentFinDelIds.has(id)));
                             if (isDeltaResp) {
-                                const curF = app.finance || app.defaultFinanceData();
-                                const sf = data.finance;
-                                const delFin = new Set(data.deletedFinanceIds || []);
+                                const delFin = new Set([...(data.deletedFinanceIds || []), ...localUnsentFinDel]);
                                 const txMap = new Map((curF.transactions || []).filter(t => t && !delFin.has(t.id)).map(t => [t.id, t]));
                                 (sf.transactions || []).forEach(stx => {
                                     if (!stx || !stx.id || delFin.has(stx.id)) return;
@@ -16404,6 +16595,12 @@
                                     const ld = debtMap.get(sd.id);
                                     if (!ld || (sd.updatedAt || 0) >= (ld.updatedAt || 0)) debtMap.set(sd.id, sd);
                                 });
+                                const ldgMap = new Map((curF.ledgers || []).filter(l => l && !delFin.has(l.id)).map(l => [l.id, l]));
+                                (sf.ledgers || []).forEach(sl => {
+                                    if (!sl || !sl.id || delFin.has(sl.id)) return;
+                                    const ll = ldgMap.get(sl.id);
+                                    if (!ll || (sl.updatedAt || 0) >= (ll.updatedAt || 0)) ldgMap.set(sl.id, sl);
+                                });
                                 const useSrvSettings = (parseInt(sf.settingsUpdatedAt, 10) || 0) >= (curF.settingsUpdatedAt || 0);
                                 app.finance = app.normalizeFinanceData({
                                     currency: useSrvSettings && sf.currency ? sf.currency : curF.currency,
@@ -16411,15 +16608,33 @@
                                     dailyLimit: useSrvSettings && sf.dailyLimit !== undefined ? sf.dailyLimit : curF.dailyLimit,
                                     categoryBudgets: useSrvSettings && sf.categoryBudgets ? sf.categoryBudgets : curF.categoryBudgets,
                                     accounts: useSrvSettings && Array.isArray(sf.accounts) && sf.accounts.length ? sf.accounts : curF.accounts,
+                                    ledgers: Array.from(ldgMap.values()),
                                     transactions: Array.from(txMap.values()),
                                     debts: Array.from(debtMap.values()),
                                     updatedAt: Math.max(curF.updatedAt || 0, parseInt(sf.updatedAt, 10) || 0),
                                     settingsUpdatedAt: Math.max(curF.settingsUpdatedAt || 0, parseInt(sf.settingsUpdatedAt, 10) || 0)
                                 });
                             } else {
-                                app.finance = app.normalizeFinanceData(data.finance);
+                                const srvNorm = app.normalizeFinanceData(sf);
+                                const txMap = new Map((srvNorm.transactions || []).filter(t => t && !localUnsentFinDel.has(t.id)).map(t => [t.id, t]));
+                                (curF.transactions || []).forEach(t => {
+                                    if (t && t.id && !localUnsentFinDel.has(t.id) && (t.updatedAt || 0) > syncStartedLocalMs) txMap.set(t.id, t);
+                                });
+                                const debtMap = new Map((srvNorm.debts || []).filter(d => d && !localUnsentFinDel.has(d.id)).map(d => [d.id, d]));
+                                (curF.debts || []).forEach(d => {
+                                    if (d && d.id && !localUnsentFinDel.has(d.id) && (d.updatedAt || 0) > syncStartedLocalMs) debtMap.set(d.id, d);
+                                });
+                                const ldgMap = new Map((srvNorm.ledgers || []).filter(l => l && !localUnsentFinDel.has(l.id)).map(l => [l.id, l]));
+                                (curF.ledgers || []).forEach(l => {
+                                    if (l && l.id && !localUnsentFinDel.has(l.id) && (!Array.isArray(sf.ledgers) || (l.updatedAt || 0) > syncStartedLocalMs)) ldgMap.set(l.id, l);
+                                });
+                                app.finance = app.normalizeFinanceData({
+                                    ...srvNorm,
+                                    ledgers: Array.from(ldgMap.values()),
+                                    transactions: Array.from(txMap.values()),
+                                    debts: Array.from(debtMap.values())
+                                });
                             }
-                            app.pendingFinanceDeletes = [];
                         }
 
                         const gModal = document.getElementById('goals-modal');
@@ -16644,13 +16859,15 @@
                         const f = app.finance;
                         const changedTx = (f.transactions || []).filter(t => t && (t.updatedAt || 0) > localSince);
                         const changedDebts = (f.debts || []).filter(d => d && (d.updatedAt || 0) > localSince);
+                        const changedLedgers = (f.ledgers || []).filter(l => l && (l.updatedAt || 0) > localSince);
                         const settingsChanged = (f.settingsUpdatedAt || 0) > localSince;
-                        if (changedTx.length || changedDebts.length || settingsChanged) {
+                        if (changedTx.length || changedDebts.length || changedLedgers.length || settingsChanged) {
                             financeOut = {
                                 updatedAt: f.updatedAt || 0,
                                 settingsUpdatedAt: f.settingsUpdatedAt || 0,
                                 transactions: changedTx,
-                                debts: changedDebts
+                                debts: changedDebts,
+                                ledgers: changedLedgers
                             };
                             if (settingsChanged) {
                                 financeOut.currency = f.currency;
@@ -16775,7 +16992,7 @@
                                 </div>
                                 <div class="text-[10px] font-mono text-slate-400 mt-0.5">${escapeHTML(dtStr)}${b.shardCount ? ` · ${b.shardCount} shards` : ''}</div>
                             </div>
-                            <button type="button" onclick="app.restoreCloudBackup('${escapeHTML(b.name)}')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-black uppercase shrink-0">Restore</button>
+                            <button type="button" data-bname="${escapeHTML(b.name)}" onclick="app.restoreCloudBackup(this.dataset.bname)" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-black uppercase shrink-0">Restore</button>
                         </div>`;
                     }).join('');
                 } catch (e) {
@@ -19317,6 +19534,21 @@
                 ]
             },
 
+            financeLedgerIcons: [
+                { id: 'fa-plane', label: 'Trip' },
+                { id: 'fa-suitcase-rolling', label: 'Travel' },
+                { id: 'fa-map-marked-alt', label: 'Tour' },
+                { id: 'fa-car', label: 'Road' },
+                { id: 'fa-utensils', label: 'Food' },
+                { id: 'fa-birthday-cake', label: 'Event' },
+                { id: 'fa-graduation-cap', label: 'College' },
+                { id: 'fa-home', label: 'Home' },
+                { id: 'fa-laptop', label: 'Tech' },
+                { id: 'fa-shopping-bag', label: 'Shopping' },
+                { id: 'fa-tag', label: 'Custom' }
+            ],
+            financeLedgerColors: ['#0ea5e9', '#10b981', '#8b5cf6', '#f59e0b', '#f43f5e', '#06b6d4', '#ec4899', '#6366f1'],
+
             defaultFinanceData: () => ({
                 currency: '₹',
                 monthlyBudget: 0,
@@ -19327,6 +19559,7 @@
                     { id: 'acc_bank', name: 'Bank / UPI', openingBalance: 0, color: '#3b82f6' },
                     { id: 'acc_save', name: 'Savings', openingBalance: 0, color: '#8b5cf6' }
                 ],
+                ledgers: [],
                 transactions: [],
                 debts: [],
                 updatedAt: 0,
@@ -19336,17 +19569,281 @@
             normalizeFinanceData: (raw) => {
                 const def = app.defaultFinanceData();
                 if (!raw || typeof raw !== 'object') return def;
+                const txs = Array.isArray(raw.transactions) ? raw.transactions.filter(t => t && typeof t === 'object') : [];
+                const ldgMap = new Map();
+                (Array.isArray(raw.ledgers) ? raw.ledgers : []).forEach(l => {
+                    if (!l || !l.id) return;
+                    ldgMap.set(l.id, {
+                        id: String(l.id),
+                        name: String(l.name || 'Untitled Ledger').trim() || 'Untitled Ledger',
+                        icon: l.icon || 'fa-suitcase-rolling',
+                        color: l.color || '#0ea5e9',
+                        budget: Math.max(0, parseFloat(l.budget) || 0),
+                        startDate: l.startDate || '',
+                        endDate: l.endDate || '',
+                        affectWallets: l.affectWallets !== false,
+                        archived: Boolean(l.archived),
+                        note: String(l.note || ''),
+                        updatedAt: parseInt(l.updatedAt, 10) || 0
+                    });
+                });
+                // Auto-reconstruct any ledger referenced by a transaction (protects against older backends!)
+                txs.forEach(t => {
+                    if (t.ledgerId && !ldgMap.has(t.ledgerId)) {
+                        ldgMap.set(t.ledgerId, {
+                            id: String(t.ledgerId),
+                            name: String(t.ledgerName || 'Separated Ledger'),
+                            icon: 'fa-suitcase-rolling',
+                            color: '#0ea5e9',
+                            budget: 0,
+                            startDate: '',
+                            endDate: '',
+                            affectWallets: true,
+                            archived: false,
+                            note: '',
+                            updatedAt: parseInt(t.updatedAt, 10) || Date.now()
+                        });
+                    }
+                });
                 return {
                     currency: ['₹', '$', '€', '£'].includes(raw.currency) ? raw.currency : '₹',
                     monthlyBudget: Math.max(0, parseFloat(raw.monthlyBudget) || 0),
                     dailyLimit: Math.max(0, parseFloat(raw.dailyLimit) || 0),
                     categoryBudgets: (raw.categoryBudgets && typeof raw.categoryBudgets === 'object') ? raw.categoryBudgets : {},
                     accounts: (Array.isArray(raw.accounts) && raw.accounts.length > 0) ? raw.accounts : def.accounts,
-                    transactions: Array.isArray(raw.transactions) ? raw.transactions : [],
-                    debts: Array.isArray(raw.debts) ? raw.debts : [],
+                    ledgers: Array.from(ldgMap.values()),
+                    transactions: txs,
+                    debts: Array.isArray(raw.debts) ? raw.debts.filter(d => d && typeof d === 'object') : [],
                     updatedAt: parseInt(raw.updatedAt, 10) || 0,
                     settingsUpdatedAt: parseInt(raw.settingsUpdatedAt, 10) || parseInt(raw.updatedAt, 10) || 0
                 };
+            },
+
+            getActiveLedgerObj: () => {
+                if (!app.activeFinanceLedger || !app.finance) return null;
+                return (app.finance.ledgers || []).find(l => l && l.id === app.activeFinanceLedger) || null;
+            },
+
+            setActiveFinanceLedger: (ledgerId) => {
+                app.activeFinanceLedger = ledgerId || '';
+                app.financeCatFilter = 'all';
+                app.financeTypeFilter = 'all';
+                app.financeLedgerLimit = 60;
+                app.renderFinance();
+            },
+
+            toggleShowArchivedLedgers: () => {
+                app.showArchivedLedgers = !app.showArchivedLedgers;
+                app.renderFinance();
+            },
+
+            openFinanceLedgerModal: (id = null, fromTxModal = false) => {
+                if (!app.finance) app.initFinance();
+                app._ledgerFromTxModal = Boolean(fromTxModal);
+                const ldg = id ? (app.finance.ledgers || []).find(x => x.id === id) : null;
+
+                document.getElementById('fn-ldg-id').value = ldg ? ldg.id : '';
+                document.getElementById('fn-ldg-name').value = ldg ? ldg.name : '';
+                document.getElementById('fn-ldg-budget').value = (ldg && ldg.budget > 0) ? ldg.budget : '';
+                document.getElementById('fn-ldg-note').value = ldg ? (ldg.note || '') : '';
+                document.getElementById('fn-ldg-start').value = ldg ? (ldg.startDate || '') : '';
+                document.getElementById('fn-ldg-end').value = ldg ? (ldg.endDate || '') : '';
+                document.getElementById('fn-ldg-affect-wallets').checked = ldg ? (ldg.affectWallets !== false) : true;
+
+                const curIcon = (ldg && ldg.icon) || 'fa-plane';
+                const curColor = (ldg && ldg.color) || '#0ea5e9';
+                document.getElementById('fn-ldg-icon').value = curIcon;
+                document.getElementById('fn-ldg-color').value = curColor;
+
+                const titleEl = document.getElementById('fn-ldg-modal-title');
+                if (titleEl) titleEl.innerHTML = `<i class="fas ${escapeHTML(curIcon)} text-emerald-500 text-sm"></i><span>${ldg ? 'Edit Separated Ledger' : 'New Separated Ledger'}</span>`;
+                const subBtn = document.getElementById('fn-ldg-submit-btn');
+                if (subBtn) subBtn.innerText = ldg ? 'Update Ledger' : 'Create Ledger';
+
+                const editWrap = document.getElementById('fn-ldg-edit-actions');
+                const archBtn = document.getElementById('fn-ldg-archive-btn');
+                if (editWrap) editWrap.classList.toggle('hidden', !ldg);
+                if (archBtn && ldg) archBtn.innerText = ldg.archived ? 'Unarchive' : 'Archive';
+
+                app.renderFinanceLedgerPickers();
+                document.getElementById('finance-ledger-modal').classList.add('open');
+                setTimeout(() => document.getElementById('fn-ldg-name').focus(), 60);
+            },
+
+            renderFinanceLedgerPickers: () => {
+                const selIcon = document.getElementById('fn-ldg-icon').value || 'fa-plane';
+                const selColor = document.getElementById('fn-ldg-color').value || '#0ea5e9';
+                const icEl = document.getElementById('fn-ldg-icons');
+                if (icEl) {
+                    icEl.innerHTML = app.financeLedgerIcons.map(ic => {
+                        const on = ic.id === selIcon;
+                        return `<button type="button" title="${ic.label}" onclick="document.getElementById('fn-ldg-icon').value='${ic.id}'; app.renderFinanceLedgerPickers();" class="fn-ldg-ic-btn ${on ? 'is-on' : ''}" style="${on ? `background:${selColor};` : ''}"><i class="fas ${ic.id} text-xs"></i></button>`;
+                    }).join('');
+                }
+                const colEl = document.getElementById('fn-ldg-colors');
+                if (colEl) {
+                    colEl.innerHTML = app.financeLedgerColors.map(c => {
+                        const on = c === selColor;
+                        return `<button type="button" onclick="document.getElementById('fn-ldg-color').value='${c}'; app.renderFinanceLedgerPickers();" class="w-7 h-7 rounded-full border-2 transition-transform ${on ? 'scale-110 border-slate-900 dark:border-white' : 'border-transparent'}" style="background:${c};"></button>`;
+                    }).join('');
+                }
+            },
+
+            saveFinanceLedger: (e) => {
+                e.preventDefault();
+                if (!app.finance) app.initFinance();
+                const id = document.getElementById('fn-ldg-id').value;
+                const name = document.getElementById('fn-ldg-name').value.trim();
+                if (!name) return;
+                const rawBud = parseFloat(document.getElementById('fn-ldg-budget').value);
+                const budget = (Number.isFinite(rawBud) && rawBud > 0) ? parseFloat(rawBud.toFixed(2)) : 0;
+                const note = document.getElementById('fn-ldg-note').value.trim();
+                const startDate = document.getElementById('fn-ldg-start').value || '';
+                const endDate = document.getElementById('fn-ldg-end').value || '';
+                const icon = document.getElementById('fn-ldg-icon').value || 'fa-plane';
+                const color = document.getElementById('fn-ldg-color').value || '#0ea5e9';
+                const affectWallets = Boolean(document.getElementById('fn-ldg-affect-wallets').checked);
+                const nowMs = Date.now();
+
+                if (!Array.isArray(app.finance.ledgers)) app.finance.ledgers = [];
+                let targetId = id;
+                if (id) {
+                    const idx = app.finance.ledgers.findIndex(l => l.id === id);
+                    if (idx > -1) {
+                        app.finance.ledgers[idx] = { ...app.finance.ledgers[idx], name, icon, color, budget, startDate, endDate, affectWallets, note, updatedAt: nowMs };
+                        // Keep fallback ledgerName synced on transactions in this ledger
+                        (app.finance.transactions || []).forEach(tx => {
+                            if (tx && tx.ledgerId === id && tx.ledgerName !== name) {
+                                tx.ledgerName = name;
+                                tx.updatedAt = nowMs;
+                            }
+                        });
+                    }
+                } else {
+                    targetId = 'ldg_' + nowMs + Math.random().toString(36).slice(2, 5);
+                    app.finance.ledgers.unshift({ id: targetId, name, icon, color, budget, startDate, endDate, affectWallets, archived: false, note, updatedAt: nowMs });
+                }
+
+                app.finance.updatedAt = nowMs;
+                app.save();
+                app.closeModal('finance-ledger-modal');
+
+                if (app._ledgerFromTxModal) {
+                    app._ledgerFromTxModal = false;
+                    app.populateTxLedgerDropdown(targetId);
+                    app.showToast(`Ledger "${name}" ready`);
+                } else {
+                    app.activeFinanceLedger = targetId;
+                    app.renderFinance();
+                    app.showToast(id ? `Updated "${name}"` : `Created "${name}" ledger`);
+                }
+            },
+
+            toggleArchiveFinanceLedger: () => {
+                const id = document.getElementById('fn-ldg-id').value;
+                const ldg = (app.finance.ledgers || []).find(l => l.id === id);
+                if (!ldg) return;
+                const nowMs = Date.now();
+                ldg.archived = !ldg.archived;
+                ldg.updatedAt = nowMs;
+                app.finance.updatedAt = nowMs;
+                if (ldg.archived && app.activeFinanceLedger === id) app.activeFinanceLedger = '';
+                app.save();
+                app.closeModal('finance-ledger-modal');
+                app.renderFinance();
+                app.showToast(ldg.archived ? `Archived "${ldg.name}"` : `Restored "${ldg.name}"`);
+            },
+
+            deleteFinanceLedger: async () => {
+                const id = document.getElementById('fn-ldg-id').value;
+                const ldg = (app.finance.ledgers || []).find(l => l.id === id);
+                if (!ldg) return;
+                const txsIn = (app.finance.transactions || []).filter(t => t && t.ledgerId === id);
+                let deleteTxs = false;
+                if (txsIn.length > 0) {
+                    const keepChoice = await app.askConfirm(
+                        `"${ldg.name}" has ${txsIn.length} transaction(s).\n\n• Tap "Move to Normal" to keep all ${txsIn.length} transactions in your Normal history.\n• Tap "Cancel" if you want to abort.`,
+                        'Move to Normal',
+                        `Delete "${ldg.name}"?`
+                    );
+                    if (!keepChoice) {
+                        const wipeChoice = await app.askConfirm(
+                            `Or permanently delete "${ldg.name}" AND all ${txsIn.length} transaction(s) inside it?`,
+                            'Delete All',
+                            'Permanent Delete'
+                        );
+                        if (!wipeChoice) return;
+                        deleteTxs = true;
+                    }
+                } else {
+                    if (!(await app.askConfirm(`Delete empty ledger "${ldg.name}"?`, 'Delete'))) return;
+                }
+
+                const nowMs = Date.now();
+                if (deleteTxs) {
+                    txsIn.forEach(t => {
+                        if (!app.pendingFinanceDeletes.includes(t.id)) app.pendingFinanceDeletes.push(t.id);
+                    });
+                    app.finance.transactions = (app.finance.transactions || []).filter(t => !t || t.ledgerId !== id);
+                } else {
+                    (app.finance.transactions || []).forEach(t => {
+                        if (t && t.ledgerId === id) {
+                            t.ledgerId = '';
+                            delete t.ledgerName;
+                            t.updatedAt = nowMs;
+                        }
+                    });
+                }
+                app.finance.ledgers = (app.finance.ledgers || []).filter(l => l.id !== id);
+                if (!app.pendingFinanceDeletes.includes(id)) app.pendingFinanceDeletes.push(id);
+                if (app.activeFinanceLedger === id) app.activeFinanceLedger = '';
+                app.finance.updatedAt = nowMs;
+                app.save();
+                app.closeModal('finance-ledger-modal');
+                app.renderFinance();
+                app.showToast(deleteTxs ? `Deleted "${ldg.name}" & its transactions` : `Deleted "${ldg.name}" (transactions moved to Normal)`);
+            },
+
+            copyFinanceLedgerSummary: async () => {
+                const ldg = app.getActiveLedgerObj();
+                if (!ldg) return;
+                const idx = app.getFinanceIndexes();
+                const txs = (idx.byLedger.get(ldg.id) || []).slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+                const totalExp = txs.filter(t => t.type === 'expense').reduce((a, t) => a + (parseFloat(t.amount) || 0), 0);
+                const totalInc = txs.filter(t => t.type === 'income').reduce((a, t) => a + (parseFloat(t.amount) || 0), 0);
+                const catMap = {};
+                txs.filter(t => t.type === 'expense').forEach(t => {
+                    const c = t.category || 'Other';
+                    catMap[c] = (catMap[c] || 0) + (parseFloat(t.amount) || 0);
+                });
+                const lines = [
+                    `=== ${ldg.name} ===`,
+                    (ldg.startDate || ldg.endDate) ? `Dates: ${ldg.startDate || '?'} to ${ldg.endDate || '?'}` : '',
+                    `Total Spent: ${app.fmtMoney(totalExp)}${ldg.budget > 0 ? ` / Budget ${app.fmtMoney(ldg.budget)}` : ''}`,
+                    totalInc > 0 ? `Added / Pool: ${app.fmtMoney(totalInc)} (Net: ${app.fmtMoney(totalInc - totalExp, true)})` : '',
+                    `Transactions: ${txs.length}`,
+                    '',
+                    'By Category:',
+                    ...Object.entries(catMap).sort((a, b) => b[1] - a[1]).map(([c, v]) => `• ${c}: ${app.fmtMoney(v)}`),
+                    '',
+                    'History:',
+                    ...txs.map(t => `${t.date || ''} | ${t.type === 'income' ? '+' : t.type === 'transfer' ? '⇄' : '-'}${app.fmtMoney(t.amount)} | ${t.category || 'Other'}${t.note ? ` (${t.note})` : ''}`)
+                ].filter(x => x !== '');
+                const txt = lines.join('\n');
+                try {
+                    await navigator.clipboard.writeText(txt);
+                    app.showToast(`Copied "${ldg.name}" summary!`);
+                } catch (e) {
+                    app.showNotice(txt, `${ldg.name} Summary`);
+                }
+            },
+
+            populateTxLedgerDropdown: (selectedId = '') => {
+                const sel = document.getElementById('fn-tx-ledger');
+                if (!sel || !app.finance) return;
+                const ledgers = (app.finance.ledgers || []).filter(l => !l.archived || l.id === selectedId);
+                sel.innerHTML = `<option value="">Normal (Personal)</option>` + ledgers.map(l => `<option value="${l.id}">${escapeHTML(l.name)}${l.archived ? ' (Archived)' : ''}</option>`).join('');
+                sel.value = selectedId && ledgers.some(l => l.id === selectedId) ? selectedId : '';
             },
 
             initFinance: () => {
@@ -19426,6 +19923,53 @@
             renderFinance: () => {
                 if (!app.finance) app.initFinance();
                 const f = app.finance;
+                const finIdx = app.getFinanceIndexes();
+
+                // Guard if active ledger was deleted remotely
+                if (app.activeFinanceLedger && !finIdx.ledgerMap.has(app.activeFinanceLedger)) {
+                    app.activeFinanceLedger = '';
+                }
+                const activeLdg = app.getActiveLedgerObj();
+                const isCustomLdg = Boolean(activeLdg);
+
+                // 0. Render Separated Ledgers Bar (Normal + Trips/Events + Archived Toggle + New Ledger)
+                const ldgBar = document.getElementById('fn-ledger-bar');
+                if (ldgBar) {
+                    const allLedgers = f.ledgers || [];
+                    const activeLedgers = allLedgers.filter(l => !l.archived);
+                    const archivedLedgers = allLedgers.filter(l => l.archived);
+                    const visLedgers = app.showArchivedLedgers ? allLedgers : activeLedgers;
+
+                    const pills = [
+                        `<button type="button" onclick="app.setActiveFinanceLedger('')" class="fn-ledger-pill ${!isCustomLdg ? 'is-active' : ''}" style="${!isCustomLdg ? 'background:#059669;' : ''}"><i class="fas fa-wallet text-[10px]"></i><span>Normal</span></button>`
+                    ];
+                    visLedgers.forEach(l => {
+                        const on = app.activeFinanceLedger === l.id;
+                        const tot = finIdx.ledgerTotals.get(l.id);
+                        const badgeAmt = tot && tot.expense > 0 ? `<span class="text-[9.5px] font-mono opacity-80">${app.fmtMoney(tot.expense)}</span>` : '';
+                        pills.push(`<button type="button" onclick="app.setActiveFinanceLedger('${l.id}')" class="fn-ledger-pill ${on ? 'is-active' : ''}" style="${on ? `background:${l.color || '#0ea5e9'};` : ''}">
+                            <i class="fas ${escapeHTML(l.icon || 'fa-suitcase-rolling')} text-[10px]" style="${!on ? `color:${l.color || '#0ea5e9'};` : ''}"></i>
+                            <span>${escapeHTML(l.name)}</span>
+                            ${l.archived ? '<i class="fas fa-archive text-[8.5px] opacity-60"></i>' : ''}
+                            ${badgeAmt}
+                        </button>`);
+                    });
+                    if (archivedLedgers.length > 0) {
+                        pills.push(`<button type="button" onclick="app.toggleShowArchivedLedgers()" class="fn-ledger-pill text-[10px] opacity-80">${app.showArchivedLedgers ? 'Hide Archived' : `Archived (${archivedLedgers.length})`}</button>`);
+                    }
+                    pills.push(`<button type="button" onclick="app.openFinanceLedgerModal()" class="fn-ledger-add-btn"><i class="fas fa-plus text-[9px]"></i><span>New Trip / Ledger</span></button>`);
+                    ldgBar.innerHTML = pills.join('');
+                }
+
+                // Toggle Normal Month Nav vs Active Trip/Event Ledger Header
+                const normBar = document.getElementById('fn-normal-bar');
+                const ldgHdr = document.getElementById('fn-active-ledger-bar');
+                if (normBar) normBar.classList.toggle('hidden', isCustomLdg);
+                if (ldgHdr) {
+                    ldgHdr.classList.toggle('hidden', !isCustomLdg);
+                    ldgHdr.classList.toggle('flex', isCustomLdg);
+                }
+
                 const cur = new Date(app.financeCursor);
                 const y = cur.getFullYear(), mo = cur.getMonth();
                 const ym = `${y}-${String(mo + 1).padStart(2, '0')}`;
@@ -19433,6 +19977,27 @@
 
                 const mLbl = document.getElementById('fn-month-label');
                 if (mLbl) mLbl.innerText = cur.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+
+                if (isCustomLdg) {
+                    const icEl = document.getElementById('fn-active-ldg-icon');
+                    if (icEl) {
+                        icEl.style.background = activeLdg.color || '#0ea5e9';
+                        icEl.innerHTML = `<i class="fas ${escapeHTML(activeLdg.icon || 'fa-suitcase-rolling')}"></i>`;
+                    }
+                    const nmEl = document.getElementById('fn-active-ldg-name');
+                    if (nmEl) nmEl.innerText = activeLdg.name;
+                    const mdEl = document.getElementById('fn-active-ldg-mode');
+                    if (mdEl) {
+                        mdEl.innerText = activeLdg.affectWallets !== false ? 'Wallet-Linked' : 'Standalone';
+                        mdEl.className = `text-[8.5px] font-mono font-bold uppercase px-1.5 py-0.5 rounded shrink-0 ${activeLdg.affectWallets !== false ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'}`;
+                    }
+                    const sbEl = document.getElementById('fn-active-ldg-sub');
+                    if (sbEl) {
+                        const dateTxt = (activeLdg.startDate || activeLdg.endDate) ? `${activeLdg.startDate || '...'} → ${activeLdg.endDate || '...'}` : '';
+                        const subParts = [dateTxt, activeLdg.note || ''].filter(Boolean);
+                        sbEl.innerText = subParts.length ? subParts.join(' · ') : 'Isolated transaction history (not mixed with Normal)';
+                    }
+                }
 
                 // 1. Total Balance & Wallets
                 let totalBal = 0;
@@ -19463,117 +20028,179 @@
                     }).join('');
                 }
 
-                // 2. Monthly Cashflow & Budget
-                const monthTxs = app.getFinanceIndexes().byMonth.get(ym) || [];
-                const mIncome = monthTxs.filter(t => t.type === 'income').reduce((a, t) => a + (parseFloat(t.amount) || 0), 0);
-                const mExpense = monthTxs.filter(t => t.type === 'expense').reduce((a, t) => a + (parseFloat(t.amount) || 0), 0);
+                // 2. Scoped Transactions & Hero Cashflow / Budget
+                const scopeTxs = isCustomLdg ? (finIdx.byLedger.get(activeLdg.id) || []) : (finIdx.byMonth.get(ym) || []);
+                const mIncome = scopeTxs.filter(t => t.type === 'income').reduce((a, t) => a + (parseFloat(t.amount) || 0), 0);
+                const mExpense = scopeTxs.filter(t => t.type === 'expense').reduce((a, t) => a + (parseFloat(t.amount) || 0), 0);
                 const mNet = mIncome - mExpense;
                 const savePct = mIncome > 0 ? Math.round((mNet / mIncome) * 100) : 0;
 
+                const heroKicker = document.getElementById('fn-hero-kicker');
+                const lblInc = document.getElementById('fn-lbl-inc');
+                const lblExp = document.getElementById('fn-lbl-exp');
+                const lblNet = document.getElementById('fn-lbl-net');
+                const txHeading = document.getElementById('fn-tx-heading');
                 const tbEl = document.getElementById('fn-total-balance');
-                if (tbEl) tbEl.innerText = app.fmtMoney(totalBal);
                 const incEl = document.getElementById('fn-month-income');
-                if (incEl) incEl.innerText = app.fmtMoney(mIncome);
                 const expEl = document.getElementById('fn-month-expense');
-                if (expEl) expEl.innerText = app.fmtMoney(mExpense);
                 const netEl = document.getElementById('fn-month-net');
-                if (netEl) {
-                    netEl.innerText = app.fmtMoney(mNet, true);
-                    netEl.className = `text-xs sm:text-sm font-black font-mono mt-0.5 truncate ${mNet >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-                }
                 const spEl = document.getElementById('fn-savings-pill');
-                if (spEl) {
-                    spEl.innerText = mIncome > 0 ? `${savePct}% Saved` : 'No Income';
-                    spEl.className = `px-2.5 py-1 rounded-full border text-[10px] font-mono font-black uppercase shrink-0 ${savePct >= 20 ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300' : savePct < 0 ? 'bg-rose-500/15 border-rose-500/30 text-rose-300' : 'bg-white/10 border-white/15 text-slate-300'}`;
+
+                if (isCustomLdg) {
+                    if (heroKicker) heroKicker.innerText = `${activeLdg.name} · Total Spent`;
+                    if (tbEl) tbEl.innerText = app.fmtMoney(mExpense);
+                    if (lblInc) lblInc.innerHTML = `<i class="fas fa-arrow-down text-[8px] text-emerald-400"></i>Added / Pool`;
+                    if (lblExp) lblExp.innerHTML = `<i class="fas fa-arrow-up text-[8px] text-rose-400"></i>Spent`;
+                    if (lblNet) lblNet.innerText = activeLdg.budget > 0 ? 'Budget Left' : 'Net';
+                    if (incEl) incEl.innerText = app.fmtMoney(mIncome);
+                    if (expEl) expEl.innerText = app.fmtMoney(mExpense);
+                    const thirdVal = activeLdg.budget > 0 ? (activeLdg.budget - mExpense) : mNet;
+                    if (netEl) {
+                        netEl.innerText = activeLdg.budget > 0 ? app.fmtMoney(thirdVal) : app.fmtMoney(thirdVal, true);
+                        netEl.className = `text-xs sm:text-sm font-black font-mono mt-0.5 truncate ${thirdVal >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+                    }
+                    if (spEl) {
+                        spEl.innerText = `${scopeTxs.length} Tx${scopeTxs.length === 1 ? '' : 's'}`;
+                        spEl.className = 'px-2.5 py-1 rounded-full border text-[10px] font-mono font-black uppercase shrink-0 bg-sky-500/15 border-sky-400/35 text-sky-300';
+                    }
+                    if (txHeading) txHeading.innerText = `${activeLdg.name} Transactions`;
+                } else {
+                    if (heroKicker) heroKicker.innerText = 'Total Balance';
+                    if (tbEl) tbEl.innerText = app.fmtMoney(totalBal);
+                    if (lblInc) lblInc.innerHTML = `<i class="fas fa-arrow-down text-[8px] text-emerald-400"></i>Income`;
+                    if (lblExp) lblExp.innerHTML = `<i class="fas fa-arrow-up text-[8px] text-rose-400"></i>Expense`;
+                    if (lblNet) lblNet.innerText = 'Net Flow';
+                    if (incEl) incEl.innerText = app.fmtMoney(mIncome);
+                    if (expEl) expEl.innerText = app.fmtMoney(mExpense);
+                    if (netEl) {
+                        netEl.innerText = app.fmtMoney(mNet, true);
+                        netEl.className = `text-xs sm:text-sm font-black font-mono mt-0.5 truncate ${mNet >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+                    }
+                    if (spEl) {
+                        spEl.innerText = mIncome > 0 ? `${savePct}% Saved` : 'No Income';
+                        spEl.className = `px-2.5 py-1 rounded-full border text-[10px] font-mono font-black uppercase shrink-0 ${savePct >= 20 ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300' : savePct < 0 ? 'bg-rose-500/15 border-rose-500/30 text-rose-300' : 'bg-white/10 border-white/15 text-slate-300'}`;
+                    }
+                    if (txHeading) txHeading.innerText = 'Normal Transactions';
                 }
 
                 const bBox = document.getElementById('fn-budget-box');
                 if (bBox) {
-                    const now = new Date();
-                    const curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-                    const isCurMo = ym === curYm;
-                    const isFutureMo = ym > curYm;
-                    const daysElapsed = isCurMo ? now.getDate() : (isFutureMo ? 0 : daysInMonth);
-                    const daysLeft = isCurMo ? Math.max(1, daysInMonth - now.getDate() + 1) : 0;
-                    const avgSpentDay = daysElapsed > 0 ? (mExpense / daysElapsed) : 0;
-                    const todayISO = app.getTodayISO();
-                    const todaySpent = isCurMo ? monthTxs.filter(t => t.type === 'expense' && t.date === todayISO).reduce((a, t) => a + (parseFloat(t.amount) || 0), 0) : 0;
-                    const mBud = parseFloat(f.monthlyBudget) || 0;
-                    const dLim = parseFloat(f.dailyLimit) || 0;
-
-                    const parts = [];
-
-                    if (mBud > 0) {
-                        const pct = Math.round((mExpense / mBud) * 100);
-                        const rem = mBud - mExpense;
-                        const safePerDay = (isCurMo && rem > 0) ? (rem / daysLeft) : 0;
-                        const barCls = pct >= 100 ? 'bg-rose-500' : pct >= 75 ? 'bg-amber-500' : 'bg-emerald-500';
-                        const rightLabel = rem < 0
-                            ? 'Over Budget'
-                            : (isCurMo ? `Safe / Day (${daysLeft}d left)` : 'Left in Budget');
-                        const rightVal = rem < 0
-                            ? `${app.fmtMoney(Math.abs(rem))} over`
-                            : (isCurMo ? `${app.fmtMoney(safePerDay)}/day` : app.fmtMoney(rem));
-                        const rightCls = rem < 0 ? 'text-rose-400' : 'text-emerald-300';
-
-                        parts.push(`
-                            <div onclick="app.openFinanceBudgetModal()" class="cursor-pointer space-y-2 rounded-xl p-2.5 bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 transition-colors">
-                                <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
-                                    <span class="text-slate-300 font-bold uppercase tracking-wider">Monthly · ${pct}%</span>
-                                    <span class="flex items-center gap-1.5 text-slate-300">
-                                        <span>${app.fmtMoney(mExpense)} / ${app.fmtMoney(mBud)}</span>
-                                        <i class="fas fa-pen text-[8.5px] text-emerald-400/80"></i>
-                                    </span>
-                                </div>
-                                <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                                    <div class="h-full rounded-full ${barCls} transition-all duration-300" style="width:${Math.min(100, pct)}%"></div>
-                                </div>
-                                <div class="grid grid-cols-2 gap-2 pt-0.5">
-                                    <div class="rounded-lg bg-black/25 px-2.5 py-1.5">
-                                        <div class="text-[8.5px] font-mono uppercase tracking-wider text-slate-400">Avg Spent / Day</div>
-                                        <div class="text-xs font-mono font-black text-white mt-0.5">${app.fmtMoney(avgSpentDay)}<span class="text-[9.5px] font-normal text-slate-400">/day</span></div>
-                                    </div>
-                                    <div class="rounded-lg bg-black/25 px-2.5 py-1.5 text-right">
-                                        <div class="text-[8.5px] font-mono uppercase tracking-wider text-slate-400">${rightLabel}</div>
-                                        <div class="text-xs font-mono font-black ${rightCls} mt-0.5">${rightVal}</div>
-                                    </div>
-                                </div>
-                            </div>`);
-                    }
-
-                    if (dLim > 0) {
-                        if (isCurMo) {
-                            const dPct = Math.round((todaySpent / dLim) * 100);
-                            const dRem = dLim - todaySpent;
-                            const dBarCls = dPct >= 100 ? 'bg-rose-500' : dPct >= 80 ? 'bg-amber-500' : 'bg-sky-400';
-                            parts.push(`
-                                <div onclick="app.openFinanceBudgetModal()" class="cursor-pointer space-y-1.5 rounded-xl px-2.5 py-2 bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 transition-colors">
+                    if (isCustomLdg) {
+                        const uniqueDays = new Set(scopeTxs.filter(t => t.type === 'expense' && t.date).map(t => t.date)).size;
+                        const avgTripDay = uniqueDays > 0 ? (mExpense / uniqueDays) : 0;
+                        const lBud = parseFloat(activeLdg.budget) || 0;
+                        if (lBud > 0) {
+                            const pct = Math.round((mExpense / lBud) * 100);
+                            const rem = lBud - mExpense;
+                            const barCls = pct >= 100 ? 'bg-rose-500' : pct >= 75 ? 'bg-amber-500' : 'bg-emerald-500';
+                            bBox.innerHTML = `
+                                <div onclick="app.openFinanceLedgerModal('${activeLdg.id}')" class="cursor-pointer space-y-2 rounded-xl p-2.5 bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 transition-colors">
                                     <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
-                                        <span class="text-sky-300 font-bold uppercase tracking-wider">Today's Limit</span>
-                                        <span class="${dRem < 0 ? 'text-rose-400 font-bold' : 'text-slate-300'}">${app.fmtMoney(todaySpent)} / ${app.fmtMoney(dLim)} ${dRem < 0 ? '(Over)' : `· ${app.fmtMoney(dRem)} left`}</span>
+                                        <span class="text-slate-300 font-bold uppercase tracking-wider">Ledger Budget · ${pct}%</span>
+                                        <span class="text-slate-300">${app.fmtMoney(mExpense)} / ${app.fmtMoney(lBud)}</span>
                                     </div>
-                                    <div class="w-full h-1 rounded-full bg-white/10 overflow-hidden">
-                                        <div class="h-full rounded-full ${dBarCls} transition-all duration-300" style="width:${Math.min(100, dPct)}%"></div>
+                                    <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                        <div class="h-full rounded-full ${barCls} transition-all duration-300" style="width:${Math.min(100, pct)}%"></div>
                                     </div>
-                                </div>`);
+                                    <div class="flex items-center justify-between text-[10px] font-mono">
+                                        <span class="text-slate-400">${uniqueDays > 0 ? `Avg ${app.fmtMoney(avgTripDay)}/active day` : 'No spend yet'}</span>
+                                        <span class="${rem < 0 ? 'text-rose-400 font-bold' : 'text-emerald-300 font-bold'}">${rem < 0 ? `${app.fmtMoney(Math.abs(rem))} over` : `${app.fmtMoney(rem)} left`}</span>
+                                    </div>
+                                </div>`;
                         } else {
+                            bBox.innerHTML = `
+                                ${uniqueDays > 0 ? `<div class="flex items-center justify-between text-[10px] font-mono text-slate-400 px-1 pb-1"><span>Avg / Active Day (${uniqueDays}d)</span><span class="text-slate-200 font-bold">${app.fmtMoney(avgTripDay)} / day</span></div>` : ''}
+                                <button type="button" onclick="app.openFinanceLedgerModal('${activeLdg.id}')" class="w-full py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-dashed border-white/20 text-[10.5px] font-mono font-bold text-emerald-300 flex items-center justify-center gap-1.5">
+                                    <i class="fas fa-bullseye text-[10px]"></i><span>Set Budget for ${escapeHTML(activeLdg.name)}</span>
+                                </button>`;
+                        }
+                    } else {
+                        const now = new Date();
+                        const curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+                        const isCurMo = ym === curYm;
+                        const isFutureMo = ym > curYm;
+                        const daysElapsed = isCurMo ? now.getDate() : (isFutureMo ? 0 : daysInMonth);
+                        const daysLeft = isCurMo ? Math.max(1, daysInMonth - now.getDate() + 1) : 0;
+                        const avgSpentDay = daysElapsed > 0 ? (mExpense / daysElapsed) : 0;
+                        const todayISO = app.getTodayISO();
+                        const todaySpent = isCurMo ? scopeTxs.filter(t => t.type === 'expense' && t.date === todayISO).reduce((a, t) => a + (parseFloat(t.amount) || 0), 0) : 0;
+                        const mBud = parseFloat(f.monthlyBudget) || 0;
+                        const dLim = parseFloat(f.dailyLimit) || 0;
+
+                        const parts = [];
+
+                        if (mBud > 0) {
+                            const pct = Math.round((mExpense / mBud) * 100);
+                            const rem = mBud - mExpense;
+                            const safePerDay = (isCurMo && rem > 0) ? (rem / daysLeft) : 0;
+                            const barCls = pct >= 100 ? 'bg-rose-500' : pct >= 75 ? 'bg-amber-500' : 'bg-emerald-500';
+                            const rightLabel = rem < 0
+                                ? 'Over Budget'
+                                : (isCurMo ? `Safe / Day (${daysLeft}d left)` : 'Left in Budget');
+                            const rightVal = rem < 0
+                                ? `${app.fmtMoney(Math.abs(rem))} over`
+                                : (isCurMo ? `${app.fmtMoney(safePerDay)}/day` : app.fmtMoney(rem));
+                            const rightCls = rem < 0 ? 'text-rose-400' : 'text-emerald-300';
+
                             parts.push(`
-                                <div onclick="app.openFinanceBudgetModal()" class="cursor-pointer flex items-center justify-between text-[10px] font-mono px-2.5 py-1.5 rounded-xl bg-white/[0.04] border border-white/10">
-                                    <span class="text-sky-300 font-bold uppercase">Daily Limit</span>
-                                    <span class="text-slate-300">${app.fmtMoney(dLim)} / day · Avg ${app.fmtMoney(avgSpentDay)}/day</span>
+                                <div onclick="app.openFinanceBudgetModal()" class="cursor-pointer space-y-2 rounded-xl p-2.5 bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 transition-colors">
+                                    <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
+                                        <span class="text-slate-300 font-bold uppercase tracking-wider">Monthly · ${pct}%</span>
+                                        <span class="flex items-center gap-1.5 text-slate-300">
+                                            <span>${app.fmtMoney(mExpense)} / ${app.fmtMoney(mBud)}</span>
+                                            <i class="fas fa-pen text-[8.5px] text-emerald-400/80"></i>
+                                        </span>
+                                    </div>
+                                    <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                        <div class="h-full rounded-full ${barCls} transition-all duration-300" style="width:${Math.min(100, pct)}%"></div>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2 pt-0.5">
+                                        <div class="rounded-lg bg-black/25 px-2.5 py-1.5">
+                                            <div class="text-[8.5px] font-mono uppercase tracking-wider text-slate-400">Avg Spent / Day</div>
+                                            <div class="text-xs font-mono font-black text-white mt-0.5">${app.fmtMoney(avgSpentDay)}<span class="text-[9.5px] font-normal text-slate-400">/day</span></div>
+                                        </div>
+                                        <div class="rounded-lg bg-black/25 px-2.5 py-1.5 text-right">
+                                            <div class="text-[8.5px] font-mono uppercase tracking-wider text-slate-400">${rightLabel}</div>
+                                            <div class="text-xs font-mono font-black ${rightCls} mt-0.5">${rightVal}</div>
+                                        </div>
+                                    </div>
                                 </div>`);
                         }
-                    }
 
-                    if (parts.length === 0) {
-                        parts.push(`
-                            ${mExpense > 0 ? `<div class="flex items-center justify-between text-[10px] font-mono text-slate-400 px-1 pb-1"><span>Avg Spent / Day (${daysElapsed}d)</span><span class="text-slate-200 font-bold">${app.fmtMoney(avgSpentDay)} / day</span></div>` : ''}
-                            <button type="button" onclick="app.openFinanceBudgetModal()" class="w-full py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-dashed border-white/20 text-[10.5px] font-mono font-bold text-emerald-300 flex items-center justify-center gap-1.5">
-                                <i class="fas fa-bullseye text-[10px]"></i><span>Set Monthly Budget & Daily Limit</span>
-                            </button>`);
-                    }
+                        if (dLim > 0) {
+                            if (isCurMo) {
+                                const dPct = Math.round((todaySpent / dLim) * 100);
+                                const dRem = dLim - todaySpent;
+                                const dBarCls = dPct >= 100 ? 'bg-rose-500' : dPct >= 80 ? 'bg-amber-500' : 'bg-sky-400';
+                                parts.push(`
+                                    <div onclick="app.openFinanceBudgetModal()" class="cursor-pointer space-y-1.5 rounded-xl px-2.5 py-2 bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 transition-colors">
+                                        <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
+                                            <span class="text-sky-300 font-bold uppercase tracking-wider">Today's Limit</span>
+                                            <span class="${dRem < 0 ? 'text-rose-400 font-bold' : 'text-slate-300'}">${app.fmtMoney(todaySpent)} / ${app.fmtMoney(dLim)} ${dRem < 0 ? '(Over)' : `· ${app.fmtMoney(dRem)} left`}</span>
+                                        </div>
+                                        <div class="w-full h-1 rounded-full bg-white/10 overflow-hidden">
+                                            <div class="h-full rounded-full ${dBarCls} transition-all duration-300" style="width:${Math.min(100, dPct)}%"></div>
+                                        </div>
+                                    </div>`);
+                            } else {
+                                parts.push(`
+                                    <div onclick="app.openFinanceBudgetModal()" class="cursor-pointer flex items-center justify-between text-[10px] font-mono px-2.5 py-1.5 rounded-xl bg-white/[0.04] border border-white/10">
+                                        <span class="text-sky-300 font-bold uppercase">Daily Limit</span>
+                                        <span class="text-slate-300">${app.fmtMoney(dLim)} / day · Avg ${app.fmtMoney(avgSpentDay)}/day</span>
+                                    </div>`);
+                            }
+                        }
 
-                    bBox.innerHTML = parts.join('');
+                        if (parts.length === 0) {
+                            parts.push(`
+                                ${mExpense > 0 ? `<div class="flex items-center justify-between text-[10px] font-mono text-slate-400 px-1 pb-1"><span>Avg Spent / Day (${daysElapsed}d)</span><span class="text-slate-200 font-bold">${app.fmtMoney(avgSpentDay)} / day</span></div>` : ''}
+                                <button type="button" onclick="app.openFinanceBudgetModal()" class="w-full py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-dashed border-white/20 text-[10.5px] font-mono font-bold text-emerald-300 flex items-center justify-center gap-1.5">
+                                    <i class="fas fa-bullseye text-[10px]"></i><span>Set Monthly Budget & Daily Limit</span>
+                                </button>`);
+                        }
+
+                        bBox.innerHTML = parts.join('');
+                    }
                 }
 
                 // 3. Lent & Borrowed (IOUs)
@@ -19616,7 +20243,7 @@
                 });
 
                 const catTotals = {};
-                monthTxs.filter(t => t.type === 'expense').forEach(t => {
+                scopeTxs.filter(t => t.type === 'expense').forEach(t => {
                     const c = t.category || 'Other';
                     catTotals[c] = (catTotals[c] || 0) + (parseFloat(t.amount) || 0);
                 });
@@ -19625,12 +20252,12 @@
                 const barsEl = document.getElementById('fn-cat-bars');
                 if (barsEl) {
                     if (catEntries.length === 0) {
-                        barsEl.innerHTML = `<p class="text-[11px] font-mono text-slate-400 text-center py-2">No expenses logged for this month yet.</p>`;
+                        barsEl.innerHTML = `<p class="text-[11px] font-mono text-slate-400 text-center py-2">${isCustomLdg ? `No expenses logged in "${escapeHTML(activeLdg.name)}" yet.` : 'No expenses logged for this month yet.'}</p>`;
                     } else {
                         barsEl.innerHTML = catEntries.map(([cat, amt]) => {
                             const meta = app.getFinanceCatMeta('expense', cat);
                             const pct = mExpense > 0 ? Math.round((amt / mExpense) * 100) : 0;
-                            const cap = parseFloat(f.categoryBudgets && f.categoryBudgets[cat]) || 0;
+                            const cap = !isCustomLdg ? (parseFloat(f.categoryBudgets && f.categoryBudgets[cat]) || 0) : 0;
                             const over = cap > 0 && amt > cap;
                             return `
                             <div class="space-y-1">
@@ -19656,13 +20283,29 @@
                 let cfg = null;
 
                 if (app.financeChartMode === 'daily') {
-                    if (chartSub) chartSub.innerText = 'Daily Expense vs Income';
+                    if (chartSub) chartSub.innerText = isCustomLdg ? `${activeLdg.name} · Daily Breakdown` : 'Daily Expense vs Income';
                     const labels = [], expArr = [], incArr = [];
-                    for (let d = 1; d <= daysInMonth; d++) {
-                        const iso = `${ym}-${String(d).padStart(2, '0')}`;
-                        labels.push(String(d));
-                        expArr.push(monthTxs.filter(t => t.type === 'expense' && t.date === iso).reduce((a, t) => a + (parseFloat(t.amount) || 0), 0));
-                        incArr.push(monthTxs.filter(t => t.type === 'income' && t.date === iso).reduce((a, t) => a + (parseFloat(t.amount) || 0), 0));
+                    if (isCustomLdg) {
+                        const dateSet = new Set(scopeTxs.map(t => t.date).filter(Boolean));
+                        const sortedDates = Array.from(dateSet).sort();
+                        if (sortedDates.length === 0) {
+                            labels.push(app.getTodayISO().slice(5));
+                            expArr.push(0);
+                            incArr.push(0);
+                        } else {
+                            sortedDates.forEach(iso => {
+                                labels.push(iso.slice(5));
+                                expArr.push(scopeTxs.filter(t => t.type === 'expense' && t.date === iso).reduce((a, t) => a + (parseFloat(t.amount) || 0), 0));
+                                incArr.push(scopeTxs.filter(t => t.type === 'income' && t.date === iso).reduce((a, t) => a + (parseFloat(t.amount) || 0), 0));
+                            });
+                        }
+                    } else {
+                        for (let d = 1; d <= daysInMonth; d++) {
+                            const iso = `${ym}-${String(d).padStart(2, '0')}`;
+                            labels.push(String(d));
+                            expArr.push(scopeTxs.filter(t => t.type === 'expense' && t.date === iso).reduce((a, t) => a + (parseFloat(t.amount) || 0), 0));
+                            incArr.push(scopeTxs.filter(t => t.type === 'income' && t.date === iso).reduce((a, t) => a + (parseFloat(t.amount) || 0), 0));
+                        }
                     }
                     cfg = {
                         type: 'bar',
@@ -19682,7 +20325,7 @@
                         }
                     };
                 } else {
-                    if (chartSub) chartSub.innerText = 'Expense Breakdown by Category';
+                    if (chartSub) chartSub.innerText = isCustomLdg ? `${activeLdg.name} · Category Breakdown` : 'Expense Breakdown by Category';
                     const hasData = catEntries.length > 0;
                     cfg = {
                         type: 'doughnut',
@@ -19707,7 +20350,7 @@
                 // Populate Category Filter
                 const catSel = document.getElementById('fn-cat-filter');
                 if (catSel) {
-                    const usedCats = Array.from(new Set(monthTxs.map(t => t.category).filter(Boolean))).sort();
+                    const usedCats = Array.from(new Set(scopeTxs.map(t => t.category).filter(Boolean))).sort();
                     catSel.innerHTML = `<option value="all">All Categories</option>` + usedCats.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
                     catSel.value = usedCats.includes(app.financeCatFilter) ? app.financeCatFilter : 'all';
                     app.financeCatFilter = catSel.value;
@@ -19721,6 +20364,7 @@
                 const cur = new Date(app.financeCursor);
                 const ym = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}`;
                 const todayISO = app.getTodayISO();
+                const activeLdg = app.getActiveLedgerObj();
 
                 ['all', 'expense', 'income', 'transfer'].forEach(tp => {
                     const b = document.getElementById('fn-tf-' + tp);
@@ -19729,8 +20373,9 @@
 
                 const finIdx = app.getFinanceIndexes();
                 const accName = (id) => finIdx.accNames.get(id) || 'Money Type';
+                const baseList = activeLdg ? (finIdx.byLedger.get(activeLdg.id) || []) : (finIdx.byMonth.get(ym) || []);
 
-                const filtered = (finIdx.byMonth.get(ym) || [])
+                const filtered = baseList
                     .filter(t => app.financeTypeFilter === 'all' || t.type === app.financeTypeFilter)
                     .filter(t => app.financeCatFilter === 'all' || t.category === app.financeCatFilter)
                     .filter(t => {
@@ -19743,7 +20388,7 @@
                 const list = document.getElementById('fn-tx-list');
                 if (!list) return;
                 if (filtered.length === 0) {
-                    list.innerHTML = `<div class="text-center py-8 text-xs font-mono text-slate-400">No matching transactions for this month.</div>`;
+                    list.innerHTML = `<div class="text-center py-8 text-xs font-mono text-slate-400">${activeLdg ? `No transactions in "${escapeHTML(activeLdg.name)}" yet.` : 'No matching transactions for this month.'}</div>`;
                     return;
                 }
 
@@ -19853,10 +20498,12 @@
 
             openFinanceTxModal: (id = null, forceType = 'expense') => {
                 if (!app.finance) app.initFinance();
+                const accSel = document.getElementById('fn-tx-acc');
+                const toAccSel = document.getElementById('fn-tx-to-acc');
                 const accOpts = app.finance.accounts.map(a => `<option value="${a.id}">${escapeHTML(a.name)}</option>`).join('');
-                document.getElementById('fn-tx-acc').innerHTML = accOpts;
-                document.getElementById('fn-tx-to-acc').innerHTML = accOpts;
-                if (app.finance.accounts.length > 1) document.getElementById('fn-tx-to-acc').value = app.finance.accounts[1].id;
+                accSel.innerHTML = accOpts;
+                toAccSel.innerHTML = accOpts;
+                if (app.finance.accounts.length > 1) toAccSel.value = app.finance.accounts[1].id;
 
                 document.getElementById('fn-tx-id').value = '';
                 document.getElementById('fn-tx-amount').value = '';
@@ -19864,21 +20511,31 @@
                 document.getElementById('fn-tx-date').value = app.getTodayISO();
                 document.getElementById('fn-tx-del-btn').classList.add('hidden');
 
-                let mode = forceType, cat = null;
+                let mode = forceType, cat = null, selectedLedger = app.activeFinanceLedger || '';
                 if (id) {
                     const tx = (app.finance.transactions || []).find(x => x.id === id);
                     if (tx) {
                         mode = tx.type || 'expense';
                         cat = tx.category || null;
+                        selectedLedger = tx.ledgerId || '';
                         document.getElementById('fn-tx-id').value = tx.id;
                         document.getElementById('fn-tx-amount').value = tx.amount;
                         document.getElementById('fn-tx-date').value = tx.date || app.getTodayISO();
-                        document.getElementById('fn-tx-acc').value = tx.accountId || app.finance.accounts[0].id;
-                        if (tx.toAccountId) document.getElementById('fn-tx-to-acc').value = tx.toAccountId;
+                        if (tx.accountId && !app.finance.accounts.some(a => a.id === tx.accountId)) {
+                            accSel.insertAdjacentHTML('beforeend', `<option value="${escapeHTML(tx.accountId)}">(Removed Wallet)</option>`);
+                        }
+                        accSel.value = tx.accountId || app.finance.accounts[0].id;
+                        if (tx.toAccountId) {
+                            if (!app.finance.accounts.some(a => a.id === tx.toAccountId)) {
+                                toAccSel.insertAdjacentHTML('beforeend', `<option value="${escapeHTML(tx.toAccountId)}">(Removed Wallet)</option>`);
+                            }
+                            toAccSel.value = tx.toAccountId;
+                        }
                         document.getElementById('fn-tx-note').value = tx.note || '';
                         document.getElementById('fn-tx-del-btn').classList.remove('hidden');
                     }
                 }
+                app.populateTxLedgerDropdown(selectedLedger);
                 app.setFinanceTxMode(mode, cat);
                 document.getElementById('finance-tx-modal').classList.add('open');
                 setTimeout(() => document.getElementById('fn-tx-amount').focus(), 60);
@@ -19888,7 +20545,8 @@
                 e.preventDefault();
                 const id = document.getElementById('fn-tx-id').value;
                 const type = document.getElementById('fn-tx-type').value;
-                const amount = parseFloat(document.getElementById('fn-tx-amount').value);
+                const rawAmount = parseFloat(document.getElementById('fn-tx-amount').value);
+                const amount = (Number.isFinite(rawAmount) && rawAmount > 0) ? parseFloat(rawAmount.toFixed(2)) : 0;
                 const date = document.getElementById('fn-tx-date').value || app.getTodayISO();
                 const accountId = document.getElementById('fn-tx-acc').value;
                 const toAccountId = type === 'transfer' ? document.getElementById('fn-tx-to-acc').value : '';
@@ -19896,16 +20554,27 @@
                 const customCat = (document.getElementById('fn-tx-custom-cat')?.value || '').trim();
                 const category = type === 'transfer' ? 'Transfer' : (rawCat === 'Other' && customCat ? customCat : rawCat);
                 const note = document.getElementById('fn-tx-note').value.trim();
+                const ledgerId = (document.getElementById('fn-tx-ledger') && document.getElementById('fn-tx-ledger').value) || '';
+                const ldgObj = ledgerId ? (app.finance.ledgers || []).find(l => l.id === ledgerId) : null;
+                const ledgerName = ldgObj ? ldgObj.name : '';
 
                 if (!amount || amount <= 0) { alert('Enter a valid amount.'); return; }
+                if (type === 'transfer' && (app.finance.accounts || []).length < 2) { alert('Add at least two money types first to make a transfer.'); return; }
                 if (type === 'transfer' && accountId === toAccountId) { alert('Select two different money types for a transfer.'); return; }
 
                 const nowMs = Date.now();
+                const extraLdg = ledgerId ? { ledgerId, ledgerName } : { ledgerId: '' };
                 if (id) {
                     const idx = app.finance.transactions.findIndex(x => x.id === id);
-                    if (idx > -1) app.finance.transactions[idx] = { ...app.finance.transactions[idx], type, amount, date, accountId, toAccountId, category, note, updatedAt: nowMs };
+                    if (idx > -1) {
+                        const updated = { ...app.finance.transactions[idx], type, amount, date, accountId, toAccountId, category, note, ...extraLdg, updatedAt: nowMs };
+                        if (!ledgerId) delete updated.ledgerName;
+                        app.finance.transactions[idx] = updated;
+                    }
                 } else {
-                    app.finance.transactions.unshift({ id: 'tx_' + nowMs + Math.random().toString(36).slice(2, 5), type, amount, date, accountId, toAccountId, category, note, updatedAt: nowMs });
+                    const created = { id: 'tx_' + nowMs + Math.random().toString(36).slice(2, 5), type, amount, date, accountId, toAccountId, category, note, ...extraLdg, updatedAt: nowMs };
+                    if (!ledgerId) delete created.ledgerName;
+                    app.finance.transactions.unshift(created);
                 }
                 app.finance.updatedAt = nowMs;
                 app.save();
@@ -19952,6 +20621,7 @@
                         ? { k: 'Money Types', v: `${accName(tx.accountId)} → ${accName(tx.toAccountId)}` }
                         : { k: 'Money Type', v: accName(tx.accountId) },
                     ...(tx.paymentMode ? [{ k: 'Payment Form', v: tx.paymentMode }] : []),
+                    { k: 'Ledger', v: tx.ledgerId ? (((app.finance.ledgers || []).find(l => l.id === tx.ledgerId) || {}).name || tx.ledgerName || 'Separated Ledger') : 'Normal (Personal)' },
                     { k: 'Category', v: isTr ? 'Transfer' : (tx.category || 'Other') }
                 ];
 
@@ -20041,7 +20711,7 @@
                 if (!listEl) return;
                 listEl.innerHTML = cbEntries.length === 0
                     ? `<span class="text-[10px] font-mono text-slate-400">No category limits added yet.</span>`
-                    : cbEntries.map(([c, v]) => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10.5px] font-mono font-bold">${escapeHTML(c)} · ${app.fmtMoney(v)} <button type="button" onclick="app.removeCategoryBudget('${escapeHTML(c)}')" class="text-slate-400 hover:text-rose-500"><i class="fas fa-times text-[9px]"></i></button></span>`).join('');
+                    : cbEntries.map(([c, v]) => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10.5px] font-mono font-bold">${escapeHTML(c)} · ${app.fmtMoney(v)} <button type="button" data-cat="${escapeHTML(c)}" onclick="app.removeCategoryBudget(this.dataset.cat)" class="text-slate-400 hover:text-rose-500"><i class="fas fa-times text-[9px]"></i></button></span>`).join('');
             },
 
             updateFinanceBudgetPreview: () => {
@@ -20052,7 +20722,7 @@
                 const daysInMo = new Date(y, mo + 1, 0).getDate();
                 const ym = `${y}-${String(mo + 1).padStart(2, '0')}`;
                 const spentThisMo = (f.transactions || [])
-                    .filter(t => t.type === 'expense' && String(t.date || '').startsWith(ym))
+                    .filter(t => !t.ledgerId && t.type === 'expense' && String(t.date || '').startsWith(ym))
                     .reduce((a, t) => a + (parseFloat(t.amount) || 0), 0);
                 const avgNow = spentThisMo / Math.max(1, now.getDate());
                 const daysLeft = Math.max(1, daysInMo - now.getDate() + 1);
@@ -20159,7 +20829,10 @@
             deleteFinanceAccount: async (id) => {
                 if (app.finance.accounts.length <= 1) { alert('You must keep at least one money type.'); return; }
                 const acc = app.finance.accounts.find(a => a.id === id);
-                if (!acc || !(await app.askConfirm(`Remove money type "${acc.name}"?`, 'Remove'))) return;
+                if (!acc) return;
+                const refCount = (app.finance.transactions || []).filter(t => t && (t.accountId === id || t.toAccountId === id)).length;
+                const msg = refCount > 0 ? `Remove money type "${acc.name}"? (${refCount} past transaction(s) reference it and will keep their history.)` : `Remove money type "${acc.name}"?`;
+                if (!(await app.askConfirm(msg, 'Remove'))) return;
                 const now = Date.now();
                 app.finance.accounts = app.finance.accounts.filter(a => a.id !== id);
                 app.finance.updatedAt = now;
@@ -20216,10 +20889,11 @@
                 e.preventDefault();
                 const type = document.getElementById('fn-debt-type').value;
                 const person = document.getElementById('fn-debt-person').value.trim();
-                const amount = parseFloat(document.getElementById('fn-debt-amount').value);
+                const rawAmt = parseFloat(document.getElementById('fn-debt-amount').value);
+                const amount = (Number.isFinite(rawAmt) && rawAmt > 0) ? parseFloat(rawAmt.toFixed(2)) : 0;
                 const date = document.getElementById('fn-debt-date').value || app.getTodayISO();
                 const note = document.getElementById('fn-debt-note').value.trim();
-                if (!person || !amount || amount <= 0) return;
+                if (!person || !amount || amount <= 0) { alert('Enter a valid person and amount.'); return; }
 
                 const nowMs = Date.now();
                 app.finance.debts.unshift({ id: 'db_' + nowMs, type, person, amount, date, note, settled: false, updatedAt: nowMs });
@@ -20290,7 +20964,7 @@
                 if (e) e.preventDefault();
                 const id = document.getElementById('fn-settle-id').value;
                 const d = (app.finance.debts || []).find(x => x.id === id);
-                if (!d) return;
+                if (!d || d.settled) return;
 
                 const mode = document.getElementById('fn-settle-method').value;
                 let paymentMode = mode === 'cash' ? 'Cash' : mode === 'upi' ? 'UPI' : (document.getElementById('fn-settle-other-input').value || '').trim();
@@ -21297,6 +21971,7 @@
                         }
                         if (parsed.finance && typeof parsed.finance === 'object') {
                             const normF = app.normalizeFinanceData(parsed.finance);
+                            normF.ledgers = (normF.ledgers || []).map(l => ({ ...l, updatedAt: nowMs }));
                             normF.transactions = (normF.transactions || []).map(tx => ({ ...tx, updatedAt: nowMs }));
                             normF.debts = (normF.debts || []).map(d => ({ ...d, updatedAt: nowMs }));
                             normF.updatedAt = nowMs;
