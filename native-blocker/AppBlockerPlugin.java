@@ -1,6 +1,7 @@
 package com.strict21.tracker;
 
 import android.app.AppOpsManager;
+import android.app.NotificationManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -32,7 +33,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.13).
+ * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.14).
  * Register inside MainActivity.java BEFORE super.onCreate(savedInstanceState):
  *     registerPlugin(AppBlockerPlugin.class);
  */
@@ -88,6 +89,19 @@ public class AppBlockerPlugin extends Plugin {
         }
     }
 
+    private boolean areNotificationsEnabled() {
+        try {
+            Context ctx = getContext();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) return nm.areNotificationsEnabled();
+            }
+            return true;
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
     @PluginMethod
     public void getStatus(PluginCall call) {
         Context ctx = getContext();
@@ -113,10 +127,11 @@ public class AppBlockerPlugin extends Plugin {
 
         JSObject ret = new JSObject();
         ret.put("available", true);
+        ret.put("serviceVersion", AppBlockerService.SERVICE_VERSION);
         ret.put("accessibilityEnabled", accEnabled);
-        // TYPE_ACCESSIBILITY_OVERLAY works natively when Accessibility is enabled
         ret.put("overlayEnabled", accEnabled || sysOverlay);
         ret.put("systemOverlayEnabled", sysOverlay);
+        ret.put("notificationsEnabled", areNotificationsEnabled());
         ret.put("usageStatsEnabled", isUsageStatsGranted());
         ret.put("batteryIgnored", isBatteryIgnored());
         ret.put("blockedToday", blockedToday);
@@ -129,7 +144,6 @@ public class AppBlockerPlugin extends Plugin {
     public void updateConfig(PluginCall call) {
         String configJson = call.getString("configJson", "{}");
         sp().edit().putString(AppBlockerService.KEY_CONFIG, configJson).commit();
-        // Push immediately to the running service with zero delay
         AppBlockerService.onConfigUpdated(configJson);
         JSObject ret = new JSObject();
         ret.put("ok", true);
@@ -215,6 +229,9 @@ public class AppBlockerPlugin extends Plugin {
                 intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
             } else if ("battery".equals(type) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + pkg));
+            } else if ("notifications".equals(type) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                intent.putExtra(Settings.EXTRA_APP_PACKAGE, pkg);
             } else if ("app_info".equals(type)) {
                 intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg));
             } else {

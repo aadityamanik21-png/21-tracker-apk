@@ -1,5 +1,5 @@
 /**
- * 21 — Automatic Native App Blocker & YouTube Shorts Shield Injector (v1.3.13)
+ * 21 — Automatic Native App Blocker & YouTube Shorts Shield Injector (v1.3.14)
  * Runs right AFTER `npx cap sync android` and BEFORE `./gradlew assembleDebug`
  * in GitHub Actions (or locally). Zero external dependencies.
  */
@@ -93,6 +93,7 @@ if (!manifest.includes('xmlns:tools=')) {
 }
 
 const permsToAdd = [
+  '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
   '    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />',
   '    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />',
   '    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />'
@@ -167,4 +168,4 @@ if (!mainActivity.includes('registerPlugin(AppBlockerPlugin.class)')) {
   console.log('[AppBlocker] Patched: MainActivity.java');
 }
 
-console.log('[AppBlocker] Done — Native App Blocker & YouTube Shorts Shield v1.3.13 injected!');
+console.log('[AppBlocker] Done — Native App Blocker & YouTube Shorts Shield v1.3.14 injected!');
