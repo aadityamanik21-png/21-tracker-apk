@@ -1,5 +1,5 @@
 /**
- * 21 — Automatic Native App Blocker & YouTube Shorts Shield Injector (v1.3.16)
+ * 21 — Automatic Native App Blocker & YouTube Shorts Shield Injector (v1.3.17)
  * Runs right AFTER `npx cap sync android` and BEFORE `./gradlew assembleDebug`
  * in GitHub Actions (or locally). Zero external dependencies.
  *
@@ -216,4 +216,4 @@ if (patchedGradleCount > 0) {
   console.log('[AppBlocker] Added Google Maven Central mirror to', patchedGradleCount, 'Gradle file(s)');
 }
 
-console.log('[AppBlocker] Done — Native App Blocker & YouTube Shorts Shield v1.3.16 injected!');
+console.log('[AppBlocker] Done — Native App Blocker & YouTube Shorts Shield v1.3.17 injected!');
