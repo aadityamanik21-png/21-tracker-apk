@@ -3313,7 +3313,7 @@
 
 
         /* =========================================================================
-           APP SHIELD & YOUTUBE SHORTS BLOCKER (SIMPLE EDITION · v1.3.19)
+           APP SHIELD & YOUTUBE SHORTS BLOCKER (SIMPLE EDITION · v1.3.20)
            ========================================================================= */
         .ab-card {
             position: relative; overflow: hidden;
@@ -3731,9 +3731,9 @@
 
 
         /* =========================================================================
-           v1.3.18 PERFORMANCE OVERHAUL (SNAPPY 120HZ WEBVIEW)
+           v1.3.20 CLEAN 120HZ GPU OPTIMIZATIONS (FULL VISUAL QUALITY PRESERVED)
            ========================================================================= */
-        /* 1. Release permanent GPU backing textures on hidden / idle elements */
+        /* Release permanent GPU textures only when overlays/animations are truly idle */
         .modal-overlay:not(.open),
         .modal-overlay:not(.open) .modal-box,
         #app-header:not(.hdr-morphing) #hdr-chassis,
@@ -3743,23 +3743,13 @@
         .tri-nav-dock:not(.tri-open) .tri-wing {
             will-change: auto !important;
         }
-        /* 2. Remove stacked SVG drop-shadow filter passes & heavy blur layers */
-        #tri-nav .tri-shell-svg,
-        #tri-nav .tri-seg-active,
-        #tri-nav .tri-node.tri-active i {
-            filter: none !important;
-        }
+        /* Isolate nav paint cleanly while preserving full neon triangle glow */
         #tri-nav .tri-core {
-            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.34));
+            contain: layout style;
         }
         .pointer-events-none.blur-3xl {
             display: none !important;
         }
-        .backdrop-blur-md {
-            -webkit-backdrop-filter: none !important;
-            backdrop-filter: none !important;
-        }
-        /* 3. Skip layout & paint for hidden sections and offscreen list items */
         section.hidden {
             contain: strict;
         }
@@ -3768,11 +3758,7 @@
         #fn-tx-list > div,
         #ab-apps-list > div,
         #mka-list > div {
-            content-visibility: auto;
-            contain-intrinsic-size: 64px;
-        }
-        button {
-            transition: transform 0.12s var(--ease-fluid), opacity 0.12s ease, background-color 0.12s ease;
+            contain: layout style;
         }
     </style>
 </head>
@@ -5813,7 +5799,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.19</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.20</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openPermissionsModal(true);" class="w-full p-3.5 rounded-xl bg-violet-50/70 dark:bg-violet-950/25 border border-violet-200 dark:border-violet-900/50 text-violet-700 dark:text-violet-300 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-user-shield mr-2 text-violet-500"></i>App Permissions &amp; Setup</span>
@@ -7997,7 +7983,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.19',
+            APP_BUILD_VERSION: '1.3.20',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -10066,7 +10052,7 @@
                 app._saveTimer = setTimeout(() => {
                     app._saveTimer = null;
                     app.flushStorageNow();
-                }, 40);
+                }, 120);
 
                 const tc = (app.trash || []).length;
                 const sc = document.getElementById('sched-trash-count');
@@ -10199,12 +10185,36 @@
                     app.resetMainScroll('smooth');
                 }
 
-                if (tab === 'stats') app.renderStats();
-                if (tab === 'focus') app.renderFocus();
-                if (tab === 'finance') app.renderFinance();
-                if (tab === 'plan') app.setPlanSubTab(app.planSubTab);
-                if (tab === 'log') await app.setLogSubTab(app.logSubTab);
-                if (tab === 'schedule') app.renderSchedule();
+                const dk = document.documentElement.classList.contains('dark') ? '1' : '0';
+                const td = app.getTodayISO();
+                if (!app._tabRenderKey) app._tabRenderKey = {};
+                if (tab === 'stats') {
+                    const k = `${app._dataRev}|${td}|${dk}|${app.statsSubTab}|${app.vrDate}|${app.detailedChartFilter}|${app.vrHabitScope || '7d'}`;
+                    if (app._tabRenderKey.stats !== k) {
+                        app._tabRenderKey.stats = k;
+                        app.renderStats();
+                    }
+                } else if (tab === 'focus') {
+                    app.renderFocus();
+                } else if (tab === 'finance') {
+                    const ym = app.financeCursor ? `${app.financeCursor.getFullYear()}-${app.financeCursor.getMonth()}` : '';
+                    const k = `${app._dataRev}|${td}|${dk}|${app.activeFinanceLedger}|${ym}|${app.financeTypeFilter}|${app.financeCatFilter}|${app.financeSearch}|${app.financeChartMode}|${app.financeReorderMode ? 1 : 0}`;
+                    if (app._tabRenderKey.finance !== k) {
+                        app._tabRenderKey.finance = k;
+                        app.renderFinance();
+                    }
+                } else if (tab === 'plan') {
+                    app.setPlanSubTab(app.planSubTab);
+                } else if (tab === 'log') {
+                    await app.setLogSubTab(app.logSubTab);
+                } else if (tab === 'schedule') {
+                    const sm = app.scheduleMonth ? `${app.scheduleMonth.getFullYear()}-${app.scheduleMonth.getMonth()}` : '';
+                    const k = `${app._dataRev}|${td}|${dk}|${app.scheduleMode}|${sm}|${app.scheduleAllLimit || 45}`;
+                    if (app._tabRenderKey.schedule !== k) {
+                        app._tabRenderKey.schedule = k;
+                        app.renderSchedule();
+                    }
+                }
                 app._lastFocusUiKey = '';
                 app.updateFocusClockUI();
 
@@ -15851,6 +15861,7 @@
             },
 
             setStatsSubTab: (sub) => {
+                if (app._tabRenderKey) delete app._tabRenderKey.stats;
                 const prevSub = app.statsSubTab;
                 app.statsSubTab = sub;
                 ['vision', 'detailed'].forEach(s => {
@@ -15876,6 +15887,7 @@
 
             // --- VISION vs REALITY ENGINE ---
             setVRDate: (dateStr) => {
+                if (app._tabRenderKey) delete app._tabRenderKey.stats;
                 if (!dateStr) return;
                 app.vrDate = dateStr;
                 app.renderVisionVsReality();
@@ -17282,6 +17294,7 @@
             // --- DETAILED STATS ENGINE ---
 
             setDetailedChartFilter: (f) => {
+                if (app._tabRenderKey) delete app._tabRenderKey.stats;
                 app.detailedChartFilter = f;
                 app.renderDetailedStats();
             },
@@ -18167,6 +18180,8 @@
                 }
                 if (typeof Chart !== 'undefined') {
                     if (app.chartInstance) app.chartInstance.destroy();
+                    chartCfg.options = chartCfg.options || {};
+                    chartCfg.options.animation = { duration: 180 };
                     const ctx = document.getElementById('chart-biometrics').getContext('2d');
                     app.chartInstance = new Chart(ctx, chartCfg);
                 }
@@ -22411,7 +22426,7 @@
                 let touchSel = null, touchX = 0, touchY = 0, lastTouchSelectAt = 0;
 
                 document.addEventListener('touchstart', (e) => {
-                    const sel = (e.target && e.target.tagName === 'SELECT') ? e.target : null;
+                    const sel = e.target ? (e.target.tagName === 'SELECT' ? e.target : (e.target.tagName === 'OPTION' ? e.target.parentElement : null)) : null;
                     if (sel && !sel.disabled && e.touches && e.touches[0]) {
                         touchSel = sel;
                         touchX = e.touches[0].clientX;
@@ -22437,7 +22452,7 @@
                 }, { capture: true, passive: false });
 
                 document.addEventListener('mousedown', (e) => {
-                    const sel = (e.target && e.target.tagName === 'SELECT') ? e.target : null;
+                    const sel = e.target ? (e.target.tagName === 'SELECT' ? e.target : (e.target.tagName === 'OPTION' ? e.target.parentElement : null)) : null;
                     if (sel && !sel.disabled) {
                         e.preventDefault();
                         e.stopPropagation();
@@ -22455,7 +22470,7 @@
                 }, true);
 
                 document.addEventListener('click', (e) => {
-                    const sel = (e.target && e.target.tagName === 'SELECT') ? e.target : null;
+                    const sel = e.target ? (e.target.tagName === 'SELECT' ? e.target : (e.target.tagName === 'OPTION' ? e.target.parentElement : null)) : null;
                     if (sel && !sel.disabled) {
                         e.preventDefault();
                         e.stopPropagation();
@@ -23694,6 +23709,7 @@
             },
 
             setFinanceChartMode: (mode) => {
+                if (app._tabRenderKey) delete app._tabRenderKey.finance;
                 app.financeChartMode = mode;
                 app.renderFinance();
             },
@@ -23704,6 +23720,7 @@
             },
 
             setFinanceCatFilter: (c) => {
+                if (app._tabRenderKey) delete app._tabRenderKey.finance;
                 app.financeCatFilter = c;
                 app.renderFinanceLedger();
             },
@@ -24156,6 +24173,8 @@
 
                 if (typeof Chart !== 'undefined') {
                     if (app.financeChartInstance) app.financeChartInstance.destroy();
+                    cfg.options = cfg.options || {};
+                    cfg.options.animation = { duration: 180 };
                     const canvas = document.getElementById('chart-finance');
                     if (canvas) app.financeChartInstance = new Chart(canvas.getContext('2d'), cfg);
                 }
@@ -25681,7 +25700,7 @@
                 });
             },
 
-            showNotice: (message) => app.openDialog({ kind: 'alert', message }),
+            showNotice: (message, title = '') => app.openDialog({ kind: 'alert', message, title }),
             askConfirm: (message, okLabel = '', title = '') => app.openDialog({ kind: 'confirm', message, okLabel, title }),
             askPrompt: (message, placeholder = '', okLabel = 'Save', title = '', defaultValue = '', danger = true) => app.openDialog({ kind: 'prompt', message, placeholder, okLabel, title, defaultValue, danger }),
 
