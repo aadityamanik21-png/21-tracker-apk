@@ -54,7 +54,7 @@ import java.util.Random;
 import java.util.Set;
 
 /**
- * 21 — Native App Blocker & YouTube Shorts Shield (v1.3.17).
+ * 21 — Native App Blocker & YouTube Shorts Shield (v1.3.18).
  * Key upgrades:
  * - True fullscreen edge-to-edge App Shield screen with sleek gradient stage, live save counter,
  *   and bottom thumb-friendly action dock.
@@ -64,7 +64,7 @@ import java.util.Set;
  * - Self-healing foreground tracking (never freezes after Off -> On toggles) & zero flicker.
  */
 public class AppBlockerService extends AccessibilityService {
-    public static final String SERVICE_VERSION = "1.3.17";
+    public static final String SERVICE_VERSION = "1.3.18";
     public static final String PREFS_NAME = "strict_21_blocker";
     public static final String KEY_CONFIG = "config_json";
     public static final String KEY_EVENTS = "blocked_events_json";
@@ -171,7 +171,9 @@ public class AppBlockerService extends AccessibilityService {
                 }
                 reloadConfigIfNeeded(false);
                 if (!needsWatchdogMonitoring() && overlayView == null) return;
-                evaluateCurrentForegroundState(null, true);
+                if (!hostAppInForeground || overlayView != null) {
+                    evaluateCurrentForegroundState(null, true);
+                }
                 scheduleWatchdog();
             } catch (Throwable ignored) {}
         }
@@ -300,7 +302,8 @@ public class AppBlockerService extends AccessibilityService {
     private void scheduleWatchdog() {
         if (watchdogScheduled) return;
         watchdogScheduled = true;
-        mainHandler.postDelayed(watchdogRunnable, 1200L);
+        long intervalMs = (overlayView != null || !dailyLimitsMin.isEmpty()) ? 1400L : 2500L;
+        mainHandler.postDelayed(watchdogRunnable, intervalMs);
     }
 
     private void stopWatchdog() {
@@ -844,7 +847,7 @@ public class AppBlockerService extends AccessibilityService {
     }
 
     private long getTodayUsageMs(String targetPkg, long now) {
-        if (now - lastUsageRefreshMs > 12_000L) {
+        if (now - lastUsageRefreshMs > 30_000L) {
             lastUsageRefreshMs = now;
             cachedUsageMs.clear();
             cachedUsageMs.putAll(getUsageSnapshot(this));
@@ -853,7 +856,14 @@ public class AppBlockerService extends AccessibilityService {
         return val != null ? val : 0L;
     }
 
+    private static volatile long lastStaticUsageMs = 0L;
+    private static volatile Map<String, Long> cachedStaticUsage = new HashMap<>();
+
     public static Map<String, Long> getUsageSnapshot(Context ctx) {
+        long nowCheck = System.currentTimeMillis();
+        if (nowCheck - lastStaticUsageMs < 20_000L && !cachedStaticUsage.isEmpty()) {
+            return new HashMap<>(cachedStaticUsage);
+        }
         Map<String, Long> totals = new HashMap<>();
         try {
             UsageStatsManager usm = (UsageStatsManager) ctx.getSystemService(Context.USAGE_STATS_SERVICE);
@@ -884,6 +894,8 @@ public class AppBlockerService extends AccessibilityService {
             for (Map.Entry<String, Long> e : openTs.entrySet()) {
                 if (now > e.getValue()) totals.put(e.getKey(), totals.getOrDefault(e.getKey(), 0L) + (now - e.getValue()));
             }
+            lastStaticUsageMs = now;
+            cachedStaticUsage = new HashMap<>(totals);
         } catch (Throwable ignored) {}
         return totals;
     }
@@ -960,7 +972,7 @@ public class AppBlockerService extends AccessibilityService {
     }
 
     /**
-     * True Fullscreen Edge-to-Edge Block Shield (v1.3.17).
+     * True Fullscreen Edge-to-Edge Block Shield (v1.3.18).
      * Covers the entire screen with a rich obsidian-purple (or crimson for Shorts)
      * gradient, top status strip, glowing 21 halo emblem, rotating motivational copy,
      * goal/quote glass card, and thumb-friendly full-width bottom action dock.

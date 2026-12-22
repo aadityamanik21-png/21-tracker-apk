@@ -23,6 +23,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 import org.json.JSONArray;
+import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -33,17 +34,35 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.17).
+ * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.18).
  * Tracks MainActivity foreground/background lifecycle and excludes system/launcher apps
  * from the installed apps picker.
  */
 @CapacitorPlugin(name = "AppBlocker")
 public class AppBlockerPlugin extends Plugin {
 
+    private static volatile String pendingOpenTab = "";
+
+    private void captureIntentTab(Intent intent) {
+        if (intent == null) return;
+        String tab = intent.getStringExtra(Widget21Helper.EXTRA_OPEN_TAB);
+        if (tab != null && !tab.isEmpty()) {
+            pendingOpenTab = tab;
+            intent.removeExtra(Widget21Helper.EXTRA_OPEN_TAB);
+        }
+    }
+
     @Override
     public void load() {
         super.load();
         AppBlockerService.setHostAppInForeground(true);
+        if (getActivity() != null) captureIntentTab(getActivity().getIntent());
+    }
+
+    @Override
+    protected void handleOnNewIntent(Intent intent) {
+        super.handleOnNewIntent(intent);
+        captureIntentTab(intent);
     }
 
     @Override
@@ -167,7 +186,7 @@ public class AppBlockerPlugin extends Plugin {
     @PluginMethod
     public void updateConfig(PluginCall call) {
         String configJson = call.getString("configJson", "{}");
-        sp().edit().putString(AppBlockerService.KEY_CONFIG, configJson).commit();
+        sp().edit().putString(AppBlockerService.KEY_CONFIG, configJson).apply();
         AppBlockerService.onConfigUpdated(configJson);
         JSObject ret = new JSObject();
         ret.put("ok", true);
@@ -246,7 +265,8 @@ public class AppBlockerPlugin extends Plugin {
         } catch (Throwable ignored) {}
 
         JSObject usageObj = new JSObject();
-        if (isUsageStatsGranted()) {
+        boolean includeUsage = Boolean.TRUE.equals(call.getBoolean("includeUsage", true));
+        if (includeUsage && isUsageStatsGranted()) {
             Map<String, Long> snap = AppBlockerService.getUsageSnapshot(getContext());
             for (Map.Entry<String, Long> e : snap.entrySet()) {
                 usageObj.put(e.getKey(), e.getValue());
@@ -306,5 +326,46 @@ public class AppBlockerPlugin extends Plugin {
         }
         svc.showTestOverlay();
         call.resolve();
+    }
+
+    @PluginMethod
+    public void updateWidgetSnapshot(PluginCall call) {
+        try {
+            String raw = call.getString("snapshotJson", "{}");
+            Widget21Helper.writeSnapshot(getContext(), new JSONObject(raw == null || raw.isEmpty() ? "{}" : raw));
+            JSObject ret = new JSObject();
+            ret.put("ok", true);
+            call.resolve(ret);
+        } catch (Throwable e) {
+            call.reject("Widget update failed: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void consumeWidgetActions(PluginCall call) {
+        try {
+            SharedPreferences prefs = Widget21Helper.sp(getContext());
+            String raw = prefs.getString(Widget21Helper.KEY_WIDGET_ACTIONS, "[]");
+            prefs.edit().putString(Widget21Helper.KEY_WIDGET_ACTIONS, "[]").apply();
+
+            JSArray arr = new JSArray();
+            try {
+                JSONArray parsed = new JSONArray(raw);
+                for (int i = 0; i < parsed.length(); i++) {
+                    arr.put(JSObject.fromJSONObject(parsed.getJSONObject(i)));
+                }
+            } catch (Throwable ignored) {}
+
+            if (getActivity() != null) captureIntentTab(getActivity().getIntent());
+            String openTab = pendingOpenTab != null ? pendingOpenTab : "";
+            pendingOpenTab = "";
+
+            JSObject ret = new JSObject();
+            ret.put("actions", arr);
+            ret.put("openTab", openTab);
+            call.resolve(ret);
+        } catch (Throwable e) {
+            call.reject("Could not read widget actions: " + e.getMessage());
+        }
     }
 }
