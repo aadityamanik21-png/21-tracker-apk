@@ -1195,12 +1195,13 @@
             opacity: 0.85;
         }
 
-        /* Long-Term Goal Banner: Pure Transform + Opacity Drawer */
+        /* Long-Term Goal Banner: Minimizes Cleanly With Upper Taskbar */
         #lt-goal-banner {
             transform-origin: top center;
             transform: translate3d(0, 0, 0) scaleY(1);
             opacity: 1;
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+            visibility: visible;
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, visibility 0.22s ease;
             will-change: transform, opacity;
             backface-visibility: hidden;
         }
@@ -1210,7 +1211,12 @@
         }
         body.hdr-hide-goal-min #app-header.hdr-minimized #lt-goal-banner {
             opacity: 0 !important;
-            transform: translate3d(0, -10px, 0) scaleY(0.85) !important;
+            visibility: hidden !important;
+            max-height: 0 !important;
+            overflow: hidden !important;
+            border-width: 0 !important;
+            box-shadow: none !important;
+            transform: translate3d(0, -18px, 0) scaleY(0.65) !important;
             pointer-events: none !important;
         }
         body:not(.hdr-hide-goal-min) #app-header.hdr-minimized #lt-goal-banner:not(.hidden) {
@@ -2571,6 +2577,167 @@
             padding-left: 16px !important; padding-right: 16px !important;
         }
 
+
+        /* =========================================================================
+           HEART-HITTING MISTAKES ("SCAR & OATH" ACCOUNTABILITY SYSTEM)
+           ========================================================================= */
+        .mk-stat-btn {
+            position: relative; overflow: hidden;
+            transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+        .mk-stat-btn.mk-has-scars {
+            border-color: rgba(225, 29, 72, 0.45) !important;
+            background: linear-gradient(160deg, rgba(255, 241, 242, 0.96) 0%, rgba(255, 255, 255, 0.98) 100%) !important;
+            box-shadow: 0 8px 22px -10px rgba(225, 29, 72, 0.28);
+        }
+        html.dark .mk-stat-btn.mk-has-scars {
+            border-color: rgba(244, 63, 94, 0.48) !important;
+            background: radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.22), transparent 72%), #160c0f !important;
+            box-shadow: 0 10px 26px -10px rgba(225, 29, 72, 0.42);
+        }
+        .mk-stat-btn:active { transform: scale(0.97); }
+
+        /* Journal & Day-Detail Dossier Container */
+        .mk-dossier-panel {
+            position: relative; overflow: hidden;
+            border-radius: 20px;
+            padding: 15px;
+            border: 1.5px solid rgba(225, 29, 72, 0.28);
+            background:
+                radial-gradient(120% 180px at 0% 0%, rgba(225, 29, 72, 0.08), transparent 65%),
+                linear-gradient(180deg, #fffafa 0%, #fff4f5 100%);
+            box-shadow: 0 10px 28px -16px rgba(190, 18, 60, 0.24);
+        }
+        html.dark .mk-dossier-panel {
+            border-color: rgba(244, 63, 94, 0.34);
+            background:
+                radial-gradient(120% 200px at 0% 0%, rgba(225, 29, 72, 0.18), transparent 65%),
+                linear-gradient(180deg, #160b0e 0%, #0e090b 100%);
+            box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(251, 113, 133, 0.14);
+        }
+
+        /* Individual Heart-Hitting Scar Card */
+        .mk-scar-card {
+            position: relative; overflow: hidden;
+            border-radius: 15px;
+            padding: 12px 13px 12px 14px;
+            border: 1px solid rgba(225, 29, 72, 0.22);
+            border-left: 4px solid #e11d48;
+            background: #ffffff;
+            box-shadow: 0 6px 18px -12px rgba(15, 23, 42, 0.2);
+        }
+        html.dark .mk-scar-card {
+            border-color: rgba(244, 63, 94, 0.24);
+            border-left-color: #f43f5e;
+            background: linear-gradient(135deg, rgba(30, 14, 19, 0.96) 0%, rgba(16, 12, 14, 0.98) 100%);
+            box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.85);
+        }
+        .mk-scar-card.mk-sev-brutal {
+            border-left-width: 4.5px;
+            border-left-color: #be123c;
+            border-color: rgba(225, 29, 72, 0.44);
+            background: linear-gradient(135deg, #fff1f2 0%, #ffffff 72%);
+        }
+        html.dark .mk-scar-card.mk-sev-brutal {
+            border-left-color: #fb7185;
+            border-color: rgba(251, 113, 133, 0.42);
+            background: radial-gradient(circle at 0% 0%, rgba(225, 29, 72, 0.24), transparent 58%), #180a0e;
+        }
+        .mk-scar-card.mk-sev-minor {
+            border-left-color: #d97706;
+            border-color: rgba(217, 119, 6, 0.28);
+        }
+        html.dark .mk-scar-card.mk-sev-minor {
+            border-left-color: #f59e0b;
+            border-color: rgba(245, 158, 11, 0.28);
+        }
+
+        .mk-scar-quote {
+            font-size: 13.5px;
+            font-weight: 800;
+            line-height: 1.42;
+            letter-spacing: -0.015em;
+            color: #18181b;
+        }
+        html.dark .mk-scar-quote { color: #fff1f2; }
+
+        .mk-fracture-box {
+            display: flex; align-items: flex-start; gap: 7px;
+            padding: 6px 9px; border-radius: 10px;
+            background: rgba(225, 29, 72, 0.06);
+            border: 1px solid rgba(225, 29, 72, 0.14);
+            font-size: 11px; line-height: 1.4;
+            color: #475569;
+        }
+        html.dark .mk-fracture-box {
+            background: rgba(244, 63, 94, 0.09);
+            border-color: rgba(244, 63, 94, 0.18);
+            color: #d4d4d8;
+        }
+
+        .mk-oath-box {
+            display: flex; align-items: flex-start; gap: 7px;
+            padding: 7px 10px; border-radius: 10px;
+            background: rgba(16, 185, 129, 0.09);
+            border: 1px solid rgba(16, 185, 129, 0.28);
+            font-size: 11px; line-height: 1.4;
+            color: #065f46;
+        }
+        html.dark .mk-oath-box {
+            background: rgba(16, 185, 129, 0.12);
+            border-color: rgba(52, 211, 153, 0.3);
+            color: #a7f3d0;
+        }
+
+        .mk-unpatched-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 6px 9px; border-radius: 10px;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px dashed rgba(245, 158, 11, 0.45);
+            font-size: 10px; font-weight: 700;
+            color: #b45309;
+        }
+        html.dark .mk-unpatched-bar {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: rgba(251, 191, 36, 0.36);
+            color: #fcd34d;
+        }
+
+        .mk-repeat-pill {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 2px 7px; border-radius: 6px;
+            background: #e11d48; color: #ffffff;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 8.5px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase;
+            box-shadow: 0 3px 10px -2px rgba(225, 29, 72, 0.6);
+        }
+
+        /* Mistakes Archive Modal — Dramatic Accountability Header */
+        .mk-archive-hero {
+            position: relative; overflow: hidden;
+            border-radius: 18px;
+            padding: 15px 16px;
+            background:
+                radial-gradient(circle at 90% 10%, rgba(225, 29, 72, 0.32), transparent 55%),
+                linear-gradient(145deg, #1b0a0f 0%, #11090c 60%, #09090b 100%);
+            border: 1px solid rgba(244, 63, 94, 0.36);
+            color: #fff1f2;
+            box-shadow: 0 16px 36px -14px rgba(225, 29, 72, 0.42);
+        }
+        .mk-sev-btn {
+            padding: 5px 10px; border-radius: 9px;
+            font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(255, 255, 255, 0.72); color: #64748b;
+            transition: all 0.16s ease;
+        }
+        html.dark .mk-sev-btn {
+            background: rgba(255, 255, 255, 0.05); color: #a1a1aa; border-color: rgba(255, 255, 255, 0.1);
+        }
+        .mk-sev-btn.is-on-minor { background: #d97706 !important; color: #ffffff !important; border-color: #f59e0b !important; }
+        .mk-sev-btn.is-on-costly { background: #e11d48 !important; color: #ffffff !important; border-color: #fb7185 !important; }
+        .mk-sev-btn.is-on-brutal { background: #9f1239 !important; color: #ffffff !important; border-color: #fda4af !important; box-shadow: 0 0 12px rgba(225, 29, 72, 0.45); }
+
         /* 4. SCHEDULE — SWISS POSTER / NEO-BRUTALIST AGENDA BOARD */
         html:not(.dark) body[data-tab="schedule"]:not(.phone-framed),
         html:not(.dark) body[data-tab="schedule"].phone-framed #phone-screen { background-color: #f4f4f2; }
@@ -2965,6 +3132,42 @@
             color: #ffffff !important; border-color: rgba(255, 255, 255, 0.35);
             box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.45);
         }
+
+
+        /* Transaction Reorder Controls & Drag-and-Drop Feedback */
+        .fn-tx-row {
+            position: relative;
+            transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
+        }
+        .fn-tx-row.fn-dragging {
+            opacity: 0.92;
+            z-index: 20;
+            border-color: #10b981 !important;
+            box-shadow: 0 12px 28px -8px rgba(16, 185, 129, 0.45);
+            transform: scale(1.015);
+        }
+        .fn-tx-row.fn-drag-over {
+            border-color: #38bdf8 !important;
+            box-shadow: 0 -2px 0 0 #38bdf8;
+        }
+        .fn-drag-handle {
+            width: 24px; height: 28px;
+            display: inline-flex; align-items: center; justify-content: center;
+            color: #94a3b8; cursor: grab; touch-action: none; user-select: none;
+            border-radius: 7px; flex-shrink: 0;
+        }
+        .fn-drag-handle:active { cursor: grabbing; color: #10b981; }
+        .fn-reorder-btn {
+            width: 24px; height: 24px; border-radius: 7px;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: rgba(148, 163, 184, 0.14); color: #475569;
+            font-size: 9px; flex-shrink: 0;
+        }
+        html.dark .fn-reorder-btn {
+            background: rgba(255, 255, 255, 0.08); color: #cbd5e1;
+        }
+        .fn-reorder-btn:disabled { opacity: 0.25; pointer-events: none; }
+        .fn-reorder-btn:hover:not(:disabled) { background: rgba(16, 185, 129, 0.2); color: #10b981; }
 
         /* 5. FOCUS — MINIMAL ZEN MONOLITH STUDIO */
         html:not(.dark) body[data-tab="focus"]:not(.phone-framed),
@@ -3626,10 +3829,11 @@
                         <p class="text-[9px] font-bold uppercase tracking-widest text-slate-400">Days Logged</p>
                         <p id="lhm-stat-days" class="text-lg font-black font-mono mt-0.5">0</p>
                     </div>
-                    <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-3.5 text-center">
-                        <p class="text-[9px] font-bold uppercase tracking-widest text-amber-500">Mistakes</p>
-                        <p id="lhm-stat-mistakes" class="text-lg font-black font-mono mt-0.5 text-amber-500">0</p>
-                    </div>
+                    <button type="button" id="lhm-stat-mistakes-btn" onclick="app.openMistakesArchiveModal()" title="Tap to inspect all mistakes" class="mk-stat-btn bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-3.5 text-center cursor-pointer hover:border-rose-400 dark:hover:border-rose-500/70">
+                        <p class="text-[9px] font-bold uppercase tracking-widest text-rose-500 flex items-center justify-center gap-1"><i class="fas fa-fire-alt text-[8px]"></i><span>Mistakes</span></p>
+                        <p id="lhm-stat-mistakes" class="text-lg font-black font-mono mt-0.5 text-rose-500">0</p>
+                        <p id="lhm-stat-mistakes-hint" class="text-[8.5px] font-mono uppercase tracking-wider text-rose-500/75 mt-0.5">Tap to face ↗</p>
+                    </button>
                     <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-3.5 text-center">
                         <p class="text-[9px] font-bold uppercase tracking-widest text-slate-400">Total Study</p>
                         <p id="lhm-stat-study" class="text-lg font-black font-mono mt-0.5">0h</p>
@@ -3804,30 +4008,47 @@
                         </div>
                     </div>
 
-                    <!-- MISTAKES & LESSONS SECTION -->
-                    <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h3 class="text-xs font-black uppercase tracking-wider text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
-                                    <i class="fas fa-exclamation-triangle text-[11px]"></i> Mistakes & Lessons
-                                </h3>
-                                <p class="text-[10px] text-amber-700/70 dark:text-amber-400/70">Record every slip clearly so you learn from it later</p>
+                    <!-- MISTAKES & HARD TRUTHS (HEART-HITTING ACCOUNTABILITY DOSSIER) -->
+                    <div class="mk-dossier-panel space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                                    <i class="fas fa-heart-broken text-xs"></i>
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <h3 class="text-xs font-black uppercase tracking-wider text-rose-700 dark:text-rose-300 truncate">Mistakes & Hard Truths</h3>
+                                        <span id="journal-mistakes-count" class="text-[9.5px] font-mono font-black px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-300 shrink-0">0</span>
+                                    </div>
+                                    <p class="text-[10px] text-rose-900/65 dark:text-rose-200/65 truncate">Face what cost you today. Never pay twice.</p>
+                                </div>
                             </div>
+                            <button type="button" onclick="app.openMistakesArchiveModal('all')" title="Review all past mistakes" class="px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-[10px] font-mono font-bold uppercase flex items-center gap-1 shrink-0 whitespace-nowrap">
+                                <i class="fas fa-history text-[9px]"></i><span>All Scars</span>
+                            </button>
                         </div>
 
-                        <!-- Logged Mistakes List -->
-                        <div id="journal-mistakes-list" class="space-y-2"></div>
+                        <!-- Logged Mistakes List (Scar & Oath Cards) -->
+                        <div id="journal-mistakes-list" class="space-y-2.5"></div>
 
                         <!-- Add New Mistake Form -->
-                        <div class="space-y-2 pt-2 border-t border-amber-200/70 dark:border-amber-900/40">
-                            <input type="text" id="m-err-text" placeholder="Mistake / Slip (e.g., Wasted 1 hr scrolling before study)" class="w-full p-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-amber-200 dark:border-zinc-800 text-xs font-semibold outline-none">
+                        <div class="space-y-2 pt-2.5 border-t border-rose-500/20">
+                            <input type="text" id="m-err-text" placeholder="What cost you today? Be brutally honest..." class="w-full p-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-rose-200 dark:border-rose-900/40 text-xs font-bold outline-none">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <input type="text" id="m-err-cause" placeholder="Root Cause (e.g., Kept phone on desk)" class="w-full p-2 rounded-xl bg-white dark:bg-zinc-950 border border-amber-200 dark:border-zinc-800 text-xs outline-none">
-                                <input type="text" id="m-err-fix" placeholder="Rule / Fix for Future (e.g., Phone in another room)" class="w-full p-2 rounded-xl bg-white dark:bg-zinc-950 border border-amber-200 dark:border-zinc-800 text-xs outline-none">
+                                <input type="text" id="m-err-cause" placeholder="Why it broke (Root trigger, no excuses)" class="w-full p-2 rounded-xl bg-white dark:bg-zinc-950 border border-rose-200/80 dark:border-zinc-800 text-xs outline-none">
+                                <input type="text" id="m-err-fix" placeholder="Iron Rule so it NEVER repeats" class="w-full p-2 rounded-xl bg-white dark:bg-zinc-950 border border-emerald-300/80 dark:border-emerald-900/50 text-xs outline-none">
                             </div>
-                            <button type="button" onclick="app.addJournalMistake()" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs uppercase tracking-wider transition-colors">
-                                <i class="fas fa-plus mr-1"></i> Add Mistake to Log
-                            </button>
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[9px] font-mono font-bold uppercase tracking-wider text-slate-400">Impact:</span>
+                                    <button type="button" id="m-sev-minor" onclick="app.setJournalMistakeImpact('minor')" class="mk-sev-btn">Slip</button>
+                                    <button type="button" id="m-sev-costly" onclick="app.setJournalMistakeImpact('costly')" class="mk-sev-btn is-on-costly">Costly</button>
+                                    <button type="button" id="m-sev-brutal" onclick="app.setJournalMistakeImpact('brutal')" class="mk-sev-btn">Brutal</button>
+                                </div>
+                                <button type="button" onclick="app.addJournalMistake()" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-rose-600/20 transition-colors">
+                                    <i class="fas fa-plus mr-1"></i> Record Scar
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -4261,18 +4482,7 @@
             <!-- Separated Named Ledgers Bar (Normal · Trips · Events · Custom Books) -->
             <div id="fn-ledger-bar" class="fn-ledger-bar scroller"></div>
 
-            <!-- Single-Row Month Nav (Normal) / Active Trip Ledger Controls Bar -->
-            <div id="fn-normal-bar" class="flex items-center justify-between gap-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-2">
-                <div class="flex items-center gap-1 min-w-0">
-                    <button type="button" onclick="app.shiftFinanceMonth(-1)" class="w-8 h-8 shrink-0 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 flex items-center justify-center text-[10px]"><i class="fas fa-chevron-left"></i></button>
-                    <span id="fn-month-label" class="text-xs font-mono font-black min-w-[92px] text-center truncate px-1">--</span>
-                    <button type="button" onclick="app.shiftFinanceMonth(1)" class="w-8 h-8 shrink-0 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 flex items-center justify-center text-[10px]"><i class="fas fa-chevron-right"></i></button>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="app.resetFinanceMonth()" class="px-2.5 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200/70 dark:border-blue-900/50 text-[10px] font-mono font-bold uppercase">Now</button>
-                    <button type="button" onclick="app.openFinanceSetupModal()" title="Money Types & Currency" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:text-blue-500 border border-slate-200 dark:border-zinc-700 flex items-center justify-center"><i class="fas fa-wallet text-xs"></i></button>
-                </div>
-            </div>
+            <!-- Active Trip / Event Ledger Controls Bar (Only shown inside a Separated Ledger) -->
 
             <div id="fn-active-ledger-bar" class="hidden items-center justify-between gap-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-2.5">
                 <div class="flex items-center gap-2 min-w-0 flex-1">
@@ -4298,12 +4508,17 @@
                     <!-- Net Worth & Cashflow HUD -->
                     <div id="fn-vault-card" class="relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-slate-900 via-zinc-900 to-slate-950 text-white border border-slate-800/90 shadow-xl space-y-4">
                         <div class="pointer-events-none absolute -top-16 -right-12 w-44 h-44 rounded-full bg-blue-500/15 blur-3xl"></div>
-                        <div class="relative flex items-start justify-between gap-3">
+                        <div class="relative flex items-start justify-between gap-2.5">
                             <div class="min-w-0">
                                 <p id="fn-hero-kicker" class="text-[9.5px] font-mono font-bold uppercase tracking-[0.2em] text-slate-400">Total Balance</p>
                                 <h2 id="fn-total-balance" class="text-3xl sm:text-4xl font-black font-mono tracking-tight mt-1 tabular-nums">₹0</h2>
                             </div>
-                            <span id="fn-savings-pill" class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-black uppercase shrink-0">0% Saved</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span id="fn-savings-pill" class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-black uppercase shrink-0">0% Saved</span>
+                                <button type="button" onclick="app.openFinanceSetupModal()" title="Money Types & Currency" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-amber-300 flex items-center justify-center shrink-0 transition-colors">
+                                    <i class="fas fa-wallet text-xs"></i>
+                                </button>
+                            </div>
                         </div>
 
                         <!-- Cashflow Summary Strip -->
@@ -4386,10 +4601,15 @@
                         <div id="fn-cat-bars" class="space-y-2 pt-2 border-t border-slate-100 dark:border-zinc-800"></div>
                     </div>
 
-                    <!-- Transaction Ledger -->
+                    <!-- Transaction Ledger (With Integrated Month Changer & Reorder Controls) -->
                     <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 id="fn-tx-heading" class="text-xs font-black uppercase tracking-widest text-slate-500">Transactions</h3>
+                            <div class="flex items-center gap-2 min-w-0">
+                                <h3 id="fn-tx-heading" class="text-xs font-black uppercase tracking-widest text-slate-500 truncate">Transactions</h3>
+                                <button type="button" id="fn-tx-reorder-btn" onclick="app.toggleFinanceReorderMode()" title="Rearrange transactions up & down" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-[10px] font-bold text-slate-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400 flex items-center gap-1 shrink-0 transition-colors">
+                                    <i class="fas fa-arrows-alt-v text-[9px]"></i><span>Reorder</span>
+                                </button>
+                            </div>
                             <div class="flex bg-slate-100 dark:bg-zinc-950 p-0.5 rounded-lg text-[10px] font-bold">
                                 <button type="button" onclick="app.setFinanceTypeFilter('all')" id="fn-tf-all" class="px-2 py-1 rounded-md">All</button>
                                 <button type="button" onclick="app.setFinanceTypeFilter('expense')" id="fn-tf-expense" class="px-2 py-1 rounded-md">Expense</button>
@@ -4397,11 +4617,37 @@
                                 <button type="button" onclick="app.setFinanceTypeFilter('transfer')" id="fn-tf-transfer" class="px-2 py-1 rounded-md">Transfer</button>
                             </div>
                         </div>
+
+                        <!-- Integrated Month Changer (Normal Ledger) -->
+                        <div id="fn-tx-month-bar" class="flex items-center justify-between gap-2 p-1.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800">
+                            <div class="flex items-center gap-1 min-w-0">
+                                <button type="button" onclick="app.shiftFinanceMonth(-1)" class="w-7 h-7 shrink-0 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-200/80 dark:border-zinc-800 flex items-center justify-center text-[10px]"><i class="fas fa-chevron-left"></i></button>
+                                <span id="fn-month-label" class="text-xs font-mono font-black min-w-[92px] text-center truncate px-1">--</span>
+                                <button type="button" onclick="app.shiftFinanceMonth(1)" class="w-7 h-7 shrink-0 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-200/80 dark:border-zinc-800 flex items-center justify-center text-[10px]"><i class="fas fa-chevron-right"></i></button>
+                            </div>
+                            <button type="button" id="fn-month-now-btn" onclick="app.resetFinanceMonth()" class="px-2.5 h-7 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-bold uppercase shrink-0">Now</button>
+                        </div>
+
+                        <!-- Reorder Helper Strip (Shown when Reorder Mode is ON or Custom Order is Active) -->
+                        <div id="fn-reorder-strip" class="hidden items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[10.5px]">
+                            <span id="fn-reorder-hint" class="text-emerald-700 dark:text-emerald-300 font-bold truncate"><i class="fas fa-grip-vertical mr-1.5 opacity-80"></i>Drag handles or tap ▲ ▼ to rearrange</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" id="fn-reset-order-btn" onclick="app.resetFinanceTxOrder()" class="hidden px-2 py-0.5 rounded-md bg-white/80 dark:bg-zinc-900 border border-emerald-500/30 text-[10px] font-bold text-slate-600 dark:text-zinc-300 hover:text-rose-500">Reset Order</button>
+                                <button type="button" id="fn-reorder-done-btn" onclick="app.toggleFinanceReorderMode(false)" class="hidden px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-black uppercase">Done</button>
+                            </div>
+                        </div>
+
+                        <!-- Active Wallet Filter Chip -->
+                        <div id="fn-active-filters" class="hidden flex-wrap items-center gap-1.5"></div>
+
                         <div class="flex items-center gap-2">
-                            <input type="text" id="fn-search" oninput="app.setFinanceSearch(this.value)" placeholder="Search note, category, money type..." class="flex-1 min-w-0 p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
+                            <div class="relative flex-1 min-w-0">
+                                <input type="text" id="fn-search" oninput="app.setFinanceSearch(this.value)" placeholder="Search note, category, money type..." class="w-full p-2 pr-7 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
+                                <button type="button" id="fn-search-clear" onclick="app.clearFinanceSearch()" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 dark:bg-zinc-800 text-slate-500 flex items-center justify-center text-[9px]"><i class="fas fa-times"></i></button>
+                            </div>
                             <select id="fn-cat-filter" onchange="app.setFinanceCatFilter(this.value)" class="p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none max-w-[125px]"></select>
                         </div>
-                        <div id="fn-tx-list" class="space-y-3 max-h-[420px] overflow-y-auto pr-0.5"></div>
+                        <div id="fn-tx-list" class="space-y-3 max-h-[480px] overflow-y-auto pr-0.5"></div>
                     </div>
                 </div>
             </div>
@@ -4550,6 +4796,67 @@
                     <button type="button" onclick="app.rnDoodleColor('#ffffff')" class="rn-color-dot" style="background:#ffffff;"></button>
                 </div>
             </div>
+        </div>
+    </div>
+
+
+    <!-- MODAL: MISTAKES ACCOUNTABILITY ARCHIVE (WALL OF SCARS) -->
+    <div id="mistakes-archive-modal" class="modal-overlay" style="z-index: 113;" onclick="if(event.target===this) app.closeModal('mistakes-archive-modal')">
+        <div class="modal-box modal-box-lg p-5 space-y-3.5">
+            <!-- Visceral Accountability Hero Banner -->
+            <div class="mk-archive-hero space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 text-[9.5px] font-mono font-black uppercase tracking-[0.22em] text-rose-400">
+                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500 goal-beacon"></span>
+                            <span>WALL OF ACCOUNTABILITY</span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-black tracking-tight text-white mt-0.5">Mistakes That Cost You</h3>
+                        <p id="mka-hero-sub" class="text-[11px] text-rose-200/80 mt-0.5 leading-snug">Read every scar. Never pay the same price twice.</p>
+                    </div>
+                    <button type="button" onclick="app.closeModal('mistakes-archive-modal')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-rose-100 flex items-center justify-center shrink-0"><i class="fas fa-times text-xs"></i></button>
+                </div>
+
+                <!-- 3-Stat Impact HUD -->
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="rounded-xl bg-black/35 border border-white/10 px-2.5 py-2 text-center">
+                        <div class="text-[8.5px] font-mono font-bold uppercase tracking-wider text-rose-300/80">Total Scars</div>
+                        <div id="mka-stat-total" class="text-base font-black font-mono text-rose-400 mt-0.5">0</div>
+                    </div>
+                    <div class="rounded-xl bg-black/35 border border-white/10 px-2.5 py-2 text-center">
+                        <div class="text-[8.5px] font-mono font-bold uppercase tracking-wider text-amber-300/80">Days Cost</div>
+                        <div id="mka-stat-days" class="text-base font-black font-mono text-amber-300 mt-0.5">0</div>
+                    </div>
+                    <div class="rounded-xl bg-black/35 border border-white/10 px-2.5 py-2 text-center">
+                        <div class="text-[8.5px] font-mono font-bold uppercase tracking-wider text-emerald-300/80">Rules Locked</div>
+                        <div id="mka-stat-rules" class="text-base font-black font-mono text-emerald-300 mt-0.5">0/0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scope & Filter Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex bg-slate-100 dark:bg-zinc-950 p-1 rounded-xl border border-slate-200 dark:border-zinc-800 text-[11px] font-bold">
+                    <button type="button" id="mka-scope-period" onclick="app.setMistakesArchiveScope('period')" class="px-3 py-1 rounded-lg transition-colors">This Period</button>
+                    <button type="button" id="mka-scope-all" onclick="app.setMistakesArchiveScope('all')" class="px-3 py-1 rounded-lg transition-colors">All Time</button>
+                </div>
+                <div class="flex items-center gap-1 overflow-x-auto scroller text-[10px] font-bold">
+                    <button type="button" id="mka-flt-all" onclick="app.setMistakesArchiveFilter('all')" class="px-2.5 py-1 rounded-lg border transition-colors whitespace-nowrap">All</button>
+                    <button type="button" id="mka-flt-unpatched" onclick="app.setMistakesArchiveFilter('unpatched')" class="px-2.5 py-1 rounded-lg border transition-colors whitespace-nowrap">No Rule</button>
+                    <button type="button" id="mka-flt-repeated" onclick="app.setMistakesArchiveFilter('repeated')" class="px-2.5 py-1 rounded-lg border transition-colors whitespace-nowrap">Repeated</button>
+                    <button type="button" id="mka-flt-brutal" onclick="app.setMistakesArchiveFilter('brutal')" class="px-2.5 py-1 rounded-lg border transition-colors whitespace-nowrap">Brutal</button>
+                </div>
+            </div>
+
+            <!-- Search Input -->
+            <div class="relative">
+                <i class="fas fa-search text-[11px] text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="text" id="mka-search" oninput="app.setMistakesArchiveSearch(this.value)" placeholder="Search mistakes, root causes, rules or date..." class="w-full pl-8 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
+                <button type="button" id="mka-search-clear" onclick="app.clearMistakesArchiveSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 dark:bg-zinc-800 text-slate-500 flex items-center justify-center text-[9px]"><i class="fas fa-times"></i></button>
+            </div>
+
+            <!-- Mistakes Dossier Feed -->
+            <div id="mka-list" class="space-y-3 max-h-[54vh] overflow-y-auto pr-0.5"></div>
         </div>
     </div>
 
@@ -5030,7 +5337,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.8</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.10</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -6087,8 +6394,10 @@
             financeSearch: '',
             financeChartMode: 'category',
             financeChartInstance: null,
-            activeFinanceLedger: '',
+            activeFinanceLedger: localStorage.getItem('strict_active_ledger') || '',
             showArchivedLedgers: false,
+            financeReorderMode: false,
+            financeAccFilter: '',
             currentTab: 'stats',
             statsSubTab: 'vision', // 'vision' | 'detailed'
             vrDate: '',
@@ -6627,7 +6936,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.8',
+            APP_BUILD_VERSION: '1.3.10',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -9014,7 +9323,9 @@
                         days.push({ dt, iso: app.formatISO(dt) });
                     }
                     const end = days[6].dt;
-                    labelEl.innerText = `${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+                    const wkLabel = `${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+                    labelEl.innerText = wkLabel;
+                    app._lhmRange = { startISO: days[0].iso, endISO: days[6].iso, label: wkLabel };
                     totalSlots = 7;
 
                     const step = 360 / 7;
@@ -9051,7 +9362,10 @@
                 else if (app.logHmScope === 'month') {
                     const y = cursor.getFullYear(), mo = cursor.getMonth();
                     const daysInMonth = new Date(y, mo + 1, 0).getDate();
-                    labelEl.innerText = cursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+                    const moLabel = cursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+                    labelEl.innerText = moLabel;
+                    const moYm = `${y}-${String(mo + 1).padStart(2, '0')}`;
+                    app._lhmRange = { startISO: `${moYm}-01`, endISO: `${moYm}-${String(daysInMonth).padStart(2, '0')}`, label: cursor.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) };
                     totalSlots = daysInMonth;
 
                     const step = 360 / daysInMonth;
@@ -9087,6 +9401,7 @@
                 else {
                     const y = cursor.getFullYear();
                     labelEl.innerText = String(y);
+                    app._lhmRange = { startISO: `${y}-01-01`, endISO: `${y}-12-31`, label: String(y) };
                     const jan1 = new Date(y, 0, 1);
                     const startPad = jan1.getDay();
                     const allSlots = [];
@@ -9149,6 +9464,13 @@
 
                 document.getElementById('lhm-stat-days').innerText = daysLogged;
                 document.getElementById('lhm-stat-mistakes').innerText = totalMistakes;
+                const mkBtn = document.getElementById('lhm-stat-mistakes-btn');
+                const mkHint = document.getElementById('lhm-stat-mistakes-hint');
+                if (mkBtn) mkBtn.classList.toggle('mk-has-scars', totalMistakes > 0);
+                if (mkHint) {
+                    mkHint.innerText = totalMistakes > 0 ? 'Tap to face ↗' : 'View archive ↗';
+                    mkHint.className = `text-[8.5px] font-mono uppercase tracking-wider mt-0.5 ${totalMistakes > 0 ? 'text-rose-500 font-bold' : 'text-slate-400'}`;
+                }
                 document.getElementById('lhm-stat-study').innerText = parseFloat(totalStudy.toFixed(1)) + 'h';
             },
 
@@ -9173,25 +9495,34 @@
                     return;
                 }
 
-                // 1. Mistakes & Lessons Block (Top Priority)
+                // 1. Mistakes & Hard Truths Block (Heart-Hitting Top Priority)
                 const mistakes = Array.isArray(entry.mistakes) ? entry.mistakes : [];
                 let mistakesHtml = '';
                 if (mistakes.length > 0) {
                     mistakesHtml = `
-                        <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-900/50 space-y-2.5">
-                            <div class="text-[10px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400"><i class="fas fa-exclamation-triangle mr-1"></i> Mistakes & Lessons (${mistakes.length})</div>
-                            ${mistakes.map((mk, idx) => `
-                                <div class="p-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-amber-100 dark:border-zinc-800 space-y-1">
-                                    <div class="text-xs font-bold text-slate-900 dark:text-zinc-100">${idx + 1}. ${escapeHTML(mk.text)}</div>
-                                    ${mk.cause ? `<div class="text-[11px] text-slate-500 dark:text-zinc-400"><span class="font-bold uppercase text-[9px] text-rose-500 mr-1">Cause:</span>${escapeHTML(mk.cause)}</div>` : ''}
-                                    ${mk.fix ? `<div class="text-[11px] text-emerald-700 dark:text-emerald-400"><span class="font-bold uppercase text-[9px] mr-1">Lesson / Fix:</span>${escapeHTML(mk.fix)}</div>` : ''}
+                        <div class="mk-dossier-panel space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="w-6 h-6 rounded-lg bg-rose-500/15 border border-rose-500/35 text-rose-500 flex items-center justify-center shrink-0"><i class="fas fa-heart-broken text-[10px]"></i></span>
+                                    <div class="min-w-0">
+                                        <div class="text-[10px] font-black uppercase tracking-widest text-rose-600 dark:text-rose-400">${mistakes.length} ${mistakes.length === 1 ? 'Mistake That Cost You' : 'Mistakes That Cost You'}</div>
+                                        <div class="text-[9.5px] text-rose-900/60 dark:text-rose-200/60">Read this carefully. Never pay twice.</div>
+                                    </div>
                                 </div>
-                            `).join('')}
+                                <button type="button" onclick="app.closeModal('log-detail-modal'); app.openMistakesArchiveModal('all');" class="px-2 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-[9.5px] font-mono font-bold uppercase text-rose-600 dark:text-rose-300 shrink-0">All Scars</button>
+                            </div>
+                            <div class="space-y-2.5">
+                                ${mistakes.map((mk, idx) => app.renderMistakeCardHtml(mk, { idx, dayIdx: idx, dateStr, mode: 'detail' })).join('')}
+                            </div>
                         </div>`;
                 } else {
                     mistakesHtml = `
-                        <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/40 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                            <i class="fas fa-check-circle mr-1.5"></i>Zero mistakes logged on this day.
+                        <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                                <i class="fas fa-shield-alt text-emerald-500"></i>
+                                <span>Clean Day · Zero Mistakes Logged</span>
+                            </div>
+                            <span class="text-[9px] font-mono font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Standard Kept</span>
                         </div>`;
                 }
 
@@ -9304,23 +9635,350 @@
                 document.getElementById('log-detail-modal').classList.add('open');
             },
 
-            // --- JOURNAL MISTAKES BUILDER ---
-            renderJournalMistakes: () => {
-                const list = document.getElementById('journal-mistakes-list');
-                if (app.tempMistakes.length === 0) {
-                    list.innerHTML = `<p class="text-[11px] font-mono text-amber-700/60 dark:text-amber-400/60 italic">No mistakes added for this date yet.</p>`;
+            // --- JOURNAL MISTAKES BUILDER & ACCOUNTABILITY ARCHIVE ---
+            mistakesArchiveScope: 'period',
+            mistakesArchiveFilter: 'all',
+            mistakesArchiveSearch: '',
+            journalMistakeImpact: 'costly',
+
+            setJournalMistakeImpact: (lvl) => {
+                const v = ['minor', 'costly', 'brutal'].includes(lvl) ? lvl : 'costly';
+                app.journalMistakeImpact = v;
+                ['minor', 'costly', 'brutal'].forEach(k => {
+                    const b = document.getElementById('m-sev-' + k);
+                    if (!b) return;
+                    b.className = `mk-sev-btn ${k === v ? 'is-on-' + k : ''}`;
+                });
+            },
+
+            extractMistakeTokens: (txt) => {
+                const stop = new Set(['the','and','for','with','that','this','from','have','just','very','into','over','more','some','again','today','wasted','didn','didnt','dont','cant','wasnt','couldnt','too','much','time','about','after','before','while','when','then','than','been','were','they','them','their','your','mine','self','got','had','was','did','not','but','out','all','one','two','hrs','hour','hours','min','mins']);
+                return Array.from(new Set(
+                    String(txt || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/)
+                        .filter(w => w.length >= 3 && !stop.has(w))
+                ));
+            },
+
+            getMistakeRepeatInfo: (text, currentDate = '') => {
+                const tokens = app.extractMistakeTokens(text);
+                if (tokens.length === 0) return { count: 0, dates: [] };
+                const tSet = new Set(tokens);
+                const matchedDates = new Set();
+                Object.keys(app.logs || {}).forEach(d => {
+                    if (d === currentDate) return;
+                    const arr = app.logs[d] && Array.isArray(app.logs[d].mistakes) ? app.logs[d].mistakes : [];
+                    for (let i = 0; i < arr.length; i++) {
+                        const other = app.extractMistakeTokens(arr[i] && arr[i].text);
+                        if (other.length === 0) continue;
+                        let shared = 0;
+                        other.forEach(w => { if (tSet.has(w)) shared++; });
+                        const minLen = Math.min(tokens.length, other.length);
+                        const ratio = shared / Math.max(1, minLen);
+                        if ((minLen === 1 && shared === 1) || (shared >= 2 && ratio >= 0.5)) {
+                            matchedDates.add(d);
+                            break;
+                        }
+                    }
+                });
+                const sorted = Array.from(matchedDates).sort((a, b) => b.localeCompare(a));
+                return { count: sorted.length, dates: sorted };
+            },
+
+            fmtMistakeAge: (dateStr) => {
+                if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr || '';
+                const todayISO = app.getTodayISO();
+                if (dateStr === todayISO) return 'Today';
+                const [y1, m1, d1] = dateStr.split('-').map(Number);
+                const [y2, m2, d2] = todayISO.split('-').map(Number);
+                const diffDays = Math.round((new Date(y2, m2 - 1, d2) - new Date(y1, m1 - 1, d1)) / 86400000);
+                if (diffDays === 1) return 'Yesterday';
+                if (diffDays > 1 && diffDays <= 30) return `${diffDays}d ago`;
+                return new Date(y1, m1 - 1, d1).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: y1 !== y2 ? 'numeric' : undefined });
+            },
+
+            renderMistakeCardHtml: (mk, opts = {}) => {
+                const idx = opts.idx || 0;
+                const dateStr = opts.dateStr || '';
+                const mode = opts.mode || 'detail'; // 'detail' | 'journal' | 'archive' | 'compact'
+                const sev = ['minor', 'costly', 'brutal'].includes(mk && mk.impact) ? mk.impact : 'costly';
+                const sevLabel = sev === 'brutal' ? 'BRUTAL COST' : sev === 'minor' ? 'SLIP' : 'COSTLY';
+                const sevCls = sev === 'brutal'
+                    ? 'bg-rose-600/15 text-rose-600 dark:text-rose-300 border-rose-500/35'
+                    : sev === 'minor'
+                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
+                        : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25';
+
+                const rep = app.getMistakeRepeatInfo(mk && mk.text, dateStr);
+                const prevNice = rep.dates.length > 0 ? app.fmtMistakeAge(rep.dates[0]) : '';
+                const repeatBadge = rep.count > 0
+                    ? `<span class="mk-repeat-pill" title="Similar mistake logged on: ${rep.dates.join(', ')}"><i class="fas fa-redo-alt text-[7.5px]"></i>REPEATED ×${rep.count + 1}${prevNice ? ` · ${escapeHTML(prevNice)}` : ''}</span>`
+                    : '';
+
+                const hasFix = Boolean(mk && String(mk.fix || '').trim());
+                const hasCause = Boolean(mk && String(mk.cause || '').trim());
+                const scarNum = String(idx + 1).padStart(2, '0');
+                const safeDate = escapeHTML(dateStr);
+
+                let topRight = '';
+                if (mode === 'journal') {
+                    topRight = `<button type="button" onclick="app.removeJournalMistake(${idx})" title="Remove mistake" class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-white/10 text-slate-400 hover:text-rose-500 flex items-center justify-center shrink-0"><i class="fas fa-times text-[10px]"></i></button>`;
+                } else if (mode === 'archive' && dateStr) {
+                    topRight = `
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="app.closeModal('mistakes-archive-modal'); app.openLogDetailModal('${safeDate}');" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/10 hover:bg-rose-500/15 text-[9.5px] font-mono font-bold text-slate-600 dark:text-zinc-300 hover:text-rose-500 transition-colors">${safeDate}</button>
+                            <button type="button" onclick="app.closeModal('mistakes-archive-modal'); app.jumpToLogDate('${safeDate}');" title="Edit in Journal" class="w-6 h-6 rounded-md bg-slate-100 dark:bg-white/10 text-slate-400 hover:text-amber-500 flex items-center justify-center"><i class="fas fa-pen text-[9px]"></i></button>
+                        </div>`;
+                }
+
+                const causeBlock = hasCause ? `
+                    <div class="mk-fracture-box">
+                        <i class="fas fa-bolt text-rose-500 text-[10px] mt-0.5 shrink-0"></i>
+                        <div class="min-w-0">
+                            <span class="font-mono font-black uppercase text-[8.5px] tracking-wider text-rose-500 mr-1.5">Why It Broke:</span>
+                            <span>${escapeHTML(mk.cause)}</span>
+                        </div>
+                    </div>` : '';
+
+                let fixBlock = '';
+                if (hasFix) {
+                    fixBlock = `
+                        <div class="mk-oath-box">
+                            <i class="fas fa-shield-alt text-emerald-500 text-[10.5px] mt-0.5 shrink-0"></i>
+                            <div class="min-w-0 flex-1">
+                                <span class="font-mono font-black uppercase text-[8.5px] tracking-wider text-emerald-600 dark:text-emerald-400 mr-1.5">Never Again · Rule:</span>
+                                <span class="font-bold">${escapeHTML(mk.fix)}</span>
+                            </div>
+                            ${(mode === 'archive' && dateStr) ? `<button type="button" onclick="app.forgeMistakeRule('${safeDate}', ${opts.dayIdx})" title="Edit Iron Rule" class="text-[9px] text-emerald-600/70 dark:text-emerald-300/70 hover:text-emerald-500 p-0.5 shrink-0"><i class="fas fa-pen"></i></button>` : ''}
+                        </div>`;
+                } else if (mode !== 'compact') {
+                    const actionBtn = (mode === 'archive' && dateStr)
+                        ? `<button type="button" onclick="app.forgeMistakeRule('${safeDate}', ${opts.dayIdx})" class="px-2 py-0.5 rounded-md bg-amber-500 hover:bg-amber-600 text-white text-[9px] font-black uppercase tracking-wider shrink-0">+ Lock Rule</button>`
+                        : (mode === 'journal'
+                            ? `<button type="button" onclick="app.forgeJournalTempRule(${idx})" class="px-2 py-0.5 rounded-md bg-amber-500 hover:bg-amber-600 text-white text-[9px] font-black uppercase tracking-wider shrink-0">+ Lock Rule</button>`
+                            : (dateStr ? `<button type="button" onclick="app.forgeMistakeRule('${safeDate}', ${idx})" class="px-2 py-0.5 rounded-md bg-amber-500 hover:bg-amber-600 text-white text-[9px] font-black uppercase tracking-wider shrink-0">+ Lock Rule</button>` : ''));
+                    fixBlock = `
+                        <div class="mk-unpatched-bar">
+                            <span class="min-w-0 truncate"><i class="fas fa-exclamation-circle mr-1"></i>Unpatched — without a rule, you'll repeat this</span>
+                            ${actionBtn}
+                        </div>`;
+                }
+
+                return `
+                    <div class="mk-scar-card mk-sev-${sev} space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                                <span class="text-[9px] font-mono font-black tracking-widest uppercase text-rose-500/90">SCAR #${scarNum}</span>
+                                <span class="px-1.5 py-0.5 rounded border text-[8.5px] font-mono font-black uppercase tracking-wider ${sevCls}">${sevLabel}</span>
+                                ${repeatBadge}
+                            </div>
+                            ${topRight}
+                        </div>
+                        <div class="mk-scar-quote">${escapeHTML(mk && mk.text || '')}</div>
+                        ${causeBlock}
+                        ${fixBlock}
+                    </div>`;
+            },
+
+            forgeMistakeRule: async (dateStr, mkIdx) => {
+                const entry = app.logs && app.logs[dateStr];
+                if (!entry || !Array.isArray(entry.mistakes) || !entry.mistakes[mkIdx]) return;
+                const mk = entry.mistakes[mkIdx];
+                const nextRule = await app.askPrompt(
+                    `Forge an Iron Rule so you never repeat: "${mk.text}"`,
+                    'e.g., Keep phone in another room before 9 AM',
+                    'Lock Rule',
+                    mk.fix || ''
+                );
+                if (nextRule === null) return;
+                mk.fix = nextRule.trim();
+                const nowMs = Date.now();
+                entry.updatedAt = Math.max(nowMs, (entry.updatedAt || 0) + 1000);
+                entry.journalUpdatedAt = entry.updatedAt;
+                if (app.currentLogDate === dateStr && app.tempMistakes[mkIdx]) {
+                    app.tempMistakes[mkIdx].fix = mk.fix;
+                    app.renderJournalMistakes();
+                }
+                app.save();
+                if (document.getElementById('mistakes-archive-modal').classList.contains('open')) app.renderMistakesArchive();
+                if (document.getElementById('log-detail-modal').classList.contains('open') && document.getElementById('ld-date-title').innerText === dateStr) app.openLogDetailModal(dateStr);
+                app.showToast(mk.fix ? 'Iron Rule locked' : 'Rule cleared');
+            },
+
+            forgeJournalTempRule: async (idx) => {
+                if (!app.tempMistakes[idx]) return;
+                const mk = app.tempMistakes[idx];
+                const nextRule = await app.askPrompt(
+                    `Forge an Iron Rule so you never repeat: "${mk.text}"`,
+                    'e.g., Phone stays outside bedroom after 10 PM',
+                    'Lock Rule',
+                    mk.fix || ''
+                );
+                if (nextRule === null) return;
+                mk.fix = nextRule.trim();
+                app.journalDirty = true;
+                app.renderJournalMistakes();
+            },
+
+            getAllMistakesFlat: (scope = 'all') => {
+                const out = [];
+                const range = app._lhmRange || null;
+                Object.keys(app.logs || {}).sort((a, b) => b.localeCompare(a)).forEach(d => {
+                    if (scope === 'period' && range && range.startISO && range.endISO) {
+                        if (d < range.startISO || d > range.endISO) return;
+                    }
+                    const arr = app.logs[d] && Array.isArray(app.logs[d].mistakes) ? app.logs[d].mistakes : [];
+                    arr.forEach((mk, dayIdx) => {
+                        if (mk && String(mk.text || '').trim()) {
+                            out.push({ date: d, dayIdx, mk });
+                        }
+                    });
+                });
+                return out;
+            },
+
+            openMistakesArchiveModal: (forceScope = null) => {
+                const periodItems = app.getAllMistakesFlat('period');
+                if (forceScope === 'all' || forceScope === 'period') {
+                    app.mistakesArchiveScope = forceScope;
+                } else {
+                    app.mistakesArchiveScope = (periodItems.length > 0 || app.getAllMistakesFlat('all').length === 0) ? 'period' : 'all';
+                }
+                app.mistakesArchiveFilter = 'all';
+                app.mistakesArchiveSearch = '';
+                const sInp = document.getElementById('mka-search');
+                if (sInp) sInp.value = '';
+                const sClr = document.getElementById('mka-search-clear');
+                if (sClr) sClr.classList.add('hidden');
+                app.renderMistakesArchive();
+                document.getElementById('mistakes-archive-modal').classList.add('open');
+            },
+
+            setMistakesArchiveScope: (scope) => {
+                app.mistakesArchiveScope = scope === 'all' ? 'all' : 'period';
+                app.renderMistakesArchive();
+            },
+
+            setMistakesArchiveFilter: (flt) => {
+                app.mistakesArchiveFilter = flt || 'all';
+                app.renderMistakesArchive();
+            },
+
+            setMistakesArchiveSearch: (q) => {
+                app.mistakesArchiveSearch = String(q || '').trim().toLowerCase();
+                const clr = document.getElementById('mka-search-clear');
+                if (clr) clr.classList.toggle('hidden', !app.mistakesArchiveSearch);
+                app.renderMistakesArchive();
+            },
+
+            clearMistakesArchiveSearch: () => {
+                const inp = document.getElementById('mka-search');
+                if (inp) inp.value = '';
+                app.mistakesArchiveSearch = '';
+                const clr = document.getElementById('mka-search-clear');
+                if (clr) clr.classList.add('hidden');
+                app.renderMistakesArchive();
+            },
+
+            renderMistakesArchive: () => {
+                const scope = app.mistakesArchiveScope || 'period';
+                const range = app._lhmRange || { label: 'This Period' };
+                const periodBtn = document.getElementById('mka-scope-period');
+                const allBtn = document.getElementById('mka-scope-all');
+                if (periodBtn) {
+                    periodBtn.innerText = range.label || 'This Period';
+                    periodBtn.className = `px-3 py-1 rounded-lg transition-colors max-w-[155px] truncate ${scope === 'period' ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400'}`;
+                }
+                if (allBtn) {
+                    allBtn.className = `px-3 py-1 rounded-lg transition-colors ${scope === 'all' ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400'}`;
+                }
+
+                ['all', 'unpatched', 'repeated', 'brutal'].forEach(f => {
+                    const b = document.getElementById('mka-flt-' + f);
+                    if (!b) return;
+                    const act = app.mistakesArchiveFilter === f;
+                    b.className = `px-2.5 py-1 rounded-lg border transition-colors whitespace-nowrap ${act ? 'bg-rose-600/15 border-rose-500/50 text-rose-600 dark:text-rose-300' : 'bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 text-slate-500 dark:text-zinc-400'}`;
+                });
+
+                const items = app.getAllMistakesFlat(scope);
+                const uniqueDays = new Set(items.map(x => x.date)).size;
+                const withRules = items.filter(x => String(x.mk.fix || '').trim().length > 0).length;
+                const rulePct = items.length > 0 ? Math.round((withRules / items.length) * 100) : 100;
+
+                const stTot = document.getElementById('mka-stat-total');
+                const stDays = document.getElementById('mka-stat-days');
+                const stRules = document.getElementById('mka-stat-rules');
+                const heroSub = document.getElementById('mka-hero-sub');
+                if (stTot) stTot.innerText = items.length;
+                if (stDays) stDays.innerText = uniqueDays;
+                if (stRules) {
+                    stRules.innerText = `${withRules}/${items.length}`;
+                    stRules.className = `text-base font-black font-mono mt-0.5 ${rulePct < 100 && items.length > 0 ? 'text-amber-300' : 'text-emerald-300'}`;
+                }
+                if (heroSub) {
+                    const scopeTxt = scope === 'period' ? (range.label || 'this period') : 'all logged history';
+                    if (items.length === 0) {
+                        heroSub.innerText = `Zero mistakes recorded in ${scopeTxt}. Protect this standard.`;
+                    } else {
+                        const unp = items.length - withRules;
+                        heroSub.innerText = unp > 0
+                            ? `${items.length} mistake${items.length === 1 ? '' : 's'} across ${uniqueDays} day${uniqueDays === 1 ? '' : 's'} (${unp} still unpatched). Lock your rules.`
+                            : `${items.length} scar${items.length === 1 ? '' : 's'} across ${uniqueDays} day${uniqueDays === 1 ? '' : 's'} in ${scopeTxt}. Read them. Never pay twice.`;
+                    }
+                }
+
+                const filtered = items.filter(({ date, mk }) => {
+                    if (app.mistakesArchiveFilter === 'unpatched' && String(mk.fix || '').trim()) return false;
+                    if (app.mistakesArchiveFilter === 'brutal' && mk.impact !== 'brutal') return false;
+                    if (app.mistakesArchiveFilter === 'repeated' && app.getMistakeRepeatInfo(mk.text, date).count === 0) return false;
+                    if (app.mistakesArchiveSearch) {
+                        const hay = `${date} ${mk.text || ''} ${mk.cause || ''} ${mk.fix || ''}`.toLowerCase();
+                        if (!hay.includes(app.mistakesArchiveSearch)) return false;
+                    }
+                    return true;
+                });
+
+                const list = document.getElementById('mka-list');
+                if (!list) return;
+                if (filtered.length === 0) {
+                    const totalAll = app.getAllMistakesFlat('all').length;
+                    const switchBtn = (scope === 'period' && totalAll > 0 && app.mistakesArchiveFilter === 'all' && !app.mistakesArchiveSearch)
+                        ? `<button type="button" onclick="app.setMistakesArchiveScope('all')" class="mt-3 px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">View All Time (${totalAll})</button>`
+                        : '';
+                    list.innerHTML = `
+                        <div class="text-center py-10 px-4 rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-950/60">
+                            <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center mx-auto mb-2.5">
+                                <i class="fas fa-shield-alt text-base"></i>
+                            </div>
+                            <div class="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-zinc-200">${items.length === 0 ? 'Clean Record' : 'No Matching Mistakes'}</div>
+                            <p class="text-[11px] text-slate-400 mt-1">${items.length === 0 ? 'No mistakes logged in this window. Keep your guard up.' : 'Try clearing the active filter or search term.'}</p>
+                            ${switchBtn}
+                        </div>`;
                     return;
                 }
-                list.innerHTML = app.tempMistakes.map((mk, idx) => `
-                    <div class="p-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-amber-200/80 dark:border-zinc-800 flex justify-between items-start gap-2">
-                        <div class="space-y-0.5 min-w-0">
-                            <div class="text-xs font-bold">${idx + 1}. ${escapeHTML(mk.text)}</div>
-                            ${mk.cause ? `<div class="text-[11px] text-slate-500"><span class="font-bold text-[9px] uppercase text-rose-500 mr-1">Cause:</span>${escapeHTML(mk.cause)}</div>` : ''}
-                            ${mk.fix ? `<div class="text-[11px] text-emerald-600 dark:text-emerald-400"><span class="font-bold text-[9px] uppercase mr-1">Fix:</span>${escapeHTML(mk.fix)}</div>` : ''}
-                        </div>
-                        <button type="button" onclick="app.removeJournalMistake(${idx})" class="text-slate-400 hover:text-red-500 p-1 shrink-0"><i class="fas fa-times text-xs"></i></button>
-                    </div>
-                `).join('');
+
+                list.innerHTML = filtered.map((item, i) => app.renderMistakeCardHtml(item.mk, {
+                    idx: i,
+                    dayIdx: item.dayIdx,
+                    dateStr: item.date,
+                    mode: 'archive'
+                })).join('');
+            },
+
+            renderJournalMistakes: () => {
+                const list = document.getElementById('journal-mistakes-list');
+                const cntEl = document.getElementById('journal-mistakes-count');
+                if (cntEl) cntEl.innerText = app.tempMistakes.length;
+                if (!list) return;
+                if (app.tempMistakes.length === 0) {
+                    list.innerHTML = `<div class="px-3 py-2.5 rounded-xl bg-emerald-500/8 border border-emerald-500/20 text-[11px] font-mono text-emerald-700 dark:text-emerald-400 flex items-center gap-2"><i class="fas fa-shield-alt text-emerald-500"></i><span>Zero mistakes logged for this date so far. Stay sharp.</span></div>`;
+                    return;
+                }
+                list.innerHTML = app.tempMistakes.map((mk, idx) => app.renderMistakeCardHtml(mk, {
+                    idx,
+                    dayIdx: idx,
+                    dateStr: app.currentLogDate || app.getTodayISO(),
+                    mode: 'journal'
+                })).join('');
             },
 
             addJournalMistake: () => {
@@ -9333,11 +9991,13 @@
                 app.tempMistakes.push({
                     text,
                     cause: causeEl.value.trim(),
-                    fix: fixEl.value.trim()
+                    fix: fixEl.value.trim(),
+                    impact: app.journalMistakeImpact || 'costly'
                 });
                 textEl.value = '';
                 causeEl.value = '';
                 fixEl.value = '';
+                app.setJournalMistakeImpact('costly');
                 app.journalDirty = true;
                 app.renderJournalMistakes();
             },
@@ -14774,9 +15434,14 @@
                     ${meals.length > 0 ? `<div class="flex flex-wrap gap-1.5">${meals.map(dm => `<span class="px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/30 text-[10px] text-teal-700 dark:text-teal-300"><span class="font-bold uppercase text-[8.5px] mr-1 opacity-75">${escapeHTML(dm.meal)}:</span>${escapeHTML(dm.items)}</span>`).join('')}</div>` : ''}
                     ${fSessions.length > 0 ? `<div class="flex flex-wrap gap-1.5">${fSessions.map(s => `<button type="button" onclick="app.openFocusSessionModal('${dateStr}', '${s.id}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/30 hover:bg-blue-100 dark:hover:bg-blue-950/50 border border-blue-200/70 dark:border-blue-900/50 text-[10px] text-blue-700 dark:text-blue-300 transition-colors"><span class="font-bold uppercase text-[8.5px]">${escapeHTML(s.category)}:</span><span>${s.mins}m</span>${s.breakCount ? `<span class="text-emerald-600 dark:text-emerald-400 font-mono">· ${s.breakCount} brk</span>` : ''}<i class="fas fa-chevron-right text-[7.5px] opacity-60 ml-0.5"></i></button>`).join('')}</div>` : ''}
                     ${mistakes.length > 0 ? `
-                    <div class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/40 space-y-1.5">
-                        <div class="text-[9.5px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400">Mistakes (${mistakes.length})</div>
-                        ${mistakes.map((mk, idx) => `<div class="text-[11px] leading-snug"><span class="font-bold">${idx + 1}. ${escapeHTML(mk.text)}</span>${mk.fix ? ` <span class="text-emerald-600 dark:text-emerald-400 font-mono text-[10px]">→ ${escapeHTML(mk.fix)}</span>` : ''}</div>`).join('')}
+                    <div class="mk-dossier-panel space-y-2" style="padding: 11px;">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[9.5px] font-black uppercase tracking-widest text-rose-600 dark:text-rose-400 flex items-center gap-1.5"><i class="fas fa-heart-broken text-[9px]"></i>Mistakes That Cost You (${mistakes.length})</span>
+                            <button type="button" onclick="app.openMistakesArchiveModal('all')" class="text-[9px] font-mono font-bold uppercase text-rose-500 hover:underline">All Scars ↗</button>
+                        </div>
+                        <div class="space-y-2">
+                            ${mistakes.map((mk, idx) => app.renderMistakeCardHtml(mk, { idx, dayIdx: idx, dateStr, mode: 'detail' })).join('')}
+                        </div>
                     </div>` : ''}
                     ${(log.notes || log.notesHtml || log.journalTitle) ? `<div class="pt-2 border-t border-slate-100 dark:border-zinc-800 space-y-1.5">${(log.journalTitle && !log.notesHtml) ? `<div class="text-xs font-extrabold tracking-tight">${escapeHTML(log.journalTitle)}</div>` : ''}<div class="rn-view-rich text-xs leading-relaxed">${app.rnRenderReadOnlyHtml(log, dateStr, false)}</div></div>` : ''}
                 </div>`;
@@ -17170,11 +17835,12 @@
                 try {
                     const saved = JSON.parse(localStorage.getItem('strict_prefs') || '{}');
                     app.prefs = { ...app.defaultPrefs(), ...(saved && typeof saved === 'object' ? saved : {}) };
-                    // One-time migration: previous build defaulted hdrKeepGoalBanner to true
-                    if (!localStorage.getItem('strict_hdr_goal_v2')) {
+                    // Ensure Long-Term Goal Banner minimizes with upper taskbar by default
+                    if (!localStorage.getItem('strict_hdr_goal_v3')) {
                         app.prefs.hdrKeepGoalBanner = false;
+                        app.prefs.hdrGoalMinV3 = true;
                         app._prefsMigrated = true;
-                        localStorage.setItem('strict_hdr_goal_v2', '1');
+                        localStorage.setItem('strict_hdr_goal_v3', '1');
                         localStorage.setItem('strict_prefs', JSON.stringify(app.prefs));
                     }
                     // One-time migration: untick bottom triangle auto-hide by default until user enables it
@@ -17309,7 +17975,7 @@
                 }
                 app.updateGCalStatusUI(app.isSyncing);
                 app.refreshHeaderImportantDock();
-                if (!animate) app.syncHeaderHeightVar();
+                app.syncHeaderHeightVar();
             },
 
             toggleHeaderTransform: () => {
@@ -17478,6 +18144,7 @@
             setPref: (key, val) => {
                 if (!app.prefs) app.prefs = app.defaultPrefs();
                 app.prefs[key] = val;
+                if (key === 'hdrKeepGoalBanner') app.prefs.hdrGoalMinV3 = true;
                 try { localStorage.setItem('strict_prefs', JSON.stringify(app.prefs)); } catch (e) {}
                 app.applyPrefs(key === 'hdrMode');
                 if (key === 'hdrMode' && val === 'auto') {
@@ -17553,7 +18220,12 @@
                 app.uiStateUpdatedAt = srvTs;
 
                 if (s.prefs && typeof s.prefs === 'object') {
-                    app.prefs = { ...app.defaultPrefs(), ...s.prefs };
+                    const mergedPrefs = { ...app.defaultPrefs(), ...s.prefs };
+                    // Don't let an older device pre-v1.3.9 overwrite hdrKeepGoalBanner back to true
+                    if (!s.prefs.hdrGoalMinV3 && app.prefs && app.prefs.hdrKeepGoalBanner === false) {
+                        mergedPrefs.hdrKeepGoalBanner = false;
+                    }
+                    app.prefs = mergedPrefs;
                     try { localStorage.setItem('strict_prefs', JSON.stringify(app.prefs)); } catch (e) {}
                     app.applyPrefs();
                 }
@@ -19626,10 +20298,174 @@
 
             setActiveFinanceLedger: (ledgerId) => {
                 app.activeFinanceLedger = ledgerId || '';
+                try { localStorage.setItem('strict_active_ledger', app.activeFinanceLedger); } catch (e) {}
                 app.financeCatFilter = 'all';
                 app.financeTypeFilter = 'all';
+                app.financeAccFilter = '';
+                app.financeReorderMode = false;
                 app.financeLedgerLimit = 60;
                 app.renderFinance();
+            },
+
+            toggleFinanceAccFilter: (accId) => {
+                app.financeAccFilter = (app.financeAccFilter === accId) ? '' : (accId || '');
+                app.financeLedgerLimit = 60;
+                app.renderFinance();
+            },
+
+            toggleFinanceCatFilter: (cat) => {
+                app.financeCatFilter = (app.financeCatFilter === cat) ? 'all' : (cat || 'all');
+                app.financeLedgerLimit = 60;
+                const catSel = document.getElementById('fn-cat-filter');
+                if (catSel) catSel.value = app.financeCatFilter;
+                app.renderFinanceLedger();
+            },
+
+            clearFinanceSearch: () => {
+                const inp = document.getElementById('fn-search');
+                if (inp) inp.value = '';
+                app.financeSearch = '';
+                const clr = document.getElementById('fn-search-clear');
+                if (clr) clr.classList.add('hidden');
+                app.renderFinanceLedger();
+            },
+
+            getFinanceScopeTransactions: () => {
+                const finIdx = app.getFinanceIndexes();
+                const activeLdg = app.getActiveLedgerObj();
+                if (activeLdg) return (finIdx.byLedger.get(activeLdg.id) || []).slice();
+                const cur = new Date(app.financeCursor);
+                const ym = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}`;
+                return (finIdx.byMonth.get(ym) || []).slice();
+            },
+
+            sortFinanceTxList: (arr) => {
+                const list = (arr || []).slice();
+                const hasCustom = list.some(t => t && typeof t.sortOrder === 'number' && Number.isFinite(t.sortOrder));
+                if (hasCustom) {
+                    return list.sort((a, b) => {
+                        const ao = (typeof a.sortOrder === 'number' && Number.isFinite(a.sortOrder)) ? a.sortOrder : Number.MAX_SAFE_INTEGER;
+                        const bo = (typeof b.sortOrder === 'number' && Number.isFinite(b.sortOrder)) ? b.sortOrder : Number.MAX_SAFE_INTEGER;
+                        if (ao !== bo) return ao - bo;
+                        return String(b.date || '').localeCompare(String(a.date || '')) || (b.updatedAt || 0) - (a.updatedAt || 0);
+                    });
+                }
+                return list.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || (b.updatedAt || 0) - (a.updatedAt || 0));
+            },
+
+            toggleFinanceReorderMode: (forceState = null) => {
+                const next = typeof forceState === 'boolean' ? forceState : !app.financeReorderMode;
+                app.financeReorderMode = next;
+                if (next) {
+                    // Clear search/filters so user rearranges the full scope transparently
+                    if (app.financeTypeFilter !== 'all' || app.financeCatFilter !== 'all' || app.financeAccFilter || app.financeSearch) {
+                        app.financeTypeFilter = 'all';
+                        app.financeCatFilter = 'all';
+                        app.financeAccFilter = '';
+                        app.financeSearch = '';
+                        const sInp = document.getElementById('fn-search'); if (sInp) sInp.value = '';
+                        const cSel = document.getElementById('fn-cat-filter'); if (cSel) cSel.value = 'all';
+                        app.showToast('Filters cleared for full reordering');
+                    }
+                }
+                app.renderFinanceLedger();
+            },
+
+            moveFinanceTx: (txId, dirOrTargetId, isTargetMode = false) => {
+                if (!app.finance) app.initFinance();
+                const scopeSorted = app.sortFinanceTxList(app.getFinanceScopeTransactions());
+                const fromIdx = scopeSorted.findIndex(t => t && t.id === txId);
+                if (fromIdx < 0) return;
+
+                let toIdx = fromIdx;
+                if (isTargetMode) {
+                    toIdx = scopeSorted.findIndex(t => t && t.id === dirOrTargetId);
+                } else {
+                    toIdx = fromIdx + (dirOrTargetId < 0 ? -1 : 1);
+                }
+                if (toIdx < 0 || toIdx >= scopeSorted.length || toIdx === fromIdx) return;
+
+                const [moved] = scopeSorted.splice(fromIdx, 1);
+                scopeSorted.splice(toIdx, 0, moved);
+
+                const nowMs = Date.now();
+                scopeSorted.forEach((tx, idx) => {
+                    if (tx.sortOrder !== idx) {
+                        tx.sortOrder = idx;
+                        tx.updatedAt = nowMs;
+                    }
+                });
+                app.finance.updatedAt = nowMs;
+                app.save();
+                app.renderFinanceLedger();
+            },
+
+            resetFinanceTxOrder: () => {
+                if (!app.finance) app.initFinance();
+                const scopeTxs = app.getFinanceScopeTransactions();
+                const nowMs = Date.now();
+                let changed = false;
+                scopeTxs.forEach(tx => {
+                    if (tx && tx.sortOrder !== undefined) {
+                        delete tx.sortOrder;
+                        tx.updatedAt = nowMs;
+                        changed = true;
+                    }
+                });
+                app.financeReorderMode = false;
+                if (changed) {
+                    app.finance.updatedAt = nowMs;
+                    app.save();
+                    app.showToast('Restored default chronological order');
+                }
+                app.renderFinanceLedger();
+            },
+
+            bindFinanceTxDrag: () => {
+                const list = document.getElementById('fn-tx-list');
+                if (!list || !app.financeReorderMode) return;
+                const handles = list.querySelectorAll('.fn-drag-handle');
+                handles.forEach(handle => {
+                    handle.addEventListener('pointerdown', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const row = handle.closest('.fn-tx-row');
+                        if (!row) return;
+                        const dragId = row.dataset.txId;
+                        row.classList.add('fn-dragging');
+                        let overRow = null;
+
+                        const onMove = (ev) => {
+                            const el = document.elementFromPoint(ev.clientX, ev.clientY);
+                            const targetRow = el ? el.closest('.fn-tx-row') : null;
+                            if (overRow && overRow !== targetRow) overRow.classList.remove('fn-drag-over');
+                            if (targetRow && targetRow !== row && list.contains(targetRow)) {
+                                overRow = targetRow;
+                                overRow.classList.add('fn-drag-over');
+                            } else {
+                                overRow = null;
+                            }
+                        };
+
+                        const onUp = () => {
+                            window.removeEventListener('pointermove', onMove);
+                            window.removeEventListener('pointerup', onUp);
+                            window.removeEventListener('pointercancel', onUp);
+                            row.classList.remove('fn-dragging');
+                            if (overRow) {
+                                const targetId = overRow.dataset.txId;
+                                overRow.classList.remove('fn-drag-over');
+                                if (targetId && targetId !== dragId) {
+                                    app.moveFinanceTx(dragId, targetId, true);
+                                }
+                            }
+                        };
+
+                        window.addEventListener('pointermove', onMove, { passive: true });
+                        window.addEventListener('pointerup', onUp, { once: true });
+                        window.addEventListener('pointercancel', onUp, { once: true });
+                    });
+                });
             },
 
             toggleShowArchivedLedgers: () => {
@@ -19912,6 +20748,8 @@
 
             setFinanceSearch: (q) => {
                 app.financeSearch = String(q || '').trim().toLowerCase();
+                const clr = document.getElementById('fn-search-clear');
+                if (clr) clr.classList.toggle('hidden', !app.financeSearch);
                 app.financeLedgerLimit = 60;
                 if (app._finSearchTimer) clearTimeout(app._finSearchTimer);
                 app._finSearchTimer = setTimeout(() => {
@@ -19961,10 +20799,13 @@
                     ldgBar.innerHTML = pills.join('');
                 }
 
-                // Toggle Normal Month Nav vs Active Trip/Event Ledger Header
-                const normBar = document.getElementById('fn-normal-bar');
+                // Toggle Active Trip/Event Ledger Header & Integrated Month Changer
+                const txMonthBar = document.getElementById('fn-tx-month-bar');
                 const ldgHdr = document.getElementById('fn-active-ledger-bar');
-                if (normBar) normBar.classList.toggle('hidden', isCustomLdg);
+                if (txMonthBar) {
+                    txMonthBar.classList.toggle('hidden', isCustomLdg);
+                    txMonthBar.classList.toggle('flex', !isCustomLdg);
+                }
                 if (ldgHdr) {
                     ldgHdr.classList.toggle('hidden', !isCustomLdg);
                     ldgHdr.classList.toggle('flex', isCustomLdg);
@@ -19974,9 +20815,17 @@
                 const y = cur.getFullYear(), mo = cur.getMonth();
                 const ym = `${y}-${String(mo + 1).padStart(2, '0')}`;
                 const daysInMonth = new Date(y, mo + 1, 0).getDate();
+                const nowDt = new Date();
+                const curRealYm = `${nowDt.getFullYear()}-${String(nowDt.getMonth() + 1).padStart(2, '0')}`;
+                const monthPretty = cur.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 
                 const mLbl = document.getElementById('fn-month-label');
-                if (mLbl) mLbl.innerText = cur.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+                if (mLbl) {
+                    mLbl.innerText = monthPretty;
+                    mLbl.className = `text-xs font-mono font-black min-w-[92px] text-center truncate px-1 ${ym === curRealYm ? 'date-today-glow' : ''}`;
+                }
+                const nowBtn = document.getElementById('fn-month-now-btn');
+                if (nowBtn) nowBtn.classList.toggle('hidden', ym === curRealYm);
 
                 if (isCustomLdg) {
                     const icEl = document.getElementById('fn-active-ldg-icon');
@@ -20015,13 +20864,14 @@
                         totalBal += bal;
                         const col = a.color || '#3b82f6';
                         const isOddLast = (f.accounts.length % 2 === 1) && (idx === f.accounts.length - 1);
+                        const isAccFilt = app.financeAccFilter === a.id;
                         return `
-                        <div class="${isOddLast ? 'col-span-2' : ''} p-3 rounded-2xl bg-slate-50/90 dark:bg-zinc-950/90 border border-slate-200/90 dark:border-zinc-800/90 flex items-center gap-2.5">
+                        <div onclick="app.toggleFinanceAccFilter('${a.id}')" title="Tap to filter transactions by ${escapeHTML(a.name)}" class="${isOddLast ? 'col-span-2' : ''} cursor-pointer p-3 rounded-2xl bg-slate-50/90 dark:bg-zinc-950/90 border ${isAccFilt ? 'border-emerald-500 ring-2 ring-emerald-500/25' : 'border-slate-200/90 dark:border-zinc-800/90 hover:border-emerald-400/60'} transition-all flex items-center gap-2.5">
                             <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:${col}1f; color:${col};">
                                 <i class="fas ${walletIcon(a.name)} text-xs"></i>
                             </span>
                             <div class="min-w-0 flex-1">
-                                <div class="text-[10.5px] font-bold text-slate-500 dark:text-zinc-400 truncate">${escapeHTML(a.name)}</div>
+                                <div class="text-[10.5px] font-bold ${isAccFilt ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-zinc-400'} truncate">${escapeHTML(a.name)}${isAccFilt ? ' · Filtered' : ''}</div>
                                 <div class="text-sm font-black font-mono truncate mt-0.5 ${bal < 0 ? 'text-rose-500' : 'text-slate-900 dark:text-white'}">${app.fmtMoney(bal)}</div>
                             </div>
                         </div>`;
@@ -20065,7 +20915,7 @@
                     }
                     if (txHeading) txHeading.innerText = `${activeLdg.name} Transactions`;
                 } else {
-                    if (heroKicker) heroKicker.innerText = 'Total Balance';
+                    if (heroKicker) heroKicker.innerText = `Total Balance · ${monthPretty}`;
                     if (tbEl) tbEl.innerText = app.fmtMoney(totalBal);
                     if (lblInc) lblInc.innerHTML = `<i class="fas fa-arrow-down text-[8px] text-emerald-400"></i>Income`;
                     if (lblExp) lblExp.innerHTML = `<i class="fas fa-arrow-up text-[8px] text-rose-400"></i>Expense`;
@@ -20259,8 +21109,9 @@
                             const pct = mExpense > 0 ? Math.round((amt / mExpense) * 100) : 0;
                             const cap = !isCustomLdg ? (parseFloat(f.categoryBudgets && f.categoryBudgets[cat]) || 0) : 0;
                             const over = cap > 0 && amt > cap;
+                            const isCatOn = app.financeCatFilter === cat;
                             return `
-                            <div class="space-y-1">
+                            <div data-fcat="${escapeHTML(cat)}" onclick="app.toggleFinanceCatFilter(this.dataset.fcat)" title="Tap to filter by ${escapeHTML(cat)}" class="cursor-pointer rounded-xl px-2 py-1 -mx-2 transition-colors ${isCatOn ? 'bg-emerald-500/12 ring-1 ring-emerald-500/35' : 'hover:bg-slate-100/70 dark:hover:bg-zinc-800/50'} space-y-1">
                                 <div class="flex items-center justify-between text-xs gap-2">
                                     <span class="font-bold flex items-center gap-1.5 min-w-0 truncate">
                                         <i class="fas ${meta.icon} text-[10px] w-3.5 text-center" style="color:${meta.color}"></i>
@@ -20374,16 +21225,60 @@
                 const finIdx = app.getFinanceIndexes();
                 const accName = (id) => finIdx.accNames.get(id) || 'Money Type';
                 const baseList = activeLdg ? (finIdx.byLedger.get(activeLdg.id) || []) : (finIdx.byMonth.get(ym) || []);
+                const hasCustomOrder = baseList.some(t => t && typeof t.sortOrder === 'number' && Number.isFinite(t.sortOrder));
+                const isReordering = Boolean(app.financeReorderMode);
 
-                const filtered = baseList
-                    .filter(t => app.financeTypeFilter === 'all' || t.type === app.financeTypeFilter)
-                    .filter(t => app.financeCatFilter === 'all' || t.category === app.financeCatFilter)
-                    .filter(t => {
-                        if (!app.financeSearch) return true;
-                        const hay = `${t.note || ''} ${t.category || ''} ${accName(t.accountId)} ${accName(t.toAccountId)}`.toLowerCase();
-                        return hay.includes(app.financeSearch);
-                    })
-                    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || (b.updatedAt || 0) - (a.updatedAt || 0));
+                // Update Reorder Button & Strip
+                const rBtn = document.getElementById('fn-tx-reorder-btn');
+                if (rBtn) {
+                    rBtn.className = `px-2 py-1 rounded-lg border text-[10px] font-bold flex items-center gap-1 shrink-0 transition-colors ${isReordering ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm' : hasCustomOrder ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-700 dark:text-emerald-300' : 'bg-slate-100 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 text-slate-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400'}`;
+                    rBtn.innerHTML = isReordering
+                        ? `<i class="fas fa-check text-[9px]"></i><span>Done</span>`
+                        : `<i class="fas fa-arrows-alt-v text-[9px]"></i><span>Reorder</span>`;
+                }
+                const rStrip = document.getElementById('fn-reorder-strip');
+                const rHint = document.getElementById('fn-reorder-hint');
+                const rResetBtn = document.getElementById('fn-reset-order-btn');
+                const rDoneBtn = document.getElementById('fn-reorder-done-btn');
+                if (rStrip) {
+                    const showStrip = isReordering || hasCustomOrder;
+                    rStrip.classList.toggle('hidden', !showStrip);
+                    rStrip.classList.toggle('flex', showStrip);
+                    if (rHint) {
+                        rHint.innerHTML = isReordering
+                            ? `<i class="fas fa-grip-vertical mr-1.5 opacity-80"></i>Drag ≡ or tap ▲ ▼ to move up/down`
+                            : `<i class="fas fa-sort mr-1.5 opacity-80"></i>Custom transaction order active`;
+                    }
+                    if (rResetBtn) rResetBtn.classList.toggle('hidden', !hasCustomOrder);
+                    if (rDoneBtn) rDoneBtn.classList.toggle('hidden', !isReordering);
+                }
+
+                // Active Wallet / Category filter chips
+                const afWrap = document.getElementById('fn-active-filters');
+                if (afWrap) {
+                    const chips = [];
+                    if (app.financeAccFilter) {
+                        chips.push(`<button type="button" onclick="app.toggleFinanceAccFilter('')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold"><i class="fas fa-wallet text-[9px]"></i><span>${escapeHTML(accName(app.financeAccFilter))}</span><i class="fas fa-times text-[9px] opacity-75"></i></button>`);
+                    }
+                    if (app.financeCatFilter !== 'all') {
+                        chips.push(`<button type="button" onclick="app.toggleFinanceCatFilter('all')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-500/35 text-sky-700 dark:text-sky-300 text-[10px] font-bold"><i class="fas fa-tag text-[9px]"></i><span>${escapeHTML(app.financeCatFilter)}</span><i class="fas fa-times text-[9px] opacity-75"></i></button>`);
+                    }
+                    afWrap.classList.toggle('hidden', chips.length === 0);
+                    afWrap.classList.toggle('flex', chips.length > 0);
+                    afWrap.innerHTML = chips.join('');
+                }
+
+                const filtered = app.sortFinanceTxList(
+                    baseList
+                        .filter(t => app.financeTypeFilter === 'all' || t.type === app.financeTypeFilter)
+                        .filter(t => app.financeCatFilter === 'all' || t.category === app.financeCatFilter)
+                        .filter(t => !app.financeAccFilter || t.accountId === app.financeAccFilter || t.toAccountId === app.financeAccFilter)
+                        .filter(t => {
+                            if (!app.financeSearch) return true;
+                            const hay = `${t.note || ''} ${t.category || ''} ${accName(t.accountId)} ${accName(t.toAccountId)}`.toLowerCase();
+                            return hay.includes(app.financeSearch);
+                        })
+                );
 
                 const list = document.getElementById('fn-tx-list');
                 if (!list) return;
@@ -20392,51 +21287,85 @@
                     return;
                 }
 
-                const visTxs = filtered.slice(0, app.financeLedgerLimit || 60);
-                const moreTxBtn = filtered.length > visTxs.length
+                const visTxs = isReordering ? filtered : filtered.slice(0, app.financeLedgerLimit || 60);
+                const moreTxBtn = (!isReordering && filtered.length > visTxs.length)
                     ? `<button type="button" onclick="app.financeLedgerLimit = (app.financeLedgerLimit || 60) + 60; app.renderFinanceLedger();" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-[11px] font-mono font-bold text-slate-500 hover:text-emerald-500">Load more transactions (${filtered.length - visTxs.length} remaining)</button>`
                     : '';
 
-                const grouped = {};
-                visTxs.forEach(tx => {
-                    const d = tx.date || todayISO;
-                    if (!grouped[d]) grouped[d] = [];
-                    grouped[d].push(tx);
-                });
+                // Determine if custom order breaks strict descending date grouping
+                let useFlatCustom = isReordering;
+                if (!useFlatCustom && hasCustomOrder) {
+                    let prevD = null;
+                    const closedDates = new Set();
+                    for (let i = 0; i < visTxs.length; i++) {
+                        const d = visTxs[i].date || todayISO;
+                        if (prevD !== null && d !== prevD) {
+                            if (d > prevD || closedDates.has(d)) { useFlatCustom = true; break; }
+                            closedDates.add(prevD);
+                        }
+                        prevD = d;
+                    }
+                }
 
-                list.innerHTML = Object.keys(grouped).sort((a, b) => b.localeCompare(a)).map(d => {
-                    const items = grouped[d];
-                    const dayExp = items.filter(t => t.type === 'expense').reduce((a, t) => a + (parseFloat(t.amount) || 0), 0);
-                    const isToday = d === todayISO;
+                const renderRow = (tx, flatIdx, totalLen, showInlineDate) => {
+                    const meta = app.getFinanceCatMeta(tx.type, tx.category);
+                    const isInc = tx.type === 'income', isTr = tx.type === 'transfer';
+                    const amtCls = isInc ? 'text-emerald-600 dark:text-emerald-400' : isTr ? 'text-indigo-500' : 'text-rose-500';
+                    const amtStr = isInc ? `+${app.fmtMoney(tx.amount)}` : isTr ? app.fmtMoney(tx.amount) : `-${app.fmtMoney(tx.amount)}`;
+                    const viaTxt = tx.paymentMode ? ` · ${tx.paymentMode}` : '';
+                    const datePrefix = showInlineDate && tx.date ? `${tx.date.slice(5)} · ` : '';
+                    const sub = isTr ? `${datePrefix}${accName(tx.accountId)} → ${accName(tx.toAccountId)}` : `${datePrefix}${accName(tx.accountId)}${viaTxt}${tx.note ? ` · ${tx.note}` : ''}`;
+
+                    const reorderCtrls = isReordering ? `
+                        <div onclick="event.stopPropagation()" class="flex items-center gap-1 shrink-0">
+                            <button type="button" ${flatIdx === 0 ? 'disabled' : ''} onclick="event.stopPropagation(); app.moveFinanceTx('${tx.id}', -1);" title="Move Up" class="fn-reorder-btn"><i class="fas fa-chevron-up"></i></button>
+                            <button type="button" ${flatIdx === totalLen - 1 ? 'disabled' : ''} onclick="event.stopPropagation(); app.moveFinanceTx('${tx.id}', 1);" title="Move Down" class="fn-reorder-btn"><i class="fas fa-chevron-down"></i></button>
+                        </div>` : '';
+
                     return `
-                    <div class="space-y-1.5">
-                        <div class="flex items-center justify-between text-[10px] font-mono px-1">
-                            <span class="font-black uppercase ${isToday ? 'date-today-glow' : 'text-slate-400'}">${d}</span>
-                            ${dayExp > 0 ? `<span class="text-rose-500 font-bold">-${app.fmtMoney(dayExp)}</span>` : ''}
+                    <div data-tx-id="${tx.id}" onclick="${isReordering ? '' : `app.openFinanceTxDetailModal('${tx.id}')`}" class="fn-tx-row ${isReordering ? '' : 'cursor-pointer hover:border-blue-400 dark:hover:border-blue-600'} p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                            ${isReordering ? `<span class="fn-drag-handle" title="Drag to reorder"><i class="fas fa-grip-vertical text-xs"></i></span>` : ''}
+                            <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background:${meta.color}1f; color:${meta.color};">
+                                <i class="fas ${meta.icon} text-xs"></i>
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold truncate">${escapeHTML(isTr ? (tx.note || 'Money Type Transfer') : (tx.category || 'Other'))}</div>
+                                <div class="text-[10px] text-slate-400 truncate">${escapeHTML(sub)}</div>
+                            </div>
                         </div>
-                        ${items.map(tx => {
-                            const meta = app.getFinanceCatMeta(tx.type, tx.category);
-                            const isInc = tx.type === 'income', isTr = tx.type === 'transfer';
-                            const amtCls = isInc ? 'text-emerald-600 dark:text-emerald-400' : isTr ? 'text-indigo-500' : 'text-rose-500';
-                            const amtStr = isInc ? `+${app.fmtMoney(tx.amount)}` : isTr ? app.fmtMoney(tx.amount) : `-${app.fmtMoney(tx.amount)}`;
-                            const viaTxt = tx.paymentMode ? ` · ${tx.paymentMode}` : '';
-                            const sub = isTr ? `${accName(tx.accountId)} → ${accName(tx.toAccountId)}` : `${accName(tx.accountId)}${viaTxt}${tx.note ? ` · ${tx.note}` : ''}`;
-                            return `
-                            <div onclick="app.openFinanceTxDetailModal('${tx.id}')" class="cursor-pointer p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 hover:border-blue-400 dark:hover:border-blue-600 transition-colors flex items-center justify-between gap-2.5">
-                                <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                                    <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background:${meta.color}1f; color:${meta.color};">
-                                        <i class="fas ${meta.icon} text-xs"></i>
-                                    </span>
-                                    <div class="min-w-0 flex-1">
-                                        <div class="text-xs font-bold truncate">${escapeHTML(isTr ? (tx.note || 'Money Type Transfer') : (tx.category || 'Other'))}</div>
-                                        <div class="text-[10px] text-slate-400 truncate">${escapeHTML(sub)}</div>
-                                    </div>
-                                </div>
-                                <span class="text-xs font-mono font-black shrink-0 ${amtCls}">${amtStr}</span>
-                            </div>`;
-                        }).join('')}
+                        <span class="text-xs font-mono font-black shrink-0 ${amtCls}">${amtStr}</span>
+                        ${reorderCtrls}
                     </div>`;
-                }).join('') + moreTxBtn;
+                };
+
+                if (useFlatCustom) {
+                    list.innerHTML = `<div class="space-y-1.5">${visTxs.map((tx, idx) => renderRow(tx, idx, visTxs.length, true)).join('')}</div>` + moreTxBtn;
+                } else {
+                    const grouped = {};
+                    const dateOrder = [];
+                    visTxs.forEach(tx => {
+                        const d = tx.date || todayISO;
+                        if (!grouped[d]) { grouped[d] = []; dateOrder.push(d); }
+                        grouped[d].push(tx);
+                    });
+
+                    list.innerHTML = dateOrder.map(d => {
+                        const items = grouped[d];
+                        const dayExp = items.filter(t => t.type === 'expense').reduce((a, t) => a + (parseFloat(t.amount) || 0), 0);
+                        const isToday = d === todayISO;
+                        return `
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-[10px] font-mono px-1">
+                                <span class="font-black uppercase ${isToday ? 'date-today-glow' : 'text-slate-400'}">${d}</span>
+                                ${dayExp > 0 ? `<span class="text-rose-500 font-bold">-${app.fmtMoney(dayExp)}</span>` : ''}
+                            </div>
+                            ${items.map((tx, idx) => renderRow(tx, idx, items.length, false)).join('')}
+                        </div>`;
+                    }).join('') + moreTxBtn;
+                }
+
+                if (isReordering) app.bindFinanceTxDrag();
             },
 
             setFinanceTxMode: (mode, presetCat = null) => {
@@ -20574,12 +21503,25 @@
                 } else {
                     const created = { id: 'tx_' + nowMs + Math.random().toString(36).slice(2, 5), type, amount, date, accountId, toAccountId, category, note, ...extraLdg, updatedAt: nowMs };
                     if (!ledgerId) delete created.ledgerName;
+                    // If target scope already uses custom ordering, place new transaction cleanly at the top
+                    const scopePeers = (app.finance.transactions || []).filter(t => t && (ledgerId ? t.ledgerId === ledgerId : (!t.ledgerId && String(t.date || '').slice(0, 7) === String(date).slice(0, 7))));
+                    const existingOrders = scopePeers.map(t => t.sortOrder).filter(v => typeof v === 'number' && Number.isFinite(v));
+                    if (existingOrders.length > 0) created.sortOrder = Math.min(...existingOrders) - 1;
                     app.finance.transactions.unshift(created);
                 }
                 app.finance.updatedAt = nowMs;
                 app.save();
                 app.closeModal('finance-tx-modal');
                 app.renderFinance();
+                if (!ledgerId && !app.activeFinanceLedger) {
+                    const cur = new Date(app.financeCursor);
+                    const curYm = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}`;
+                    if (String(date).slice(0, 7) !== curYm && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+                        const [yy, mm] = date.split('-').map(Number);
+                        const lbl = new Date(yy, mm - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+                        app.showToast(`Saved to ${lbl}`);
+                    }
+                }
             },
 
             openFinanceTxDetailModal: (id) => {

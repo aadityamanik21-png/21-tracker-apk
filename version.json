@@ -1,5 +1,5 @@
 {
-  "version": "1.3.8",
-  "title": "Separated Named Ledgers (Trips & Events) + Complete Edge-Case & Sync Bug Fixes",
-  "notes": "Added Separated Named Ledgers (Trips, Events & Custom Books) in Finance so trip/event transactions stay 100% isolated from Normal transaction history, monthly analytics, and budgets, with optional wallet-linking, dedicated trip budgets, copyable text summaries, and cloud sync. Also fixed critical in-flight sync deletion race conditions, Jan 31/Feb 29 calendar month-overflow bugs, 6-month chart clamping, empty radial chart states, marker stepper empty-minus handling, double-tap IOU settlement, removed-wallet edit safety, and quote-safe inline handlers."
+  "version": "1.3.10",
+  "title": "Clickable Mistakes Wall of Accountability & Heart-Hitting Scar/Oath Log Redesign",
+  "notes": "Tapping the Mistakes counter in Log -> History now opens the Wall of Accountability modal with This Period / All Time scopes, No Rule / Repeated / Brutal filters, search, and 1-tap Iron Rule locking. Completely redesigned how mistakes appear across Journal, Day Detail, and Vision vs Reality into visceral Scar & Oath cards with impact levels (Slip/Costly/Brutal), automatic cross-day Repeat Pattern detection, Why It Broke root-cause strips, and Never Again Iron Rule shields."
 }
