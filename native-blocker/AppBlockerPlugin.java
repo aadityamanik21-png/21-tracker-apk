@@ -33,12 +33,36 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.14).
- * Register inside MainActivity.java BEFORE super.onCreate(savedInstanceState):
- *     registerPlugin(AppBlockerPlugin.class);
+ * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.15).
+ * Tracks MainActivity foreground/background lifecycle so AppBlockerService never
+ * confuses its own overlay window with the user returning to 21.
  */
 @CapacitorPlugin(name = "AppBlocker")
 public class AppBlockerPlugin extends Plugin {
+
+    @Override
+    public void load() {
+        super.load();
+        AppBlockerService.setHostAppInForeground(true);
+    }
+
+    @Override
+    protected void handleOnResume() {
+        super.handleOnResume();
+        AppBlockerService.setHostAppInForeground(true);
+    }
+
+    @Override
+    protected void handleOnPause() {
+        super.handleOnPause();
+        AppBlockerService.setHostAppInForeground(false);
+    }
+
+    @Override
+    protected void handleOnStop() {
+        super.handleOnStop();
+        AppBlockerService.setHostAppInForeground(false);
+    }
 
     private SharedPreferences sp() {
         return getContext().getSharedPreferences(AppBlockerService.PREFS_NAME, Context.MODE_PRIVATE);
