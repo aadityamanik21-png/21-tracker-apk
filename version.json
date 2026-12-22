@@ -1,5 +1,5 @@
 {
-  "version": "1.3.13",
-  "title": "App Shield Fix (Always-On & Instant Overlay) + Simplified UI",
-  "notes": "Fixed App Shield not blocking apps by switching to native Accessibility Overlay (no extra overlay permission needed), preventing SystemUI from dismissing the shield, adding an Always-On block mode alongside In-Focus blocking, and syncing config immediately to the live service. Simplified the App Shield card and modal into a clean 2-tab layout (Apps & Settings)."
+  "version": "1.3.14",
+  "title": "Always-On Block Fix, 'Work on Yourself' Popup & Startup Permission Guide",
+  "notes": "Fixed Always-On app blocking (works in both new APK and backwards-compatible mode), redesigned the native block overlay into a sleek 'App block is ON — Work on yourself' popup card, and added a Startup Permissions modal with clear explanations of why each permission is needed plus a Skip button."
 }

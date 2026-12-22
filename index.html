@@ -3313,7 +3313,7 @@
 
 
         /* =========================================================================
-           APP SHIELD & YOUTUBE SHORTS BLOCKER (SIMPLE EDITION · v1.3.13)
+           APP SHIELD & YOUTUBE SHORTS BLOCKER (SIMPLE EDITION · v1.3.14)
            ========================================================================= */
         .ab-card {
             position: relative; overflow: hidden;
@@ -5636,7 +5636,11 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.13</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.14</span>
+            </button>
+            <button type="button" onclick="app.closeModal('settings-modal'); app.openPermissionsModal(true);" class="w-full p-3.5 rounded-xl bg-violet-50/70 dark:bg-violet-950/25 border border-violet-200 dark:border-violet-900/50 text-violet-700 dark:text-violet-300 flex items-center justify-between text-xs font-bold">
+                <span><i class="fas fa-user-shield mr-2 text-violet-500"></i>App Permissions &amp; Setup</span>
+                <span id="settings-perm-badge" class="text-[10px] font-mono opacity-80">Check</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -6069,6 +6073,13 @@
                         </div>
                         <button type="button" onclick="app.openBlockerPermission('accessibility')" id="ab-perm-acc-btn" class="px-3 py-1.5 rounded-xl bg-violet-600 text-white text-[10px] font-black uppercase shrink-0">Enable</button>
                     </div>
+                    <div id="ab-perm-ovl" class="ab-perm-row">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold">Display Over Other Apps</div>
+                            <div class="text-[10px] text-slate-500 dark:text-zinc-400">Shows the "Work on yourself" block popup</div>
+                        </div>
+                        <button type="button" onclick="app.openBlockerPermission('overlay')" id="ab-perm-ovl-btn" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-[10px] font-black uppercase shrink-0">Grant</button>
+                    </div>
                     <div id="ab-perm-bat" class="ab-perm-row">
                         <div class="min-w-0">
                             <div class="text-xs font-bold">Unrestricted Battery</div>
@@ -6102,6 +6113,42 @@
                         </p>
                     </div>
                 </details>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: STARTUP PERMISSIONS SETUP GUIDE (WITH WHY & SKIP) -->
+    <div id="perm-setup-modal" class="modal-overlay" style="z-index: 120;" onclick="if(event.target===this) app.skipPermissionsModal(false)">
+        <div class="modal-box p-5 space-y-3.5">
+            <div class="flex items-start justify-between gap-2.5 border-b border-slate-100 dark:border-zinc-800 pb-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-500/20 to-emerald-500/20 border border-violet-500/35 text-violet-600 dark:text-violet-300 flex items-center justify-center shrink-0">
+                        <i class="fas fa-shield-alt text-base"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h3 class="font-black text-base tracking-tight">Enable Permissions</h3>
+                            <span id="ps-progress-pill" class="text-[9.5px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/30">0 / 4</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">Needed so App Shield, Shorts Blocker &amp; Focus alerts work smoothly.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="app.skipPermissionsModal(false)" class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-300 text-[11px] font-bold shrink-0 hover:text-slate-900 dark:hover:text-white">Skip</button>
+            </div>
+
+            <div id="ps-list" class="space-y-2.5 max-h-[54vh] overflow-y-auto pr-0.5"></div>
+
+            <div id="ps-restricted-tip" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-[10px] text-slate-500 dark:text-zinc-400 leading-relaxed">
+                <i class="fas fa-info-circle text-violet-500 mr-1"></i>
+                If Accessibility is greyed out: open <button type="button" onclick="app.openBlockerPermission('app_info')" class="underline font-bold text-violet-600 dark:text-violet-400">App Info</button> → tap <b>⋮</b> → <b>Allow restricted settings</b>, then return here.
+            </div>
+
+            <div class="flex flex-col gap-2 pt-1 border-t border-slate-100 dark:border-zinc-800">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="app.skipPermissionsModal(false)" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-xs font-bold">Skip for now</button>
+                    <button type="button" id="ps-done-btn" onclick="app.finishPermissionsModal()" class="flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-black tracking-wide">Continue</button>
+                </div>
+                <button type="button" onclick="app.skipPermissionsModal(true)" class="text-[10.5px] font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300 py-0.5 text-center">Don't ask again on startup</button>
             </div>
         </div>
     </div>
@@ -7588,7 +7635,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.13',
+            APP_BUILD_VERSION: '1.3.14',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -8019,6 +8066,9 @@
                 if (ov) ov.classList.remove('open');
                 if (typeof app.expandTriNav === 'function') app.expandTriNav();
                 app.showToast('Welcome! Replay the tour anytime in Settings', 2800);
+                if (typeof app.maybePromptStartupPermissions === 'function') {
+                    setTimeout(() => app.maybePromptStartupPermissions(), 500);
+                }
                 if (app._deferredOtaCheck) {
                     app._deferredOtaCheck = false;
                     setTimeout(() => app.checkSelfUpdate(false), 1500);
@@ -8231,6 +8281,9 @@
                 }
                 if (typeof app.expandTriNav === 'function') app.expandTriNav();
                 app.showToast(skipped ? 'Replay tour anytime in Settings' : 'Ready — tap Plan to set your top 2 goals!', 2800);
+                if (typeof app.maybePromptStartupPermissions === 'function') {
+                    setTimeout(() => app.maybePromptStartupPermissions(), 500);
+                }
                 if (app._deferredOtaCheck) {
                     app._deferredOtaCheck = false;
                     setTimeout(() => app.checkSelfUpdate(false), 1500);
@@ -8384,6 +8437,9 @@
                             }
                         } else {
                             app.syncNativeStatusBar();
+                            if (typeof app.refreshBlockerNativeStatus === 'function') {
+                                app.refreshBlockerNativeStatus(false);
+                            }
                             if (app.focus && (app.focus.running || app.focus.onBreak || app.focus.onPrime)) {
                                 app.tickFocus();
                             }
@@ -9391,6 +9447,9 @@
                     if (app.isGCalConnected()) {
                         setTimeout(() => app.syncGCal(true, false), 450);
                     }
+                    setTimeout(() => {
+                        if (typeof app.maybePromptStartupPermissions === 'function') app.maybePromptStartupPermissions();
+                    }, 650);
                 };
                 if (window._splashDone) onBootSettled();
                 else window.addEventListener('strict:splash-done', onBootSettled, { once: true });
@@ -19543,14 +19602,18 @@
             blockerCfg: null,
             blockerNativeStatus: {
                 available: false,
+                serviceVersion: '',
                 accessibilityEnabled: false,
                 overlayEnabled: false,
+                systemOverlayEnabled: false,
+                notificationsEnabled: false,
                 usageStatsEnabled: false,
                 batteryIgnored: false,
                 blockedToday: 0,
                 shortsBlockedToday: 0,
                 usageByPkgMs: {}
             },
+            _permCheckDoneThisBoot: false,
             blockerInstalledApps: [],
             blockerEvents: [],
 
@@ -19657,11 +19720,15 @@
                 if (!plugin || !app.blockerCfg) return;
                 const f = app.focus || {};
                 const isFocusWork = Boolean(f.running && !f.onBreak && !f.onPrime);
-                const sessionActive = Boolean(isFocusWork && app.blockerCfg.blockDuringFocus && app.blockerCfg.enabled);
                 const alwaysBlock = Boolean(app.blockerCfg.alwaysBlock && app.blockerCfg.enabled);
-                const sessionEndWallMs = (sessionActive && f.mode !== 'stopwatch' && f.startedAt)
-                    ? (Date.now() + Math.max(0, (f.targetMs || 0) - app.getFocusElapsedMs()))
-                    : 0;
+                const focusSessionActive = Boolean(isFocusWork && app.blockerCfg.blockDuringFocus && app.blockerCfg.enabled);
+                // Always-On also sets sessionActive=true with sessionEndWallMs=0 so it works across both new & older APK builds
+                const sessionActive = Boolean(alwaysBlock || focusSessionActive);
+                const sessionEndWallMs = alwaysBlock
+                    ? 0
+                    : ((focusSessionActive && f.mode !== 'stopwatch' && f.startedAt)
+                        ? (Date.now() + Math.max(0, (f.targetMs || 0) - app.getFocusElapsedMs()))
+                        : 0);
                 let goalHint = (app.blockerCfg.shieldQuote || '').trim();
                 if (!goalHint && typeof app.getActiveGoalsSorted === 'function') {
                     const topGoal = (app.getActiveGoalsSorted() || [])[0];
@@ -19672,13 +19739,15 @@
                 }
                 const payload = {
                     ...app.blockerCfg,
+                    enabled: Boolean(app.blockerCfg.enabled),
                     alwaysBlock,
+                    focusSessionActive,
                     sessionActive,
                     sessionEndWallMs,
                     shortsAlwaysOn: Boolean(app.blockerCfg.shortsBlockEnabled),
                     blockBrowserShorts: Boolean(app.blockerCfg.shortsBlockEnabled),
                     sessionLabel: app.getFocusActiveLabel ? app.getFocusActiveLabel() : 'Focus Session',
-                    goalHint: goalHint || 'Stay on target. Return to 21.',
+                    goalHint: goalHint || '',
                     updatedAt: Date.now()
                 };
                 try {
@@ -19688,19 +19757,40 @@
 
             refreshBlockerNativeStatus: async (showMsg = false) => {
                 const plugin = app.getBlockerPlugin();
+                let notifGranted = false;
+                try {
+                    const LN = app.getNativePlugin('LocalNotifications');
+                    if (LN && typeof LN.checkPermissions === 'function') {
+                        const p = await LN.checkPermissions().catch(() => null);
+                        notifGranted = Boolean(p && p.display === 'granted');
+                    }
+                } catch (e) {}
+
                 if (!plugin) {
                     app.blockerNativeStatus.available = false;
+                    app.blockerNativeStatus.notificationsEnabled = notifGranted;
                     app.renderBlockerCardUI();
+                    app.updateSettingsPermBadge();
                     if (document.getElementById('app-blocker-modal')?.classList.contains('open')) app.renderAppBlockerModal();
+                    if (document.getElementById('perm-setup-modal')?.classList.contains('open')) app.renderPermissionsModal();
                     if (showMsg) app.showToast('Native AppBlocker plugin not compiled into this APK yet');
                     return;
                 }
                 try {
                     const st = await plugin.getStatus();
+                    const sysOvl = (st && typeof st.systemOverlayEnabled === 'boolean')
+                        ? st.systemOverlayEnabled
+                        : Boolean(st && st.overlayEnabled);
+                    const natNotif = (st && typeof st.notificationsEnabled === 'boolean')
+                        ? st.notificationsEnabled
+                        : notifGranted;
                     app.blockerNativeStatus = {
                         available: true,
+                        serviceVersion: (st && st.serviceVersion) || '',
                         accessibilityEnabled: Boolean(st && st.accessibilityEnabled),
                         overlayEnabled: Boolean(st && st.overlayEnabled),
+                        systemOverlayEnabled: sysOvl,
+                        notificationsEnabled: Boolean(notifGranted || natNotif),
                         usageStatsEnabled: Boolean(st && st.usageStatsEnabled),
                         batteryIgnored: Boolean(st && st.batteryIgnored),
                         blockedToday: Number(st && st.blockedToday) || 0,
@@ -19714,7 +19804,9 @@
                     if (showMsg) app.showToast('Could not read shield status');
                 }
                 app.renderBlockerCardUI();
+                app.updateSettingsPermBadge();
                 if (document.getElementById('app-blocker-modal')?.classList.contains('open')) app.renderAppBlockerModal();
+                if (document.getElementById('perm-setup-modal')?.classList.contains('open')) app.renderPermissionsModal();
             },
 
             pollNativeBlockedEvents: async () => {
@@ -20104,8 +20196,185 @@
                     }
                 };
                 setPerm('ab-perm-acc', 'ab-perm-acc-btn', st.accessibilityEnabled, 'Active', 'Enable');
+                setPerm('ab-perm-ovl', 'ab-perm-ovl-btn', st.systemOverlayEnabled, 'Granted', 'Grant');
                 setPerm('ab-perm-bat', 'ab-perm-bat-btn', st.batteryIgnored, 'OK', 'Fix');
                 setPerm('ab-perm-usg', 'ab-perm-usg-btn', st.usageStatsEnabled, 'OK', 'Grant');
+            },
+
+            // --- STARTUP PERMISSIONS SETUP GUIDE (WITH CLEAR REASONS & SKIP) ---
+            getAppPermissionsSpec: () => {
+                const st = app.blockerNativeStatus || {};
+                const hasBlocker = Boolean(st.available);
+                return [
+                    {
+                        id: 'notifications',
+                        title: 'Notifications',
+                        icon: 'fas fa-bell',
+                        color: 'text-sky-500',
+                        bg: 'bg-sky-500/15',
+                        required: true,
+                        granted: Boolean(st.notificationsEnabled),
+                        why: 'Alerts you when Focus timers, breaks, or Pre-Work Music finish — even when your screen is off.',
+                        btnLabel: 'Allow'
+                    },
+                    {
+                        id: 'accessibility',
+                        title: 'Accessibility Service',
+                        icon: 'fas fa-shield-alt',
+                        color: 'text-violet-500',
+                        bg: 'bg-violet-500/15',
+                        required: true,
+                        available: hasBlocker,
+                        granted: Boolean(st.accessibilityEnabled),
+                        why: 'Powers App Shield & YouTube Shorts Blocker so 21 can detect blocked apps and block Shorts. All data stays 100% on your phone.',
+                        btnLabel: 'Enable'
+                    },
+                    {
+                        id: 'overlay',
+                        title: 'Display Over Other Apps',
+                        icon: 'fas fa-layer-group',
+                        color: 'text-blue-500',
+                        bg: 'bg-blue-500/15',
+                        required: true,
+                        available: hasBlocker,
+                        granted: Boolean(st.systemOverlayEnabled),
+                        why: 'Shows the "App block is ON — Work on yourself" popup smoothly on top of blocked apps on every Android version.',
+                        btnLabel: 'Grant'
+                    },
+                    {
+                        id: 'battery',
+                        title: 'Unrestricted Battery',
+                        icon: 'fas fa-battery-full',
+                        color: 'text-amber-500',
+                        bg: 'bg-amber-500/15',
+                        required: true,
+                        available: hasBlocker,
+                        granted: Boolean(st.batteryIgnored),
+                        why: 'Stops Android / Realme UI from shutting down App Shield or pausing Focus timers in the background.',
+                        btnLabel: 'Allow'
+                    },
+                    {
+                        id: 'usage',
+                        title: 'Usage Access',
+                        icon: 'fas fa-clock',
+                        color: 'text-emerald-500',
+                        bg: 'bg-emerald-500/15',
+                        required: false,
+                        available: hasBlocker,
+                        granted: Boolean(st.usageStatsEnabled),
+                        why: 'Optional — only needed if you set daily time limits on specific apps (like 20m/day).',
+                        btnLabel: 'Grant'
+                    }
+                ];
+            },
+
+            updateSettingsPermBadge: () => {
+                const el = document.getElementById('settings-perm-badge');
+                if (!el) return;
+                const req = app.getAppPermissionsSpec().filter(p => p.required);
+                const done = req.filter(p => p.granted).length;
+                el.innerText = done === req.length ? 'All Ready ✓' : `${done}/${req.length} Ready`;
+            },
+
+            maybePromptStartupPermissions: async () => {
+                if (app._permCheckDoneThisBoot) return;
+                if (!app.isNativeApp()) return;
+                if (app.welcomeActive || app.tourActive) return;
+                if (localStorage.getItem('strict_perm_dont_ask') === '1') return;
+                app._permCheckDoneThisBoot = true;
+                await app.refreshBlockerNativeStatus(false);
+                const req = app.getAppPermissionsSpec().filter(p => p.required);
+                const missing = req.filter(p => !p.granted);
+                if (missing.length > 0) {
+                    app.openPermissionsModal(false);
+                }
+            },
+
+            openPermissionsModal: async (manual = true) => {
+                await app.refreshBlockerNativeStatus(false);
+                app.renderPermissionsModal();
+                const m = document.getElementById('perm-setup-modal');
+                if (m) m.classList.add('open');
+                if (manual) {
+                    try { localStorage.removeItem('strict_perm_dont_ask'); } catch (e) {}
+                }
+            },
+
+            renderPermissionsModal: () => {
+                const list = document.getElementById('ps-list');
+                if (!list) return;
+                const items = app.getAppPermissionsSpec();
+                const req = items.filter(p => p.required);
+                const done = req.filter(p => p.granted).length;
+
+                const pill = document.getElementById('ps-progress-pill');
+                if (pill) {
+                    pill.innerText = done === req.length ? 'All Set ✓' : `${done} / ${req.length} Ready`;
+                    pill.className = `text-[9.5px] font-mono font-black uppercase px-2 py-0.5 rounded-full border ${done === req.length ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/35' : 'bg-violet-500/15 text-violet-600 dark:text-violet-300 border-violet-500/30'}`;
+                }
+
+                const doneBtn = document.getElementById('ps-done-btn');
+                if (doneBtn) {
+                    doneBtn.innerText = done === req.length ? 'All Set — Start' : 'Continue';
+                    doneBtn.className = `flex-1 py-2.5 rounded-xl text-white text-xs font-black tracking-wide ${done === req.length ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-violet-600 hover:bg-violet-500'}`;
+                }
+
+                const tip = document.getElementById('ps-restricted-tip');
+                const accItem = items.find(p => p.id === 'accessibility');
+                if (tip) tip.classList.toggle('hidden', Boolean(accItem && accItem.granted));
+
+                list.innerHTML = items.map(p => `
+                    <div class="p-3 rounded-2xl border transition-colors ${p.granted ? 'border-emerald-500/35 bg-emerald-500/[0.07]' : 'border-slate-200 dark:border-zinc-800 bg-slate-50/90 dark:bg-zinc-950/80'} space-y-1.5">
+                        <div class="flex items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-8 h-8 rounded-xl ${p.granted ? 'bg-emerald-500/20 text-emerald-500' : `${p.bg} ${p.color}`} flex items-center justify-center shrink-0">
+                                    <i class="${p.granted ? 'fas fa-check' : p.icon} text-xs"></i>
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="text-xs font-black truncate">${p.title}</span>
+                                        ${!p.required ? '<span class="text-[8.5px] font-mono uppercase px-1.5 py-0.2 rounded bg-slate-200/80 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400">Optional</span>' : ''}
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="app.requestAppPermission('${p.id}')" class="px-3 py-1.5 rounded-xl text-[10px] font-black uppercase shrink-0 ${p.granted ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/35' : 'bg-violet-600 hover:bg-violet-500 text-white'}">
+                                ${p.granted ? 'Granted ✓' : p.btnLabel}
+                            </button>
+                        </div>
+                        <p class="text-[10.5px] text-slate-600 dark:text-zinc-400 leading-relaxed pl-10">${p.why}</p>
+                    </div>
+                `).join('');
+            },
+
+            requestAppPermission: async (id) => {
+                if (id === 'notifications') {
+                    const LN = app.getNativePlugin('LocalNotifications');
+                    if (LN && typeof LN.requestPermissions === 'function') {
+                        try {
+                            const res = await LN.requestPermissions();
+                            if (res && res.display === 'granted') {
+                                app.showToast('Notifications enabled ✓');
+                                await app.refreshBlockerNativeStatus(false);
+                                return;
+                            }
+                        } catch (e) {}
+                    }
+                    await app.openBlockerPermission('notifications');
+                    return;
+                }
+                await app.openBlockerPermission(id);
+            },
+
+            skipPermissionsModal: (dontAskAgain = false) => {
+                if (dontAskAgain) {
+                    try { localStorage.setItem('strict_perm_dont_ask', '1'); } catch (e) {}
+                    app.showToast('Skipped — reopen anytime in Settings → App Permissions', 2800);
+                }
+                app.closeModal('perm-setup-modal');
+            },
+
+            finishPermissionsModal: () => {
+                app.closeModal('perm-setup-modal');
             },
 
             openBlockerPermission: async (type) => {
