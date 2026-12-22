@@ -1,5 +1,5 @@
 {
-  "version": "1.3.20",
-  "title": "Zero-Lockout App Shield, Instant Relaunch Blocking & 120Hz Snappy Architecture",
-  "notes": "Completely eliminated the App Shield lockout trap: switched primary overlay window to TYPE_APPLICATION_OVERLAY with FLAG_NOT_FOCUSABLE (never covers the Power Off menu, Status Bar, Lockscreen, or Phone Calls), removed the Home-screen UsageEvents override loop, added instant SystemUI/Power dialog auto-dismiss with a 6s safety pause, and guaranteed immediate exit on Go Home / Back to 21. Cut Accessibility Service CPU overhead by >95% by filtering non-YouTube scroll/content events and stopping idle watchdogs. Restored the glowing bottom triangle nav, removed content-visibility scroll jumps, added smart tab-render revision caching, and tuned Chart.js + IndexedDB write batching for snappy 120Hz responsiveness."
+  "version": "1.3.21",
+  "title": "Permanent Zero-Lockout App Shield & Working Exit Buttons",
+  "notes": "Fixed the permanent overlay lockout bug caused by orphaned WindowManager views when isAttachedToWindow() was false on frame 1. Every overlay view is now tracked in attachedOverlays and detached synchronously via removeViewImmediate(). Moved Back to 21, Go Home, and a new top-right X button outside ScrollView, fixed Android 14-16 Background Activity Launch ordering so Back to 21 and Go Home work on the first tap, added immediate Home-kick behind the shield, and allowlisted ColorOS/Realme system packages."
 }
