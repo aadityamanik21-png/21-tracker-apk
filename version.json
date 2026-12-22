@@ -1,5 +1,5 @@
 {
-  "version": "1.3.18",
-  "title": "Snappy Performance Overhaul & Minimalist Home Screen Widgets",
-  "notes": "Optimized WebView & Android responsiveness by releasing idle GPU will-change layers, stripping stacked SVG drop-shadow filters and heavy blur passes, adding content-visibility: auto to long lists, gating Focus timer DOM updates, fast-pathing global touch/click listeners, caching UsageStats scans, and relaxing idle service polling. Added 3 minimalist Android home screen widgets (Today's Plan, Quick Log & Streak, and Focus + Shield) with instant 1-tap actions that sync automatically into 21."
+  "version": "1.3.19",
+  "title": "Unbreakable App Shield Recovery & Remaining Edge-Case Fixes",
+  "notes": "Fixed App Shield stopping for minutes after removing and restarting a blocked app: added live Screen/Unlock/Package BroadcastReceivers, android:stopWithTask=false and onTaskRemoved self-healing, active-window priority sorting with a fast 6s UsageEvents cold-start fallback for games/Recents relaunches, attached-overlay verification with detach listener, and tighter dismiss grace. Fixed widget resume race condition, preserved blocked packages across uninstall/reinstall, aligned widget priority indices, and cleaned up remaining edge cases."
 }

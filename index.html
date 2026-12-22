@@ -3313,7 +3313,7 @@
 
 
         /* =========================================================================
-           APP SHIELD & YOUTUBE SHORTS BLOCKER (SIMPLE EDITION · v1.3.18)
+           APP SHIELD & YOUTUBE SHORTS BLOCKER (SIMPLE EDITION · v1.3.19)
            ========================================================================= */
         .ab-card {
             position: relative; overflow: hidden;
@@ -5813,13 +5813,13 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.18</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.19</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openPermissionsModal(true);" class="w-full p-3.5 rounded-xl bg-violet-50/70 dark:bg-violet-950/25 border border-violet-200 dark:border-violet-900/50 text-violet-700 dark:text-violet-300 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-user-shield mr-2 text-violet-500"></i>App Permissions &amp; Setup</span>
                 <span id="settings-perm-badge" class="text-[10px] font-mono opacity-80">Check</span>
             </button>
-            <button type="button" onclick="app.syncWidgetSnapshot(true); app.showNotice('Long-press your Android home screen → tap Widgets → find 21:\n\n• 21 · Today\'s Plan (4×2) — Check off top priorities & targets\n• 21 · Quick Log (4×1) — Streak, +0.5h Study & Gym toggle\n• 21 · Focus & Shield (4×1) — Jump to Focus, toggle Shield & Shorts\n\nAll widgets synced now!', 'Home Screen Widgets');" class="w-full p-3.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-between text-xs font-bold">
+            <button type="button" onclick="app.openWidgetsGuide()" class="w-full p-3.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-th-large mr-2 text-emerald-500"></i>Home Screen Widgets</span>
                 <span class="text-[10px] font-mono opacity-80">3 Minimalist</span>
             </button>
@@ -7997,7 +7997,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.18',
+            APP_BUILD_VERSION: '1.3.19',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -8384,9 +8384,9 @@
                             .slice(0, 2)
                             .map(t => ({ id: t.id, text: t.title || '', done: Boolean(t.completed) }));
                         const prios = (Array.isArray(v.priorities) ? v.priorities : [])
-                            .filter(p => p && p.text && p.text.trim())
-                            .slice(0, 2)
-                            .map(p => ({ text: p.text.trim(), done: Boolean(p.done) }));
+                            .map((p, origIdx) => ({ origIdx, text: (p && p.text ? p.text.trim() : ''), done: Boolean(p && p.done) }))
+                            .filter(p => p.text)
+                            .slice(0, 2);
                         const focusMins = Array.isArray(todayLog.focusSessions)
                             ? todayLog.focusSessions.reduce((acc, s) => acc + (parseInt(s.mins, 10) || 0), 0)
                             : 0;
@@ -8419,6 +8419,14 @@
                 if (app._widgetSyncTimer) clearTimeout(app._widgetSyncTimer);
                 if (immediate) pushNow();
                 else app._widgetSyncTimer = setTimeout(pushNow, 180);
+            },
+
+            openWidgetsGuide: () => {
+                app.syncWidgetSnapshot(true);
+                app.showNotice(
+                    'Long-press your Android home screen → tap Widgets → find 21:\n\n• 21 · Today\'s Plan (4×2) — Check off top priorities & targets\n• 21 · Quick Log (4×1) — Streak, +0.5h Study & Gym toggle\n• 21 · Focus & Shield (4×1) — Jump to Focus, toggle Shield & Shorts\n\nAll widgets synced now!',
+                    'Home Screen Widgets'
+                );
             },
 
             pollWidgetActions: async () => {
@@ -8890,7 +8898,7 @@
                     });
 
                     // Native App Pause / Resume Sync & Focus Safety
-                    CapApp.addListener('appStateChange', ({ isActive }) => {
+                    CapApp.addListener('appStateChange', async ({ isActive }) => {
                         if (!isActive) {
                             if (app.isGCalConnected()) {
                                 const hasDirty = Boolean(app.syncTimer || app.needsResync || localStorage.getItem('strict_pending_sync') === '1');
@@ -8902,7 +8910,7 @@
                         } else {
                             app.syncNativeStatusBar();
                             if (typeof app.pollWidgetActions === 'function') {
-                                app.pollWidgetActions();
+                                await app.pollWidgetActions();
                             }
                             if (typeof app.refreshBlockerNativeStatus === 'function') {
                                 app.refreshBlockerNativeStatus(false);
@@ -10197,6 +10205,7 @@
                 if (tab === 'plan') app.setPlanSubTab(app.planSubTab);
                 if (tab === 'log') await app.setLogSubTab(app.logSubTab);
                 if (tab === 'schedule') app.renderSchedule();
+                app._lastFocusUiKey = '';
                 app.updateFocusClockUI();
 
                 if (prevTab !== tab) {
@@ -20229,7 +20238,7 @@
                 }
                 const payload = {
                     ...app.blockerCfg,
-                    blockedPackages: app.getEffectiveBlockedPackages(),
+                    blockedPackages: Array.isArray(app.blockerCfg.blockedPackages) ? app.blockerCfg.blockedPackages.filter(Boolean) : [],
                     enabled: Boolean(app.blockerCfg.enabled),
                     alwaysBlock,
                     focusSessionActive,
@@ -20350,16 +20359,10 @@
                             .sort((a, b) => String(a.label || '').localeCompare(String(b.label || '')));
                         app.blockerAppsScanned = true;
 
-                        // Automatically hide & un-tick distracting preset apps that are NOT installed on this phone
-                        if (app.blockerCfg && Array.isArray(app.blockerCfg.blockedPackages)) {
-                            const installedSet = new Set(app.blockerInstalledApps.map(a => a.packageName));
-                            const custom = app.blockerCfg.customApps || {};
-                            const pruned = app.blockerCfg.blockedPackages.filter(p => installedSet.has(p) || Boolean(custom[p]));
-                            if (pruned.length !== app.blockerCfg.blockedPackages.length) {
-                                app.blockerCfg.blockedPackages = pruned;
-                                try { localStorage.setItem('strict_blocker_cfg', JSON.stringify(app.blockerCfg)); } catch (e) {}
-                                app.syncNativeBlockerState();
-                            }
+                        // Keep blockedPackages intact across temporary uninstalls/reinstalls & OEM hiccups;
+                        // UI still displays only installed apps via getEffectiveBlockedPackages().
+                        if (app.blockerInstalledApps.length > 0) {
+                            app.syncNativeBlockerState();
                         }
 
                         if (notify) app.showToast(`Loaded ${app.blockerInstalledApps.length} installed apps`);
