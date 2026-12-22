@@ -105,6 +105,9 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Inject Native App Blocker & YT Shorts Shield
+        run: node native-blocker/apply-blocker.js     
+
       - name: Inject 21 app icons, dark splash, notification icon & permissions
         run: |
           python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet pillow
