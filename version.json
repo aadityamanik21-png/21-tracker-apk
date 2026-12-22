@@ -1,5 +1,5 @@
 {
-  "version": "1.3.14",
-  "title": "Always-On Block Fix, 'Work on Yourself' Popup & Startup Permission Guide",
-  "notes": "Fixed Always-On app blocking (works in both new APK and backwards-compatible mode), redesigned the native block overlay into a sleek 'App block is ON — Work on yourself' popup card, and added a Startup Permissions modal with clear explanations of why each permission is needed plus a Skip button."
+  "version": "1.3.15",
+  "title": "App Shield Flicker Fix, Window-Aware Blocking & Full Edge-Case Hardening",
+  "notes": "Fixed the App Shield popup flashing and disappearing over blocked apps (caused by the service mistaking its own overlay window for returning to 21). Added real-time MainActivity foreground tracking, multi-window TYPE_APPLICATION inspection (fixes split-screen, floating windows, notification shade, and screen recorder interference), a screen-aware 1.2s watchdog (catches mid-video daily limits and scheduled windows), smooth zero-flash Back to 21 / Go Home exit handling, landscape-safe popup layout, and clean Schedule/Off mode sync."
 }

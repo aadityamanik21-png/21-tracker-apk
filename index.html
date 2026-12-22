@@ -3313,7 +3313,7 @@
 
 
         /* =========================================================================
-           APP SHIELD & YOUTUBE SHORTS BLOCKER (SIMPLE EDITION · v1.3.14)
+           APP SHIELD & YOUTUBE SHORTS BLOCKER (SIMPLE EDITION · v1.3.15)
            ========================================================================= */
         .ab-card {
             position: relative; overflow: hidden;
@@ -5636,7 +5636,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.14</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.15</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openPermissionsModal(true);" class="w-full p-3.5 rounded-xl bg-violet-50/70 dark:bg-violet-950/25 border border-violet-200 dark:border-violet-900/50 text-violet-700 dark:text-violet-300 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-user-shield mr-2 text-violet-500"></i>App Permissions &amp; Setup</span>
@@ -6103,6 +6103,16 @@
                                 <div class="text-[9.5px] text-slate-400">Only needed if you set per-app daily limits</div>
                             </div>
                             <button type="button" onclick="app.openBlockerPermission('usage')" id="ab-perm-usg-btn" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[9.5px] font-black uppercase shrink-0">Grant</button>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-bold block">Shorts Block Action</span>
+                                <span class="text-[9.5px] text-slate-400">Go back or show shield popup</span>
+                            </div>
+                            <div class="flex bg-slate-200/70 dark:bg-zinc-900 p-0.5 rounded-lg text-[10px] font-bold shrink-0">
+                                <button type="button" id="ab-sh-back" onclick="app.setBlockerField('shortsAction', 'back')" class="px-2 py-1 rounded-md transition-colors">Back</button>
+                                <button type="button" id="ab-sh-overlay" onclick="app.setBlockerField('shortsAction', 'overlay')" class="px-2 py-1 rounded-md transition-colors">Popup</button>
+                            </div>
                         </div>
                         <div class="space-y-1">
                             <label class="block text-[9.5px] font-bold uppercase text-slate-400">Shield Reminder Text</label>
@@ -7635,7 +7645,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.14',
+            APP_BUILD_VERSION: '1.3.15',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -19651,6 +19661,7 @@
                     app.blockerCfg.enabled = false;
                     app.blockerCfg.alwaysBlock = false;
                     app.blockerCfg.blockDuringFocus = false;
+                    app.blockerCfg.scheduleEnabled = false;
                 }
                 app.saveBlockerConfig();
                 if (document.getElementById('app-blocker-modal')?.classList.contains('open')) app.renderAppBlockerModal();
@@ -20124,7 +20135,8 @@
                 else app.blockerCfg.dailyLimits[pkg] = mins;
                 app.saveBlockerConfig();
                 app.renderAppBlockerApps();
-                app.showToast(mins > 0 ? `${label}: ${mins}m/day limit` : `${label} limit removed`);
+                const needUsage = mins > 0 && app.blockerNativeStatus && app.blockerNativeStatus.available && !app.blockerNativeStatus.usageStatsEnabled;
+                app.showToast(needUsage ? `${label}: ${mins}m/day — grant Usage Access in Settings` : (mins > 0 ? `${label}: ${mins}m/day limit` : `${label} limit removed`), needUsage ? 3200 : 2200);
             },
 
             toggleBlockerSetting: (key) => {
@@ -20137,6 +20149,9 @@
                 if (key === 'shortsBlockEnabled') {
                     app.blockerCfg.shortsAlwaysOn = app.blockerCfg.shortsBlockEnabled;
                     app.blockerCfg.blockBrowserShorts = app.blockerCfg.shortsBlockEnabled;
+                }
+                if (key === 'scheduleEnabled' && app.blockerCfg.scheduleEnabled) {
+                    app.blockerCfg.enabled = true;
                 }
                 app.saveBlockerConfig();
                 if (document.getElementById('app-blocker-modal')?.classList.contains('open')) app.renderAppBlockerModal();
@@ -20173,6 +20188,11 @@
                 const ah = document.getElementById('ab-act-home');
                 if (ao) ao.className = `px-2.5 py-1 rounded-md transition-colors ${act === 'overlay' ? 'bg-violet-600 text-white' : 'text-slate-500 dark:text-zinc-400'}`;
                 if (ah) ah.className = `px-2.5 py-1 rounded-md transition-colors ${act === 'home' ? 'bg-violet-600 text-white' : 'text-slate-500 dark:text-zinc-400'}`;
+                const shAct = c.shortsAction === 'overlay' ? 'overlay' : 'back';
+                const sb = document.getElementById('ab-sh-back');
+                const so = document.getElementById('ab-sh-overlay');
+                if (sb) sb.className = `px-2 py-1 rounded-md transition-colors ${shAct === 'back' ? 'bg-rose-600 text-white' : 'text-slate-500 dark:text-zinc-400'}`;
+                if (so) so.className = `px-2 py-1 rounded-md transition-colors ${shAct === 'overlay' ? 'bg-rose-600 text-white' : 'text-slate-500 dark:text-zinc-400'}`;
 
                 const stRow = document.getElementById('ab-sched-times');
                 if (stRow) {
