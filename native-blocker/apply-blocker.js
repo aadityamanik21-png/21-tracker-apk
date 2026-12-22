@@ -1,5 +1,5 @@
 /**
- * 21 — Automatic Native App Blocker & YouTube Shorts Shield Injector (v1.3.12)
+ * 21 — Automatic Native App Blocker & YouTube Shorts Shield Injector (v1.3.13)
  * Runs right AFTER `npx cap sync android` and BEFORE `./gradlew assembleDebug`
  * in GitHub Actions (or locally). Zero external dependencies.
  */
@@ -106,18 +106,20 @@ if (permBlock) {
   manifest = manifest.replace('<application', permBlock + '\n    <application');
 }
 
+const launcherQueryIntent = [
+  '        <intent>',
+  '            <action android:name="android.intent.action.MAIN" />',
+  '            <category android:name="android.intent.category.LAUNCHER" />',
+  '        </intent>'
+].join('\n');
+
 if (!manifest.includes('<queries>')) {
-  const queriesBlock = [
-    '    <queries>',
-    '        <intent>',
-    '            <action android:name="android.intent.action.MAIN" />',
-    '            <category android:name="android.intent.category.LAUNCHER" />',
-    '        </intent>',
-    '    </queries>',
-    '',
-    '    <application'
-  ].join('\n');
-  manifest = manifest.replace('<application', queriesBlock);
+  manifest = manifest.replace(
+    '<application',
+    '    <queries>\n' + launcherQueryIntent + '\n    </queries>\n\n    <application'
+  );
+} else if (!manifest.includes('android.intent.category.LAUNCHER')) {
+  manifest = manifest.replace('</queries>', launcherQueryIntent + '\n    </queries>');
 }
 
 if (!manifest.includes('android:name=".AppBlockerService"')) {
@@ -165,4 +167,4 @@ if (!mainActivity.includes('registerPlugin(AppBlockerPlugin.class)')) {
   console.log('[AppBlocker] Patched: MainActivity.java');
 }
 
-console.log('[AppBlocker] Done — Native App Blocker & YouTube Shorts Shield injected!');
+console.log('[AppBlocker] Done — Native App Blocker & YouTube Shorts Shield v1.3.13 injected!');

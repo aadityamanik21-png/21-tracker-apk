@@ -32,7 +32,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield.
+ * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.13).
  * Register inside MainActivity.java BEFORE super.onCreate(savedInstanceState):
  *     registerPlugin(AppBlockerPlugin.class);
  */
@@ -108,10 +108,15 @@ public class AppBlockerPlugin extends Plugin {
             }
         }
 
+        boolean accEnabled = isAccessibilityEnabled();
+        boolean sysOverlay = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(ctx);
+
         JSObject ret = new JSObject();
         ret.put("available", true);
-        ret.put("accessibilityEnabled", isAccessibilityEnabled());
-        ret.put("overlayEnabled", Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(ctx));
+        ret.put("accessibilityEnabled", accEnabled);
+        // TYPE_ACCESSIBILITY_OVERLAY works natively when Accessibility is enabled
+        ret.put("overlayEnabled", accEnabled || sysOverlay);
+        ret.put("systemOverlayEnabled", sysOverlay);
         ret.put("usageStatsEnabled", isUsageStatsGranted());
         ret.put("batteryIgnored", isBatteryIgnored());
         ret.put("blockedToday", blockedToday);
@@ -123,7 +128,9 @@ public class AppBlockerPlugin extends Plugin {
     @PluginMethod
     public void updateConfig(PluginCall call) {
         String configJson = call.getString("configJson", "{}");
-        sp().edit().putString(AppBlockerService.KEY_CONFIG, configJson).apply();
+        sp().edit().putString(AppBlockerService.KEY_CONFIG, configJson).commit();
+        // Push immediately to the running service with zero delay
+        AppBlockerService.onConfigUpdated(configJson);
         JSObject ret = new JSObject();
         ret.put("ok", true);
         call.resolve(ret);
