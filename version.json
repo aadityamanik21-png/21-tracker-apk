@@ -1,5 +1,5 @@
 {
-  "version": "1.3.21",
-  "title": "Permanent Zero-Lockout App Shield & Working Exit Buttons",
-  "notes": "Fixed the permanent overlay lockout bug caused by orphaned WindowManager views when isAttachedToWindow() was false on frame 1. Every overlay view is now tracked in attachedOverlays and detached synchronously via removeViewImmediate(). Moved Back to 21, Go Home, and a new top-right X button outside ScrollView, fixed Android 14-16 Background Activity Launch ordering so Back to 21 and Go Home work on the first tap, added immediate Home-kick behind the shield, and allowlisted ColorOS/Realme system packages."
+  "version": "1.3.22",
+  "title": "Rock-Solid App Shield & Working Back-to-21 Button",
+  "notes": "Fixed the shield vanishing to Home after 1.5s or on touch: removed the 1.5s overlayPinnedHomeUntilMs auto-hide timer (replaced with overlayActiveOnHome), restricted system-dialog auto-dismiss to real TYPE_WINDOW_STATE_CHANGED panels (never StatusBar content ticks), swallowed stray background touches on root, and kept the visible overlay window up for up to 220ms while launching explicit MainActivity.class so Android 14-16 BAL reliably opens 21."
 }
