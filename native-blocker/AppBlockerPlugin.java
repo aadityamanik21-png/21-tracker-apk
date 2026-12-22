@@ -1,0 +1,241 @@
+package com.strict21.tracker;
+
+import android.app.AppOpsManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.net.Uri;
+import android.os.Build;
+import android.os.PowerManager;
+import android.os.Process;
+import android.provider.Settings;
+import android.text.TextUtils;
+
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+import org.json.JSONArray;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield.
+ * Register inside MainActivity.java BEFORE super.onCreate(savedInstanceState):
+ *     registerPlugin(AppBlockerPlugin.class);
+ */
+@CapacitorPlugin(name = "AppBlocker")
+public class AppBlockerPlugin extends Plugin {
+
+    private SharedPreferences sp() {
+        return getContext().getSharedPreferences(AppBlockerService.PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    private String todayKey() {
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+    }
+
+    private boolean isAccessibilityEnabled() {
+        if (AppBlockerService.getInstance() != null) return true;
+        Context ctx = getContext();
+        ComponentName cn = new ComponentName(ctx, AppBlockerService.class);
+        String expectedFull = cn.flattenToString();
+        String expectedShort = cn.flattenToShortString();
+        String enabled = Settings.Secure.getString(ctx.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        if (TextUtils.isEmpty(enabled)) return false;
+        TextUtils.SimpleStringSplitter splitter = new TextUtils.SimpleStringSplitter(':');
+        splitter.setString(enabled);
+        while (splitter.hasNext()) {
+            String next = splitter.next();
+            if (next.equalsIgnoreCase(expectedFull) || next.equalsIgnoreCase(expectedShort)) return true;
+        }
+        return false;
+    }
+
+    private boolean isUsageStatsGranted() {
+        try {
+            Context ctx = getContext();
+            AppOpsManager appOps = (AppOpsManager) ctx.getSystemService(Context.APP_OPS_SERVICE);
+            if (appOps == null) return false;
+            int mode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                    ? appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.getPackageName())
+                    : appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.getPackageName());
+            return mode == AppOpsManager.MODE_ALLOWED;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private boolean isBatteryIgnored() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true;
+        try {
+            PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
+            return pm != null && pm.isIgnoringBatteryOptimizations(getContext().getPackageName());
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    @PluginMethod
+    public void getStatus(PluginCall call) {
+        Context ctx = getContext();
+        SharedPreferences prefs = sp();
+        String today = todayKey();
+        int blockedToday = 0;
+        int shortsToday = 0;
+        if (today.equals(prefs.getString(AppBlockerService.KEY_STATS_DATE, ""))) {
+            blockedToday = prefs.getInt(AppBlockerService.KEY_BLOCKED_TODAY, 0);
+            shortsToday = prefs.getInt(AppBlockerService.KEY_SHORTS_TODAY, 0);
+        }
+
+        JSObject usageObj = new JSObject();
+        if (isUsageStatsGranted()) {
+            Map<String, Long> snap = AppBlockerService.getUsageSnapshot(ctx);
+            for (Map.Entry<String, Long> e : snap.entrySet()) {
+                usageObj.put(e.getKey(), e.getValue());
+            }
+        }
+
+        JSObject ret = new JSObject();
+        ret.put("available", true);
+        ret.put("accessibilityEnabled", isAccessibilityEnabled());
+        ret.put("overlayEnabled", Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(ctx));
+        ret.put("usageStatsEnabled", isUsageStatsGranted());
+        ret.put("batteryIgnored", isBatteryIgnored());
+        ret.put("blockedToday", blockedToday);
+        ret.put("shortsBlockedToday", shortsToday);
+        ret.put("usageByPkgMs", usageObj);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void updateConfig(PluginCall call) {
+        String configJson = call.getString("configJson", "{}");
+        sp().edit().putString(AppBlockerService.KEY_CONFIG, configJson).apply();
+        JSObject ret = new JSObject();
+        ret.put("ok", true);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void getInstalledApps(PluginCall call) {
+        try {
+            PackageManager pm = getContext().getPackageManager();
+            String selfPkg = getContext().getPackageName();
+            Intent main = new Intent(Intent.ACTION_MAIN, null);
+            main.addCategory(Intent.CATEGORY_LAUNCHER);
+            List<ResolveInfo> list = pm.queryIntentActivities(main, 0);
+            Set<String> seen = new HashSet<>();
+            JSArray apps = new JSArray();
+            for (ResolveInfo ri : list) {
+                if (ri.activityInfo == null) continue;
+                String pkg = ri.activityInfo.packageName;
+                if (pkg == null || pkg.equals(selfPkg) || seen.contains(pkg)) continue;
+                if ("com.android.settings".equals(pkg) || "com.android.phone".equals(pkg) || "com.google.android.dialer".equals(pkg)) continue;
+                seen.add(pkg);
+                JSObject row = new JSObject();
+                row.put("packageName", pkg);
+                row.put("label", ri.loadLabel(pm).toString());
+                apps.put(row);
+            }
+            JSObject ret = new JSObject();
+            ret.put("apps", apps);
+            call.resolve(ret);
+        } catch (Throwable e) {
+            call.reject("Failed to list apps: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void consumeBlockedEvents(PluginCall call) {
+        SharedPreferences prefs = sp();
+        String today = todayKey();
+        int blockedToday = 0;
+        int shortsToday = 0;
+        if (today.equals(prefs.getString(AppBlockerService.KEY_STATS_DATE, ""))) {
+            blockedToday = prefs.getInt(AppBlockerService.KEY_BLOCKED_TODAY, 0);
+            shortsToday = prefs.getInt(AppBlockerService.KEY_SHORTS_TODAY, 0);
+        }
+        String raw = prefs.getString(AppBlockerService.KEY_EVENTS, "[]");
+        prefs.edit().putString(AppBlockerService.KEY_EVENTS, "[]").apply();
+
+        JSArray outArr = new JSArray();
+        try {
+            JSONArray parsed = new JSONArray(raw);
+            for (int i = 0; i < parsed.length(); i++) {
+                outArr.put(JSObject.fromJSONObject(parsed.getJSONObject(i)));
+            }
+        } catch (Throwable ignored) {}
+
+        JSObject usageObj = new JSObject();
+        if (isUsageStatsGranted()) {
+            Map<String, Long> snap = AppBlockerService.getUsageSnapshot(getContext());
+            for (Map.Entry<String, Long> e : snap.entrySet()) {
+                usageObj.put(e.getKey(), e.getValue());
+            }
+        }
+
+        JSObject ret = new JSObject();
+        ret.put("events", outArr);
+        ret.put("blockedToday", blockedToday);
+        ret.put("shortsBlockedToday", shortsToday);
+        ret.put("usageByPkgMs", usageObj);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void openPermissionSettings(PluginCall call) {
+        String type = call.getString("type", "accessibility");
+        Context ctx = getContext();
+        String pkg = ctx.getPackageName();
+        Intent intent;
+        try {
+            if ("overlay".equals(type) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + pkg));
+            } else if ("usage".equals(type)) {
+                intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
+            } else if ("battery".equals(type) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + pkg));
+            } else if ("app_info".equals(type)) {
+                intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg));
+            } else {
+                intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+            }
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(intent);
+            call.resolve();
+        } catch (Throwable e) {
+            try {
+                Intent fallback = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg));
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(fallback);
+                call.resolve();
+            } catch (Throwable e2) {
+                call.reject("Could not open settings: " + e2.getMessage());
+            }
+        }
+    }
+
+    @PluginMethod
+    public void testOverlay(PluginCall call) {
+        AppBlockerService svc = AppBlockerService.getInstance();
+        if (svc == null) {
+            call.reject("Enable Accessibility Service first.");
+            return;
+        }
+        svc.showTestOverlay();
+        call.resolve();
+    }
+}
