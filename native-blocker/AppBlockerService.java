@@ -24,14 +24,11 @@ import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.Gravity;
-import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
-import android.view.animation.DecelerateInterpolator;
-import android.view.animation.OvershootInterpolator;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -56,18 +53,28 @@ import java.util.Random;
 import java.util.Set;
 
 /**
- * 21 — Native App Blocker & YouTube Shorts Shield (v1.3.19).
- * Unbreakable upgrades:
- * - Zero-dropout Recents/relaunch handling: active-window priority sorting + fast 6s UsageEvents
- *   cold-start fallback (catches games & cold launches even when accessibility nodes lag).
- * - Live BroadcastReceiver for SCREEN_ON / USER_PRESENT / SCREEN_OFF / PACKAGE_ADDED/REMOVED
- *   so unlocking or reinstalling a blocked app wakes and enforces immediately.
- * - Overlay attach-state verification & detach listener so overlay state can never go stale.
- * - onTaskRemoved() + stopWithTask="false" self-healing so clearing Recents never stalls blocking.
- * - Fullscreen edge-to-edge shield with 24 rotating messages and lockscreen guard.
+ * 21 — Native App Blocker & YouTube Shorts Shield (v1.3.21 · Permanent Zero-Lockout Fix).
+ *
+ * Root causes permanently fixed:
+ * 1. ORPHAN OVERLAY STACKING: Removed the broken `!isAttachedToWindow()` null-out in both
+ *    evaluateCurrentForegroundState() and hideOverlayInternal(). Every added overlay View is
+ *    tracked in `attachedOverlays`, added synchronously on the main thread, and removed via
+ *    removeViewImmediate() (with removeView() fallback). Tapping any button explicitly removes
+ *    its own root View PLUS every tracked View — zero orphaned overlays possible.
+ * 2. ANDROID 14/15/16 BAL (BACKGROUND ACTIVITY LAUNCH): "Back to 21" and "Go Home" now fire
+ *    startActivity / GLOBAL_ACTION_HOME WHILE the overlay window is still visible (satisfying
+ *    Android BAL visible-window exemption), then immediately remove all overlays synchronously.
+ * 3. SCROLLVIEW TOUCH STEALING: "Back to 21", "Go Home", and the top-right "X" close button
+ *    are pinned OUTSIDE the ScrollView so fast taps never get swallowed as scroll gestures.
+ * 4. IMMEDIATE BACKGROUND KICK + EXIT COOLDOWN: Blocked apps are kicked to Home right behind
+ *    the shield, and a 1.6s post-dismiss cooldown stops closing-animation events from re-showing
+ *    the popup.
+ * 5. SYSTEM & COLOROS SAFETY: Prefers TYPE_APPLICATION_OVERLAY + FLAG_NOT_FOCUSABLE (never covers
+ *    Power Menu, Status Bar, Lockscreen, or Phone Calls), allowlists ColorOS/Realme system packages,
+ *    and immediately removes all overlays on Screen-Off / SystemUI dialogs / Keyguard.
  */
 public class AppBlockerService extends AccessibilityService {
-    public static final String SERVICE_VERSION = "1.3.19";
+    public static final String SERVICE_VERSION = "1.3.21";
     public static final String PREFS_NAME = "strict_21_blocker";
     public static final String KEY_CONFIG = "config_json";
     public static final String KEY_EVENTS = "blocked_events_json";
@@ -133,17 +140,25 @@ public class AppBlockerService extends AccessibilityService {
     private PowerManager powerManager;
     private KeyguardManager keyguardManager;
 
+    // Track EVERY overlay View ever added so zero views can ever be orphaned in WindowManager
+    private final Set<View> attachedOverlays = new HashSet<>();
     private View overlayView = null;
     private String overlayPkg = "";
     private boolean overlayIsShorts = false;
     private long overlayShownAtMs = 0L;
-    private Runnable pendingHideRunnable = null;
+    private long overlayPinnedHomeUntilMs = 0L;
+    private long overlayGeneration = 0L;
     private int lastAppMsgIdx = -1;
     private int lastShortsMsgIdx = -1;
 
+    // Deterministic dismiss & relaunch state machine
     private volatile String dismissGracePkg = "";
     private volatile long dismissGraceUntilMs = 0L;
+    private volatile long globalDismissCooldownUntilMs = 0L;
+    private volatile long lastDismissAtMs = 0L;
+    private volatile boolean leftDismissedPkg = false;
     private volatile long boostWatchdogUntilMs = 0L;
+    private volatile long systemDialogPauseUntilMs = 0L;
 
     private String lastRawCfg = "";
     private JSONObject cachedCfg = new JSONObject();
@@ -169,24 +184,20 @@ public class AppBlockerService extends AccessibilityService {
             String action = intent.getAction();
             if (Intent.ACTION_SCREEN_OFF.equals(action)) {
                 stopWatchdog();
-                dismissGracePkg = "";
-                dismissGraceUntilMs = 0L;
-                if (overlayView != null && !TEST_PREVIEW_PKG.equals(overlayPkg)) {
-                    hideOverlayInternal();
-                }
+                clearDismissGrace();
+                hideAllOverlays();
             } else if (Intent.ACTION_SCREEN_ON.equals(action) || Intent.ACTION_USER_PRESENT.equals(action)) {
-                dismissGracePkg = "";
-                dismissGraceUntilMs = 0L;
-                boostWatchdogUntilMs = System.currentTimeMillis() + 6000L;
+                clearDismissGrace();
+                systemDialogPauseUntilMs = 0L;
+                boostWatchdogUntilMs = System.currentTimeMillis() + 4500L;
                 reloadConfigIfNeeded(false);
-                if (needsWatchdogMonitoring()) {
+                if (needsWatchdogMonitoring() && !isDeviceLocked()) {
                     scheduleWatchdog();
-                    mainHandler.post(() -> evaluateCurrentForegroundState(null, true));
                     mainHandler.postDelayed(() -> {
                         if (isScreenInteractive() && !isDeviceLocked()) {
                             evaluateCurrentForegroundState(null, true);
                         }
-                    }, 450L);
+                    }, 350L);
                 }
             }
         }
@@ -196,13 +207,11 @@ public class AppBlockerService extends AccessibilityService {
         @Override
         public void onReceive(Context context, Intent intent) {
             if (intent == null) return;
-            dismissGracePkg = "";
-            dismissGraceUntilMs = 0L;
-            boostWatchdogUntilMs = System.currentTimeMillis() + 5000L;
+            clearDismissGrace();
+            boostWatchdogUntilMs = System.currentTimeMillis() + 4000L;
             reloadConfigIfNeeded(true);
             if (needsWatchdogMonitoring() && isScreenInteractive() && !isDeviceLocked()) {
                 scheduleWatchdog();
-                mainHandler.postDelayed(() -> evaluateCurrentForegroundState(null, true), 300L);
             }
         }
     };
@@ -214,16 +223,15 @@ public class AppBlockerService extends AccessibilityService {
             watchdogScheduled = false;
             try {
                 if (!isScreenInteractive() || isDeviceLocked()) {
-                    if (overlayView != null && !TEST_PREVIEW_PKG.equals(overlayPkg)) {
-                        hideOverlayInternal();
-                    }
+                    hideAllOverlays();
                     return;
                 }
                 reloadConfigIfNeeded(false);
-                if (!needsWatchdogMonitoring() && overlayView == null) return;
-                // Always verify active foreground directly (self-heals stale hostAppInForeground or missed cold-start events!)
-                evaluateCurrentForegroundState(null, true);
-                scheduleWatchdog();
+                if (!shouldRunWatchdog()) return;
+                evaluateCurrentForegroundState(null, false);
+                if (shouldRunWatchdog()) {
+                    scheduleWatchdog();
+                }
             } catch (Throwable ignored) {
                 if (needsWatchdogMonitoring() && isScreenInteractive()) {
                     scheduleWatchdog();
@@ -241,18 +249,18 @@ public class AppBlockerService extends AccessibilityService {
         AppBlockerService svc = instance;
         if (svc != null) {
             if (inForeground) {
-                svc.mainHandler.post(() -> {
+                svc.runOnMain(() -> {
+                    svc.stopWatchdog();
                     if (!TEST_PREVIEW_PKG.equals(svc.overlayPkg)) {
-                        svc.hideOverlayInternal();
+                        svc.hideAllOverlays();
                     }
                 });
             } else {
-                svc.boostWatchdogUntilMs = System.currentTimeMillis() + 5000L;
-                svc.mainHandler.post(() -> {
+                svc.boostWatchdogUntilMs = System.currentTimeMillis() + 4000L;
+                svc.runOnMain(() -> {
                     svc.reloadConfigIfNeeded(false);
                     if (svc.needsWatchdogMonitoring() && svc.isScreenInteractive() && !svc.isDeviceLocked()) {
                         svc.scheduleWatchdog();
-                        svc.evaluateCurrentForegroundState(null, true);
                     }
                 });
             }
@@ -264,23 +272,38 @@ public class AppBlockerService extends AccessibilityService {
         if (svc != null && configJson != null) {
             svc.applyConfigJson(configJson);
             svc.resetThrottleState();
-            svc.boostWatchdogUntilMs = System.currentTimeMillis() + 5000L;
-            svc.mainHandler.post(() -> {
+            svc.boostWatchdogUntilMs = System.currentTimeMillis() + 4000L;
+            svc.runOnMain(() -> {
                 if (svc.needsWatchdogMonitoring()) {
                     svc.scheduleWatchdog();
-                    if (!svc.isDeviceLocked()) {
+                    if (!svc.isDeviceLocked() && !hostAppInForeground) {
                         svc.evaluateCurrentForegroundState(null, true);
                     }
-                } else if (svc.overlayView != null && !TEST_PREVIEW_PKG.equals(svc.overlayPkg)) {
-                    svc.hideOverlayInternal();
+                } else if (!TEST_PREVIEW_PKG.equals(svc.overlayPkg)) {
+                    svc.hideAllOverlays();
                 }
             });
         }
     }
 
-    private void resetThrottleState() {
+    private void runOnMain(Runnable r) {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            r.run();
+        } else {
+            mainHandler.post(r);
+        }
+    }
+
+    private void clearDismissGrace() {
         dismissGracePkg = "";
         dismissGraceUntilMs = 0L;
+        leftDismissedPkg = false;
+    }
+
+    private void resetThrottleState() {
+        clearDismissGrace();
+        globalDismissCooldownUntilMs = 0L;
+        systemDialogPauseUntilMs = 0L;
         lastAppContentCheckMs = 0L;
         lastShortsCheckMs = 0L;
         lastShortsBlockMs = 0L;
@@ -328,37 +351,30 @@ public class AppBlockerService extends AccessibilityService {
         hostAppInForeground = false;
         lastRawCfg = "";
         resetThrottleState();
-        boostWatchdogUntilMs = System.currentTimeMillis() + 6000L;
+        boostWatchdogUntilMs = System.currentTimeMillis() + 4500L;
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         powerManager = (PowerManager) getSystemService(POWER_SERVICE);
         keyguardManager = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
         buildSafeSystemAllowlist();
         registerSafeReceivers();
         reloadConfigIfNeeded(true);
-        if (needsWatchdogMonitoring()) {
+        if (needsWatchdogMonitoring() && isScreenInteractive() && !isDeviceLocked()) {
             scheduleWatchdog();
-            mainHandler.postDelayed(() -> {
-                if (isScreenInteractive() && !isDeviceLocked()) {
-                    evaluateCurrentForegroundState(null, true);
-                }
-            }, 300L);
         }
     }
 
     @Override
     public void onTaskRemoved(Intent rootIntent) {
         super.onTaskRemoved(rootIntent);
-        // Self-heal immediately when user swipes 21 or clears Recents
         hostAppInForeground = false;
-        resetThrottleState();
-        boostWatchdogUntilMs = System.currentTimeMillis() + 8000L;
+        clearDismissGrace();
+        boostWatchdogUntilMs = System.currentTimeMillis() + 6000L;
         reloadConfigIfNeeded(true);
-        if (overlayView != null && !TEST_PREVIEW_PKG.equals(overlayPkg)) {
-            hideOverlay();
+        if (!TEST_PREVIEW_PKG.equals(overlayPkg)) {
+            hideAllOverlays();
         }
         if (needsWatchdogMonitoring() && isScreenInteractive() && !isDeviceLocked()) {
             scheduleWatchdog();
-            mainHandler.postDelayed(() -> evaluateCurrentForegroundState(null, true), 500L);
         }
     }
 
@@ -366,7 +382,7 @@ public class AppBlockerService extends AccessibilityService {
     public void onDestroy() {
         unregisterSafeReceivers();
         stopWatchdog();
-        hideOverlay();
+        hideAllOverlays();
         hostAppInForeground = false;
         instance = null;
         super.onDestroy();
@@ -375,7 +391,7 @@ public class AppBlockerService extends AccessibilityService {
     @Override
     public void onInterrupt() {
         stopWatchdog();
-        hideOverlay();
+        hideAllOverlays();
     }
 
     private boolean isScreenInteractive() {
@@ -412,19 +428,29 @@ public class AppBlockerService extends AccessibilityService {
         return (hasBlocked && (alwaysBlock || sessionActive || scheduleActive)) || hasLimits || shortsOn;
     }
 
+    private boolean shouldRunWatchdog() {
+        if (!isScreenInteractive() || isDeviceLocked()) return false;
+        if (hostAppInForeground && !hasAnyOverlay()) return false;
+        long now = System.currentTimeMillis();
+        if (hasAnyOverlay() && !TEST_PREVIEW_PKG.equals(overlayPkg)) return true;
+        if (now < boostWatchdogUntilMs && needsWatchdogMonitoring()) return true;
+        if (!dailyLimitsMin.isEmpty()) return true;
+        if (cachedCfg.optBoolean("scheduleEnabled", false) && !blockedPkgs.isEmpty()) return true;
+        return false;
+    }
+
     private void scheduleWatchdog() {
         if (watchdogScheduled) return;
         watchdogScheduled = true;
         long now = System.currentTimeMillis();
-        long intervalMs;
-        if (now < boostWatchdogUntilMs) {
-            intervalMs = 650L;
-        } else if (overlayView != null || !dailyLimitsMin.isEmpty()) {
-            intervalMs = 1000L;
-        } else {
-            intervalMs = 1400L;
-        }
+        long intervalMs = (now < boostWatchdogUntilMs) ? 800L : (hasAnyOverlay() ? 1500L : 2800L);
         mainHandler.postDelayed(watchdogRunnable, intervalMs);
+    }
+
+    private boolean isSupportedBrowser(String pkg) {
+        return "com.android.chrome".equals(pkg)
+                || "com.brave.browser".equals(pkg)
+                || "com.microsoft.emmx".equals(pkg);
     }
 
     private void stopWatchdog() {
@@ -432,12 +458,8 @@ public class AppBlockerService extends AccessibilityService {
         mainHandler.removeCallbacks(watchdogRunnable);
     }
 
-    private boolean isOverlayActuallyVisible() {
-        if (overlayView == null) return false;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT && !overlayView.isAttachedToWindow()) {
-            return false;
-        }
-        return overlayView.getWindowVisibility() == View.VISIBLE;
+    private boolean hasAnyOverlay() {
+        return overlayView != null || !attachedOverlays.isEmpty();
     }
 
     private int dp(int value) {
@@ -471,9 +493,11 @@ public class AppBlockerService extends AccessibilityService {
         safeSystemPkgs.clear();
         launcherPkgs.clear();
         safeSystemPkgs.add(getPackageName());
+        safeSystemPkgs.add("android");
         safeSystemPkgs.add("com.android.settings");
         safeSystemPkgs.add("com.android.systemui");
         safeSystemPkgs.add("com.android.phone");
+        safeSystemPkgs.add("com.android.incallui");
         safeSystemPkgs.add("com.android.dialer");
         safeSystemPkgs.add("com.google.android.dialer");
         safeSystemPkgs.add("com.android.contacts");
@@ -483,6 +507,19 @@ public class AppBlockerService extends AccessibilityService {
         safeSystemPkgs.add("com.google.android.packageinstaller");
         safeSystemPkgs.add("com.android.permissioncontroller");
         safeSystemPkgs.add("com.google.android.permissioncontroller");
+        // ColorOS / Realme UI system safety packages
+        safeSystemPkgs.add("com.oplus.launcher");
+        safeSystemPkgs.add("com.android.launcher");
+        safeSystemPkgs.add("com.coloros.recents");
+        safeSystemPkgs.add("com.oplus.gesture");
+        safeSystemPkgs.add("com.oplus.screenshot");
+        safeSystemPkgs.add("com.oplus.safecenter");
+        safeSystemPkgs.add("com.oplus.powermonitor");
+        safeSystemPkgs.add("com.google.android.apps.nexuslauncher");
+        launcherPkgs.add("com.oplus.launcher");
+        launcherPkgs.add("com.android.launcher");
+        launcherPkgs.add("com.coloros.recents");
+        launcherPkgs.add("com.google.android.apps.nexuslauncher");
         try {
             Intent homeIntent = new Intent(Intent.ACTION_MAIN);
             homeIntent.addCategory(Intent.CATEGORY_HOME);
@@ -539,6 +576,7 @@ public class AppBlockerService extends AccessibilityService {
         if (pkg == null || pkg.isEmpty()) return true;
         String lower = pkg.toLowerCase(Locale.US);
         return "com.android.systemui".equals(pkg)
+                || "android".equals(pkg)
                 || lower.contains("inputmethod")
                 || lower.contains("keyboard")
                 || lower.contains("gboard")
@@ -554,17 +592,44 @@ public class AppBlockerService extends AccessibilityService {
                 || lower.contains("biometrics");
     }
 
+    private boolean isSystemCriticalDialog(String pkg, String cls) {
+        if (pkg == null) return false;
+        boolean isSys = "com.android.systemui".equals(pkg) || "android".equals(pkg)
+                || pkg.contains("power") || pkg.contains("shutdown");
+        if (!isSys) return false;
+        String c = cls != null ? cls.toLowerCase(Locale.US) : "";
+        return c.contains("globalactions")
+                || c.contains("power")
+                || c.contains("shutdown")
+                || c.contains("reboot")
+                || c.contains("restart")
+                || c.contains("keyguard")
+                || c.contains("statusbar")
+                || c.contains("notification")
+                || c.contains("recents")
+                || c.contains("overview")
+                || c.contains("volume")
+                || c.contains("dialog");
+    }
+
     /**
-     * Collects visible TYPE_APPLICATION windows ordered by true user focus first
-     * (isActive -> isFocused -> layer), preventing stale background windows from
-     * masking a freshly cold-started app after Recents removal.
+     * Returns ONLY the top-most active/focused full-sized application package.
+     * Never grabs hidden, closing, or background windows.
      */
-    private List<String> getVisibleApplicationPackages() {
-        List<String> out = new ArrayList<>();
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return out;
+    private String getTopActiveApplicationPackage() {
+        String activeRoot = getActiveRootPackage();
+        if (!activeRoot.isEmpty() && !isKeyboardOrTransientPkg(activeRoot)) {
+            return activeRoot;
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return "";
         try {
             List<AccessibilityWindowInfo> windows = getWindows();
-            if (windows == null || windows.isEmpty()) return out;
+            if (windows == null || windows.isEmpty()) return "";
+            DisplayMetrics dm = getResources().getDisplayMetrics();
+            int minW = (int) (dm.widthPixels * 0.45f);
+            int minH = (int) (dm.heightPixels * 0.25f);
+            Rect bounds = new Rect();
+
             List<AccessibilityWindowInfo> copy = new ArrayList<>(windows);
             copy.sort((a, b) -> {
                 if (a == null && b == null) return 0;
@@ -576,16 +641,18 @@ public class AppBlockerService extends AccessibilityService {
                 if (focCmp != 0) return focCmp;
                 return Integer.compare(b.getLayer(), a.getLayer());
             });
+
             for (AccessibilityWindowInfo w : copy) {
-                if (w == null) continue;
-                if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
+                if (w == null || w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
+                w.getBoundsInScreen(bounds);
+                if (bounds.width() < minW || bounds.height() < minH) continue;
                 AccessibilityNodeInfo root = null;
                 try {
                     root = w.getRoot();
                     if (root != null && root.getPackageName() != null) {
                         String p = root.getPackageName().toString();
-                        if (!p.isEmpty() && !isKeyboardOrTransientPkg(p) && !out.contains(p)) {
-                            out.add(p);
+                        if (!p.isEmpty() && !isKeyboardOrTransientPkg(p)) {
+                            return p;
                         }
                     }
                 } catch (Throwable ignored) {
@@ -594,7 +661,7 @@ public class AppBlockerService extends AccessibilityService {
                 }
             }
         } catch (Throwable ignored) {}
-        return out;
+        return "";
     }
 
     private String getActiveRootPackage() {
@@ -612,15 +679,19 @@ public class AppBlockerService extends AccessibilityService {
     }
 
     /**
-     * Ultra-fast (<1ms) fallback that reads only the last 6 seconds of UsageEvents
-     * when Accessibility windows are temporarily empty during a cold start after
-     * removing an app from Recents (especially games / SurfaceView apps).
+     * Strictly-guarded fallback for fullscreen OpenGL games that temporarily emit ZERO
+     * Accessibility windows during cold start.
+     * NEVER runs when Launcher, 21, or any normal window is visible, and strictly requires
+     * activity resume timestamp AFTER the last user dismiss + cooldown.
      */
-    private String getRecentForegroundUsagePkg(long now) {
+    private String getStrictColdStartUsagePkg(long now) {
+        if (now < globalDismissCooldownUntilMs) return "";
         try {
             UsageStatsManager usm = (UsageStatsManager) getSystemService(Context.USAGE_STATS_SERVICE);
             if (usm == null) return "";
-            UsageEvents events = usm.queryEvents(now - 6_000L, now);
+            long windowStart = Math.max(now - 3_000L, lastDismissAtMs + 800L);
+            if (windowStart >= now) return "";
+            UsageEvents events = usm.queryEvents(windowStart, now);
             if (events == null) return "";
             UsageEvents.Event ev = new UsageEvents.Event();
             String latestResumed = "";
@@ -643,7 +714,10 @@ public class AppBlockerService extends AccessibilityService {
                     }
                 }
             }
-            if (!latestResumed.isEmpty() && !pausedAfter.contains(latestResumed)) {
+            if (!latestResumed.isEmpty()
+                    && !pausedAfter.contains(latestResumed)
+                    && !safeSystemPkgs.contains(latestResumed)
+                    && !launcherPkgs.contains(latestResumed)) {
                 return latestResumed;
             }
         } catch (Throwable ignored) {}
@@ -653,178 +727,185 @@ public class AppBlockerService extends AccessibilityService {
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
         if (event == null) return;
-        reloadConfigIfNeeded(false);
-
-        if (isDeviceLocked()) {
-            if (overlayView != null && !TEST_PREVIEW_PKG.equals(overlayPkg)) hideOverlay();
-            return;
-        }
-
-        if (needsWatchdogMonitoring() && isScreenInteractive()) {
-            scheduleWatchdog();
-        }
-
-        if (TEST_PREVIEW_PKG.equals(overlayPkg) && isOverlayActuallyVisible()) {
-            return;
-        }
 
         int evType = event.getEventType();
         String evPkg = event.getPackageName() != null ? event.getPackageName().toString() : "";
         String evCls = event.getClassName() != null ? event.getClassName().toString() : "";
+        long now = System.currentTimeMillis();
 
-        // Ignore our own overlay window events; never sticky-lock hostAppInForeground here
-        if (evPkg.equals(getPackageName())) {
-            boolean isMainActivityEvent = evCls.contains("MainActivity") || evCls.contains("BridgeActivity");
-            if (isMainActivityEvent && overlayView != null && hostAppInForeground) {
-                hideOverlay();
+        // 1. ABSOLUTE SAFETY: Immediately hide ALL overlays & pause if Power Menu, Shutdown, Shade, Keyguard, or Recents opens!
+        if (isSystemCriticalDialog(evPkg, evCls)) {
+            if (hasAnyOverlay() && !TEST_PREVIEW_PKG.equals(overlayPkg)) {
+                hideAllOverlays();
+            }
+            String lowerCls = evCls.toLowerCase(Locale.US);
+            if (lowerCls.contains("globalactions") || lowerCls.contains("power") || lowerCls.contains("shutdown") || lowerCls.contains("reboot")) {
+                systemDialogPauseUntilMs = now + 6000L;
+            } else {
+                systemDialogPauseUntilMs = now + 2200L;
+            }
+            if (lowerCls.contains("recents") || lowerCls.contains("overview")) {
+                leftDismissedPkg = true;
+                boostWatchdogUntilMs = now + 4000L;
             }
             return;
         }
 
-        // Entering launcher/Recents/SystemUI: boost watchdog briefly so any relaunched app is caught instantly
-        if (launcherPkgs.contains(evPkg) || "com.android.systemui".equals(evPkg)) {
-            if (!dismissGracePkg.isEmpty()) {
-                dismissGracePkg = "";
-                dismissGraceUntilMs = 0L;
+        boolean isWindowSwitch = (evType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+                || evType == AccessibilityEvent.TYPE_WINDOWS_CHANGED);
+
+        // 2. FAST-PATH PERFORMANCE FILTER: Skip high-frequency scroll/content events for non-YouTube/non-browser apps
+        if (!isWindowSwitch) {
+            if (!YT_PKG.equals(evPkg) && !isSupportedBrowser(evPkg)) {
+                return;
             }
-            boostWatchdogUntilMs = System.currentTimeMillis() + 5000L;
-            if (needsWatchdogMonitoring() && isScreenInteractive()) {
-                scheduleWatchdog();
+            if (now - lastShortsCheckMs < 320L) {
+                return;
             }
+        }
+
+        reloadConfigIfNeeded(false);
+
+        if (isDeviceLocked()) {
+            if (hasAnyOverlay() && !TEST_PREVIEW_PKG.equals(overlayPkg)) hideAllOverlays();
+            return;
+        }
+
+        if (TEST_PREVIEW_PKG.equals(overlayPkg) && hasAnyOverlay()) {
+            return;
+        }
+
+        // Ignore our own overlay window events; if MainActivity opens, hide any active block shield
+        if (evPkg.equals(getPackageName())) {
+            boolean isMainActivityEvent = evCls.contains("MainActivity") || evCls.contains("BridgeActivity");
+            if (isMainActivityEvent) {
+                leftDismissedPkg = true;
+                if (hasAnyOverlay() && !TEST_PREVIEW_PKG.equals(overlayPkg)) {
+                    hideAllOverlays();
+                }
+            }
+            return;
+        }
+
+        // User reached Home screen / Launcher
+        if (launcherPkgs.contains(evPkg)) {
+            leftDismissedPkg = true;
+            if (hasAnyOverlay() && !TEST_PREVIEW_PKG.equals(overlayPkg) && now > overlayPinnedHomeUntilMs) {
+                hideAllOverlays();
+            }
+            boostWatchdogUntilMs = now + 3500L;
+            if (shouldRunWatchdog()) scheduleWatchdog();
+            return;
         }
 
         if (!evPkg.isEmpty() && isKeyboardOrTransientPkg(evPkg)) {
             return;
         }
 
-        boolean isWindowSwitch = (evType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
-                || evType == AccessibilityEvent.TYPE_WINDOWS_CHANGED);
-        if (isWindowSwitch && !evPkg.isEmpty() && !evPkg.equals(getPackageName())) {
-            boostWatchdogUntilMs = System.currentTimeMillis() + 4000L;
+        if (isWindowSwitch && !evPkg.isEmpty()) {
+            if (!safeSystemPkgs.contains(evPkg)) {
+                systemDialogPauseUntilMs = 0L;
+            }
+            boostWatchdogUntilMs = now + 3500L;
         }
 
         evaluateCurrentForegroundState(event, isWindowSwitch);
+
+        if (shouldRunWatchdog()) {
+            scheduleWatchdog();
+        }
     }
 
     private void evaluateCurrentForegroundState(AccessibilityEvent event, boolean isWindowSwitch) {
         long now = System.currentTimeMillis();
 
-        // Self-heal zombie overlay reference if WM detached it externally
-        if (overlayView != null && !isOverlayActuallyVisible()) {
-            overlayView = null;
-            overlayPkg = "";
-            overlayIsShorts = false;
-        }
-
-        if (TEST_PREVIEW_PKG.equals(overlayPkg) && overlayView != null) {
+        if (TEST_PREVIEW_PKG.equals(overlayPkg) && hasAnyOverlay()) {
             return;
         }
 
-        if (isDeviceLocked()) {
-            if (overlayView != null) hideOverlay();
+        if (isDeviceLocked() || now < systemDialogPauseUntilMs) {
+            if (hasAnyOverlay()) hideAllOverlays();
             return;
         }
 
-        List<String> appPkgs = getVisibleApplicationPackages();
-        String activeRootPkg = getActiveRootPackage();
+        // Never re-show a shield while a user dismiss transition is settling
+        if (now < globalDismissCooldownUntilMs) {
+            return;
+        }
+
+        String topPkg = getTopActiveApplicationPackage();
         String evPkg = (event != null && event.getPackageName() != null) ? event.getPackageName().toString() : "";
-        boolean evIsOtherApp = !evPkg.isEmpty() && !evPkg.equals(getPackageName()) && !isKeyboardOrTransientPkg(evPkg);
-        boolean evIsBlockedWindowSwitch = isWindowSwitch && evIsOtherApp && (getBlockReasonForPackage(evPkg, now) != null);
 
-        // Determine if 21 itself is genuinely the active foreground app
-        boolean hostIsActiveNow = false;
-        if (!evIsBlockedWindowSwitch) {
-            if (!activeRootPkg.isEmpty()) {
-                hostIsActiveNow = getPackageName().equals(activeRootPkg);
-            } else if (!appPkgs.isEmpty()) {
-                hostIsActiveNow = getPackageName().equals(appPkgs.get(0));
+        // HARD SAFE-ZONE GUARD: If Home Launcher, 21, Settings, or SystemUI is the active foreground window,
+        // NEVER block!
+        if (!topPkg.isEmpty() && (safeSystemPkgs.contains(topPkg) || launcherPkgs.contains(topPkg))) {
+            leftDismissedPkg = true;
+            if (hasAnyOverlay() && now > overlayPinnedHomeUntilMs) {
+                hideAllOverlays();
             }
-        }
-
-        if (hostIsActiveNow) {
-            if (overlayView != null) hideOverlay();
             return;
         }
 
-        if (!appPkgs.isEmpty() || evIsOtherApp || (!activeRootPkg.isEmpty() && !getPackageName().equals(activeRootPkg))) {
-            hostAppInForeground = false;
-        }
-
-        List<String> candidates = new ArrayList<>();
-        if (evIsBlockedWindowSwitch) {
-            candidates.add(evPkg);
-        }
-        if (!activeRootPkg.isEmpty() && !getPackageName().equals(activeRootPkg) && !isKeyboardOrTransientPkg(activeRootPkg) && !candidates.contains(activeRootPkg)) {
-            candidates.add(activeRootPkg);
-        }
-        for (String p : appPkgs) {
-            if (!getPackageName().equals(p) && !candidates.contains(p)) {
-                candidates.add(p);
-            }
-        }
-        if (evIsOtherApp && !candidates.contains(evPkg)) {
-            candidates.add(0, evPkg);
-        }
-
-        // Cold-start / game fallback: if Accessibility returned empty or only launcher, check last 6s UsageEvents
-        boolean onlyLauncherOrEmpty = candidates.isEmpty() || (candidates.size() == 1 && launcherPkgs.contains(candidates.get(0)));
-        if (onlyLauncherOrEmpty && !hostAppInForeground) {
-            String recentUsagePkg = getRecentForegroundUsagePkg(now);
-            if (!recentUsagePkg.isEmpty() && !getPackageName().equals(recentUsagePkg) && !launcherPkgs.contains(recentUsagePkg) && !candidates.contains(recentUsagePkg)) {
-                candidates.add(0, recentUsagePkg);
+        // Fallback ONLY if Accessibility returned empty topPkg (fullscreen OpenGL game cold start)
+        if (topPkg.isEmpty() && !hostAppInForeground) {
+            if (isWindowSwitch && !evPkg.isEmpty()
+                    && !safeSystemPkgs.contains(evPkg)
+                    && !launcherPkgs.contains(evPkg)
+                    && !isKeyboardOrTransientPkg(evPkg)) {
+                topPkg = evPkg;
+            } else {
+                topPkg = getStrictColdStartUsagePkg(now);
             }
         }
 
-        if (candidates.isEmpty()) return;
-
-        String topPkg = candidates.get(0);
-        if (!dismissGracePkg.isEmpty() && !candidates.contains(dismissGracePkg)) {
-            dismissGracePkg = "";
-            dismissGraceUntilMs = 0L;
-        }
-
-        // 1. Blocked app check (covers split-screen & cold starts after Recents removal)
-        String blockedHitPkg = null;
-        String blockReason = null;
-        for (String p : candidates) {
-            if (safeSystemPkgs.contains(p)) continue;
-            String r = getBlockReasonForPackage(p, now);
-            if (r != null) {
-                blockedHitPkg = p;
-                blockReason = r;
-                break;
+        if (topPkg.isEmpty()) {
+            if (hasAnyOverlay() && now > overlayPinnedHomeUntilMs) {
+                hideAllOverlays();
             }
+            return;
         }
 
-        if (blockedHitPkg != null && blockReason != null) {
-            if (blockedHitPkg.equals(dismissGracePkg) && now < dismissGraceUntilMs) {
+        hostAppInForeground = false;
+
+        if (!dismissGracePkg.isEmpty() && !topPkg.equals(dismissGracePkg)) {
+            leftDismissedPkg = true;
+        }
+
+        // 1. Blocked app check (strictly against topPkg, never background windows)
+        String blockReason = getBlockReasonForPackage(topPkg, now);
+        if (blockReason != null) {
+            if (topPkg.equals(dismissGracePkg)) {
+                boolean explicitRelaunch = leftDismissedPkg && isWindowSwitch && now >= globalDismissCooldownUntilMs;
+                if (explicitRelaunch || now >= dismissGraceUntilMs) {
+                    clearDismissGrace();
+                } else {
+                    return;
+                }
+            }
+
+            if (hasAnyOverlay() && topPkg.equals(overlayPkg) && !overlayIsShorts) {
                 return;
             }
 
-            if (isOverlayActuallyVisible() && blockedHitPkg.equals(overlayPkg) && !overlayIsShorts) {
-                cancelPendingHide();
-                return;
-            }
-
-            if (!isWindowSwitch && (now - lastAppContentCheckMs) < 180L) {
+            if (!isWindowSwitch && (now - lastAppContentCheckMs) < 220L) {
                 return;
             }
             lastAppContentCheckMs = now;
 
             String action = cachedCfg.optString("blockAction", "overlay");
-            String label = resolveAppLabel(blockedHitPkg);
-            if (now - lastAppBlockLogMs > 2500L || !blockedHitPkg.equals(lastAppBlockLogPkg)) {
+            String label = resolveAppLabel(topPkg);
+            if (now - lastAppBlockLogMs > 2500L || !topPkg.equals(lastAppBlockLogPkg)) {
                 lastAppBlockLogMs = now;
-                lastAppBlockLogPkg = blockedHitPkg;
-                recordBlockedEvent(blockedHitPkg, label, blockReason, false);
+                lastAppBlockLogPkg = topPkg;
+                recordBlockedEvent(topPkg, label, blockReason, false);
             }
 
             String[] msg = nextShieldMessage(false);
             if ("home".equals(action)) {
-                hideOverlay();
+                hideAllOverlays();
                 if (now - lastHomeBounceMs > 850L) {
                     lastHomeBounceMs = now;
-                    performGlobalAction(GLOBAL_ACTION_HOME);
+                    goHomeReliably();
                     showBriefToast(msg[0] + " — " + msg[1]);
                 }
             } else {
@@ -837,13 +918,18 @@ public class AppBlockerService extends AccessibilityService {
                 String subQuote = (!customHint.isEmpty() && !"Stay on target. Return to 21.".equals(customHint))
                         ? customHint
                         : msg[2];
-                showFullscreenBlockShield(blockedHitPkg, "APP SHIELD ACTIVE", msg[0], msg[1], appPillText, subQuote, false);
+                // Show clean shield synchronously AND immediately kick the blocked app to Home behind it
+                dismissGracePkg = topPkg;
+                dismissGraceUntilMs = now + 1500L;
+                leftDismissedPkg = false;
+                showFullscreenBlockShield(topPkg, "APP SHIELD ACTIVE", msg[0], msg[1], appPillText, subQuote, false);
+                performGlobalAction(GLOBAL_ACTION_HOME);
             }
             return;
         }
 
         // 2. YouTube Shorts Shield
-        if (YT_PKG.equals(topPkg) || candidates.contains(YT_PKG)) {
+        if (YT_PKG.equals(topPkg)) {
             boolean shortsEnabled = cachedCfg.optBoolean("shortsBlockEnabled", true);
             boolean shortsAlwaysOn = cachedCfg.optBoolean("shortsAlwaysOn", true);
             boolean anyShieldActive = shortsAlwaysOn || isAlwaysOrSessionOrScheduleActive(now);
@@ -863,8 +949,8 @@ public class AppBlockerService extends AccessibilityService {
                                 showBriefToast(msg[0] + " — " + msg[1]);
                             }
                         }
-                    } else if (overlayView != null && YT_PKG.equals(overlayPkg) && overlayIsShorts) {
-                        hideOverlay();
+                    } else if (hasAnyOverlay() && YT_PKG.equals(overlayPkg) && overlayIsShorts) {
+                        hideAllOverlays();
                     }
                 }
                 return;
@@ -872,7 +958,7 @@ public class AppBlockerService extends AccessibilityService {
         }
 
         // 3. Browser YouTube Shorts Shield
-        if ("com.android.chrome".equals(topPkg) || "com.brave.browser".equals(topPkg) || "com.microsoft.emmx".equals(topPkg)) {
+        if (isSupportedBrowser(topPkg)) {
             boolean shortsEnabled = cachedCfg.optBoolean("shortsBlockEnabled", true);
             boolean shortsAlwaysOn = cachedCfg.optBoolean("shortsAlwaysOn", true);
             boolean browserShorts = cachedCfg.optBoolean("blockBrowserShorts", true);
@@ -893,12 +979,9 @@ public class AppBlockerService extends AccessibilityService {
             }
         }
 
-        // 4. Hide any lingering overlay when blocked app is gone
-        if (overlayView != null && !TEST_PREVIEW_PKG.equals(overlayPkg)) {
-            boolean overlayStillPresent = !candidates.isEmpty() && candidates.contains(overlayPkg);
-            if (!overlayStillPresent && (now - overlayShownAtMs) > 220L) {
-                hideOverlay();
-            }
+        // 4. Hide any lingering overlay when user is in any other non-blocked app
+        if (hasAnyOverlay() && !TEST_PREVIEW_PKG.equals(overlayPkg) && !topPkg.equals(overlayPkg)) {
+            hideAllOverlays();
         }
     }
 
@@ -1170,7 +1253,7 @@ public class AppBlockerService extends AccessibilityService {
     }
 
     private void showBriefToast(final String text) {
-        mainHandler.post(() -> Toast.makeText(getApplicationContext(), text, Toast.LENGTH_SHORT).show());
+        runOnMain(() -> Toast.makeText(getApplicationContext(), text, Toast.LENGTH_SHORT).show());
     }
 
     public void showTestOverlay() {
@@ -1180,20 +1263,57 @@ public class AppBlockerService extends AccessibilityService {
         showFullscreenBlockShield(TEST_PREVIEW_PKG, "SHIELD PREVIEW", msg[0], msg[1], "Preview · Distracting App", subQuote, false);
     }
 
-    private void cancelPendingHide() {
-        if (pendingHideRunnable != null) {
-            mainHandler.removeCallbacks(pendingHideRunnable);
-            pendingHideRunnable = null;
-        }
-    }
+    private void dismissShieldAndExit(final View clickedRoot, final String pkg, final boolean isShortsMode, final boolean open21After) {
+        runOnMain(() -> {
+            long now = System.currentTimeMillis();
+            final long dismissGen = ++overlayGeneration;
 
-    private void scheduleSmoothHide(long delayMs) {
-        cancelPendingHide();
-        pendingHideRunnable = () -> {
-            pendingHideRunnable = null;
-            hideOverlayInternal();
-        };
-        mainHandler.postDelayed(pendingHideRunnable, delayMs);
+            if (TEST_PREVIEW_PKG.equals(pkg)) {
+                removeSpecificAndAllOverlays(clickedRoot);
+                return;
+            }
+
+            // Lock out any re-triggers during exit transition
+            globalDismissCooldownUntilMs = now + 1600L;
+            dismissGracePkg = pkg;
+            dismissGraceUntilMs = now + 3200L;
+            lastDismissAtMs = now;
+            leftDismissedPkg = true;
+            overlayPinnedHomeUntilMs = 0L;
+            boostWatchdogUntilMs = now + 4500L;
+
+            if (isShortsMode) {
+                lastShortsBlockMs = now;
+                if (open21After) {
+                    boolean launched = bring21ToFront();
+                    if (!launched) goHomeReliably();
+                } else {
+                    performGlobalAction(GLOBAL_ACTION_BACK);
+                }
+                removeSpecificAndAllOverlays(clickedRoot);
+                return;
+            }
+
+            // CRITICAL (Android 14/15/16 BAL): Trigger navigation WHILE our overlay window is STILL visible,
+            // then immediately remove clickedRoot + EVERY tracked overlay synchronously!
+            if (open21After) {
+                boolean launched = bring21ToFront();
+                if (!launched) {
+                    goHomeReliably();
+                }
+            } else {
+                goHomeReliably();
+            }
+
+            removeSpecificAndAllOverlays(clickedRoot);
+
+            // Belt-and-suspenders sweep 160ms later in case Android delayed a detach
+            mainHandler.postDelayed(() -> {
+                if (overlayGeneration == dismissGen && hasAnyOverlay()) {
+                    hideAllOverlaysInternal();
+                }
+            }, 160L);
+        });
     }
 
     private void showFullscreenBlockShield(
@@ -1205,27 +1325,36 @@ public class AppBlockerService extends AccessibilityService {
             final String quoteLine,
             final boolean isShortsMode) {
 
-        mainHandler.post(() -> {
-            cancelPendingHide();
+        runOnMain(() -> {
             if (windowManager == null) {
                 windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
             }
-            if (isOverlayActuallyVisible() && pkg.equals(overlayPkg) && overlayIsShorts == isShortsMode) {
+            if (hasAnyOverlay() && pkg.equals(overlayPkg) && overlayIsShorts == isShortsMode) {
                 return;
             }
-            hideOverlayInternal();
+
+            // ALWAYS remove every existing overlay before adding a new one (zero stacking!)
+            hideAllOverlaysInternal();
+
+            long now = System.currentTimeMillis();
+            overlayGeneration++;
             overlayPkg = pkg;
             overlayIsShorts = isShortsMode;
-            overlayShownAtMs = System.currentTimeMillis();
+            overlayShownAtMs = now;
+            overlayPinnedHomeUntilMs = (!isShortsMode && !TEST_PREVIEW_PKG.equals(pkg)) ? (now + 1500L) : 0L;
 
             int savesToday = getTotalSavesToday();
             DisplayMetrics dm = getResources().getDisplayMetrics();
-            int topSafePad = dp(44);
-            int botSafePad = dp(34);
+            int topSafePad = dp(42);
+            int botSafePad = dp(28);
             int sidePad = dp(24);
             int maxContentW = Math.min(dm.widthPixels - (sidePad * 2), dp(420));
 
-            final FrameLayout root = new FrameLayout(this);
+            // Root is a vertical LinearLayout: TopBar (fixed) -> ScrollView (middle only) -> BottomDock (fixed, NEVER inside ScrollView!)
+            final LinearLayout root = new LinearLayout(this);
+            root.setOrientation(LinearLayout.VERTICAL);
+            root.setGravity(Gravity.CENTER_HORIZONTAL);
+            root.setPadding(sidePad, topSafePad, sidePad, botSafePad);
             GradientDrawable screenBg = new GradientDrawable(
                     GradientDrawable.Orientation.TOP_BOTTOM,
                     isShortsMode
@@ -1234,16 +1363,15 @@ public class AppBlockerService extends AccessibilityService {
             );
             root.setBackground(screenBg);
             root.setClickable(true);
-            root.setFocusable(true);
-            root.setFocusableInTouchMode(true);
+            root.setAlpha(1f);
 
-            // Never allow stale overlayView if Android/WM detaches the window externally
             root.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
                 @Override
                 public void onViewAttachedToWindow(View v) {}
 
                 @Override
                 public void onViewDetachedFromWindow(View v) {
+                    attachedOverlays.remove(v);
                     if (overlayView == v) {
                         overlayView = null;
                         overlayPkg = "";
@@ -1252,40 +1380,11 @@ public class AppBlockerService extends AccessibilityService {
                 }
             });
 
-            root.setOnKeyListener((v, keyCode, keyEvent) -> {
-                if (keyCode == KeyEvent.KEYCODE_BACK && keyEvent.getAction() == KeyEvent.ACTION_UP) {
-                    if (TEST_PREVIEW_PKG.equals(pkg)) {
-                        hideOverlayInternal();
-                    } else if (isShortsMode) {
-                        lastShortsBlockMs = System.currentTimeMillis();
-                        hideOverlayInternal();
-                        performGlobalAction(GLOBAL_ACTION_BACK);
-                    } else {
-                        dismissGracePkg = pkg;
-                        dismissGraceUntilMs = System.currentTimeMillis() + 450L;
-                        boostWatchdogUntilMs = System.currentTimeMillis() + 5000L;
-                        performGlobalAction(GLOBAL_ACTION_HOME);
-                        scheduleSmoothHide(140L);
-                    }
-                    return true;
-                }
-                return false;
-            });
-
-            ScrollView scroll = new ScrollView(this);
-            scroll.setFillViewport(true);
-            scroll.setVerticalScrollBarEnabled(false);
-
-            LinearLayout page = new LinearLayout(this);
-            page.setOrientation(LinearLayout.VERTICAL);
-            page.setGravity(Gravity.CENTER_HORIZONTAL);
-            page.setPadding(sidePad, topSafePad, sidePad, botSafePad);
-
-            // Top bar
+            // 1. TOP BAR (Fixed outside ScrollView — includes instant X escape button)
             LinearLayout topBar = new LinearLayout(this);
             topBar.setOrientation(LinearLayout.HORIZONTAL);
             topBar.setGravity(Gravity.CENTER_VERTICAL);
-            page.addView(topBar, new LinearLayout.LayoutParams(maxContentW, LinearLayout.LayoutParams.WRAP_CONTENT));
+            root.addView(topBar, new LinearLayout.LayoutParams(maxContentW, LinearLayout.LayoutParams.WRAP_CONTENT));
 
             TextView badge = new TextView(this);
             badge.setText("\u25CF  " + pillTag);
@@ -1304,11 +1403,11 @@ public class AppBlockerService extends AccessibilityService {
             topBar.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
 
             TextView savesPill = new TextView(this);
-            savesPill.setText(savesToday > 0 ? (savesToday + (savesToday == 1 ? " save today" : " saves today")) : "Shield Live");
+            savesPill.setText(savesToday > 0 ? (savesToday + (savesToday == 1 ? " save" : " saves")) : "Live");
             savesPill.setTextColor(Color.parseColor("#6EE7B7"));
             savesPill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
             savesPill.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-            savesPill.setPadding(dp(11), dp(6), dp(11), dp(6));
+            savesPill.setPadding(dp(10), dp(6), dp(10), dp(6));
             GradientDrawable savesBg = new GradientDrawable();
             savesBg.setColor(Color.parseColor("#1F10B981"));
             savesBg.setCornerRadius(dp(99));
@@ -1316,12 +1415,32 @@ public class AppBlockerService extends AccessibilityService {
             savesPill.setBackground(savesBg);
             topBar.addView(savesPill, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-            // Center stage
+            // Dedicated top-right instant escape button (X)
+            TextView closeBtn = new TextView(this);
+            closeBtn.setText("\u2715");
+            closeBtn.setTextColor(Color.parseColor("#E4E4E7"));
+            closeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            closeBtn.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
+            closeBtn.setGravity(Gravity.CENTER);
+            GradientDrawable closeBg = new GradientDrawable();
+            closeBg.setShape(GradientDrawable.OVAL);
+            closeBg.setColor(Color.parseColor("#24FFFFFF"));
+            closeBg.setStroke(dp(1), Color.parseColor("#38FFFFFF"));
+            closeBtn.setBackground(closeBg);
+            closeBtn.setOnClickListener(v -> dismissShieldAndExit(root, pkg, isShortsMode, false));
+            LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(dp(32), dp(32));
+            cLp.leftMargin = dp(8);
+            topBar.addView(closeBtn, cLp);
+
+            // 2. MIDDLE SCROLLABLE CONTENT ONLY
+            ScrollView scroll = new ScrollView(this);
+            scroll.setFillViewport(true);
+            scroll.setVerticalScrollBarEnabled(false);
+
             LinearLayout centerStage = new LinearLayout(this);
             centerStage.setOrientation(LinearLayout.VERTICAL);
             centerStage.setGravity(Gravity.CENTER);
-            centerStage.setPadding(0, dp(24), 0, dp(24));
-            page.addView(centerStage, new LinearLayout.LayoutParams(maxContentW, 0, 1f));
+            centerStage.setPadding(0, dp(18), 0, dp(18));
 
             FrameLayout halo = new FrameLayout(this);
             GradientDrawable outerHalo = new GradientDrawable();
@@ -1359,25 +1478,25 @@ public class AppBlockerService extends AccessibilityService {
                 appBg.setStroke(dp(1), Color.parseColor("#28FFFFFF"));
                 appPill.setBackground(appBg);
                 LinearLayout.LayoutParams apLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                apLp.topMargin = dp(22);
+                apLp.topMargin = dp(20);
                 centerStage.addView(appPill, apLp);
             }
 
             TextView headTv = new TextView(this);
             headTv.setText(headline);
             headTv.setTextColor(Color.WHITE);
-            headTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 30);
+            headTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28);
             headTv.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
             headTv.setGravity(Gravity.CENTER);
             headTv.setLineSpacing(dp(2), 1.05f);
             LinearLayout.LayoutParams hLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            hLp.topMargin = dp(18);
+            hLp.topMargin = dp(16);
             centerStage.addView(headTv, hLp);
 
             TextView accentTv = new TextView(this);
             accentTv.setText(accentLine);
             accentTv.setTextColor(Color.parseColor(isShortsMode ? "#FDA4AF" : "#34D399"));
-            accentTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
+            accentTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
             accentTv.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
             accentTv.setGravity(Gravity.CENTER);
             accentTv.setLineSpacing(dp(2), 1.15f);
@@ -1399,15 +1518,19 @@ public class AppBlockerService extends AccessibilityService {
                 goalBg.setStroke(dp(1), Color.parseColor(isShortsMode ? "#38FB7185" : "#38A78BFA"));
                 goalTv.setBackground(goalBg);
                 LinearLayout.LayoutParams gLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                gLp.topMargin = dp(22);
+                gLp.topMargin = dp(20);
                 centerStage.addView(goalTv, gLp);
             }
 
-            // Bottom dock
+            scroll.addView(centerStage, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+            root.addView(scroll, new LinearLayout.LayoutParams(maxContentW, 0, 1f));
+
+            // 3. BOTTOM ACTION DOCK (Pinned OUTSIDE ScrollView — guaranteed instant clicks!)
             LinearLayout bottomDock = new LinearLayout(this);
             bottomDock.setOrientation(LinearLayout.VERTICAL);
             bottomDock.setGravity(Gravity.CENTER_HORIZONTAL);
-            page.addView(bottomDock, new LinearLayout.LayoutParams(maxContentW, LinearLayout.LayoutParams.WRAP_CONTENT));
+            bottomDock.setPadding(0, dp(10), 0, 0);
+            root.addView(bottomDock, new LinearLayout.LayoutParams(maxContentW, LinearLayout.LayoutParams.WRAP_CONTENT));
 
             Button primaryBtn = new Button(this);
             primaryBtn.setText(isShortsMode ? "Back to Long-Form YouTube" : TEST_PREVIEW_PKG.equals(pkg) ? "Looks Great · Close Preview" : "Back to 21");
@@ -1425,26 +1548,9 @@ public class AppBlockerService extends AccessibilityService {
             primaryBtn.setBackground(btnBg);
             primaryBtn.setPadding(dp(20), dp(15), dp(20), dp(15));
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                primaryBtn.setElevation(dp(8));
+                primaryBtn.setElevation(dp(6));
             }
-            primaryBtn.setOnClickListener(v -> {
-                if (TEST_PREVIEW_PKG.equals(pkg)) {
-                    hideOverlayInternal();
-                    return;
-                }
-                if (isShortsMode) {
-                    lastShortsBlockMs = System.currentTimeMillis();
-                    hideOverlayInternal();
-                    performGlobalAction(GLOBAL_ACTION_BACK);
-                } else {
-                    dismissGracePkg = pkg;
-                    dismissGraceUntilMs = System.currentTimeMillis() + 500L;
-                    boostWatchdogUntilMs = System.currentTimeMillis() + 5000L;
-                    boolean launched = bring21ToFront();
-                    if (!launched) performGlobalAction(GLOBAL_ACTION_HOME);
-                    scheduleSmoothHide(200L);
-                }
-            });
+            primaryBtn.setOnClickListener(v -> dismissShieldAndExit(root, pkg, isShortsMode, !isShortsMode));
             bottomDock.addView(primaryBtn, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
             if (!TEST_PREVIEW_PKG.equals(pkg)) {
@@ -1455,25 +1561,12 @@ public class AppBlockerService extends AccessibilityService {
                 secBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
                 secBtn.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
                 GradientDrawable secBg = new GradientDrawable();
-                secBg.setColor(Color.parseColor("#12FFFFFF"));
+                secBg.setColor(Color.parseColor("#18FFFFFF"));
                 secBg.setCornerRadius(dp(16));
-                secBg.setStroke(dp(1), Color.parseColor("#26FFFFFF"));
+                secBg.setStroke(dp(1), Color.parseColor("#2EFFFFFF"));
                 secBtn.setBackground(secBg);
-                secBtn.setPadding(dp(16), dp(12), dp(16), dp(12));
-                secBtn.setOnClickListener(v -> {
-                    if (isShortsMode) {
-                        dismissGracePkg = pkg;
-                        dismissGraceUntilMs = System.currentTimeMillis() + 500L;
-                        bring21ToFront();
-                        scheduleSmoothHide(200L);
-                    } else {
-                        dismissGracePkg = pkg;
-                        dismissGraceUntilMs = System.currentTimeMillis() + 450L;
-                        boostWatchdogUntilMs = System.currentTimeMillis() + 5000L;
-                        performGlobalAction(GLOBAL_ACTION_HOME);
-                        scheduleSmoothHide(140L);
-                    }
-                });
+                secBtn.setPadding(dp(16), dp(13), dp(16), dp(13));
+                secBtn.setOnClickListener(v -> dismissShieldAndExit(root, pkg, isShortsMode, isShortsMode));
                 LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                 sLp.topMargin = dp(10);
                 bottomDock.addView(secBtn, sLp);
@@ -1487,42 +1580,30 @@ public class AppBlockerService extends AccessibilityService {
             footerNote.setLetterSpacing(0.24f);
             footerNote.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams fnLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            fnLp.topMargin = dp(16);
+            fnLp.topMargin = dp(14);
             bottomDock.addView(footerNote, fnLp);
 
-            scroll.addView(page, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-            root.addView(scroll, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-
-            root.setAlpha(0f);
-            centerStage.setTranslationY(dp(18));
-            centerStage.setAlpha(0f);
-            halo.setScaleX(0.84f);
-            halo.setScaleY(0.84f);
-
-            boolean added = tryAddOverlayView(root, Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1
-                    ? WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
-                    : WindowManager.LayoutParams.TYPE_PHONE);
-
-            if (!added && (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this))) {
+            // CRITICAL SAFETY: Prefer TYPE_APPLICATION_OVERLAY so Android ALWAYS renders Power Menu,
+            // Lockscreen, Status Bar, Notification Shade & Phone Calls ABOVE our shield!
+            boolean added = false;
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this)) {
                 added = tryAddOverlayView(root, Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                         ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                         : WindowManager.LayoutParams.TYPE_PHONE);
             }
+            if (!added && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+                added = tryAddOverlayView(root, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY);
+            }
 
             if (added) {
                 overlayView = root;
-                root.requestFocus();
-                root.animate().alpha(1f).setDuration(170L).start();
-                centerStage.animate().alpha(1f).translationY(0f).setDuration(260L)
-                        .setInterpolator(new DecelerateInterpolator()).start();
-                halo.animate().scaleX(1f).scaleY(1f).setDuration(300L)
-                        .setInterpolator(new OvershootInterpolator(0.85f)).start();
+                attachedOverlays.add(root);
             } else {
                 overlayView = null;
                 overlayPkg = "";
                 overlayIsShorts = false;
                 if (!TEST_PREVIEW_PKG.equals(pkg)) {
-                    performGlobalAction(GLOBAL_ACTION_HOME);
+                    goHomeReliably();
                     showBriefToast(headline + " — " + accentLine);
                 }
             }
@@ -1531,13 +1612,15 @@ public class AppBlockerService extends AccessibilityService {
 
     private boolean tryAddOverlayView(View root, int windowType) {
         if (windowManager == null) return false;
+        // FLAG_NOT_FOCUSABLE ensures hardware Power/Volume/System keys & Power Menu are NEVER hijacked,
+        // while MATCH_PARENT without FLAG_NOT_TOUCHABLE still blocks touches to apps beneath and delivers
+        // clicks reliably to all buttons inside our shield.
         WindowManager.LayoutParams params = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT,
                 windowType,
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
-                        | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
-                        | WindowManager.LayoutParams.FLAG_FULLSCREEN,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT
         );
         params.gravity = Gravity.CENTER;
@@ -1552,21 +1635,56 @@ public class AppBlockerService extends AccessibilityService {
         }
     }
 
-    private void hideOverlay() {
-        mainHandler.post(this::hideOverlayInternal);
+    private void hideAllOverlays() {
+        runOnMain(this::hideAllOverlaysInternal);
     }
 
-    private void hideOverlayInternal() {
-        cancelPendingHide();
-        if (overlayView != null && windowManager != null) {
+    private void removeSpecificAndAllOverlays(View specificRoot) {
+        if (specificRoot != null) {
+            attachedOverlays.add(specificRoot);
+        }
+        hideAllOverlaysInternal();
+    }
+
+    private void hideAllOverlaysInternal() {
+        if (windowManager == null) {
+            windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+        }
+        List<View> toRemove = new ArrayList<>(attachedOverlays);
+        if (overlayView != null && !toRemove.contains(overlayView)) {
+            toRemove.add(overlayView);
+        }
+        attachedOverlays.clear();
+        overlayView = null;
+        overlayPkg = "";
+        overlayIsShorts = false;
+        overlayPinnedHomeUntilMs = 0L;
+
+        if (windowManager == null) return;
+        for (View v : toRemove) {
+            if (v == null) continue;
             try {
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.KITKAT || overlayView.isAttachedToWindow()) {
-                    windowManager.removeView(overlayView);
-                }
+                windowManager.removeViewImmediate(v);
+            } catch (Throwable t) {
+                try {
+                    windowManager.removeView(v);
+                } catch (Throwable ignored) {}
+            }
+        }
+    }
+
+    private void goHomeReliably() {
+        boolean ok = false;
+        try {
+            ok = performGlobalAction(GLOBAL_ACTION_HOME);
+        } catch (Throwable ignored) {}
+        if (!ok) {
+            try {
+                Intent home = new Intent(Intent.ACTION_MAIN);
+                home.addCategory(Intent.CATEGORY_HOME);
+                home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(home);
             } catch (Throwable ignored) {}
-            overlayView = null;
-            overlayPkg = "";
-            overlayIsShorts = false;
         }
     }
 
@@ -1574,7 +1692,10 @@ public class AppBlockerService extends AccessibilityService {
         try {
             Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
             if (launch != null) {
-                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                        | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                        | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                 startActivity(launch);
                 return true;
             }
