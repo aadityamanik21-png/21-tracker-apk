@@ -3313,7 +3313,7 @@
 
 
         /* =========================================================================
-           APP SHIELD & YOUTUBE SHORTS BLOCKER (SIMPLE EDITION · v1.3.17)
+           APP SHIELD & YOUTUBE SHORTS BLOCKER (SIMPLE EDITION · v1.3.18)
            ========================================================================= */
         .ab-card {
             position: relative; overflow: hidden;
@@ -3729,6 +3729,51 @@
             color: #d1fae5 !important;
         }
 
+
+        /* =========================================================================
+           v1.3.18 PERFORMANCE OVERHAUL (SNAPPY 120HZ WEBVIEW)
+           ========================================================================= */
+        /* 1. Release permanent GPU backing textures on hidden / idle elements */
+        .modal-overlay:not(.open),
+        .modal-overlay:not(.open) .modal-box,
+        #app-header:not(.hdr-morphing) #hdr-chassis,
+        #app-header:not(.hdr-morphing) .hdr-beam,
+        #app-header:not(.hdr-morphing) #header-subtitle,
+        #app-header:not(.hdr-morphing) #hdr-fold-wing > *,
+        .tri-nav-dock:not(.tri-open) .tri-wing {
+            will-change: auto !important;
+        }
+        /* 2. Remove stacked SVG drop-shadow filter passes & heavy blur layers */
+        #tri-nav .tri-shell-svg,
+        #tri-nav .tri-seg-active,
+        #tri-nav .tri-node.tri-active i {
+            filter: none !important;
+        }
+        #tri-nav .tri-core {
+            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.34));
+        }
+        .pointer-events-none.blur-3xl {
+            display: none !important;
+        }
+        .backdrop-blur-md {
+            -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important;
+        }
+        /* 3. Skip layout & paint for hidden sections and offscreen list items */
+        section.hidden {
+            contain: strict;
+        }
+        #schedule-list > div,
+        #fc-sessions-list > div,
+        #fn-tx-list > div,
+        #ab-apps-list > div,
+        #mka-list > div {
+            content-visibility: auto;
+            contain-intrinsic-size: 64px;
+        }
+        button {
+            transition: transform 0.12s var(--ease-fluid), opacity 0.12s ease, background-color 0.12s ease;
+        }
     </style>
 </head>
 <body class="app-booting bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen">
@@ -4776,7 +4821,7 @@
                         <div class="relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center">
                             <svg viewBox="0 0 200 200" class="w-full h-full -rotate-90">
                                 <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(196,181,253,0.12)" stroke-width="7"/>
-                                <circle id="fc-ring-progress" cx="100" cy="100" r="86" fill="none" stroke="#8b5cf6" stroke-width="7" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.35s linear, stroke 0.3s ease;"/>
+                                <circle id="fc-ring-progress" cx="100" cy="100" r="86" fill="none" stroke="#8b5cf6" stroke-width="7" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.5s linear, stroke 0.25s ease;"/>
                             </svg>
                             <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
                                 <span id="fc-status-label" class="text-[9px] font-mono font-black uppercase tracking-[0.22em] text-violet-300">READY</span>
@@ -5768,11 +5813,15 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.17</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.18</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openPermissionsModal(true);" class="w-full p-3.5 rounded-xl bg-violet-50/70 dark:bg-violet-950/25 border border-violet-200 dark:border-violet-900/50 text-violet-700 dark:text-violet-300 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-user-shield mr-2 text-violet-500"></i>App Permissions &amp; Setup</span>
                 <span id="settings-perm-badge" class="text-[10px] font-mono opacity-80">Check</span>
+            </button>
+            <button type="button" onclick="app.syncWidgetSnapshot(true); app.showNotice('Long-press your Android home screen → tap Widgets → find 21:\n\n• 21 · Today\'s Plan (4×2) — Check off top priorities & targets\n• 21 · Quick Log (4×1) — Streak, +0.5h Study & Gym toggle\n• 21 · Focus & Shield (4×1) — Jump to Focus, toggle Shield & Shorts\n\nAll widgets synced now!', 'Home Screen Widgets');" class="w-full p-3.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-between text-xs font-bold">
+                <span><i class="fas fa-th-large mr-2 text-emerald-500"></i>Home Screen Widgets</span>
+                <span class="text-[10px] font-mono opacity-80">3 Minimalist</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -6021,7 +6070,7 @@
             <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
                 <svg viewBox="0 0 240 240" class="w-full h-full -rotate-90">
                     <circle cx="120" cy="120" r="102" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7"/>
-                    <circle id="fso-ring" cx="120" cy="120" r="102" fill="none" stroke="#3b82f6" stroke-width="7" stroke-linecap="round" stroke-dasharray="640.88" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.35s linear, stroke 0.3s ease;"/>
+                    <circle id="fso-ring" cx="120" cy="120" r="102" fill="none" stroke="#3b82f6" stroke-width="7" stroke-linecap="round" stroke-dasharray="640.88" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.5s linear, stroke 0.25s ease;"/>
                 </svg>
                 <div class="absolute inset-0 flex flex-col items-center justify-center px-6">
                     <span id="fso-time" class="text-5xl sm:text-6xl font-black font-mono tracking-tight tabular-nums">25:00</span>
@@ -7948,7 +7997,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.17',
+            APP_BUILD_VERSION: '1.3.18',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -8315,33 +8364,130 @@
                 }
             },
 
-            // Step 6: Future Android Home Screen Widget Snapshot Bridge (@capacitor/preferences)
-            syncWidgetSnapshot: () => {
+            // Minimalist Android Home Screen Widgets Bridge (Debounced Snapshot + 1-Tap Action Queue)
+            _widgetSyncTimer: null,
+            syncWidgetSnapshot: (immediate = false) => {
                 if (!app.isNativeApp()) return;
-                const Prefs = app.getNativePlugin('Preferences');
-                if (!Prefs || typeof Prefs.set !== 'function') return;
-                try {
-                    const today = app.getTodayISO();
-                    const streaks = app.getStreaks();
-                    const m = app.calcVRMetrics(today);
-                    const todayLog = app.logs[today] || {};
-                    const focusMins = Array.isArray(todayLog.focusSessions)
-                        ? todayLog.focusSessions.reduce((acc, s) => acc + (parseInt(s.mins, 10) || 0), 0)
-                        : 0;
-                    Prefs.set({
-                        key: 'widget_snapshot',
-                        value: JSON.stringify({
+                const pushNow = () => {
+                    app._widgetSyncTimer = null;
+                    try {
+                        const today = app.getTodayISO();
+                        const streaks = app.getStreaks();
+                        const todayLog = app.logs[today] || {};
+                        const v = app.visions[today] || {};
+                        const idx = app.getTaskIndexes();
+                        const todayTargets = idx.targetsByDeadline.get(today) || [];
+                        const doneToday = todayTargets.filter(t => t.completed).length;
+                        const widgetTasks = todayTargets
+                            .filter(t => !t.failed)
+                            .sort((a, b) => (a.completed === b.completed ? 0 : a.completed ? 1 : -1))
+                            .slice(0, 2)
+                            .map(t => ({ id: t.id, text: t.title || '', done: Boolean(t.completed) }));
+                        const prios = (Array.isArray(v.priorities) ? v.priorities : [])
+                            .filter(p => p && p.text && p.text.trim())
+                            .slice(0, 2)
+                            .map(p => ({ text: p.text.trim(), done: Boolean(p.done) }));
+                        const focusMins = Array.isArray(todayLog.focusSessions)
+                            ? todayLog.focusSessions.reduce((acc, s) => acc + (parseInt(s.mins, 10) || 0), 0)
+                            : 0;
+                        const cfg = app.blockerCfg || app.defaultBlockerConfig();
+                        const payload = {
                             date: today,
-                            alignment: m.alignment,
-                            streak: streaks.task.count,
-                            tasksDone: m.taskDone,
-                            tasksTotal: m.taskTotal,
-                            prioDone: m.prioDone,
-                            prioTotal: m.prioTotal,
+                            streak: (streaks && streaks.task && streaks.task.count) || 0,
+                            doneToday,
+                            totalToday: todayTargets.length,
+                            studyHrs: parseFloat(todayLog.study) || 0,
+                            exerciseDone: todayLog.exercise === 'Yes',
+                            shieldOn: Boolean(cfg.enabled && cfg.alwaysBlock),
+                            shortsOn: Boolean(cfg.shortsBlockEnabled),
+                            priorities: prios,
+                            tasks: widgetTasks,
                             focusMins,
                             updatedAt: Date.now()
-                        })
-                    }).catch(() => {});
+                        };
+                        const rawJson = JSON.stringify(payload);
+                        const blocker = app.getBlockerPlugin();
+                        if (blocker && typeof blocker.updateWidgetSnapshot === 'function') {
+                            blocker.updateWidgetSnapshot({ snapshotJson: rawJson }).catch(() => {});
+                        }
+                        const Prefs = app.getNativePlugin('Preferences');
+                        if (Prefs && typeof Prefs.set === 'function') {
+                            Prefs.set({ key: 'widget_snapshot', value: rawJson }).catch(() => {});
+                        }
+                    } catch (e) {}
+                };
+                if (app._widgetSyncTimer) clearTimeout(app._widgetSyncTimer);
+                if (immediate) pushNow();
+                else app._widgetSyncTimer = setTimeout(pushNow, 180);
+            },
+
+            pollWidgetActions: async () => {
+                const plugin = app.getBlockerPlugin();
+                if (!plugin || typeof plugin.consumeWidgetActions !== 'function') return;
+                try {
+                    const res = await plugin.consumeWidgetActions();
+                    const actions = (res && Array.isArray(res.actions)) ? res.actions : [];
+                    const today = app.getTodayISO();
+                    let dataChanged = false;
+                    let shieldChanged = false;
+                    actions.forEach(a => {
+                        if (!a || !a.type) return;
+                        const d = a.date || today;
+                        if (a.type === 'toggle_prio') {
+                            const vis = app.visions[d];
+                            if (vis && Array.isArray(vis.priorities) && vis.priorities[a.idx]) {
+                                vis.priorities[a.idx].done = Boolean(a.done);
+                                dataChanged = true;
+                            }
+                        } else if (a.type === 'toggle_task' && a.id) {
+                            const t = app.tasks.find(x => x.id === a.id);
+                            if (t && t.itemType !== 'event') {
+                                t.completed = Boolean(a.done);
+                                t.completedAt = t.completed ? d : null;
+                                if (t.completed) { t.failed = false; t.failReason = ''; }
+                                t.dirty = true;
+                                t.updatedAt = Date.now();
+                                dataChanged = true;
+                            }
+                        } else if (a.type === 'add_study' || a.type === 'set_exercise') {
+                            if (!app.logs[d]) {
+                                app.logs[d] = { date: d, updatedAt: Date.now(), journalUpdatedAt: Date.now(), study: '', practice: '', revision: '', weight: '', exercise: 'No', diet: '', wake: '', bf: '', lunch: '', snacks: '', dinner: '', sleep: '', sleepQuality: '', notes: '', custom: {}, mistakes: [], dietMeals: [], focusSessions: [] };
+                            }
+                            if (a.type === 'add_study') {
+                                const cur = parseFloat(app.logs[d].study) || 0;
+                                const add = parseFloat(a.delta) || 0.5;
+                                app.logs[d].study = String(Math.round((cur + add) * 10) / 10);
+                            } else {
+                                app.logs[d].exercise = a.done ? 'Yes' : 'No';
+                            }
+                            app.logs[d].updatedAt = Date.now();
+                            app.logs[d].journalUpdatedAt = Date.now();
+                            dataChanged = true;
+                        } else if (a.type === 'set_shield' && app.blockerCfg) {
+                            app.blockerCfg.enabled = a.on ? true : app.blockerCfg.enabled;
+                            app.blockerCfg.alwaysBlock = Boolean(a.on);
+                            shieldChanged = true;
+                        } else if (a.type === 'set_shorts' && app.blockerCfg) {
+                            app.blockerCfg.shortsBlockEnabled = Boolean(a.on);
+                            app.blockerCfg.shortsAlwaysOn = Boolean(a.on);
+                            app.blockerCfg.blockBrowserShorts = Boolean(a.on);
+                            shieldChanged = true;
+                        }
+                    });
+                    if (shieldChanged && app.blockerCfg) {
+                        try { localStorage.setItem('strict_blocker_cfg', JSON.stringify(app.blockerCfg)); } catch (e) {}
+                        app.renderBlockerCardUI();
+                    }
+                    if (dataChanged) {
+                        app.save();
+                        if (app.currentTab === 'stats') app.renderStats();
+                        if (app.currentTab === 'log' && !app.journalDirty) app.setLogSubTab(app.logSubTab);
+                        if (app.currentTab === 'plan') app.setPlanSubTab(app.planSubTab);
+                        if (app.currentTab === 'schedule') app.renderSchedule();
+                    }
+                    if (res && res.openTab && ['stats', 'focus', 'finance', 'log', 'schedule', 'plan'].includes(res.openTab)) {
+                        if (app.currentTab !== res.openTab) app.switchTab(res.openTab);
+                    }
                 } catch (e) {}
             },
 
@@ -8755,6 +8901,9 @@
                             }
                         } else {
                             app.syncNativeStatusBar();
+                            if (typeof app.pollWidgetActions === 'function') {
+                                app.pollWidgetActions();
+                            }
                             if (typeof app.refreshBlockerNativeStatus === 'function') {
                                 app.refreshBlockerNativeStatus(false);
                             }
@@ -9766,6 +9915,8 @@
                 if (typeof window._finishSplash === 'function') window._finishSplash();
 
                 const onBootSettled = async () => {
+                    if (typeof app.pollWidgetActions === 'function') app.pollWidgetActions();
+                    if (typeof app.syncWidgetSnapshot === 'function') app.syncWidgetSnapshot(false);
                     setTimeout(() => app.runMediaGC(false).catch(() => {}), 3500);
                     if (app.isGCalConnected()) {
                         setTimeout(() => app.syncGCal(true, false), 650);
@@ -20027,6 +20178,7 @@
                 try { localStorage.setItem('strict_blocker_cfg', JSON.stringify(app.blockerCfg)); } catch (e) {}
                 app.syncNativeBlockerState();
                 app.renderBlockerCardUI();
+                if (typeof app.syncWidgetSnapshot === 'function') app.syncWidgetSnapshot(false);
             },
 
             saveBlockerEvents: () => {
@@ -20137,7 +20289,7 @@
                         usageByPkgMs: (st && st.usageByPkgMs && typeof st.usageByPkgMs === 'object') ? st.usageByPkgMs : {}
                     };
                     await app.syncNativeBlockerState();
-                    await app.pollNativeBlockedEvents();
+                    await app.pollNativeBlockedEvents(false);
                     if (showMsg) app.showToast('Shield status refreshed');
                 } catch (e) {
                     if (showMsg) app.showToast('Could not read shield status');
@@ -20148,11 +20300,11 @@
                 if (document.getElementById('perm-setup-modal')?.classList.contains('open')) app.renderPermissionsModal();
             },
 
-            pollNativeBlockedEvents: async () => {
+            pollNativeBlockedEvents: async (includeUsage = true) => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin) return;
                 try {
-                    const res = await plugin.consumeBlockedEvents();
+                    const res = await plugin.consumeBlockedEvents({ includeUsage: Boolean(includeUsage) });
                     const evs = res && Array.isArray(res.events) ? res.events : [];
                     if (evs.length > 0) {
                         const f = app.focus;
@@ -21232,7 +21384,7 @@
 
             startFocusTicker: () => {
                 if (app.focus.tickTimer) clearInterval(app.focus.tickTimer);
-                app.focus.tickTimer = setInterval(() => app.tickFocus(), 250);
+                app.focus.tickTimer = setInterval(() => app.tickFocus(), 500);
             },
 
             stopFocusEngine: (reset = false) => {
@@ -21563,6 +21715,9 @@
                 if (el) el.classList.remove('open');
             },
 
+            _lastFocusUiKey: '',
+            _lastFocusTimeStr: '',
+
             updateFocusClockUI: () => {
                 const f = app.focus;
                 const isPrime = Boolean(f.onPrime);
@@ -21584,6 +21739,11 @@
                     progress = f.targetMs > 0 ? Math.min(1, elapsed / f.targetMs) : 0;
                 }
 
+                const isIdleFocus = !f.running && !f.paused && !isBreak && !isPrime;
+                const isActive = !isIdleFocus;
+                const showPill = isActive && app.currentTab !== 'focus';
+                const showMusicBar = isPrime || (Boolean(app.prime.bgActive) && (f.running || f.paused));
+                const showYtChip = showMusicBar && app.prime.source === 'youtube';
                 const catMap = { study: 'STUDY', practice: 'PRACTICE', revision: 'REVISION', exercise: 'WORKOUT', other: 'DEEP WORK' };
                 const primeTag = catMap[f.category] || 'FOCUS';
                 const strokeCol = isPrime ? '#8b5cf6' : isBreak ? '#10b981' : f.mode === 'stopwatch' ? '#8b5cf6' : '#3b82f6';
@@ -21598,20 +21758,53 @@
                     ? (app.prime.source ? `♪ ${app.getPrimeActiveTrackName()}` : 'Silent Priming')
                     : isBreak ? 'Recharge · Step away from work' : app.getFocusActiveLabel();
 
-                const ring = document.getElementById('fc-ring-progress');
-                if (ring) {
-                    ring.style.stroke = strokeCol;
-                    ring.style.strokeDashoffset = (540.35 * (1 - progress)).toFixed(2);
+                const uiKey = `${isIdleFocus ? 1 : 0}|${isPrime ? 1 : 0}|${isBreak ? 1 : 0}|${f.running ? 1 : 0}|${f.paused ? 1 : 0}|${f.mode}|${f.pomoRound}|${f.distractions}|${showPill ? 1 : 0}|${showMusicBar ? 1 : 0}|${showYtChip ? 1 : 0}|${app.prime.bgActive ? 1 : 0}|${f.breakResumeAfter ? 1 : 0}|${statusTxt}|${activeLbl}`;
+                const timeChanged = app._lastFocusTimeStr !== timeStr;
+                const stateChanged = app._lastFocusUiKey !== uiKey;
+
+                // Keep progress ring smooth only when visible
+                const fsoEl = document.getElementById('focus-strict-overlay');
+                const fsoOpen = Boolean(fsoEl && fsoEl.classList.contains('open'));
+                if (app.currentTab === 'focus' || stateChanged) {
+                    const ring = document.getElementById('fc-ring-progress');
+                    if (ring) {
+                        const targetStroke = isIdleFocus ? '#8b5cf6' : strokeCol;
+                        const targetOff = isIdleFocus ? '0' : (540.35 * (1 - progress)).toFixed(1);
+                        if (ring.style.stroke !== targetStroke) ring.style.stroke = targetStroke;
+                        if (ring.style.strokeDashoffset !== targetOff) ring.style.strokeDashoffset = targetOff;
+                    }
                 }
-                const tEl = document.getElementById('fc-time-display');
-                if (tEl) tEl.innerText = timeStr;
-                const abLt = document.getElementById('ab-lock-timer');
-                if (abLt && app.isBlockerStrictlyLocked && app.isBlockerStrictlyLocked()) abLt.innerText = f.mode === 'stopwatch' ? 'LIVE' : timeStr;
-                const isIdleFocus = !f.running && !f.paused && !isBreak && !isPrime;
-                if (ring && isIdleFocus) {
-                    ring.style.stroke = '#8b5cf6';
-                    ring.style.strokeDashoffset = '0';
+                if (fsoOpen || stateChanged) {
+                    const fsoRing = document.getElementById('fso-ring');
+                    if (fsoRing) {
+                        const fsoOff = (640.88 * (1 - progress)).toFixed(1);
+                        if (fsoRing.style.stroke !== strokeCol) fsoRing.style.stroke = strokeCol;
+                        if (fsoRing.style.strokeDashoffset !== fsoOff) fsoRing.style.strokeDashoffset = fsoOff;
+                    }
                 }
+
+                if (!timeChanged && !stateChanged) return;
+                app._lastFocusTimeStr = timeStr;
+                app._lastFocusUiKey = uiKey;
+
+                if (timeChanged || stateChanged) {
+                    const tEl = document.getElementById('fc-time-display');
+                    if (tEl) tEl.innerText = timeStr;
+                    const abLt = document.getElementById('ab-lock-timer');
+                    if (abLt && app.isBlockerStrictlyLocked && app.isBlockerStrictlyLocked()) abLt.innerText = f.mode === 'stopwatch' ? 'LIVE' : timeStr;
+                    if (fsoOpen || stateChanged) {
+                        const fsoTime = document.getElementById('fso-time');
+                        if (fsoTime) fsoTime.innerText = timeStr;
+                    }
+                    if (showPill || stateChanged) {
+                        const pillTime = document.getElementById('header-focus-time');
+                        if (pillTime) pillTime.innerText = isPrime ? `PRIME ${timeStr}` : isBreak ? `BRK ${timeStr}` : timeStr;
+                    }
+                    if (f.running || isBreak || (isPrime && !f.primePaused)) document.title = `${timeStr} · ${statusTxt} — 21`;
+                }
+
+                if (!stateChanged) return;
+
                 const stEl = document.getElementById('fc-status-label');
                 if (stEl) {
                     stEl.innerText = isIdleFocus ? (f.mode === 'stopwatch' ? 'STOPWATCH' : 'READY TO FOCUS') : statusTxt;
@@ -21620,14 +21813,6 @@
                 const lblEl = document.getElementById('fc-active-task-label');
                 if (lblEl) lblEl.innerText = activeLbl;
 
-                // Fullscreen Strict Overlay sync
-                const fsoRing = document.getElementById('fso-ring');
-                if (fsoRing) {
-                    fsoRing.style.stroke = strokeCol;
-                    fsoRing.style.strokeDashoffset = (640.88 * (1 - progress)).toFixed(2);
-                }
-                const fsoTime = document.getElementById('fso-time');
-                if (fsoTime) fsoTime.innerText = timeStr;
                 const fsoPhase = document.getElementById('fso-phase');
                 if (fsoPhase) fsoPhase.innerText = statusTxt;
                 const fsoTask = document.getElementById('fso-task');
@@ -21638,16 +21823,12 @@
                     fsoSlips.innerText = `${f.distractions} ${f.distractions === 1 ? 'slip' : 'slips'}`;
                 }
 
-                // Toggle Priming / Break / Focus UI inside Maximized Overlay & Main Card
-                const fsoEl = document.getElementById('focus-strict-overlay');
                 if (fsoEl) {
                     fsoEl.classList.toggle('on-break', isBreak);
                     fsoEl.classList.toggle('on-prime', isPrime);
                 }
                 const bpEl = document.getElementById('fso-break-pills');
                 if (bpEl) { bpEl.classList.toggle('hidden', !isBreak); bpEl.classList.toggle('flex', isBreak); }
-                const showMusicBar = isPrime || (Boolean(app.prime.bgActive) && (f.running || f.paused));
-                const showYtChip = showMusicBar && app.prime.source === 'youtube';
                 const fsoPBar = document.getElementById('fso-prime-bar');
                 if (fsoPBar) { fsoPBar.classList.toggle('hidden', !showMusicBar); fsoPBar.classList.toggle('inline-flex', showMusicBar); }
                 const fcPBar = document.getElementById('fc-prime-bar');
@@ -21689,10 +21870,7 @@
                         : '<i class="fas fa-check text-xs"></i><span>End Break</span>';
                 }
 
-                // Header live timer pill (violet on prime, emerald on break, blue on focus)
                 const pill = document.getElementById('header-focus-pill');
-                const pillTime = document.getElementById('header-focus-time');
-                const showPill = (f.running || f.paused || isBreak || isPrime) && app.currentTab !== 'focus';
                 const pillDot = document.getElementById('header-focus-dot');
                 if (pillDot) pillDot.className = `w-1.5 h-1.5 rounded-full goal-beacon ${isPrime ? 'bg-violet-500' : isBreak ? 'bg-emerald-500' : 'bg-blue-500'}`;
                 if (pill) {
@@ -21703,14 +21881,11 @@
                             : 'bg-blue-500/15 border-blue-500/40 text-blue-600 dark:text-blue-400';
                     pill.className = `${showPill ? 'inline-flex' : 'hidden'} items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono font-black ${pCls}`;
                 }
-                if (pillTime) pillTime.innerText = isPrime ? `PRIME ${timeStr}` : isBreak ? `BRK ${timeStr}` : timeStr;
                 if (typeof app.refreshHeaderImportantDock === 'function') app.refreshHeaderImportantDock();
 
-                // Action button: "Start Work" during Priming, "End" during active Focus/Break
-                const isActive = Boolean(f.running || f.paused || isBreak || isPrime);
                 const finBtn = document.getElementById('fc-btn-finish');
                 if (finBtn) {
-                    finBtn.className = `${isActive ? 'flex' : 'hidden'} px-5 h-11 rounded-2xl text-white font-black text-xs uppercase tracking-wider items-center justify-center gap-1.5 shrink-0 ${isPrime ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-rose-600 hover:bg-rose-500'}`;
+                    finBtn.className = `${isActive ? 'flex' : 'hidden'} px-5 h-12 rounded-2xl text-white font-black text-xs uppercase tracking-wider items-center justify-center gap-1.5 shrink-0 ${isPrime ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-rose-600 hover:bg-rose-500'}`;
                     finBtn.innerHTML = isPrime ? '<i class="fas fa-forward text-[10px]"></i><span>Work</span>' : '<i class="fas fa-stop text-[10px]"></i><span>End</span>';
                     finBtn.title = isPrime ? 'Skip Priming & Start Work Now' : 'End Session';
                 }
@@ -21719,8 +21894,6 @@
                     fsoFin.className = `${isActive ? 'flex' : 'hidden'} px-5 h-12 rounded-2xl border font-black text-xs uppercase tracking-wider items-center justify-center gap-1.5 shrink-0 ${isPrime ? 'bg-emerald-500/20 hover:bg-emerald-500/30 border-emerald-500/40 text-emerald-200' : 'bg-rose-500/20 hover:bg-rose-500/30 border-rose-500/40 text-rose-200'}`;
                     fsoFin.innerHTML = isPrime ? '<i class="fas fa-forward text-[10px]"></i><span>Work</span>' : '<i class="fas fa-stop text-[10px]"></i><span>End</span>';
                 }
-
-                if (f.running || isBreak || (isPrime && !f.primePaused)) document.title = `${timeStr} · ${statusTxt} — 21`;
             },
 
             focusHistoryScope: 'today',
@@ -22235,7 +22408,7 @@
                 let touchSel = null, touchX = 0, touchY = 0, lastTouchSelectAt = 0;
 
                 document.addEventListener('touchstart', (e) => {
-                    const sel = e.target && e.target.closest ? e.target.closest('select') : null;
+                    const sel = (e.target && e.target.tagName === 'SELECT') ? e.target : null;
                     if (sel && !sel.disabled && e.touches && e.touches[0]) {
                         touchSel = sel;
                         touchX = e.touches[0].clientX;
@@ -22261,7 +22434,7 @@
                 }, { capture: true, passive: false });
 
                 document.addEventListener('mousedown', (e) => {
-                    const sel = e.target && e.target.closest ? e.target.closest('select') : null;
+                    const sel = (e.target && e.target.tagName === 'SELECT') ? e.target : null;
                     if (sel && !sel.disabled) {
                         e.preventDefault();
                         e.stopPropagation();
@@ -22279,7 +22452,7 @@
                 }, true);
 
                 document.addEventListener('click', (e) => {
-                    const sel = e.target && e.target.closest ? e.target.closest('select') : null;
+                    const sel = (e.target && e.target.tagName === 'SELECT') ? e.target : null;
                     if (sel && !sel.disabled) {
                         e.preventDefault();
                         e.stopPropagation();

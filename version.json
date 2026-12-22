@@ -1,5 +1,5 @@
 {
-  "version": "1.3.17",
-  "title": "Fullscreen Setup Wizard, Smooth Intro, Upgraded Focus Setup & Fullscreen Rotating Block Shield",
-  "notes": "Upgraded App Permissions into a fullscreen onboarding setup experience; fixed first-install launch intro rushing by waiting for app initialization and using delta-clamped 120Hz frame stepping; redesigned Focus Setup duration presets with a dedicated Custom Time stepper panel; transformed the native App Shield block popup into a true fullscreen edge-to-edge shield with 20+ rotating motivational messages and lockscreen safety; and hardened remaining edge cases across Android and WebView."
+  "version": "1.3.18",
+  "title": "Snappy Performance Overhaul & Minimalist Home Screen Widgets",
+  "notes": "Optimized WebView & Android responsiveness by releasing idle GPU will-change layers, stripping stacked SVG drop-shadow filters and heavy blur passes, adding content-visibility: auto to long lists, gating Focus timer DOM updates, fast-pathing global touch/click listeners, caching UsageStats scans, and relaxing idle service polling. Added 3 minimalist Android home screen widgets (Today's Plan, Quick Log & Streak, and Focus + Shield) with instant 1-tap actions that sync automatically into 21."
 }
