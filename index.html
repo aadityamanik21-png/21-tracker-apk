@@ -2867,7 +2867,9 @@
             box-shadow: 2px 2px 0 rgba(225, 29, 72, 0.22);
         }
 
-        /* Stylish Precision Alignment Radial Gauge */
+        /* =========================================================================
+           COCKPIT 270° ALIGNMENT GAUGE & IN-APP INPUT SYSTEMS (v1.3.11)
+           ========================================================================= */
         .vr-gauge-wrap {
             position: relative;
             flex-shrink: 0;
@@ -2876,6 +2878,146 @@
         .vr-gauge-svg {
             width: 100%; height: 100%;
             overflow: visible;
+        }
+        .vr-gauge-pill {
+            position: absolute; left: 50%; bottom: 3px;
+            transform: translateX(-50%);
+            padding: 1.5px 7px; border-radius: 9999px;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 7.5px; font-weight: 900; letter-spacing: 0.14em;
+            text-transform: uppercase; white-space: nowrap;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(6, 11, 20, 0.92);
+            pointer-events: none;
+        }
+        .vr-pillar-tile {
+            border-radius: 12px;
+            padding: 7px 8px;
+            background: rgba(255, 255, 255, 0.045);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: center;
+        }
+        .vr-pillar-track {
+            width: 100%; height: 3px; border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden; margin-top: 5px;
+        }
+        .vr-pillar-fill {
+            height: 100%; border-radius: 9999px;
+            transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Custom In-App Inputs (Date / Number / Select / Color) */
+        input[data-custom-date="1"],
+        input[data-custom-num="1"] {
+            cursor: pointer; caret-color: transparent;
+            user-select: none; -webkit-user-select: none;
+        }
+        input[data-custom-date="1"] {
+            max-width: 100%; flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.02em; line-height: 1.25;
+            text-align: center;
+        }
+        input[data-custom-date="1"]:not(.w-full) { width: 112px; }
+        #vr-date-picker[data-custom-date="1"] { width: 104px; }
+        input[data-custom-date="1"].date-today-glow-input {
+            color: #059669 !important;
+            border-color: rgba(16, 185, 129, 0.65) !important;
+            box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.22), 0 0 14px rgba(16, 185, 129, 0.25);
+        }
+        html.dark input[data-custom-date="1"].date-today-glow-input {
+            color: #34d399 !important;
+            border-color: rgba(52, 211, 153, 0.65) !important;
+            box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.24), 0 0 16px rgba(16, 185, 129, 0.34);
+        }
+
+        /* In-App Calendar Grid */
+        .dp-day-btn {
+            height: 36px; border-radius: 11px;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 12px; font-weight: 800;
+            display: flex; align-items: center; justify-content: center;
+            position: relative;
+            color: #1e293b; background: transparent;
+            transition: background-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+        }
+        html.dark .dp-day-btn { color: #e4e4e7; }
+        .dp-day-btn:hover:not(.dp-sel) { background: rgba(59, 130, 246, 0.1); }
+        .dp-day-btn.dp-muted { opacity: 0.34; }
+        .dp-day-btn.dp-today:not(.dp-sel) {
+            color: #10b981 !important;
+            border: 1.5px solid rgba(16, 185, 129, 0.65);
+            background: rgba(16, 185, 129, 0.1);
+        }
+        .dp-day-btn.dp-sel {
+            background: #2563eb !important; color: #ffffff !important;
+            box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.55);
+        }
+
+        /* In-App Select Option Sheet */
+        .sp-opt-btn {
+            width: 100%; padding: 11px 13px; border-radius: 13px;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            text-align: left; font-size: 13px; font-weight: 700;
+            border: 1px solid transparent;
+            background: rgba(148, 163, 184, 0.08); color: #1e293b;
+            transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+        }
+        html.dark .sp-opt-btn { background: rgba(255, 255, 255, 0.045); color: #e4e4e7; }
+        .sp-opt-btn:hover { background: rgba(59, 130, 246, 0.1); }
+        .sp-opt-btn.sp-active {
+            background: rgba(37, 99, 235, 0.14) !important;
+            border-color: rgba(59, 130, 246, 0.55) !important;
+            color: #2563eb !important;
+        }
+        html.dark .sp-opt-btn.sp-active {
+            background: rgba(59, 130, 246, 0.22) !important;
+            color: #93c5fd !important;
+        }
+        .sp-opt-btn:disabled { opacity: 0.35; pointer-events: none; }
+
+        /* In-App Tactile Numpad & Time Keypad */
+        .np-key {
+            height: 46px; border-radius: 14px;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 18px; font-weight: 900;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(148, 163, 184, 0.13); color: #0f172a;
+            border: 1px solid rgba(15, 23, 42, 0.07);
+            user-select: none; touch-action: manipulation;
+        }
+        html.dark .np-key {
+            background: rgba(255, 255, 255, 0.07); color: #f8fafc;
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+        .np-key:active:not(:disabled) { transform: scale(0.94); background: rgba(37, 99, 235, 0.22); }
+        .np-key:disabled { opacity: 0.28; pointer-events: none; }
+        .np-key-fn {
+            font-size: 13px; font-weight: 800;
+            background: rgba(148, 163, 184, 0.2); color: #475569;
+        }
+        html.dark .np-key-fn { background: rgba(255, 255, 255, 0.11); color: #cbd5e1; }
+        .np-chip {
+            padding: 5px 10px; border-radius: 10px;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 11px; font-weight: 800;
+            background: rgba(37, 99, 235, 0.1); color: #2563eb;
+            border: 1px solid rgba(59, 130, 246, 0.28);
+            white-space: nowrap;
+        }
+        html.dark .np-chip { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border-color: rgba(59, 130, 246, 0.34); }
+
+        /* In-App Color Picker Sliders */
+        .cp-slider {
+            width: 100%; height: 10px; border-radius: 9999px;
+            appearance: none; -webkit-appearance: none; outline: none; cursor: pointer;
+        }
+        .cp-slider::-webkit-slider-thumb {
+            appearance: none; -webkit-appearance: none;
+            width: 20px; height: 20px; border-radius: 9999px;
+            background: #ffffff; border: 2.5px solid #2563eb;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
         }
         /* =========================================================================
            JOURNAL HABIT MARKERS & NON-HABIT CUSTOM MARKERS (EDITORIAL REDESIGN)
@@ -5337,7 +5479,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.10</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.11</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -5679,19 +5821,24 @@
                 </div>
             </div>
 
-            <!-- Optional Direct Keyboard Entry (Chrome Keyboard Toggle) -->
-            <form id="tp-kb-wrap" class="hidden py-2 space-y-2" onsubmit="event.preventDefault(); app.confirmTimePicker();">
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-[9.5px] font-mono font-bold uppercase text-slate-400 mb-1 text-center">Hour (1–12)</label>
-                        <input type="number" id="tp-kb-h" min="1" max="12" inputmode="numeric" oninput="app.onTimeKbInput()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-lg font-mono font-black text-center outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-[9.5px] font-mono font-bold uppercase text-slate-400 mb-1 text-center">Minute (0–59)</label>
-                        <input type="number" id="tp-kb-m" min="0" max="59" inputmode="numeric" oninput="app.onTimeKbInput()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-lg font-mono font-black text-center outline-none">
-                    </div>
+            <!-- In-App Tactile Time Keypad (Zero Default Android Keyboard) -->
+            <div id="tp-kb-wrap" class="hidden py-1 space-y-2.5">
+                <div class="text-[9.5px] font-mono text-center text-slate-400 uppercase tracking-wider" id="tp-kb-hint">Tap digits for Hour · tap :00 box for Minute</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" onclick="app.tpKeypadDigit('1')" class="np-key" style="height:40px;font-size:16px;">1</button>
+                    <button type="button" onclick="app.tpKeypadDigit('2')" class="np-key" style="height:40px;font-size:16px;">2</button>
+                    <button type="button" onclick="app.tpKeypadDigit('3')" class="np-key" style="height:40px;font-size:16px;">3</button>
+                    <button type="button" onclick="app.tpKeypadDigit('4')" class="np-key" style="height:40px;font-size:16px;">4</button>
+                    <button type="button" onclick="app.tpKeypadDigit('5')" class="np-key" style="height:40px;font-size:16px;">5</button>
+                    <button type="button" onclick="app.tpKeypadDigit('6')" class="np-key" style="height:40px;font-size:16px;">6</button>
+                    <button type="button" onclick="app.tpKeypadDigit('7')" class="np-key" style="height:40px;font-size:16px;">7</button>
+                    <button type="button" onclick="app.tpKeypadDigit('8')" class="np-key" style="height:40px;font-size:16px;">8</button>
+                    <button type="button" onclick="app.tpKeypadDigit('9')" class="np-key" style="height:40px;font-size:16px;">9</button>
+                    <button type="button" onclick="app.setTimePickerMode(app._tpMode === 'hour' ? 'minute' : 'hour')" class="np-key np-key-fn" style="height:40px;font-size:11px;">H / M</button>
+                    <button type="button" onclick="app.tpKeypadDigit('0')" class="np-key" style="height:40px;font-size:16px;">0</button>
+                    <button type="button" onclick="app.tpKeypadBack()" class="np-key np-key-fn" style="height:40px;"><i class="fas fa-backspace text-xs"></i></button>
                 </div>
-            </form>
+            </div>
 
             <!-- Chrome-Style Bottom Action Bar -->
             <div class="flex items-center justify-between gap-2 pt-1">
@@ -5705,6 +5852,178 @@
                     <button type="button" onclick="app.closeModal('time-picker-modal')" class="px-3.5 h-9 rounded-xl text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 text-xs font-bold uppercase">Cancel</button>
                     <button type="button" onclick="app.confirmTimePicker()" class="px-4 h-9 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider">OK</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MODAL: IN-APP CALENDAR DATE PICKER (REPLACES ANDROID DATE WHEEL) -->
+    <div id="date-picker-modal" class="modal-overlay" style="z-index: 118;" onclick="if(event.target===this) app.closeModal('date-picker-modal')">
+        <div class="modal-box max-w-[352px] space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+                <span id="dp-title" class="text-[10px] font-mono font-black uppercase tracking-[0.2em] text-slate-400">Select Date</span>
+                <button type="button" onclick="app.closeModal('date-picker-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-[10px]"></i></button>
+            </div>
+
+            <!-- Selected Date Hero Display -->
+            <div class="p-3 rounded-2xl bg-slate-100/90 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div id="dp-hero-year" class="text-[10px] font-mono font-bold text-blue-600 dark:text-blue-400">2026</div>
+                    <div id="dp-hero-date" class="text-base font-black tracking-tight truncate">--</div>
+                </div>
+                <span id="dp-hero-iso" class="px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10px] font-mono font-bold text-slate-500 dark:text-zinc-300 shrink-0">--</span>
+            </div>
+
+            <!-- Quick Day Chips -->
+            <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" onclick="app.pickDateQuickOffset(-1)" class="py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-950 hover:bg-blue-500/15 border border-slate-200 dark:border-zinc-800 text-[10.5px] font-bold">Yesterday</button>
+                <button type="button" onclick="app.pickDateQuickOffset(0)" class="py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-600 dark:text-emerald-400 text-[10.5px] font-black">Today</button>
+                <button type="button" onclick="app.pickDateQuickOffset(1)" class="py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-950 hover:bg-blue-500/15 border border-slate-200 dark:border-zinc-800 text-[10.5px] font-bold">Tomorrow</button>
+            </div>
+
+            <!-- Month / Year Navigation -->
+            <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="app.shiftDatePickerMonth(-1)" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 flex items-center justify-center text-xs"><i class="fas fa-chevron-left"></i></button>
+                <button type="button" id="dp-month-btn" onclick="app.toggleDatePickerYMView()" class="px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-xs font-mono font-black tracking-wide flex items-center gap-1.5">
+                    <span id="dp-month-label">--</span>
+                    <i class="fas fa-caret-down text-[10px] opacity-60"></i>
+                </button>
+                <button type="button" onclick="app.shiftDatePickerMonth(1)" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 flex items-center justify-center text-xs"><i class="fas fa-chevron-right"></i></button>
+            </div>
+
+            <!-- Calendar Day Grid -->
+            <div id="dp-cal-view" class="space-y-1.5">
+                <div class="grid grid-cols-7 text-center text-[9.5px] font-mono font-black uppercase text-slate-400">
+                    <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                </div>
+                <div id="dp-days-grid" class="grid grid-cols-7 gap-1"></div>
+            </div>
+
+            <!-- Year / Month Quick Jump View -->
+            <div id="dp-ym-view" class="hidden space-y-2.5">
+                <div class="flex items-center justify-between gap-2 px-1">
+                    <button type="button" onclick="app.shiftDatePickerYear(-1)" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-xs"><i class="fas fa-chevron-left"></i></button>
+                    <span id="dp-ym-year-label" class="text-sm font-mono font-black">2026</span>
+                    <button type="button" onclick="app.shiftDatePickerYear(1)" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-xs"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div id="dp-months-grid" class="grid grid-cols-3 gap-1.5"></div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-zinc-800">
+                <button type="button" id="dp-clear-btn" onclick="app.clearDatePicker()" class="px-2.5 h-9 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-[11px] font-bold uppercase">Clear</button>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="app.closeModal('date-picker-modal')" class="px-3.5 h-9 rounded-xl text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 text-xs font-bold uppercase">Cancel</button>
+                    <button type="button" onclick="app.confirmDatePicker()" class="px-4 h-9 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider">Set Date</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: IN-APP SELECT OPTION SHEET (REPLACES ANDROID SPINNER DROPDOWN) -->
+    <div id="select-picker-modal" class="modal-overlay" style="z-index: 118;" onclick="if(event.target===this) app.closeModal('select-picker-modal')">
+        <div class="modal-box max-w-[380px] space-y-3">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-zinc-800 pb-2.5">
+                <div class="min-w-0">
+                    <span class="text-[9.5px] font-mono font-black uppercase tracking-[0.2em] text-blue-500">Choose Option</span>
+                    <h3 id="sp-title" class="text-sm font-black tracking-tight truncate mt-0.5">Select</h3>
+                </div>
+                <button type="button" onclick="app.closeModal('select-picker-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center shrink-0"><i class="fas fa-times text-[10px]"></i></button>
+            </div>
+            <div id="sp-search-wrap" class="hidden relative">
+                <i class="fas fa-search text-[11px] text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="text" id="sp-search" oninput="app.renderSelectPickerOptions()" placeholder="Filter options..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
+            </div>
+            <div id="sp-options-list" class="space-y-1.5 max-h-[52vh] overflow-y-auto pr-0.5"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: IN-APP TACTILE NUMPAD (REPLACES ANDROID NUMERIC KEYBOARD) -->
+    <div id="numpad-modal" class="modal-overlay" style="z-index: 118;" onclick="if(event.target===this) app.closeModal('numpad-modal')">
+        <div class="modal-box max-w-[332px] space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <span id="np-title" class="text-[10px] font-mono font-black uppercase tracking-[0.2em] text-slate-400 truncate block">Enter Number</span>
+                    <span id="np-range-hint" class="text-[9.5px] font-mono text-slate-400/80 hidden"></span>
+                </div>
+                <button type="button" onclick="app.closeModal('numpad-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center shrink-0"><i class="fas fa-times text-[10px]"></i></button>
+            </div>
+
+            <!-- Readout Screen -->
+            <div class="px-4 py-3 rounded-2xl bg-slate-100/90 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-baseline justify-between gap-2">
+                <span id="np-unit" class="text-xs font-mono font-bold text-slate-400 uppercase shrink-0"></span>
+                <span id="np-display" class="text-3xl font-mono font-black tracking-tight tabular-nums text-right flex-1 truncate">0</span>
+            </div>
+
+            <!-- Context-Aware Quick Chips -->
+            <div id="np-chips" class="flex items-center gap-1.5 overflow-x-auto scroller py-0.5"></div>
+
+            <!-- 4x3 Tactile Keypad -->
+            <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="app.numpadPress('1')" class="np-key">1</button>
+                <button type="button" onclick="app.numpadPress('2')" class="np-key">2</button>
+                <button type="button" onclick="app.numpadPress('3')" class="np-key">3</button>
+                <button type="button" onclick="app.numpadPress('4')" class="np-key">4</button>
+                <button type="button" onclick="app.numpadPress('5')" class="np-key">5</button>
+                <button type="button" onclick="app.numpadPress('6')" class="np-key">6</button>
+                <button type="button" onclick="app.numpadPress('7')" class="np-key">7</button>
+                <button type="button" onclick="app.numpadPress('8')" class="np-key">8</button>
+                <button type="button" onclick="app.numpadPress('9')" class="np-key">9</button>
+                <button type="button" id="np-dot-btn" onclick="app.numpadPress('.')" class="np-key">.</button>
+                <button type="button" onclick="app.numpadPress('0')" class="np-key">0</button>
+                <button type="button" onclick="app.numpadBackspace()" class="np-key np-key-fn" title="Backspace"><i class="fas fa-backspace text-sm"></i></button>
+            </div>
+
+            <!-- Action Row -->
+            <div class="flex items-center justify-between gap-2 pt-1">
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="app.numpadClear()" class="px-3 h-10 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-rose-500/15 text-rose-500 text-xs font-black uppercase">Clear</button>
+                    <button type="button" id="np-neg-btn" onclick="app.numpadToggleSign()" class="hidden px-3 h-10 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-xs font-mono font-black">±</button>
+                </div>
+                <button type="button" onclick="app.confirmNumpad()" class="flex-1 h-10 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider shadow-md shadow-blue-600/25">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: IN-APP COLOR PICKER (REPLACES ANDROID COLOR DIALOG) -->
+    <div id="color-picker-modal" class="modal-overlay" style="z-index: 118;" onclick="if(event.target===this) app.closeModal('color-picker-modal')">
+        <div class="modal-box max-w-[344px] space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+                <span id="cp-title" class="text-[10px] font-mono font-black uppercase tracking-[0.2em] text-slate-400">Pick Color</span>
+                <button type="button" onclick="app.closeModal('color-picker-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-[10px]"></i></button>
+            </div>
+
+            <!-- Live Preview Bar -->
+            <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
+                <div id="cp-preview" class="w-12 h-12 rounded-xl border border-white/25 shadow-inner shrink-0" style="background:#ef4444;"></div>
+                <div class="min-w-0 flex-1">
+                    <div class="text-[9px] font-mono uppercase tracking-widest text-slate-400">Hex Code</div>
+                    <div id="cp-hex-display" class="text-base font-mono font-black tracking-wider">#EF4444</div>
+                </div>
+            </div>
+
+            <!-- Curated Palette Swatches -->
+            <div id="cp-swatches" class="grid grid-cols-7 gap-2"></div>
+
+            <!-- HSL Fine-Tune Sliders -->
+            <div class="space-y-2.5 pt-1">
+                <div>
+                    <div class="flex justify-between text-[9.5px] font-mono font-bold uppercase text-slate-400 mb-1"><span>Hue</span><span id="cp-h-val">0°</span></div>
+                    <input type="range" id="cp-h" min="0" max="359" value="0" oninput="app.onColorPickerSlider()" class="cp-slider" style="background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#06b6d4,#3b82f6,#a855f7,#ec4899,#ef4444);">
+                </div>
+                <div>
+                    <div class="flex justify-between text-[9.5px] font-mono font-bold uppercase text-slate-400 mb-1"><span>Saturation</span><span id="cp-s-val">84%</span></div>
+                    <input type="range" id="cp-s" min="0" max="100" value="84" oninput="app.onColorPickerSlider()" class="cp-slider" style="background:linear-gradient(90deg,#71717a,#ef4444);">
+                </div>
+                <div>
+                    <div class="flex justify-between text-[9.5px] font-mono font-bold uppercase text-slate-400 mb-1"><span>Lightness</span><span id="cp-l-val">60%</span></div>
+                    <input type="range" id="cp-l" min="5" max="95" value="60" oninput="app.onColorPickerSlider()" class="cp-slider" style="background:linear-gradient(90deg,#09090b,#71717a,#ffffff);">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-1 border-t border-slate-100 dark:border-zinc-800">
+                <button type="button" onclick="app.closeModal('color-picker-modal')" class="px-3.5 h-9 rounded-xl text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 text-xs font-bold uppercase">Cancel</button>
+                <button type="button" onclick="app.confirmColorPicker()" class="px-4 h-9 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider">Apply Color</button>
             </div>
         </div>
     </div>
@@ -6936,7 +7255,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.10',
+            APP_BUILD_VERSION: '1.3.11',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -7691,8 +8010,7 @@
                             app.resolveDialog(false);
                             return;
                         }
-                        const openModals = Array.from(document.querySelectorAll('.modal-overlay.open'));
-                        const topModal = openModals[openModals.length - 1];
+                        const topModal = app.getTopOpenModal();
                         if (topModal && topModal.id) {
                             if (topModal.id === 'prime-music-modal') app.closePrimeModal();
                             else app.closeModal(topModal.id);
@@ -8720,7 +9038,7 @@
                 app.renderGoalBanner();
                 app.initFocus();
                 app.initFinance();
-                requestAnimationFrame(() => app.initCustomTimePickers());
+                requestAnimationFrame(() => { app.initCustomTimePickers(); app.initCustomInputSystems(); });
                 app.initTriNavImmersion();
                 app.initHeaderTransformer();
                 app.initNativeBridge();
@@ -8800,13 +9118,28 @@
                 });
                 window.addEventListener('keydown', (e) => {
                     if (e.key !== 'Escape') return;
-                    if (app.rnFullOpen) {
-                        app.toggleRealmeNotesFull(false);
+                    const notice = document.getElementById('ui-notice-modal');
+                    if (notice && notice.classList.contains('open')) {
+                        app.resolveDialog(false);
                         return;
                     }
-                    const gl = document.getElementById('tour-glossary-modal');
-                    if (gl && gl.classList.contains('open')) {
-                        app.closeModal('tour-glossary-modal');
+                    const topModal = app.getTopOpenModal();
+                    if (topModal && topModal.id) {
+                        if (topModal.id === 'prime-music-modal') app.closePrimeModal();
+                        else app.closeModal(topModal.id);
+                        return;
+                    }
+                    const slM = document.getElementById('rn-slash-menu');
+                    if (slM && !slM.classList.contains('hidden')) {
+                        app.rnCloseSlashMenu();
+                        return;
+                    }
+                    if (app.rnActiveSheet) {
+                        app.rnCloseSheets(false);
+                        return;
+                    }
+                    if (app.rnFullOpen) {
+                        app.toggleRealmeNotesFull(false);
                         return;
                     }
                     if (app.tourActive) {
@@ -8815,18 +9148,6 @@
                     }
                     if (app.welcomeActive) {
                         app.skipWelcome();
-                        return;
-                    }
-                    const notice = document.getElementById('ui-notice-modal');
-                    if (notice && notice.classList.contains('open')) {
-                        app.resolveDialog(false);
-                        return;
-                    }
-                    const openModals = Array.from(document.querySelectorAll('.modal-overlay.open'));
-                    const topModal = openModals[openModals.length - 1];
-                    if (topModal && topModal.id) {
-                        if (topModal.id === 'prime-music-modal') app.closePrimeModal();
-                        else app.closeModal(topModal.id);
                         return;
                     }
                     const ytPip = document.getElementById('prime-yt-pip');
@@ -9787,7 +10108,9 @@
                     `Forge an Iron Rule so you never repeat: "${mk.text}"`,
                     'e.g., Keep phone in another room before 9 AM',
                     'Lock Rule',
-                    mk.fix || ''
+                    'Iron Rule',
+                    mk.fix || '',
+                    false
                 );
                 if (nextRule === null) return;
                 mk.fix = nextRule.trim();
@@ -9801,6 +10124,7 @@
                 app.save();
                 if (document.getElementById('mistakes-archive-modal').classList.contains('open')) app.renderMistakesArchive();
                 if (document.getElementById('log-detail-modal').classList.contains('open') && document.getElementById('ld-date-title').innerText === dateStr) app.openLogDetailModal(dateStr);
+                if (app.currentTab === 'stats' && app.statsSubTab === 'vision') app.renderVisionVsReality();
                 app.showToast(mk.fix ? 'Iron Rule locked' : 'Rule cleared');
             },
 
@@ -9811,7 +10135,9 @@
                     `Forge an Iron Rule so you never repeat: "${mk.text}"`,
                     'e.g., Phone stays outside bedroom after 10 PM',
                     'Lock Rule',
-                    mk.fix || ''
+                    'Iron Rule',
+                    mk.fix || '',
+                    false
                 );
                 if (nextRule === null) return;
                 mk.fix = nextRule.trim();
@@ -10311,6 +10637,8 @@
                     safetyNet: isEvent ? '' : document.getElementById('t-safety').value.trim()
                 };
 
+                if (!payload.title) { alert('Enter a title first.'); return; }
+                if (!payload.deadline) { alert('Select a date first.'); return; }
                 if (isEvent) {
                     if (payload.endTime && !payload.startTime) {
                         alert('Select a Start Time when setting an End Time.');
@@ -14553,45 +14881,50 @@
                 return map[key] || { score: null, label: '', color: '#94a3b8', bar: 'transparent' };
             },
 
-            buildAlignmentGaugeHTML: (alignment, hasPlan, prevAlignment = 0, uid = 'main', sizeCls = 'w-20 h-20 sm:w-28 sm:h-28') => {
+            buildAlignmentGaugeHTML: (alignment, hasPlan, prevAlignment = 0, uid = 'main', sizeCls = 'w-24 h-24 sm:w-32 sm:h-32') => {
                 const pct = hasPlan ? Math.max(0, Math.min(100, Number(alignment) || 0)) : 0;
                 const prevPct = hasPlan ? Math.max(0, Math.min(100, Number(prevAlignment) || 0)) : 0;
                 const r = 46;
                 const circ = 2 * Math.PI * r;
-                const prevOff = circ - (prevPct / 100) * circ;
-                const targetOff = circ - (pct / 100) * circ;
+                const arcLen = circ * 0.75; // 270-degree open cockpit arc
+                const prevOff = arcLen - (prevPct / 100) * arcLen;
+                const targetOff = arcLen - (pct / 100) * arcLen;
 
                 const theme = !hasPlan
-                    ? { c1: '#52525b', c2: '#71717a', glow: 'rgba(113,113,122,0.22)', txt: 'text-slate-400', bar: '#52525b' }
+                    ? { c1: '#64748b', c2: '#475569', glow: 'rgba(100,116,139,0.22)', txt: 'text-slate-400', pill: 'text-slate-400 border-slate-700', tag: 'IDLE' }
                     : pct >= 80
-                        ? { c1: '#38bdf8', c2: '#10b981', glow: 'rgba(16,185,129,0.28)', txt: 'text-emerald-300', bar: '#34d399' }
+                        ? { c1: '#38bdf8', c2: '#10b981', glow: 'rgba(16,185,129,0.34)', txt: 'text-emerald-300', pill: 'text-emerald-300 border-emerald-500/45', tag: 'LOCKED' }
                         : pct >= 50
-                            ? { c1: '#fbbf24', c2: '#f97316', glow: 'rgba(245,158,11,0.28)', txt: 'text-amber-300', bar: '#fbbf24' }
-                            : { c1: '#fb7185', c2: '#e11d48', glow: 'rgba(244,63,94,0.30)', txt: 'text-rose-300', bar: '#fb7185' };
+                            ? { c1: '#fde047', c2: '#f97316', glow: 'rgba(245,158,11,0.32)', txt: 'text-amber-300', pill: 'text-amber-300 border-amber-500/45', tag: 'STEADY' }
+                            : { c1: '#fb7185', c2: '#e11d48', glow: 'rgba(244,63,94,0.36)', txt: 'text-rose-300', pill: 'text-rose-300 border-rose-500/45', tag: 'GAP' };
 
-                const angleRad = ((pct / 100) * 360 - 90) * Math.PI / 180;
-                const tipX = (60 + r * Math.cos(angleRad)).toFixed(2);
-                const tipY = (60 + r * Math.sin(angleRad)).toFixed(2);
+                // 270° cockpit arc runs from 135° (bottom-left) clockwise to 405° (bottom-right)
+                const tipDeg = 135 + (pct / 100) * 270;
+                const tipRad = tipDeg * Math.PI / 180;
+                const tipX = (60 + r * Math.cos(tipRad)).toFixed(2);
+                const tipY = (60 + r * Math.sin(tipRad)).toFixed(2);
                 const showTip = hasPlan && pct > 0;
 
+                // 21 outer telemetry ticks across 270° sweep (every 13.5°)
                 let ticks = '';
-                for (let i = 0; i < 24; i++) {
-                    const a = (i * 15 - 90) * Math.PI / 180;
-                    const isMajor = i % 6 === 0;
-                    const r1 = isMajor ? 53.5 : 55;
-                    const r2 = 58.5;
+                for (let i = 0; i <= 20; i++) {
+                    const deg = 135 + i * 13.5;
+                    const a = deg * Math.PI / 180;
+                    const isMajor = i % 5 === 0;
+                    const r1 = isMajor ? 53.2 : 55.2;
+                    const r2 = 59.2;
                     const x1 = (60 + r1 * Math.cos(a)).toFixed(1);
                     const y1 = (60 + r1 * Math.sin(a)).toFixed(1);
                     const x2 = (60 + r2 * Math.cos(a)).toFixed(1);
                     const y2 = (60 + r2 * Math.sin(a)).toFixed(1);
-                    const activeTick = hasPlan && ((i / 24) * 100 <= pct);
-                    ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${activeTick ? theme.c1 : 'rgba(148,163,184,0.24)'}" stroke-width="${isMajor ? '1.6' : '1'}" stroke-linecap="round"/>`;
+                    const activeTick = hasPlan && ((i / 20) * 100 <= pct + 0.01);
+                    const tickCol = activeTick ? (i >= 16 ? theme.c2 : theme.c1) : 'rgba(148,163,184,0.22)';
+                    ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${tickCol}" stroke-width="${isMajor ? '1.8' : '1.1'}" stroke-linecap="round"/>`;
                 }
 
                 const isMain = uid === 'main';
-                const numSize = isMain ? 'text-lg sm:text-2xl' : 'text-base sm:text-lg';
-                const pctSize = isMain ? 'text-[10px] sm:text-xs' : 'text-[9px]';
-                const subSize = isMain ? 'text-[6.5px] sm:text-[7.5px]' : 'text-[6px]';
+                const numSize = isMain ? 'text-2xl sm:text-[32px]' : 'text-lg sm:text-xl';
+                const pctSize = isMain ? 'text-[11px] sm:text-sm' : 'text-[9.5px]';
 
                 return {
                     targetOff,
@@ -14599,29 +14932,31 @@
                     <div class="vr-gauge-wrap ${sizeCls}">
                         <svg viewBox="0 0 120 120" class="vr-gauge-svg">
                             <defs>
-                                <linearGradient id="vr-grad-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <linearGradient id="vr-grad-${uid}" x1="0%" y1="100%" x2="100%" y2="0%">
                                     <stop offset="0%" stop-color="${theme.c1}"/>
                                     <stop offset="100%" stop-color="${theme.c2}"/>
                                 </linearGradient>
-                                <radialGradient id="vr-core-${uid}" cx="50%" cy="35%" r="65%">
-                                    <stop offset="0%" stop-color="rgba(30,41,59,0.85)"/>
-                                    <stop offset="100%" stop-color="rgba(6,10,18,0.96)"/>
+                                <radialGradient id="vr-core-${uid}" cx="50%" cy="30%" r="70%">
+                                    <stop offset="0%" stop-color="${theme.glow}"/>
+                                    <stop offset="52%" stop-color="rgba(15,23,42,0.88)"/>
+                                    <stop offset="100%" stop-color="rgba(4,8,16,0.98)"/>
                                 </radialGradient>
                             </defs>
                             ${ticks}
-                            <circle cx="60" cy="60" r="38" fill="url(#vr-core-${uid})" stroke="rgba(255,255,255,0.09)" stroke-width="1"/>
-                            <circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="6.5"/>
-                            <circle ${isMain ? 'id="vr-ring-halo"' : ''} cx="60" cy="60" r="${r}" fill="none" stroke="${theme.glow}" stroke-width="11.5" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${(isMain ? prevOff : targetOff).toFixed(1)}" style="transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1);"/>
-                            <circle ${isMain ? 'id="vr-ring-progress"' : ''} cx="60" cy="60" r="${r}" fill="none" stroke="url(#vr-grad-${uid})" stroke-width="6.5" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${(isMain ? prevOff : targetOff).toFixed(1)}" style="transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1);"/>
-                            ${showTip ? `<circle cx="${tipX}" cy="${tipY}" r="5.5" fill="${theme.glow}"/><circle cx="${tipX}" cy="${tipY}" r="2.6" fill="#ffffff"/>` : ''}
+                            <circle cx="60" cy="60" r="37.5" fill="url(#vr-core-${uid})" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                            <circle cx="60" cy="60" r="32.5" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="0.9" stroke-dasharray="3 4"/>
+                            <circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7.5" stroke-linecap="round" transform="rotate(135 60 60)" stroke-dasharray="${arcLen.toFixed(2)} ${circ.toFixed(2)}"/>
+                            <circle ${isMain ? 'id="vr-ring-halo"' : ''} cx="60" cy="60" r="${r}" fill="none" stroke="${theme.glow}" stroke-width="13" stroke-linecap="round" transform="rotate(135 60 60)" stroke-dasharray="${arcLen.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(isMain ? prevOff : targetOff).toFixed(2)}" style="transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1);"/>
+                            <circle ${isMain ? 'id="vr-ring-progress"' : ''} cx="60" cy="60" r="${r}" fill="none" stroke="url(#vr-grad-${uid})" stroke-width="7.5" stroke-linecap="round" transform="rotate(135 60 60)" stroke-dasharray="${arcLen.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(isMain ? prevOff : targetOff).toFixed(2)}" style="transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1);"/>
+                            ${showTip ? `<circle cx="${tipX}" cy="${tipY}" r="6" fill="${theme.glow}"/><circle cx="${tipX}" cy="${tipY}" r="2.7" fill="#ffffff"/>` : ''}
                         </svg>
-                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none">
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pb-1.5 pointer-events-none select-none">
                             <div class="flex items-baseline justify-center font-mono font-black leading-none tracking-tighter ${theme.txt}">
                                 <span class="${numSize}">${hasPlan ? pct : '--'}</span>${hasPlan ? `<span class="${pctSize} opacity-80 ml-0.5">%</span>` : ''}
                             </div>
-                            <span class="w-4 h-[1.5px] rounded-full mt-1 mb-0.5 opacity-75" style="background:${theme.bar}"></span>
-                            <span class="${subSize} font-mono font-bold uppercase tracking-[0.18em] text-slate-400">Aligned</span>
+                            <span class="text-[6.5px] sm:text-[7.5px] font-mono font-bold uppercase tracking-[0.2em] text-slate-400 mt-1">Aligned</span>
                         </div>
+                        <span class="vr-gauge-pill ${theme.pill}">${theme.tag}</span>
                     </div>`
                 };
             },
@@ -15316,7 +15651,7 @@
                             </div>
                         </div>
                         <div class="shrink-0">
-                            ${app.buildAlignmentGaugeHTML(alignment, hasPlan, alignment, 'past', 'w-16 h-16 sm:w-20 sm:h-20').html}
+                            ${app.buildAlignmentGaugeHTML(alignment, hasPlan, alignment, 'past', 'w-20 h-20 sm:w-24 sm:h-24').html}
                         </div>
                     </div>
 
@@ -15477,7 +15812,7 @@
                 const verdictText = !hasPlan ? 'NO PLAN' : alignment >= 80 ? 'LOCKED IN' : alignment >= 50 ? 'DRIFTING' : 'REALITY GAP';
                 const verdictCls = !hasPlan ? 'text-slate-400 bg-slate-800 border border-slate-700/60' : alignment >= 80 ? 'text-emerald-300 bg-emerald-500/15 border border-emerald-400/35' : alignment >= 50 ? 'text-amber-300 bg-amber-500/15 border border-amber-400/35' : 'text-rose-300 bg-rose-500/15 border border-rose-400/35';
                 const prevAlignment = typeof app.lastVRAlignment === 'number' ? app.lastVRAlignment : 0;
-                const vrGauge = app.buildAlignmentGaugeHTML(alignment, hasPlan, prevAlignment, 'main', 'w-20 h-20 sm:w-28 sm:h-28');
+                const vrGauge = app.buildAlignmentGaugeHTML(alignment, hasPlan, prevAlignment, 'main', 'w-24 h-24 sm:w-32 sm:h-32');
                 const dashOffset = vrGauge.targetOff;
                 app.lastVRAlignment = alignment;
 
@@ -15500,21 +15835,30 @@
                             <i class="fas fa-history text-[10px]"></i><span>History</span>
                         </button>
                     </div>
-                    ${hasPlan ? `
-                    <div class="grid grid-cols-3 gap-1.5 sm:gap-2 mt-2.5 sm:mt-4 pt-2.5 sm:pt-3.5 border-t border-white/10 text-center">
-                        <div>
-                            <div class="text-[9px] font-mono uppercase text-slate-400">Priorities</div>
-                            <div class="text-sm font-black font-mono mt-0.5">${prioDone}/${prioTotal}</div>
+                    ${hasPlan ? (() => {
+                        const pPct = prioTotal > 0 ? Math.round((prioDone / prioTotal) * 100) : 0;
+                        const tPct = taskTotal > 0 ? Math.round((taskDone / taskTotal) * 100) : 0;
+                        const bPct = blockTotal > 0 ? Math.round((Number(blockDone) / blockTotal) * 100) : 0;
+                        const colFor = (p, tot) => tot === 0 ? '#475569' : p >= 100 ? '#10b981' : p >= 50 ? '#38bdf8' : '#f43f5e';
+                        return `
+                    <div class="grid grid-cols-3 gap-2 mt-3 sm:mt-4 pt-3 border-t border-white/10">
+                        <div class="vr-pillar-tile">
+                            <div class="text-[8.5px] font-mono uppercase tracking-wider text-slate-400">Priorities</div>
+                            <div class="text-sm font-black font-mono mt-0.5">${prioDone}<span class="text-[10px] text-slate-500">/${prioTotal}</span></div>
+                            <div class="vr-pillar-track"><div class="vr-pillar-fill" style="width:${pPct}%;background:${colFor(pPct, prioTotal)};"></div></div>
                         </div>
-                        <div class="border-x border-white/10">
-                            <div class="text-[9px] font-mono uppercase text-slate-400">Tasks</div>
-                            <div class="text-sm font-black font-mono mt-0.5">${taskDone}/${taskTotal}</div>
+                        <div class="vr-pillar-tile">
+                            <div class="text-[8.5px] font-mono uppercase tracking-wider text-slate-400">Tasks</div>
+                            <div class="text-sm font-black font-mono mt-0.5">${taskDone}<span class="text-[10px] text-slate-500">/${taskTotal}</span></div>
+                            <div class="vr-pillar-track"><div class="vr-pillar-fill" style="width:${tPct}%;background:${colFor(tPct, taskTotal)};"></div></div>
                         </div>
-                        <div>
-                            <div class="text-[9px] font-mono uppercase text-slate-400">Intervals</div>
-                            <div class="text-sm font-black font-mono mt-0.5">${blockDone}/${blockTotal}</div>
+                        <div class="vr-pillar-tile">
+                            <div class="text-[8.5px] font-mono uppercase tracking-wider text-slate-400">Intervals</div>
+                            <div class="text-sm font-black font-mono mt-0.5">${blockDone}<span class="text-[10px] text-slate-500">/${blockTotal}</span></div>
+                            <div class="vr-pillar-track"><div class="vr-pillar-fill" style="width:${bPct}%;background:${colFor(bPct, blockTotal)};"></div></div>
                         </div>
-                    </div>` : ''}
+                    </div>`;
+                    })() : ''}
                 </div>`;
 
                 // 2. Top 2 Priorities Comparison (Only if planned)
@@ -18611,7 +18955,8 @@
                 const deadline = document.getElementById('g-deadline').value;
                 const why = document.getElementById('g-why').value.trim();
                 const pinned = document.getElementById('g-pinned').checked;
-                if (!title || !deadline) return;
+                if (!title) { alert('Enter a goal title.'); return; }
+                if (!deadline) { alert('Select a target date for this goal.'); return; }
 
                 const nowMs = Date.now();
                 if (pinned) app.goals.forEach(g => { g.pinned = false; g.updatedAt = nowMs; });
@@ -19975,6 +20320,675 @@
             _tpMode: 'hour',
             _tpView: 'clock',
 
+            // --- UNIFIED IN-APP INPUT SYSTEMS (ZERO DEFAULT ANDROID PICKERS) ---
+            _dpTarget: null,
+            _dpSelectedISO: '',
+            _dpViewYear: 2026,
+            _dpViewMonth: 0,
+            _dpYMOpen: false,
+            _spTarget: null,
+            _npTarget: null,
+            _npBuf: '',
+            _npAllowDecimal: true,
+            _npAllowNeg: false,
+            _npMin: null,
+            _npMax: null,
+            _cpTarget: null,
+            _cpH: 0, _cpS: 84, _cpL: 60,
+            _tpKbBuf: '',
+
+            getTopOpenModal: () => {
+                const openModals = Array.from(document.querySelectorAll('.modal-overlay.open'));
+                if (openModals.length === 0) return null;
+                let best = openModals[0];
+                let bestZ = parseInt(getComputedStyle(best).zIndex, 10) || 100;
+                for (let i = 1; i < openModals.length; i++) {
+                    const m = openModals[i];
+                    const z = parseInt(getComputedStyle(m).zIndex, 10) || 100;
+                    if (z >= bestZ) { best = m; bestZ = z; }
+                }
+                return best;
+            },
+
+            getInputFieldLabel: (el, fallback = 'Select') => {
+                if (!el) return fallback;
+                if (el.dataset && el.dataset.pickerTitle) return el.dataset.pickerTitle;
+                if (el.title && el.title.trim()) return el.title.trim();
+                const idMap = {
+                    'vision-date-input': 'Plan Date',
+                    'log-date': 'Journal Date',
+                    'vr-date-picker': 'Audit Date',
+                    't-deadline': 'Target / Event Date',
+                    'g-deadline': 'Goal Target Date',
+                    'fn-tx-date': 'Transaction Date',
+                    'fn-ldg-start': 'Start Date',
+                    'fn-ldg-end': 'End Date',
+                    'fn-debt-date': 'IOU Date',
+                    'fn-tx-amount': 'Amount',
+                    'fn-debt-amount': 'IOU Amount',
+                    'fn-acc-open': 'Opening Balance',
+                    'fn-budget-input': 'Monthly Budget',
+                    'fn-daily-limit-input': 'Daily Spend Limit',
+                    'fn-cb-amt': 'Category Limit',
+                    'fn-ldg-budget': 'Ledger Budget',
+                    'fc-pomo-f': 'Focus Minutes',
+                    'fc-pomo-b': 'Break Minutes',
+                    'fc-timer-custom': 'Timer Minutes',
+                    'pm-dur-custom': 'Priming Minutes',
+                    'fn-cat-filter': 'Filter Category',
+                    'vp-pull-select': 'Pull Target into Plan',
+                    'rn-custom-tc': 'Text Color',
+                    'phone-frame-bg-picker': 'Outer Frame Color'
+                };
+                if (el.id && idMap[el.id]) return idMap[el.id];
+                const wrap = el.parentElement;
+                const lbl = wrap && (wrap.querySelector('label') || (wrap.parentElement && wrap.parentElement.querySelector('label')));
+                if (lbl && lbl.innerText) return lbl.innerText.replace(/±.*/, '').trim() || fallback;
+                if (el.placeholder) return el.placeholder;
+                return fallback;
+            },
+
+            upgradeDateInput: (el) => {
+                if (!el || el.dataset.customDate === '1') return;
+                el.dataset.customDate = '1';
+                if (el.required) el.dataset.numRequired = '1';
+                el.type = 'text';
+                el.readOnly = true;
+                el.placeholder = 'YYYY-MM-DD';
+                el.setAttribute('inputmode', 'none');
+                el.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    app.openDatePicker(el);
+                });
+                el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        app.openDatePicker(el);
+                    }
+                });
+            },
+
+            upgradeNumberInput: (el) => {
+                if (!el || el.dataset.customNum === '1') return;
+                el.dataset.customNum = '1';
+                if (el.hasAttribute('min')) el.dataset.numMin = el.getAttribute('min');
+                if (el.hasAttribute('max')) el.dataset.numMax = el.getAttribute('max');
+                if (el.hasAttribute('step')) el.dataset.numStep = el.getAttribute('step');
+                el.type = 'text';
+                el.readOnly = true;
+                el.setAttribute('inputmode', 'none');
+                el.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    app.openNumpad(el);
+                });
+                el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        app.openNumpad(el);
+                    }
+                });
+            },
+
+            upgradeColorInput: (el) => {
+                if (!el || el.dataset.customColor === '1') return;
+                el.dataset.customColor = '1';
+                el.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    app.openColorPicker(el);
+                });
+            },
+
+            initCustomInputSystems: () => {
+                document.querySelectorAll('input[type="date"]').forEach(el => app.upgradeDateInput(el));
+                document.querySelectorAll('input[type="number"]').forEach(el => app.upgradeNumberInput(el));
+                document.querySelectorAll('input[type="color"]').forEach(el => app.upgradeColorInput(el));
+
+                if (app._customInputsDelegated) return;
+                app._customInputsDelegated = true;
+
+                // Intercept dynamically rendered number/date/color inputs & ALL <select> dropdowns globally
+                let touchSel = null, touchX = 0, touchY = 0, lastTouchSelectAt = 0;
+
+                document.addEventListener('touchstart', (e) => {
+                    const sel = e.target && e.target.closest ? e.target.closest('select') : null;
+                    if (sel && !sel.disabled && e.touches && e.touches[0]) {
+                        touchSel = sel;
+                        touchX = e.touches[0].clientX;
+                        touchY = e.touches[0].clientY;
+                    } else {
+                        touchSel = null;
+                    }
+                }, { capture: true, passive: true });
+
+                document.addEventListener('touchend', (e) => {
+                    if (!touchSel || !e.changedTouches || !e.changedTouches[0]) { touchSel = null; return; }
+                    const dx = Math.abs(e.changedTouches[0].clientX - touchX);
+                    const dy = Math.abs(e.changedTouches[0].clientY - touchY);
+                    const sel = touchSel;
+                    touchSel = null;
+                    if (dx < 12 && dy < 12 && !sel.disabled) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        lastTouchSelectAt = Date.now();
+                        try { sel.blur(); } catch (err) {}
+                        app.openSelectPicker(sel);
+                    }
+                }, { capture: true, passive: false });
+
+                document.addEventListener('mousedown', (e) => {
+                    const sel = e.target && e.target.closest ? e.target.closest('select') : null;
+                    if (sel && !sel.disabled) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (Date.now() - lastTouchSelectAt < 450) return;
+                        try { sel.blur(); } catch (err) {}
+                        app.openSelectPicker(sel);
+                        return;
+                    }
+                    const inp = e.target && e.target.tagName === 'INPUT' ? e.target : null;
+                    if (inp) {
+                        if (inp.type === 'number') { app.upgradeNumberInput(inp); e.preventDefault(); app.openNumpad(inp); }
+                        else if (inp.type === 'date') { app.upgradeDateInput(inp); e.preventDefault(); app.openDatePicker(inp); }
+                        else if (inp.type === 'color') { app.upgradeColorInput(inp); e.preventDefault(); app.openColorPicker(inp); }
+                    }
+                }, true);
+
+                document.addEventListener('click', (e) => {
+                    const sel = e.target && e.target.closest ? e.target.closest('select') : null;
+                    if (sel && !sel.disabled) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }
+                }, true);
+
+                document.addEventListener('keydown', (e) => {
+                    // Keyboard support when Numpad modal is open (great on Desktop too)
+                    const npModal = document.getElementById('numpad-modal');
+                    if (npModal && npModal.classList.contains('open')) {
+                        if (/^[0-9]$/.test(e.key)) { e.preventDefault(); app.numpadPress(e.key); return; }
+                        if (e.key === '.') { e.preventDefault(); app.numpadPress('.'); return; }
+                        if (e.key === 'Backspace') { e.preventDefault(); app.numpadBackspace(); return; }
+                        if (e.key === 'Enter') { e.preventDefault(); app.confirmNumpad(); return; }
+                    }
+                    const sel = e.target && e.target.tagName === 'SELECT' ? e.target : null;
+                    if (sel && !sel.disabled && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown')) {
+                        e.preventDefault();
+                        app.openSelectPicker(sel);
+                    }
+                }, true);
+            },
+
+            // --- IN-APP CALENDAR DATE PICKER ---
+            openDatePicker: (inputEl) => {
+                if (!inputEl) return;
+                app._dpTarget = inputEl;
+                app._dpYMOpen = false;
+                const raw = String(inputEl.value || '').trim();
+                const fallbackISO = app.getTodayISO();
+                const valid = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : fallbackISO;
+                app._dpSelectedISO = valid;
+                const [y, m] = valid.split('-').map(Number);
+                app._dpViewYear = y;
+                app._dpViewMonth = m - 1;
+
+                const tEl = document.getElementById('dp-title');
+                if (tEl) tEl.innerText = app.getInputFieldLabel(inputEl, 'Select Date');
+                const clrBtn = document.getElementById('dp-clear-btn');
+                if (clrBtn) clrBtn.classList.toggle('hidden', Boolean(inputEl.required || inputEl.dataset.numRequired === '1'));
+
+                app.renderDatePicker();
+                document.getElementById('date-picker-modal').classList.add('open');
+            },
+
+            renderDatePicker: () => {
+                const todayISO = app.getTodayISO();
+                const sel = app._dpSelectedISO || todayISO;
+                const [sy, sm, sd] = sel.split('-').map(Number);
+                const selDt = new Date(sy, sm - 1, sd);
+
+                const hy = document.getElementById('dp-hero-year');
+                const hd = document.getElementById('dp-hero-date');
+                const hi = document.getElementById('dp-hero-iso');
+                if (hy) hy.innerText = String(sy);
+                if (hd) hd.innerText = selDt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+                if (hi) hi.innerText = sel;
+
+                const y = app._dpViewYear;
+                const m = app._dpViewMonth;
+                const mLbl = document.getElementById('dp-month-label');
+                if (mLbl) mLbl.innerText = new Date(y, m, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+                const calV = document.getElementById('dp-cal-view');
+                const ymV = document.getElementById('dp-ym-view');
+                if (calV) calV.classList.toggle('hidden', app._dpYMOpen);
+                if (ymV) ymV.classList.toggle('hidden', !app._dpYMOpen);
+
+                if (app._dpYMOpen) {
+                    const yLbl = document.getElementById('dp-ym-year-label');
+                    if (yLbl) yLbl.innerText = String(y);
+                    const mg = document.getElementById('dp-months-grid');
+                    if (mg) {
+                        const mNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                        mg.innerHTML = mNames.map((nm, idx) => {
+                            const act = idx === m;
+                            return `<button type="button" onclick="app.selectDatePickerMonth(${idx})" class="py-2 rounded-xl text-xs font-mono font-bold transition-colors ${act ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-zinc-950 hover:bg-blue-500/15 text-slate-700 dark:text-zinc-300'}">${nm}</button>`;
+                        }).join('');
+                    }
+                    return;
+                }
+
+                const grid = document.getElementById('dp-days-grid');
+                if (!grid) return;
+                const firstDow = new Date(y, m, 1).getDay();
+                const daysInMonth = new Date(y, m + 1, 0).getDate();
+                const prevMonthDays = new Date(y, m, 0).getDate();
+                const cells = [];
+
+                for (let i = firstDow - 1; i >= 0; i--) {
+                    const dt = new Date(y, m - 1, prevMonthDays - i);
+                    cells.push({ iso: app.formatISO(dt), day: dt.getDate(), muted: true });
+                }
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                    cells.push({ iso, day: d, muted: false });
+                }
+                while (cells.length % 7 !== 0) {
+                    const nextDay = cells.length - (firstDow + daysInMonth) + 1;
+                    const dt = new Date(y, m + 1, nextDay);
+                    cells.push({ iso: app.formatISO(dt), day: dt.getDate(), muted: true });
+                }
+
+                grid.innerHTML = cells.map(c => {
+                    const isSel = c.iso === sel;
+                    const isTod = c.iso === todayISO;
+                    return `<button type="button" onclick="app.selectDatePickerDay('${c.iso}')" class="dp-day-btn ${c.muted ? 'dp-muted' : ''} ${isTod ? 'dp-today' : ''} ${isSel ? 'dp-sel' : ''}">${c.day}</button>`;
+                }).join('');
+            },
+
+            selectDatePickerDay: (iso) => {
+                app._dpSelectedISO = iso;
+                const [y, m] = iso.split('-').map(Number);
+                app._dpViewYear = y;
+                app._dpViewMonth = m - 1;
+                app.renderDatePicker();
+            },
+
+            pickDateQuickOffset: (offsetDays) => {
+                const d = new Date();
+                d.setDate(d.getDate() + offsetDays);
+                app.selectDatePickerDay(app.formatISO(d));
+                app.confirmDatePicker();
+            },
+
+            shiftDatePickerMonth: (delta) => {
+                const dt = new Date(app._dpViewYear, app._dpViewMonth + delta, 1);
+                app._dpViewYear = dt.getFullYear();
+                app._dpViewMonth = dt.getMonth();
+                app.renderDatePicker();
+            },
+
+            shiftDatePickerYear: (delta) => {
+                app._dpViewYear += delta;
+                app.renderDatePicker();
+            },
+
+            toggleDatePickerYMView: () => {
+                app._dpYMOpen = !app._dpYMOpen;
+                app.renderDatePicker();
+            },
+
+            selectDatePickerMonth: (mIdx) => {
+                app._dpViewMonth = mIdx;
+                app._dpYMOpen = false;
+                app.renderDatePicker();
+            },
+
+            clearDatePicker: () => {
+                if (app._dpTarget) {
+                    app._dpTarget.value = '';
+                    app._dpTarget.dispatchEvent(new Event('input', { bubbles: true }));
+                    app._dpTarget.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                app.closeModal('date-picker-modal');
+            },
+
+            confirmDatePicker: () => {
+                if (app._dpTarget && app._dpSelectedISO) {
+                    app._dpTarget.value = app._dpSelectedISO;
+                    app._dpTarget.dispatchEvent(new Event('input', { bubbles: true }));
+                    app._dpTarget.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                app.closeModal('date-picker-modal');
+            },
+
+            // --- IN-APP SELECT OPTION SHEET ---
+            openSelectPicker: (selEl) => {
+                if (!selEl || selEl.disabled) return;
+                app._spTarget = selEl;
+                const tEl = document.getElementById('sp-title');
+                if (tEl) tEl.innerText = app.getInputFieldLabel(selEl, 'Select Option');
+                const optsCount = selEl.options ? selEl.options.length : 0;
+                const sw = document.getElementById('sp-search-wrap');
+                const si = document.getElementById('sp-search');
+                if (si) si.value = '';
+                if (sw) sw.classList.toggle('hidden', optsCount <= 7);
+                app.renderSelectPickerOptions();
+                document.getElementById('select-picker-modal').classList.add('open');
+            },
+
+            renderSelectPickerOptions: () => {
+                const sel = app._spTarget;
+                const list = document.getElementById('sp-options-list');
+                if (!sel || !list) return;
+                const q = (document.getElementById('sp-search')?.value || '').trim().toLowerCase();
+                const opts = Array.from(sel.options || []);
+                let html = '';
+                let shown = 0;
+
+                opts.forEach((opt, idx) => {
+                    const label = opt.textContent || opt.label || '';
+                    if (q && !label.toLowerCase().includes(q)) return;
+                    shown++;
+                    const active = opt.value === sel.value && idx === sel.selectedIndex;
+                    html += `
+                        <button type="button" ${opt.disabled ? 'disabled' : ''} onclick="app.chooseSelectOption(${idx})" class="sp-opt-btn ${active ? 'sp-active' : ''}">
+                            <span class="truncate">${escapeHTML(label)}</span>
+                            ${active ? '<i class="fas fa-check text-xs shrink-0"></i>' : ''}
+                        </button>`;
+                });
+
+                list.innerHTML = shown > 0 ? html : `<div class="text-center py-6 text-xs font-mono text-slate-400">No matching options</div>`;
+            },
+
+            chooseSelectOption: (idx) => {
+                const sel = app._spTarget;
+                if (sel && sel.options && sel.options[idx] && !sel.options[idx].disabled) {
+                    const changed = sel.selectedIndex !== idx;
+                    sel.selectedIndex = idx;
+                    sel.dispatchEvent(new Event('input', { bubbles: true }));
+                    if (changed) sel.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                app.closeModal('select-picker-modal');
+            },
+
+            // --- IN-APP TACTILE NUMPAD ---
+            getNumpadMeta: (el) => {
+                const id = el.id || '';
+                const step = String(el.dataset.numStep || el.getAttribute('step') || '');
+                const minAttr = el.dataset.numMin ?? el.getAttribute('min');
+                const maxAttr = el.dataset.numMax ?? el.getAttribute('max');
+                const min = (minAttr !== null && minAttr !== undefined && minAttr !== '') ? parseFloat(minAttr) : null;
+                const max = (maxAttr !== null && maxAttr !== undefined && maxAttr !== '') ? parseFloat(maxAttr) : null;
+
+                let allowDecimal = step === 'any' || step.includes('.') || id.startsWith('fn-') || id.startsWith('m_in_');
+                if (['fc-pomo-f', 'fc-pomo-b', 'fc-timer-custom', 'pm-dur-custom'].includes(id)) allowDecimal = false;
+                const allowNeg = (min === null || min < 0) && (id === 'fn-acc-open' || id.startsWith('m_in_'));
+
+                let unit = '';
+                let chips = [];
+                if (['log-study', 'log-practice', 'log-revision'].includes(id)) {
+                    unit = 'HRS';
+                    chips = [{ l: '+0.5h', d: 0.5 }, { l: '+1h', d: 1 }, { l: '+2h', d: 2 }, { l: '+3h', d: 3 }];
+                } else if (id === 'log-weight') {
+                    unit = 'KG';
+                    chips = [{ l: '-0.5', d: -0.5 }, { l: '-0.1', d: -0.1 }, { l: '+0.1', d: 0.1 }, { l: '+0.5', d: 0.5 }];
+                } else if (['fc-pomo-f', 'fc-pomo-b', 'fc-timer-custom', 'pm-dur-custom'].includes(id)) {
+                    unit = 'MIN';
+                    chips = [{ l: '5m', s: 5 }, { l: '15m', s: 15 }, { l: '25m', s: 25 }, { l: '45m', s: 45 }, { l: '60m', s: 60 }];
+                } else if (id.startsWith('fn-')) {
+                    unit = (app.finance && app.finance.currency) || '₹';
+                    chips = [{ l: '+50', d: 50 }, { l: '+100', d: 100 }, { l: '+500', d: 500 }, { l: '+1000', d: 1000 }];
+                } else {
+                    chips = [{ l: '+1', d: 1 }, { l: '+5', d: 5 }, { l: '+10', d: 10 }];
+                }
+                return { allowDecimal, allowNeg, min, max, unit, chips };
+            },
+
+            openNumpad: (inputEl) => {
+                if (!inputEl) return;
+                app._npTarget = inputEl;
+                const meta = app.getNumpadMeta(inputEl);
+                app._npAllowDecimal = meta.allowDecimal;
+                app._npAllowNeg = meta.allowNeg;
+                app._npMin = meta.min;
+                app._npMax = meta.max;
+                app._npBuf = String(inputEl.value || '').trim();
+
+                const tEl = document.getElementById('np-title');
+                if (tEl) tEl.innerText = app.getInputFieldLabel(inputEl, 'Enter Number');
+                const uEl = document.getElementById('np-unit');
+                if (uEl) uEl.innerText = meta.unit || '';
+
+                const rEl = document.getElementById('np-range-hint');
+                if (rEl) {
+                    if (meta.min !== null && meta.max !== null) {
+                        rEl.innerText = `Range: ${meta.min} – ${meta.max}`;
+                        rEl.classList.remove('hidden');
+                    } else if (meta.min !== null) {
+                        rEl.innerText = `Min: ${meta.min}`;
+                        rEl.classList.remove('hidden');
+                    } else {
+                        rEl.classList.add('hidden');
+                    }
+                }
+
+                const dotBtn = document.getElementById('np-dot-btn');
+                if (dotBtn) dotBtn.disabled = !meta.allowDecimal;
+                const negBtn = document.getElementById('np-neg-btn');
+                if (negBtn) negBtn.classList.toggle('hidden', !meta.allowNeg);
+
+                const chipsEl = document.getElementById('np-chips');
+                if (chipsEl) {
+                    chipsEl.innerHTML = meta.chips.map(ch =>
+                        ch.s !== undefined
+                            ? `<button type="button" onclick="app.numpadSetVal(${ch.s})" class="np-chip">${ch.l}</button>`
+                            : `<button type="button" onclick="app.numpadDelta(${ch.d})" class="np-chip">${ch.l}</button>`
+                    ).join('');
+                }
+
+                app.renderNumpadDisplay();
+                document.getElementById('numpad-modal').classList.add('open');
+            },
+
+            renderNumpadDisplay: () => {
+                const el = document.getElementById('np-display');
+                if (el) el.innerText = app._npBuf === '' ? '0' : app._npBuf;
+            },
+
+            numpadPress: (ch) => {
+                if (ch === '.') {
+                    if (!app._npAllowDecimal || app._npBuf.includes('.')) return;
+                    app._npBuf = (app._npBuf === '' || app._npBuf === '-') ? (app._npBuf + '0.') : (app._npBuf + '.');
+                } else {
+                    if (app._npBuf.length >= 11) return;
+                    if (app._npBuf === '0') app._npBuf = ch;
+                    else if (app._npBuf === '-0') app._npBuf = '-' + ch;
+                    else app._npBuf += ch;
+                }
+                app.renderNumpadDisplay();
+            },
+
+            numpadBackspace: () => {
+                app._npBuf = app._npBuf.slice(0, -1);
+                if (app._npBuf === '-') app._npBuf = '';
+                app.renderNumpadDisplay();
+            },
+
+            numpadClear: () => {
+                app._npBuf = '';
+                app.renderNumpadDisplay();
+            },
+
+            numpadToggleSign: () => {
+                if (!app._npAllowNeg) return;
+                if (app._npBuf.startsWith('-')) app._npBuf = app._npBuf.slice(1);
+                else if (app._npBuf && app._npBuf !== '0') app._npBuf = '-' + app._npBuf;
+                app.renderNumpadDisplay();
+            },
+
+            numpadSetVal: (val) => {
+                app._npBuf = String(val);
+                app.renderNumpadDisplay();
+            },
+
+            numpadDelta: (delta) => {
+                const cur = parseFloat(app._npBuf) || 0;
+                let next = parseFloat((cur + delta).toFixed(2));
+                if (app._npMin !== null && next < app._npMin) next = app._npMin;
+                if (app._npMax !== null && next > app._npMax) next = app._npMax;
+                app._npBuf = String(next);
+                app.renderNumpadDisplay();
+            },
+
+            confirmNumpad: () => {
+                if (app._npTarget) {
+                    let finalVal = app._npBuf.trim();
+                    if (finalVal.endsWith('.')) finalVal = finalVal.slice(0, -1);
+                    if (finalVal !== '' && finalVal !== '-') {
+                        let num = parseFloat(finalVal);
+                        if (Number.isFinite(num)) {
+                            if (app._npMin !== null && num < app._npMin) num = app._npMin;
+                            if (app._npMax !== null && num > app._npMax) num = app._npMax;
+                            finalVal = app._npAllowDecimal ? String(parseFloat(num.toFixed(2))) : String(Math.round(num));
+                        } else {
+                            finalVal = '';
+                        }
+                    } else {
+                        finalVal = '';
+                    }
+                    app._npTarget.value = finalVal;
+                    app._npTarget.dispatchEvent(new Event('input', { bubbles: true }));
+                    app._npTarget.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                app.closeModal('numpad-modal');
+            },
+
+            // --- IN-APP COLOR PICKER ---
+            hexToHsl: (hex) => {
+                const clean = String(hex || '#ef4444').replace('#', '');
+                const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean.padEnd(6, '0').slice(0, 6);
+                const r = parseInt(full.slice(0, 2), 16) / 255;
+                const g = parseInt(full.slice(2, 4), 16) / 255;
+                const b = parseInt(full.slice(4, 6), 16) / 255;
+                const max = Math.max(r, g, b), min = Math.min(r, g, b);
+                let h = 0, s = 0, l = (max + min) / 2;
+                if (max !== min) {
+                    const d = max - min;
+                    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                    if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+                    else if (max === g) h = (b - r) / d + 2;
+                    else h = (r - g) / d + 4;
+                    h *= 60;
+                }
+                return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) };
+            },
+
+            hslToHex: (h, s, l) => {
+                s /= 100; l /= 100;
+                const k = n => (n + h / 30) % 12;
+                const a = s * Math.min(l, 1 - l);
+                const f = n => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))));
+                return '#' + [f(0), f(8), f(4)].map(v => v.toString(16).padStart(2, '0')).join('');
+            },
+
+            openColorPicker: (inputEl) => {
+                if (!inputEl) return;
+                app._cpTarget = inputEl;
+                const tEl = document.getElementById('cp-title');
+                if (tEl) tEl.innerText = app.getInputFieldLabel(inputEl, 'Pick Color');
+                const hsl = app.hexToHsl(inputEl.value || '#ef4444');
+                app._cpH = hsl.h; app._cpS = hsl.s; app._cpL = hsl.l;
+
+                const swEl = document.getElementById('cp-swatches');
+                if (swEl) {
+                    const palette = ['#050507','#18181b','#334155','#ef4444','#f97316','#f59e0b','#eab308','#22c55e','#10b981','#06b6d4','#3b82f6','#6366f1','#a855f7','#ec4899'];
+                    swEl.innerHTML = palette.map(c => `<button type="button" onclick="app.pickColorSwatch('${c}')" class="w-8 h-8 rounded-full border-2 border-white/25 shadow-sm mx-auto" style="background:${c};"></button>`).join('');
+                }
+                app.renderColorPickerUI();
+                document.getElementById('color-picker-modal').classList.add('open');
+            },
+
+            pickColorSwatch: (hex) => {
+                const hsl = app.hexToHsl(hex);
+                app._cpH = hsl.h; app._cpS = hsl.s; app._cpL = hsl.l;
+                app.renderColorPickerUI();
+            },
+
+            onColorPickerSlider: () => {
+                app._cpH = parseInt(document.getElementById('cp-h')?.value || '0', 10);
+                app._cpS = parseInt(document.getElementById('cp-s')?.value || '80', 10);
+                app._cpL = parseInt(document.getElementById('cp-l')?.value || '50', 10);
+                app.renderColorPickerUI();
+            },
+
+            renderColorPickerUI: () => {
+                const hex = app.hslToHex(app._cpH, app._cpS, app._cpL);
+                const hEl = document.getElementById('cp-h');
+                const sEl = document.getElementById('cp-s');
+                const lEl = document.getElementById('cp-l');
+                if (hEl) hEl.value = app._cpH;
+                if (sEl) { sEl.value = app._cpS; sEl.style.background = `linear-gradient(90deg, hsl(${app._cpH},0%,${app._cpL}%), hsl(${app._cpH},100%,${app._cpL}%))`; }
+                if (lEl) { lEl.value = app._cpL; lEl.style.background = `linear-gradient(90deg, #09090b, hsl(${app._cpH},${app._cpS}%,50%), #ffffff)`; }
+                const pv = document.getElementById('cp-preview');
+                const hx = document.getElementById('cp-hex-display');
+                if (pv) pv.style.background = hex;
+                if (hx) hx.innerText = hex.toUpperCase();
+                const hv = document.getElementById('cp-h-val');
+                const sv = document.getElementById('cp-s-val');
+                const lv = document.getElementById('cp-l-val');
+                if (hv) hv.innerText = app._cpH + '°';
+                if (sv) sv.innerText = app._cpS + '%';
+                if (lv) lv.innerText = app._cpL + '%';
+            },
+
+            confirmColorPicker: () => {
+                if (app._cpTarget) {
+                    const hex = app.hslToHex(app._cpH, app._cpS, app._cpL);
+                    app._cpTarget.value = hex;
+                    app._cpTarget.dispatchEvent(new Event('input', { bubbles: true }));
+                    app._cpTarget.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                app.closeModal('color-picker-modal');
+            },
+
+            // --- IN-APP TIME PICKER KEYPAD HANDLERS ---
+            tpKeypadDigit: (d) => {
+                app._tpKbBuf = (app._tpKbBuf + d).slice(-2);
+                const val = parseInt(app._tpKbBuf, 10);
+                if (app._tpMode === 'hour') {
+                    if (app._tpKbBuf.length === 1) {
+                        if (val >= 2 && val <= 9) {
+                            app._tpHour = val;
+                            app._tpMode = 'minute';
+                            app._tpKbBuf = '';
+                        } else if (val === 1) {
+                            app._tpHour = 1;
+                        }
+                    } else {
+                        const clamped = Math.max(1, Math.min(12, val || 12));
+                        app._tpHour = clamped;
+                        app._tpMode = 'minute';
+                        app._tpKbBuf = '';
+                    }
+                } else {
+                    const clamped = Math.max(0, Math.min(59, val));
+                    app._tpMin = clamped;
+                    if (app._tpKbBuf.length === 2 || val >= 6) app._tpKbBuf = '';
+                }
+                app.renderTimePickerUI();
+            },
+
+            tpKeypadBack: () => {
+                app._tpKbBuf = app._tpKbBuf.slice(0, -1);
+                if (app._tpMode === 'minute' && app._tpKbBuf === '') {
+                    app._tpMin = 0;
+                } else if (app._tpMode === 'hour' && app._tpKbBuf === '') {
+                    app._tpHour = 12;
+                }
+                app.renderTimePickerUI();
+            },
+
             initCustomTimePickers: () => {
                 document.querySelectorAll('input[type="time"]').forEach(el => {
                     el.dataset.customTime = '1';
@@ -20074,7 +21088,7 @@
 
             setTimePickerMode: (mode) => {
                 app._tpMode = mode;
-                app._tpView = 'clock';
+                app._tpKbBuf = '';
                 app.renderTimePickerUI();
             },
 
@@ -20085,23 +21099,11 @@
 
             toggleTimePickerView: () => {
                 app._tpView = app._tpView === 'clock' ? 'keyboard' : 'clock';
+                app._tpKbBuf = '';
                 app.renderTimePickerUI();
-                if (app._tpView === 'keyboard') {
-                    const hIn = document.getElementById('tp-kb-h');
-                    if (hIn) { hIn.focus(); hIn.select(); }
-                }
             },
 
-            onTimeKbInput: () => {
-                const hVal = parseInt(document.getElementById('tp-kb-h')?.value, 10);
-                const mVal = parseInt(document.getElementById('tp-kb-m')?.value, 10);
-                if (!isNaN(hVal)) app._tpHour = Math.max(1, Math.min(12, hVal));
-                if (!isNaN(mVal)) app._tpMin = Math.max(0, Math.min(59, mVal));
-                const dh = document.getElementById('tp-dig-h');
-                const dm = document.getElementById('tp-dig-m');
-                if (dh) dh.innerText = String(app._tpHour).padStart(2, '0');
-                if (dm) dm.innerText = String(app._tpMin).padStart(2, '0');
-            },
+            onTimeKbInput: () => {},
 
             renderTimePickerUI: () => {
                 const isHour = app._tpMode === 'hour';
@@ -20111,8 +21113,8 @@
 
                 const dh = document.getElementById('tp-dig-h');
                 const dm = document.getElementById('tp-dig-m');
-                if (dh) { dh.innerText = String(app._tpHour).padStart(2, '0'); dh.className = `w-[82px] h-[66px] rounded-2xl border text-4xl font-mono font-black tabular-nums flex items-center justify-center transition-all ${!isKb && isHour ? activeDig : idleDig}`; }
-                if (dm) { dm.innerText = String(app._tpMin).padStart(2, '0'); dm.className = `w-[82px] h-[66px] rounded-2xl border text-4xl font-mono font-black tabular-nums flex items-center justify-center transition-all ${!isKb && !isHour ? activeDig : idleDig}`; }
+                if (dh) { dh.innerText = String(app._tpHour).padStart(2, '0'); dh.className = `w-[82px] h-[66px] rounded-2xl border text-4xl font-mono font-black tabular-nums flex items-center justify-center transition-all ${isHour ? activeDig : idleDig}`; }
+                if (dm) { dm.innerText = String(app._tpMin).padStart(2, '0'); dm.className = `w-[82px] h-[66px] rounded-2xl border text-4xl font-mono font-black tabular-nums flex items-center justify-center transition-all ${!isHour ? activeDig : idleDig}`; }
 
                 ['AM', 'PM'].forEach(ap => {
                     const b = document.getElementById('tp-' + ap.toLowerCase());
@@ -20122,17 +21124,13 @@
                 const cw = document.getElementById('tp-clock-wrap');
                 const kw = document.getElementById('tp-kb-wrap');
                 const kt = document.getElementById('tp-kb-toggle');
+                const kh = document.getElementById('tp-kb-hint');
                 if (cw) cw.classList.toggle('hidden', isKb);
                 if (kw) kw.classList.toggle('hidden', !isKb);
-                if (kt) kt.innerHTML = isKb ? '<i class="far fa-clock text-xs"></i>' : '<i class="fas fa-keyboard text-xs"></i>';
+                if (kt) kt.innerHTML = isKb ? '<i class="far fa-clock text-xs"></i>' : '<i class="fas fa-th text-xs"></i>';
+                if (kh) kh.innerText = isHour ? 'Entering HOUR (01–12) · tap minute box to switch' : 'Entering MINUTE (00–59) · tap hour box to switch';
 
-                if (isKb) {
-                    const hIn = document.getElementById('tp-kb-h');
-                    const mIn = document.getElementById('tp-kb-m');
-                    if (hIn && document.activeElement !== hIn) hIn.value = app._tpHour;
-                    if (mIn && document.activeElement !== mIn) mIn.value = String(app._tpMin).padStart(2, '0');
-                    return;
-                }
+                if (isKb) return;
 
                 // Rotate hand & draw 12 radial numbers
                 const deg = isHour ? (app._tpHour % 12) * 30 : app._tpMin * 6;
@@ -20536,6 +21534,10 @@
                 const note = document.getElementById('fn-ldg-note').value.trim();
                 const startDate = document.getElementById('fn-ldg-start').value || '';
                 const endDate = document.getElementById('fn-ldg-end').value || '';
+                if (startDate && endDate && endDate < startDate) {
+                    alert('Ledger End Date cannot be earlier than Start Date.');
+                    return;
+                }
                 const icon = document.getElementById('fn-ldg-icon').value || 'fa-plane';
                 const color = document.getElementById('fn-ldg-color').value || '#0ea5e9';
                 const affectWallets = Boolean(document.getElementById('fn-ldg-affect-wallets').checked);
@@ -22645,7 +23647,8 @@
 
             closeModal: (id) => {
                 if (id === 'schedule-day-modal') app.activeScheduleDayISO = null;
-                document.getElementById(id).classList.remove('open');
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('open');
             },
 
             _dialogPending: null,
@@ -22666,7 +23669,7 @@
                 }
             },
 
-            openDialog: ({ kind = 'alert', message = '', title = '', okLabel = '', placeholder = '', danger = null }) => {
+            openDialog: ({ kind = 'alert', message = '', title = '', okLabel = '', placeholder = '', defaultValue = '', danger = null }) => {
                 if (app._dialogPending) app.resolveDialog(false);
                 const text = String(message ?? '');
                 const lower = text.toLowerCase();
@@ -22703,7 +23706,7 @@
                 if (cancelBtn) cancelBtn.classList.toggle('hidden', !showCancel);
                 if (inpWrap) inpWrap.classList.toggle('hidden', kind !== 'prompt');
                 if (inpEl) {
-                    inpEl.value = '';
+                    inpEl.value = defaultValue !== undefined && defaultValue !== null ? String(defaultValue) : '';
                     inpEl.placeholder = placeholder || 'Type here...';
                 }
 
@@ -22720,7 +23723,7 @@
 
             showNotice: (message) => app.openDialog({ kind: 'alert', message }),
             askConfirm: (message, okLabel = '', title = '') => app.openDialog({ kind: 'confirm', message, okLabel, title }),
-            askPrompt: (message, placeholder = '', okLabel = 'Save', title = '') => app.openDialog({ kind: 'prompt', message, placeholder, okLabel, title, danger: true }),
+            askPrompt: (message, placeholder = '', okLabel = 'Save', title = '', defaultValue = '', danger = true) => app.openDialog({ kind: 'prompt', message, placeholder, okLabel, title, defaultValue, danger }),
 
             toggleTheme: () => {
                 const isDark = document.documentElement.classList.toggle('dark');
