@@ -1,5 +1,5 @@
 {
-  "version": "1.3.15",
-  "title": "App Shield Flicker Fix, Window-Aware Blocking & Full Edge-Case Hardening",
-  "notes": "Fixed the App Shield popup flashing and disappearing over blocked apps (caused by the service mistaking its own overlay window for returning to 21). Added real-time MainActivity foreground tracking, multi-window TYPE_APPLICATION inspection (fixes split-screen, floating windows, notification shade, and screen recorder interference), a screen-aware 1.2s watchdog (catches mid-video daily limits and scheduled windows), smooth zero-flash Back to 21 / Go Home exit handling, landscape-safe popup layout, and clean Schedule/Off mode sync."
+  "version": "1.3.16",
+  "title": "App Shield Off/On Fix, Installed-Only App List & Redesigned Focus Studio",
+  "notes": "Fixed the bug where turning App Shield off and back on stopped both app blocking and YouTube Shorts blocking (removed sticky foreground state lock in AppBlockerService and reset cooldowns on toggle/reconnect). Filtered the App Shield list and auto-ticked distracting apps to only show apps actually installed on your device. Completely redesigned Focus Studio in the signature purple theme with a clean direct 'Focus Now' hero card followed only by App Shield and Focus History (with full timer/session customization tucked into a clean Setup popup)."
 }
