@@ -1,5 +1,5 @@
 {
-  "version": "1.3.16",
-  "title": "App Shield Off/On Fix, Installed-Only App List & Redesigned Focus Studio",
-  "notes": "Fixed the bug where turning App Shield off and back on stopped both app blocking and YouTube Shorts blocking (removed sticky foreground state lock in AppBlockerService and reset cooldowns on toggle/reconnect). Filtered the App Shield list and auto-ticked distracting apps to only show apps actually installed on your device. Completely redesigned Focus Studio in the signature purple theme with a clean direct 'Focus Now' hero card followed only by App Shield and Focus History (with full timer/session customization tucked into a clean Setup popup)."
+  "version": "1.3.17",
+  "title": "Fullscreen Setup Wizard, Smooth Intro, Upgraded Focus Setup & Fullscreen Rotating Block Shield",
+  "notes": "Upgraded App Permissions into a fullscreen onboarding setup experience; fixed first-install launch intro rushing by waiting for app initialization and using delta-clamped 120Hz frame stepping; redesigned Focus Setup duration presets with a dedicated Custom Time stepper panel; transformed the native App Shield block popup into a true fullscreen edge-to-edge shield with 20+ rotating motivational messages and lockscreen safety; and hardened remaining edge cases across Android and WebView."
 }

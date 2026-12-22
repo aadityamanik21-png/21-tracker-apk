@@ -383,13 +383,13 @@
             fill: none; stroke: rgba(16, 185, 129, 0.28);
             stroke-width: 12; stroke-linecap: butt;
             stroke-dasharray: 402.12; stroke-dashoffset: 402.12;
-            animation: spSweep 0.92s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+            animation: spSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
         }
         .sp-arc {
             fill: none; stroke: url(#sp-grad);
             stroke-width: 6.5; stroke-linecap: butt;
             stroke-dasharray: 402.12; stroke-dashoffset: 402.12;
-            animation: spSweep 0.92s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+            animation: spSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
         }
         .sp-shock {
             position: absolute; inset: 14px; border-radius: 9999px;
@@ -455,7 +455,7 @@
             background: linear-gradient(90deg, #38bdf8, #10b981, #34d399);
             transform-origin: left center;
             transform: scaleX(0);
-            animation: spBarLoad 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+            animation: spBarLoad 1.48s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
             will-change: transform;
         }
         @keyframes spGridIn { to { opacity: 1; transform: scale(1) translate3d(0, 0, 0); } }
@@ -3313,7 +3313,7 @@
 
 
         /* =========================================================================
-           APP SHIELD & YOUTUBE SHORTS BLOCKER (SIMPLE EDITION · v1.3.16)
+           APP SHIELD & YOUTUBE SHORTS BLOCKER (SIMPLE EDITION · v1.3.17)
            ========================================================================= */
         .ab-card {
             position: relative; overflow: hidden;
@@ -3478,6 +3478,178 @@
             border-color: rgba(196, 181, 253, 0.65);
             color: #ffffff;
         }
+
+        /* Focus Setup Duration Presets & Custom Time Steppers (Zero-Clutter Explicit CSS) */
+        .fc-preset-box {
+            border-radius: 18px;
+            padding: 12px;
+            background: rgba(241, 245, 249, 0.9);
+            border: 1px solid rgba(139, 92, 246, 0.18);
+        }
+        html.dark .fc-preset-box {
+            background: rgba(12, 9, 20, 0.88);
+            border-color: rgba(168, 85, 247, 0.22);
+        }
+        .fc-preset-btn {
+            height: 40px;
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 11.5px;
+            font-weight: 800;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.1;
+            background: rgba(148, 163, 184, 0.14);
+            color: #475569;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+        }
+        html.dark .fc-preset-btn {
+            background: rgba(255, 255, 255, 0.055);
+            color: #d4d4d8;
+            border-color: rgba(255, 255, 255, 0.09);
+        }
+        .fc-preset-btn.is-on {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%) !important;
+            color: #ffffff !important;
+            border-color: rgba(216, 180, 254, 0.65) !important;
+            box-shadow: 0 6px 16px -4px rgba(124, 58, 237, 0.62);
+        }
+        .fc-custom-panel {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(148, 163, 184, 0.18);
+        }
+        html.dark .fc-custom-panel {
+            border-top-color: rgba(255, 255, 255, 0.08);
+        }
+        .fc-stepper-card {
+            border-radius: 14px;
+            padding: 8px 10px;
+            background: #ffffff;
+            border: 1px solid rgba(15, 23, 42, 0.09);
+        }
+        html.dark .fc-stepper-card {
+            background: rgba(255, 255, 255, 0.045);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        .fc-stepper-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 11px;
+            font-weight: 900;
+            background: rgba(139, 92, 246, 0.14);
+            color: #6d28d9;
+            border: 1px solid rgba(139, 92, 246, 0.25);
+            flex-shrink: 0;
+        }
+        html.dark .fc-stepper-btn {
+            background: rgba(139, 92, 246, 0.2);
+            color: #ddd6fe;
+            border-color: rgba(167, 139, 250, 0.3);
+        }
+        .fc-stepper-input {
+            width: 44px;
+            text-align: center;
+            background: transparent;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 15px;
+            font-weight: 900;
+            outline: none;
+            color: #0f172a;
+        }
+        html.dark .fc-stepper-input { color: #ffffff; }
+
+        /* Fullscreen App Permissions Onboarding Setup Screen (v1.3.17) */
+        #perm-setup-modal.perm-fs-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 196;
+            padding: 0 !important;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: flex-start;
+            background:
+                radial-gradient(120% 340px at 50% -10%, rgba(139, 92, 246, 0.16), transparent 65%),
+                radial-gradient(90% 280px at 90% 100%, rgba(16, 185, 129, 0.12), transparent 60%),
+                #f6f5fb;
+            color: #0f172a;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.32s ease;
+        }
+        html.dark #perm-setup-modal.perm-fs-screen {
+            background:
+                radial-gradient(110% 340px at 50% -10%, rgba(139, 92, 246, 0.24), transparent 64%),
+                radial-gradient(90% 280px at 90% 100%, rgba(16, 185, 129, 0.14), transparent 62%),
+                #06060b;
+            color: #f8fafc;
+        }
+        #perm-setup-modal.perm-fs-screen.open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        .perm-fs-shell {
+            width: 100%;
+            max-width: 520px;
+            height: 100dvh;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            padding-top: calc(14px + env(safe-area-inset-top));
+            padding-left: calc(18px + env(safe-area-inset-left));
+            padding-right: calc(18px + env(safe-area-inset-right));
+            padding-bottom: calc(16px + env(safe-area-inset-bottom));
+            transform: translate3d(0, 14px, 0);
+            opacity: 0;
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+            will-change: transform, opacity;
+        }
+        #perm-setup-modal.perm-fs-screen.open .perm-fs-shell {
+            transform: translate3d(0, 0, 0);
+            opacity: 1;
+        }
+        .perm-fs-card {
+            border-radius: 20px;
+            padding: 13px 14px;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.14);
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+        html.dark .perm-fs-card {
+            background: rgba(20, 18, 30, 0.88);
+            border-color: rgba(255, 255, 255, 0.09);
+            box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.72);
+        }
+        .perm-fs-card.is-granted {
+            border-color: rgba(16, 185, 129, 0.42) !important;
+            background: rgba(16, 185, 129, 0.08) !important;
+        }
+        .perm-fs-prog-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 9999px;
+            background: rgba(148, 163, 184, 0.22);
+            overflow: hidden;
+        }
+        html.dark .perm-fs-prog-track { background: rgba(255, 255, 255, 0.09); }
+        .perm-fs-prog-fill {
+            height: 100%;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #8b5cf6 0%, #34d399 100%);
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
         #view-focus .fc-side > div {
             border-radius: 26px !important;
             border-color: rgba(139, 92, 246, 0.16) !important;
@@ -3633,17 +3805,18 @@
             } catch (e) {}
 
             const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const countMs = 920;
-            const holdAfterLockMs = 620;
-            let startAt = 0;
+            const countMs = 1150;
+            const holdAfterLockMs = 720;
             let counterDone = false;
             let appReady = false;
             let dismissed = false;
             let started = false;
+            let failsafeTimer = null;
 
             const dismiss = () => {
                 if (dismissed) return;
                 dismissed = true;
+                if (failsafeTimer) { clearTimeout(failsafeTimer); failsafeTimer = null; }
                 revealApp();
                 requestAnimationFrame(() => {
                     splash.classList.add('splash-out');
@@ -3658,63 +3831,67 @@
                 }, 520);
             };
 
-            const tryDismiss = () => {
-                if (!appReady || !counterDone || dismissed) return;
-                const minTotal = reduced ? 0 : (countMs + holdAfterLockMs);
-                const wait = Math.max(0, minTotal - (performance.now() - startAt));
-                setTimeout(dismiss, wait);
-            };
-
             const beginBootAnim = () => {
-                if (started) return;
+                if (started || dismissed) return;
                 started = true;
+                // Wait for 2 painted frames + brief idle settle AFTER app.init() so main thread is 100% calm
                 requestAnimationFrame(() => {
                     hideNativeSplash();
                     requestAnimationFrame(() => {
-                        startAt = performance.now();
-                        splash.classList.add('sp-play');
-                        // Failsafe only starts AFTER frame 1 actually begins playing (never cuts off mid-count)
-                        setTimeout(dismiss, 4200);
+                        setTimeout(() => {
+                            if (dismissed) return;
+                            splash.classList.add('sp-play');
+                            failsafeTimer = setTimeout(dismiss, 4800);
 
-                        if (reduced) {
-                            numEl.textContent = '21';
-                            numEl.classList.add('locked');
-                            if (subEl) subEl.textContent = 'LOCKED IN';
-                            counterDone = true;
-                            tryDismiss();
-                        } else {
-                            const tick = (now) => {
-                                const p = Math.min(1, (now - startAt) / countMs);
-                                const eased = 1 - Math.pow(1 - p, 3);
-                                const val = Math.round(eased * 21);
-                                numEl.textContent = String(val).padStart(2, '0');
-                                if (p < 1) {
-                                    requestAnimationFrame(tick);
-                                } else {
-                                    numEl.textContent = '21';
-                                    numEl.classList.add('locked');
-                                    if (dialEl) dialEl.classList.add('impact');
-                                    if (subEl) subEl.textContent = 'LOCKED IN';
-                                    counterDone = true;
-                                    tryDismiss();
-                                }
-                            };
-                            requestAnimationFrame(tick);
-                        }
+                            if (reduced) {
+                                numEl.textContent = '21';
+                                numEl.classList.add('locked');
+                                if (subEl) subEl.textContent = 'LOCKED IN';
+                                counterDone = true;
+                                setTimeout(dismiss, 360);
+                            } else {
+                                // Delta-clamped rAF counter: cold-boot frame pauses NEVER skip or rush 00 -> 21!
+                                let elapsed = 0;
+                                let lastTs = 0;
+                                const tick = (now) => {
+                                    if (dismissed) return;
+                                    if (!lastTs) lastTs = now;
+                                    const dt = Math.min(34, Math.max(0, now - lastTs));
+                                    lastTs = now;
+                                    elapsed += dt;
+                                    const p = Math.min(1, elapsed / countMs);
+                                    const eased = 1 - Math.pow(1 - p, 3);
+                                    const val = Math.round(eased * 21);
+                                    numEl.textContent = String(val).padStart(2, '0');
+                                    if (p < 1) {
+                                        requestAnimationFrame(tick);
+                                    } else {
+                                        numEl.textContent = '21';
+                                        numEl.classList.add('locked');
+                                        if (dialEl) dialEl.classList.add('impact');
+                                        if (subEl) subEl.textContent = 'LOCKED IN';
+                                        counterDone = true;
+                                        setTimeout(dismiss, holdAfterLockMs);
+                                    }
+                                };
+                                requestAnimationFrame(tick);
+                            }
+                        }, 90);
                     });
                 });
             };
 
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', beginBootAnim, { once: true });
-            } else {
-                beginBootAnim();
-            }
+            // Cold-start safety fallback only if _finishSplash somehow fails to fire
+            setTimeout(() => {
+                if (!started) {
+                    appReady = true;
+                    beginBootAnim();
+                }
+            }, 2400);
 
             window._finishSplash = () => {
                 appReady = true;
                 beginBootAnim();
-                tryDismiss();
             };
         })();
     </script>
@@ -4613,7 +4790,7 @@
                             <button type="button" id="fc-qd-25" onclick="app.applyQuickFocusMins(25)" class="fc-dur-chip">25m</button>
                             <button type="button" id="fc-qd-45" onclick="app.applyQuickFocusMins(45)" class="fc-dur-chip">45m</button>
                             <button type="button" id="fc-qd-60" onclick="app.applyQuickFocusMins(60)" class="fc-dur-chip">60m</button>
-                            <button type="button" id="fc-qd-custom" onclick="app.openFocusSetupModal()" class="fc-dur-chip"><i class="fas fa-sliders-h text-[9.5px] mr-1"></i>Custom</button>
+                            <button type="button" id="fc-qd-custom" onclick="app.openFocusSetupModal(true)" class="fc-dur-chip"><i class="fas fa-sliders-h text-[9.5px] mr-1"></i>Custom</button>
                         </div>
 
                         <!-- Direct Primary "Focus Now" CTA + Live Controls -->
@@ -5591,7 +5768,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.16</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.17</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openPermissionsModal(true);" class="w-full p-3.5 rounded-xl bg-violet-50/70 dark:bg-violet-950/25 border border-violet-200 dark:border-violet-900/50 text-violet-700 dark:text-violet-300 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-user-shield mr-2 text-violet-500"></i>App Permissions &amp; Setup</span>
@@ -5922,29 +6099,70 @@
                 </div>
             </div>
 
-            <!-- Pomodoro Presets -->
-            <div id="fc-pomo-presets" class="flex flex-wrap items-center gap-1.5 p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
-                <button type="button" onclick="app.applyPomoPreset(25,5,15)" class="px-2.5 py-1.5 rounded-xl bg-violet-500/12 hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 text-[11px] font-mono font-bold">25 / 5</button>
-                <button type="button" onclick="app.applyPomoPreset(50,10,20)" class="px-2.5 py-1.5 rounded-xl bg-violet-500/12 hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 text-[11px] font-mono font-bold">50 / 10</button>
-                <button type="button" onclick="app.applyPomoPreset(90,15,30)" class="px-2.5 py-1.5 rounded-xl bg-violet-500/12 hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 text-[11px] font-mono font-bold">90 / 15</button>
-                <div class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-mono ml-auto">
-                    <input type="number" id="fc-pomo-f" min="1" max="240" value="25" onchange="app.applyCustomPomo()" class="w-9 bg-transparent text-center font-bold outline-none" title="Focus minutes">
-                    <span class="text-slate-400">/</span>
-                    <input type="number" id="fc-pomo-b" min="1" max="60" value="5" onchange="app.applyCustomPomo()" class="w-8 bg-transparent text-center font-bold outline-none" title="Break minutes">
-                    <span class="text-slate-400">m</span>
+            <!-- Pomodoro Duration Presets + Dedicated Custom Time Drawer -->
+            <div id="fc-pomo-presets" class="fc-preset-box space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Session Length</span>
+                    <span id="fc-pomo-summary-tag" class="text-[10px] font-mono font-bold text-violet-600 dark:text-violet-300">25m focus · 5m break</span>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button type="button" id="fc-pp-25" onclick="app._focusCustomOpen=false; app.applyPomoPreset(25,5,15)" class="fc-preset-btn"><span>25/5</span></button>
+                    <button type="button" id="fc-pp-50" onclick="app._focusCustomOpen=false; app.applyPomoPreset(50,10,20)" class="fc-preset-btn"><span>50/10</span></button>
+                    <button type="button" id="fc-pp-90" onclick="app._focusCustomOpen=false; app.applyPomoPreset(90,15,30)" class="fc-preset-btn"><span>90/15</span></button>
+                    <button type="button" id="fc-pp-custom" onclick="app.toggleFocusCustomTime('pomodoro')" class="fc-preset-btn"><span>Custom</span></button>
+                </div>
+                <div id="fc-pomo-custom-panel" class="hidden fc-custom-panel">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="fc-stepper-card space-y-1.5">
+                            <span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 block text-center">Focus (min)</span>
+                            <div class="flex items-center justify-between gap-1">
+                                <button type="button" onclick="app.stepPomoCustom('focus', -5)" class="fc-stepper-btn">−5</button>
+                                <input type="number" id="fc-pomo-f" min="1" max="240" value="25" onchange="app.applyCustomPomo()" class="fc-stepper-input" title="Focus minutes">
+                                <button type="button" onclick="app.stepPomoCustom('focus', 5)" class="fc-stepper-btn">+5</button>
+                            </div>
+                        </div>
+                        <div class="fc-stepper-card space-y-1.5">
+                            <span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 block text-center">Break (min)</span>
+                            <div class="flex items-center justify-between gap-1">
+                                <button type="button" onclick="app.stepPomoCustom('break', -1)" class="fc-stepper-btn">−1</button>
+                                <input type="number" id="fc-pomo-b" min="1" max="60" value="5" onchange="app.applyCustomPomo()" class="fc-stepper-input" title="Break minutes">
+                                <button type="button" onclick="app.stepPomoCustom('break', 1)" class="fc-stepper-btn">+1</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Countdown Timer Presets -->
-            <div id="fc-timer-presets" class="hidden flex-wrap items-center gap-1.5 p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
-                <button type="button" onclick="app.setTimerPreset(15)" class="px-2.5 py-1.5 rounded-xl bg-violet-500/12 hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 text-[11px] font-mono font-bold">15m</button>
-                <button type="button" onclick="app.setTimerPreset(30)" class="px-2.5 py-1.5 rounded-xl bg-violet-500/12 hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 text-[11px] font-mono font-bold">30m</button>
-                <button type="button" onclick="app.setTimerPreset(45)" class="px-2.5 py-1.5 rounded-xl bg-violet-500/12 hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 text-[11px] font-mono font-bold">45m</button>
-                <button type="button" onclick="app.setTimerPreset(60)" class="px-2.5 py-1.5 rounded-xl bg-violet-500/12 hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 text-[11px] font-mono font-bold">60m</button>
-                <div class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-mono ml-auto">
-                    <input type="number" id="fc-timer-custom" min="1" max="360" value="45" onchange="app.setTimerPreset(this.value)" class="w-10 bg-transparent text-center font-bold outline-none" title="Custom minutes">
-                    <span class="text-slate-400">m</span>
+            <!-- Countdown Timer Presets + Dedicated Custom Time Drawer -->
+            <div id="fc-timer-presets" class="hidden fc-preset-box space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Timer Duration</span>
+                    <span id="fc-timer-summary-tag" class="text-[10px] font-mono font-bold text-violet-600 dark:text-violet-300">45 min</span>
                 </div>
+                <div class="grid grid-cols-5 gap-1.5">
+                    <button type="button" id="fc-tp-15" onclick="app._focusCustomOpen=false; app.setTimerPreset(15)" class="fc-preset-btn"><span>15m</span></button>
+                    <button type="button" id="fc-tp-30" onclick="app._focusCustomOpen=false; app.setTimerPreset(30)" class="fc-preset-btn"><span>30m</span></button>
+                    <button type="button" id="fc-tp-45" onclick="app._focusCustomOpen=false; app.setTimerPreset(45)" class="fc-preset-btn"><span>45m</span></button>
+                    <button type="button" id="fc-tp-60" onclick="app._focusCustomOpen=false; app.setTimerPreset(60)" class="fc-preset-btn"><span>60m</span></button>
+                    <button type="button" id="fc-tp-custom" onclick="app.toggleFocusCustomTime('timer')" class="fc-preset-btn"><span>Custom</span></button>
+                </div>
+                <div id="fc-timer-custom-panel" class="hidden fc-custom-panel">
+                    <div class="fc-stepper-card space-y-1.5">
+                        <span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 block text-center">Custom Minutes (1 – 360)</span>
+                        <div class="flex items-center justify-center gap-2">
+                            <button type="button" onclick="app.stepTimerCustom(-10)" class="fc-stepper-btn">−10</button>
+                            <button type="button" onclick="app.stepTimerCustom(-1)" class="fc-stepper-btn">−1</button>
+                            <input type="number" id="fc-timer-custom" min="1" max="360" value="45" onchange="app.setTimerPreset(this.value)" class="fc-stepper-input" title="Custom minutes">
+                            <button type="button" onclick="app.stepTimerCustom(1)" class="fc-stepper-btn">+1</button>
+                            <button type="button" onclick="app.stepTimerCustom(10)" class="fc-stepper-btn">+10</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stopwatch Mode Info -->
+            <div id="fc-stopwatch-note" class="hidden fc-preset-box text-center py-3">
+                <span class="text-[11px] font-semibold text-violet-600 dark:text-violet-300"><i class="fas fa-stopwatch mr-1.5"></i>Open-ended session — counts upward until you tap End</span>
             </div>
 
             <!-- Category & Task -->
@@ -6191,38 +6409,59 @@
         </div>
     </div>
 
-    <!-- MODAL: STARTUP PERMISSIONS SETUP GUIDE (WITH WHY & SKIP) -->
-    <div id="perm-setup-modal" class="modal-overlay" style="z-index: 120;" onclick="if(event.target===this) app.skipPermissionsModal(false)">
-        <div class="modal-box p-5 space-y-3.5">
-            <div class="flex items-start justify-between gap-2.5 border-b border-slate-100 dark:border-zinc-800 pb-3">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-500/20 to-emerald-500/20 border border-violet-500/35 text-violet-600 dark:text-violet-300 flex items-center justify-center shrink-0">
-                        <i class="fas fa-shield-alt text-base"></i>
+    <!-- FULLSCREEN ONBOARDING: APP SETUP & PERMISSIONS (v1.3.17) -->
+    <div id="perm-setup-modal" class="perm-fs-screen" role="dialog" aria-modal="true" aria-label="App Setup">
+        <div class="perm-fs-shell">
+            <!-- Top Setup Bar -->
+            <div class="flex items-center justify-between gap-2 pb-3 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500/25 to-emerald-500/25 border border-violet-400/40 font-mono text-xs font-black flex items-center justify-center text-violet-600 dark:text-emerald-300">21</span>
+                    <span class="text-[10px] font-mono font-black uppercase tracking-[0.22em] text-violet-600 dark:text-violet-300">App Setup</span>
+                </div>
+                <button type="button" onclick="app.skipPermissionsModal(false)" class="px-3 py-1.5 rounded-full bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-zinc-300 text-[11px] font-bold hover:text-slate-900 dark:hover:text-white transition-colors">Skip</button>
+            </div>
+
+            <!-- Setup Hero & Live Progress Meter -->
+            <div class="space-y-3 pb-4 shrink-0">
+                <div class="flex items-center gap-3">
+                    <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-600/30 flex items-center justify-center shrink-0">
+                        <i class="fas fa-shield-alt text-lg"></i>
                     </span>
                     <div class="min-w-0">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <h3 class="font-black text-base tracking-tight">Enable Permissions</h3>
-                            <span id="ps-progress-pill" class="text-[9.5px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/30">0 / 4</span>
-                        </div>
-                        <p class="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">Needed so App Shield, Shorts Blocker &amp; Focus alerts work smoothly.</p>
+                        <h2 class="text-xl sm:text-2xl font-black tracking-tight leading-tight">Set up 21 before starting</h2>
+                        <p class="text-[11.5px] text-slate-500 dark:text-zinc-400 mt-0.5 leading-snug">Quick 30-second setup so App Shield, Shorts Blocker &amp; Focus timers work reliably.</p>
                     </div>
                 </div>
-                <button type="button" onclick="app.skipPermissionsModal(false)" class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-300 text-[11px] font-bold shrink-0 hover:text-slate-900 dark:hover:text-white">Skip</button>
-            </div>
-
-            <div id="ps-list" class="space-y-2.5 max-h-[54vh] overflow-y-auto pr-0.5"></div>
-
-            <div id="ps-restricted-tip" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-[10px] text-slate-500 dark:text-zinc-400 leading-relaxed">
-                <i class="fas fa-info-circle text-violet-500 mr-1"></i>
-                If Accessibility is greyed out: open <button type="button" onclick="app.openBlockerPermission('app_info')" class="underline font-bold text-violet-600 dark:text-violet-400">App Info</button> → tap <b>⋮</b> → <b>Allow restricted settings</b>, then return here.
-            </div>
-
-            <div class="flex flex-col gap-2 pt-1 border-t border-slate-100 dark:border-zinc-800">
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="app.skipPermissionsModal(false)" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-xs font-bold">Skip for now</button>
-                    <button type="button" id="ps-done-btn" onclick="app.finishPermissionsModal()" class="flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-black tracking-wide">Continue</button>
+                <div class="space-y-1.5 pt-0.5">
+                    <div class="flex items-center justify-between text-[10.5px] font-mono font-bold">
+                        <span id="ps-progress-label" class="text-slate-500 dark:text-zinc-400">Core permissions</span>
+                        <span id="ps-progress-pill" class="px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/30">0 / 4 Ready</span>
+                    </div>
+                    <div class="perm-fs-prog-track">
+                        <div id="ps-progress-fill" class="perm-fs-prog-fill" style="width: 0%"></div>
+                    </div>
                 </div>
-                <button type="button" onclick="app.skipPermissionsModal(true)" class="text-[10.5px] font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300 py-0.5 text-center">Don't ask again on startup</button>
+            </div>
+
+            <!-- Scrollable Numbered Permission Step Cards -->
+            <div class="flex-1 min-h-0 overflow-y-auto pr-0.5 space-y-2.5 pb-3">
+                <div id="ps-list" class="space-y-2.5"></div>
+
+                <div id="ps-restricted-tip" class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed">
+                    <i class="fas fa-info-circle text-amber-500 mr-1.5"></i>
+                    <b>Accessibility greyed out on Android 13+?</b> Open <button type="button" onclick="app.openBlockerPermission('app_info')" class="underline font-black text-violet-700 dark:text-violet-300">App Info</button> → tap <b>⋮</b> (top right) → <b>Allow restricted settings</b>, then come back here.
+                </div>
+            </div>
+
+            <!-- Sticky Bottom Launch Dock -->
+            <div class="pt-3 border-t border-slate-200/80 dark:border-white/10 space-y-2 shrink-0">
+                <button type="button" id="ps-done-btn" onclick="app.finishPermissionsModal()" class="fc-now-cta w-full py-3.5 rounded-2xl text-white text-sm font-black tracking-wide flex items-center justify-center gap-2">
+                    <span>Continue to 21</span><i class="fas fa-arrow-right text-xs"></i>
+                </button>
+                <div class="flex items-center justify-between gap-2 px-1">
+                    <button type="button" onclick="app.skipPermissionsModal(false)" class="text-[11px] font-bold text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-white py-1">Skip for now</button>
+                    <button type="button" onclick="app.skipPermissionsModal(true)" class="text-[11px] font-semibold text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-zinc-300 py-1">Don't ask on startup</button>
+                </div>
             </div>
         </div>
     </div>
@@ -7709,7 +7948,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.16',
+            APP_BUILD_VERSION: '1.3.17',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -8461,6 +8700,11 @@
                             app.endAppTour(true);
                             return;
                         }
+                        const permScreen = document.getElementById('perm-setup-modal');
+                        if (permScreen && permScreen.classList.contains('open')) {
+                            app.skipPermissionsModal(false);
+                            return;
+                        }
                         if (app.welcomeActive) {
                             app.skipWelcome();
                             return;
@@ -8513,6 +8757,13 @@
                             app.syncNativeStatusBar();
                             if (typeof app.refreshBlockerNativeStatus === 'function') {
                                 app.refreshBlockerNativeStatus(false);
+                            }
+                            if (typeof app.refreshInstalledApps === 'function' && app.getBlockerPlugin()) {
+                                const nowScan = Date.now();
+                                if (nowScan - (app._lastInstalledScanAt || 0) > 30000) {
+                                    app._lastInstalledScanAt = nowScan;
+                                    app.refreshInstalledApps(false);
+                                }
                             }
                             if (app.focus && (app.focus.running || app.focus.onBreak || app.focus.onPrime)) {
                                 app.tickFocus();
@@ -9511,19 +9762,27 @@
                 if (isFirstLaunch) {
                     const triNav = document.getElementById('tri-nav');
                     if (triNav) triNav.classList.add('tri-minimized');
-                    // Pre-stage Welcome screen behind splash so splash crossfades smoothly straight into Welcome!
-                    app.openWelcome(false);
                 }
                 if (typeof window._finishSplash === 'function') window._finishSplash();
 
-                const onBootSettled = () => {
+                const onBootSettled = async () => {
                     setTimeout(() => app.runMediaGC(false).catch(() => {}), 3500);
                     if (app.isGCalConnected()) {
-                        setTimeout(() => app.syncGCal(true, false), 450);
+                        setTimeout(() => app.syncGCal(true, false), 650);
                     }
-                    setTimeout(() => {
-                        if (typeof app.maybePromptStartupPermissions === 'function') app.maybePromptStartupPermissions();
-                    }, 650);
+                    if (isFirstLaunch) {
+                        // First-time install: show Fullscreen App Setup FIRST (if on Android APK), then Welcome!
+                        if (app.isNativeApp() && typeof app.maybePromptStartupPermissions === 'function') {
+                            const openedSetup = await app.maybePromptStartupPermissions(true);
+                            if (!openedSetup) {
+                                app.openWelcome(false);
+                            }
+                        } else {
+                            app.openWelcome(false);
+                        }
+                    } else if (typeof app.maybePromptStartupPermissions === 'function') {
+                        setTimeout(() => app.maybePromptStartupPermissions(false), 350);
+                    }
                 };
                 if (window._splashDone) onBootSettled();
                 else window.addEventListener('strict:splash-done', onBootSettled, { once: true });
@@ -20404,18 +20663,23 @@
                 el.innerText = done === req.length ? 'All Ready ✓' : `${done}/${req.length} Ready`;
             },
 
-            maybePromptStartupPermissions: async () => {
-                if (app._permCheckDoneThisBoot) return;
-                if (!app.isNativeApp()) return;
-                if (app.welcomeActive || app.tourActive) return;
-                if (localStorage.getItem('strict_perm_dont_ask') === '1') return;
+            _pendingWelcomeAfterPerm: false,
+
+            maybePromptStartupPermissions: async (fromFirstLaunch = false) => {
+                if (app._permCheckDoneThisBoot) return false;
+                if (!app.isNativeApp()) return false;
+                if (!fromFirstLaunch && (app.welcomeActive || app.tourActive)) return false;
+                if (localStorage.getItem('strict_perm_dont_ask') === '1') return false;
                 app._permCheckDoneThisBoot = true;
                 await app.refreshBlockerNativeStatus(false);
                 const req = app.getAppPermissionsSpec().filter(p => p.required);
                 const missing = req.filter(p => !p.granted);
                 if (missing.length > 0) {
-                    app.openPermissionsModal(false);
+                    app._pendingWelcomeAfterPerm = Boolean(fromFirstLaunch);
+                    await app.openPermissionsModal(false);
+                    return true;
                 }
+                return false;
             },
 
             openPermissionsModal: async (manual = true) => {
@@ -20424,6 +20688,7 @@
                 const m = document.getElementById('perm-setup-modal');
                 if (m) m.classList.add('open');
                 if (manual) {
+                    app._pendingWelcomeAfterPerm = false;
                     try { localStorage.removeItem('strict_perm_dont_ask'); } catch (e) {}
                 }
             },
@@ -20434,42 +20699,55 @@
                 const items = app.getAppPermissionsSpec();
                 const req = items.filter(p => p.required);
                 const done = req.filter(p => p.granted).length;
+                const pct = req.length > 0 ? Math.round((done / req.length) * 100) : 100;
+                const allReady = done === req.length;
 
                 const pill = document.getElementById('ps-progress-pill');
                 if (pill) {
-                    pill.innerText = done === req.length ? 'All Set ✓' : `${done} / ${req.length} Ready`;
-                    pill.className = `text-[9.5px] font-mono font-black uppercase px-2 py-0.5 rounded-full border ${done === req.length ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/35' : 'bg-violet-500/15 text-violet-600 dark:text-violet-300 border-violet-500/30'}`;
+                    pill.innerText = allReady ? 'All Ready ✓' : `${done} / ${req.length} Ready`;
+                    pill.className = `px-2 py-0.5 rounded-full border text-[10px] font-mono font-black uppercase ${allReady ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/35' : 'bg-violet-500/15 text-violet-600 dark:text-violet-300 border-violet-500/30'}`;
                 }
+                const pLbl = document.getElementById('ps-progress-label');
+                if (pLbl) {
+                    pLbl.innerText = allReady ? 'Everything is ready to launch' : `${req.length - done} core ${req.length - done === 1 ? 'step' : 'steps'} left`;
+                }
+                const pFill = document.getElementById('ps-progress-fill');
+                if (pFill) pFill.style.width = `${pct}%`;
 
                 const doneBtn = document.getElementById('ps-done-btn');
                 if (doneBtn) {
-                    doneBtn.innerText = done === req.length ? 'All Set — Start' : 'Continue';
-                    doneBtn.className = `flex-1 py-2.5 rounded-xl text-white text-xs font-black tracking-wide ${done === req.length ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-violet-600 hover:bg-violet-500'}`;
+                    doneBtn.innerHTML = allReady
+                        ? '<span>All Set · Launch 21</span><i class="fas fa-arrow-right text-xs"></i>'
+                        : '<span>Continue to 21</span><i class="fas fa-arrow-right text-xs"></i>';
+                    doneBtn.className = `w-full py-3.5 rounded-2xl text-white text-sm font-black tracking-wide flex items-center justify-center gap-2 ${allReady ? 'bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-600/30' : 'fc-now-cta'}`;
                 }
 
                 const tip = document.getElementById('ps-restricted-tip');
                 const accItem = items.find(p => p.id === 'accessibility');
                 if (tip) tip.classList.toggle('hidden', Boolean(accItem && accItem.granted));
 
-                list.innerHTML = items.map(p => `
-                    <div class="p-3 rounded-2xl border transition-colors ${p.granted ? 'border-emerald-500/35 bg-emerald-500/[0.07]' : 'border-slate-200 dark:border-zinc-800 bg-slate-50/90 dark:bg-zinc-950/80'} space-y-1.5">
+                list.innerHTML = items.map((p, idx) => `
+                    <div class="perm-fs-card ${p.granted ? 'is-granted' : ''} space-y-2">
                         <div class="flex items-center justify-between gap-2.5">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <span class="w-8 h-8 rounded-xl ${p.granted ? 'bg-emerald-500/20 text-emerald-500' : `${p.bg} ${p.color}`} flex items-center justify-center shrink-0">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-9 h-9 rounded-xl ${p.granted ? 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/35' : `${p.bg} ${p.color} border border-current/15`} flex items-center justify-center shrink-0">
                                     <i class="${p.granted ? 'fas fa-check' : p.icon} text-xs"></i>
                                 </span>
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-1.5 flex-wrap">
-                                        <span class="text-xs font-black truncate">${p.title}</span>
-                                        ${!p.required ? '<span class="text-[8.5px] font-mono uppercase px-1.5 py-0.2 rounded bg-slate-200/80 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400">Optional</span>' : ''}
+                                        <span class="text-[9.5px] font-mono font-bold text-slate-400">0${idx + 1}</span>
+                                        <span class="text-xs sm:text-[13px] font-black truncate">${p.title}</span>
+                                        ${p.required
+                                            ? (!p.granted ? '<span class="text-[8.5px] font-mono font-bold uppercase px-1.5 py-0.5 rounded-md bg-violet-500/15 text-violet-600 dark:text-violet-300">Core</span>' : '')
+                                            : '<span class="text-[8.5px] font-mono uppercase px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400">Optional</span>'}
                                     </div>
                                 </div>
                             </div>
-                            <button type="button" onclick="app.requestAppPermission('${p.id}')" class="px-3 py-1.5 rounded-xl text-[10px] font-black uppercase shrink-0 ${p.granted ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/35' : 'bg-violet-600 hover:bg-violet-500 text-white'}">
-                                ${p.granted ? 'Granted ✓' : p.btnLabel}
+                            <button type="button" onclick="app.requestAppPermission('${p.id}')" class="px-3.5 py-1.5 rounded-xl text-[10.5px] font-black uppercase tracking-wide shrink-0 ${p.granted ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/35' : 'bg-violet-600 hover:bg-violet-500 text-white shadow-sm'}">
+                                ${p.granted ? 'Done ✓' : p.btnLabel}
                             </button>
                         </div>
-                        <p class="text-[10.5px] text-slate-600 dark:text-zinc-400 leading-relaxed pl-10">${p.why}</p>
+                        <p class="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed pl-[46px]">${p.why}</p>
                     </div>
                 `).join('');
             },
@@ -20493,16 +20771,25 @@
                 await app.openBlockerPermission(id);
             },
 
+            closePermissionsAndProceed: () => {
+                const m = document.getElementById('perm-setup-modal');
+                if (m) m.classList.remove('open');
+                if (app._pendingWelcomeAfterPerm) {
+                    app._pendingWelcomeAfterPerm = false;
+                    setTimeout(() => app.openWelcome(false), 180);
+                }
+            },
+
             skipPermissionsModal: (dontAskAgain = false) => {
                 if (dontAskAgain) {
                     try { localStorage.setItem('strict_perm_dont_ask', '1'); } catch (e) {}
                     app.showToast('Skipped — reopen anytime in Settings → App Permissions', 2800);
                 }
-                app.closeModal('perm-setup-modal');
+                app.closePermissionsAndProceed();
             },
 
             finishPermissionsModal: () => {
-                app.closeModal('perm-setup-modal');
+                app.closePermissionsAndProceed();
             },
 
             openBlockerPermission: async (type) => {
@@ -20758,6 +21045,7 @@
                 const bEl = document.getElementById('fc-pomo-b');
                 const fm = Math.max(1, Math.min(240, parseInt(fEl?.value, 10) || 25));
                 const bm = Math.max(1, Math.min(60, parseInt(bEl?.value, 10) || 5));
+                app._focusCustomOpen = true;
                 app.applyPomoPreset(fm, bm, Math.min(60, bm * 3));
             },
 
@@ -20778,7 +21066,7 @@
             setFocusConfig: (key, val) => {
                 app.focus[key] = val;
                 app.saveFocusState();
-                app.updateFocusClockUI();
+                app.renderFocus();
             },
 
             requestFocusWakeLock: async () => {
@@ -21611,10 +21899,39 @@
                 document.getElementById('focus-session-modal').classList.add('open');
             },
 
-            openFocusSetupModal: () => {
+            _focusCustomOpen: false,
+
+            openFocusSetupModal: (openCustom = false) => {
+                if (openCustom) app._focusCustomOpen = true;
                 app.renderFocus();
                 const m = document.getElementById('focus-setup-modal');
                 if (m) m.classList.add('open');
+            },
+
+            toggleFocusCustomTime: (mode) => {
+                app._focusCustomOpen = !app._focusCustomOpen;
+                app.renderFocus();
+                if (app._focusCustomOpen) {
+                    const inp = document.getElementById(mode === 'timer' ? 'fc-timer-custom' : 'fc-pomo-f');
+                    if (inp) setTimeout(() => inp.focus(), 60);
+                }
+            },
+
+            stepPomoCustom: (field, delta) => {
+                const f = app.focus;
+                app._focusCustomOpen = true;
+                let fm = Number(f.pomoFocusMin) || 25;
+                let bm = Number(f.pomoShortMin) || 5;
+                if (field === 'focus') fm = Math.max(1, Math.min(240, fm + delta));
+                else bm = Math.max(1, Math.min(60, bm + delta));
+                app.applyPomoPreset(fm, bm, Math.min(60, bm * 3));
+            },
+
+            stepTimerCustom: (delta) => {
+                const f = app.focus;
+                app._focusCustomOpen = true;
+                const val = Math.max(1, Math.min(360, (Number(f.timerMin) || 45) + delta));
+                app.setTimerPreset(val);
             },
 
             applyQuickFocusMins: (mins) => {
@@ -21650,10 +21967,13 @@
                 const isSessionActive = Boolean(f.running || f.paused || f.onBreak || f.onPrime);
                 const pomoPre = document.getElementById('fc-pomo-presets');
                 const timerPre = document.getElementById('fc-timer-presets');
+                const swNote = document.getElementById('fc-stopwatch-note');
                 const showPomoPre = !isSessionActive && f.mode === 'pomodoro';
                 const showTimerPre = !isSessionActive && f.mode === 'timer';
-                if (pomoPre) { pomoPre.classList.toggle('hidden', !showPomoPre); pomoPre.classList.toggle('flex', showPomoPre); }
-                if (timerPre) { timerPre.classList.toggle('hidden', !showTimerPre); timerPre.classList.toggle('flex', showTimerPre); }
+                const showSwNote = f.mode === 'stopwatch';
+                if (pomoPre) pomoPre.classList.toggle('hidden', !showPomoPre);
+                if (timerPre) timerPre.classList.toggle('hidden', !showTimerPre);
+                if (swNote) swNote.classList.toggle('hidden', !showSwNote);
 
                 const pfEl = document.getElementById('fc-pomo-f');
                 const pbEl = document.getElementById('fc-pomo-b');
@@ -21661,6 +21981,37 @@
                 if (pfEl) pfEl.value = f.pomoFocusMin;
                 if (pbEl) pbEl.value = f.pomoShortMin;
                 if (tcEl) tcEl.value = f.timerMin;
+
+                const pSum = document.getElementById('fc-pomo-summary-tag');
+                if (pSum) pSum.innerText = `${f.pomoFocusMin}m focus · ${f.pomoShortMin}m break`;
+                const tSum = document.getElementById('fc-timer-summary-tag');
+                if (tSum) tSum.innerText = `${f.timerMin} min`;
+
+                const isStdPomo = (Number(f.pomoFocusMin) === 25 && Number(f.pomoShortMin) === 5)
+                    || (Number(f.pomoFocusMin) === 50 && Number(f.pomoShortMin) === 10)
+                    || (Number(f.pomoFocusMin) === 90 && Number(f.pomoShortMin) === 15);
+                const showPomoCustom = Boolean(app._focusCustomOpen || !isStdPomo);
+                const pp25 = document.getElementById('fc-pp-25');
+                const pp50 = document.getElementById('fc-pp-50');
+                const pp90 = document.getElementById('fc-pp-90');
+                const ppCu = document.getElementById('fc-pp-custom');
+                if (pp25) pp25.classList.toggle('is-on', !showPomoCustom && Number(f.pomoFocusMin) === 25 && Number(f.pomoShortMin) === 5);
+                if (pp50) pp50.classList.toggle('is-on', !showPomoCustom && Number(f.pomoFocusMin) === 50 && Number(f.pomoShortMin) === 10);
+                if (pp90) pp90.classList.toggle('is-on', !showPomoCustom && Number(f.pomoFocusMin) === 90 && Number(f.pomoShortMin) === 15);
+                if (ppCu) ppCu.classList.toggle('is-on', showPomoCustom);
+                const pCustomPanel = document.getElementById('fc-pomo-custom-panel');
+                if (pCustomPanel) pCustomPanel.classList.toggle('hidden', !showPomoCustom);
+
+                const isStdTimer = [15, 30, 45, 60].includes(Number(f.timerMin));
+                const showTimerCustom = Boolean(app._focusCustomOpen || !isStdTimer);
+                [15, 30, 45, 60].forEach(v => {
+                    const b = document.getElementById('fc-tp-' + v);
+                    if (b) b.classList.toggle('is-on', !showTimerCustom && Number(f.timerMin) === v);
+                });
+                const tpCu = document.getElementById('fc-tp-custom');
+                if (tpCu) tpCu.classList.toggle('is-on', showTimerCustom);
+                const tCustomPanel = document.getElementById('fc-timer-custom-panel');
+                if (tCustomPanel) tCustomPanel.classList.toggle('hidden', !showTimerCustom);
 
                 const qdRow = document.getElementById('fc-quick-durations');
                 if (qdRow) {
