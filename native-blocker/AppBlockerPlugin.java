@@ -33,9 +33,9 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.15).
- * Tracks MainActivity foreground/background lifecycle so AppBlockerService never
- * confuses its own overlay window with the user returning to 21.
+ * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.16).
+ * Tracks MainActivity foreground/background lifecycle and excludes system/launcher apps
+ * from the installed apps picker.
  */
 @CapacitorPlugin(name = "AppBlocker")
 public class AppBlockerPlugin extends Plugin {
@@ -179,6 +179,28 @@ public class AppBlockerPlugin extends Plugin {
         try {
             PackageManager pm = getContext().getPackageManager();
             String selfPkg = getContext().getPackageName();
+
+            // Exclude essential system apps & home launchers
+            Set<String> excluded = new HashSet<>();
+            excluded.add(selfPkg);
+            excluded.add("com.android.settings");
+            excluded.add("com.android.systemui");
+            excluded.add("com.android.phone");
+            excluded.add("com.android.dialer");
+            excluded.add("com.google.android.dialer");
+            excluded.add("com.android.contacts");
+            excluded.add("com.google.android.contacts");
+            try {
+                Intent homeIntent = new Intent(Intent.ACTION_MAIN);
+                homeIntent.addCategory(Intent.CATEGORY_HOME);
+                List<ResolveInfo> launchers = pm.queryIntentActivities(homeIntent, PackageManager.MATCH_DEFAULT_ONLY);
+                for (ResolveInfo ri : launchers) {
+                    if (ri.activityInfo != null && ri.activityInfo.packageName != null) {
+                        excluded.add(ri.activityInfo.packageName);
+                    }
+                }
+            } catch (Throwable ignored) {}
+
             Intent main = new Intent(Intent.ACTION_MAIN, null);
             main.addCategory(Intent.CATEGORY_LAUNCHER);
             List<ResolveInfo> list = pm.queryIntentActivities(main, 0);
@@ -187,8 +209,7 @@ public class AppBlockerPlugin extends Plugin {
             for (ResolveInfo ri : list) {
                 if (ri.activityInfo == null) continue;
                 String pkg = ri.activityInfo.packageName;
-                if (pkg == null || pkg.equals(selfPkg) || seen.contains(pkg)) continue;
-                if ("com.android.settings".equals(pkg) || "com.android.phone".equals(pkg) || "com.google.android.dialer".equals(pkg)) continue;
+                if (pkg == null || excluded.contains(pkg) || seen.contains(pkg)) continue;
                 seen.add(pkg);
                 JSObject row = new JSObject();
                 row.put("packageName", pkg);

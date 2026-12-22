@@ -1,14 +1,18 @@
 /**
- * 21 — Automatic Native App Blocker & YouTube Shorts Shield Injector (v1.3.15)
+ * 21 — Automatic Native App Blocker & YouTube Shorts Shield Injector (v1.3.16)
  * Runs right AFTER `npx cap sync android` and BEFORE `./gradlew assembleDebug`
  * in GitHub Actions (or locally). Zero external dependencies.
+ *
+ * Also configures Google's official Maven Central mirror ahead of mavenCentral()
+ * in Android Gradle files to prevent GitHub Actions HTTP 429 rate-limit failures.
  */
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = process.cwd();
 const SRC_DIR = __dirname;
-const ANDROID_MAIN = path.join(ROOT, 'android', 'app', 'src', 'main');
+const ANDROID_DIR = path.join(ROOT, 'android');
+const ANDROID_MAIN = path.join(ANDROID_DIR, 'app', 'src', 'main');
 
 if (!fs.existsSync(ANDROID_MAIN)) {
   console.error('[AppBlocker] ERROR: android/app/src/main not found. Run npx cap add android and npx cap sync android first.');
@@ -168,4 +172,48 @@ if (!mainActivity.includes('registerPlugin(AppBlockerPlugin.class)')) {
   console.log('[AppBlocker] Patched: MainActivity.java');
 }
 
-console.log('[AppBlocker] Done — Native App Blocker & YouTube Shorts Shield v1.3.15 injected!');
+// 7. Add Google's official Maven Central mirror ahead of mavenCentral() to prevent HTTP 429 on GitHub Actions
+const GOOGLE_MIRROR = 'https://maven-central.storage-download.googleapis.com/maven2/';
+function patchGradleFileForMirror(filePath) {
+  if (!fs.existsSync(filePath)) return false;
+  let txt = fs.readFileSync(filePath, 'utf8');
+  if (txt.includes('maven-central.storage-download.googleapis.com')) return false;
+  if (!/\bmavenCentral\s*\(\s*\)/.test(txt)) return false;
+  const isKts = filePath.endsWith('.kts');
+  const replacement = isKts
+    ? `maven { url = uri("${GOOGLE_MIRROR}") }\n        mavenCentral()`
+    : `maven { url "${GOOGLE_MIRROR}" }\n        mavenCentral()`;
+  const next = txt.replace(/\bmavenCentral\s*\(\s*\)/g, replacement);
+  if (next !== txt) {
+    fs.writeFileSync(filePath, next, 'utf8');
+    return true;
+  }
+  return false;
+}
+
+const gradleTargets = [
+  path.join(ANDROID_DIR, 'build.gradle'),
+  path.join(ANDROID_DIR, 'settings.gradle'),
+  path.join(ANDROID_DIR, 'app', 'build.gradle'),
+  path.join(ANDROID_DIR, 'capacitor-cordova-android-plugins', 'build.gradle')
+];
+
+// Also patch Capacitor / Capawesome plugin build.gradle files inside node_modules
+for (const scope of ['@capacitor', '@capawesome']) {
+  const scopeDir = path.join(ROOT, 'node_modules', scope);
+  if (fs.existsSync(scopeDir)) {
+    for (const pkg of fs.readdirSync(scopeDir)) {
+      gradleTargets.push(path.join(scopeDir, pkg, 'android', 'build.gradle'));
+    }
+  }
+}
+
+let patchedGradleCount = 0;
+for (const gf of gradleTargets) {
+  if (patchGradleFileForMirror(gf)) patchedGradleCount++;
+}
+if (patchedGradleCount > 0) {
+  console.log('[AppBlocker] Added Google Maven Central mirror to', patchedGradleCount, 'Gradle file(s)');
+}
+
+console.log('[AppBlocker] Done — Native App Blocker & YouTube Shorts Shield v1.3.16 injected!');
