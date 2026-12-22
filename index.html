@@ -3313,7 +3313,7 @@
 
 
         /* =========================================================================
-           APP SHIELD & YOUTUBE SHORTS BLOCKER (REGAIN-STYLE · v1.3.12)
+           APP SHIELD & YOUTUBE SHORTS BLOCKER (SIMPLE EDITION · v1.3.13)
            ========================================================================= */
         .ab-card {
             position: relative; overflow: hidden;
@@ -3401,6 +3401,22 @@
             background: #7c3aed; color: #ffffff !important;
             box-shadow: 0 4px 12px -2px rgba(124, 58, 237, 0.55);
         }
+        .ab-mode-seg {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+            padding: 3px; border-radius: 12px;
+            background: rgba(148, 163, 184, 0.14);
+        }
+        html.dark .ab-mode-seg { background: rgba(255, 255, 255, 0.06); }
+        .ab-mode-btn {
+            padding: 7px 6px; border-radius: 9px;
+            font-size: 11px; font-weight: 800; letter-spacing: 0.02em;
+            color: #64748b; background: transparent;
+            transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+        }
+        html.dark .ab-mode-btn { color: #a1a1aa; }
+        .ab-mode-btn.is-on-off { background: #64748b; color: #ffffff !important; }
+        .ab-mode-btn.is-on-focus { background: #7c3aed; color: #ffffff !important; box-shadow: 0 3px 10px -2px rgba(124, 58, 237, 0.5); }
+        .ab-mode-btn.is-on-always { background: #e11d48; color: #ffffff !important; box-shadow: 0 3px 10px -2px rgba(225, 29, 72, 0.5); }
 
         /* 5. FOCUS — MINIMAL ZEN MONOLITH STUDIO */
         html:not(.dark) body[data-tab="focus"]:not(.phone-framed),
@@ -4673,63 +4689,53 @@
                         </label>
                     </div>
 
-                    <!-- App Blocker & YouTube Shorts Shield (Regain-Style) -->
+                    <!-- App Shield (Simplified) -->
                     <div id="fc-blocker-card" class="ab-card bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
-                        <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <span id="fc-ab-icon-wrap" class="w-9 h-9 rounded-xl bg-violet-500/15 border border-violet-500/35 text-violet-600 dark:text-violet-300 flex items-center justify-center shrink-0">
                                     <i class="fas fa-shield-alt text-sm"></i>
                                 </span>
                                 <div class="min-w-0">
-                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                    <div class="flex items-center gap-1.5">
                                         <h3 class="text-xs font-black uppercase tracking-widest text-slate-700 dark:text-violet-100">App Shield</h3>
                                         <span id="fc-ab-status-pill" class="text-[8.5px] font-mono font-black uppercase px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">Setup</span>
                                     </div>
-                                    <p id="fc-ab-sub" class="text-[10px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">Block apps & YouTube Shorts</p>
+                                    <p id="fc-ab-sub" class="text-[10px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">0 apps selected</p>
                                 </div>
                             </div>
-                            <button type="button" onclick="app.openAppBlockerModal('apps')" class="px-2.5 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-[10px] font-black uppercase tracking-wider shrink-0 shadow-sm">
-                                Manage
+                            <button type="button" onclick="app.openAppBlockerModal('apps')" class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-[10.5px] font-black tracking-wide shrink-0 shadow-sm flex items-center gap-1.5">
+                                <span>Apps</span>
+                                <span id="fc-ab-count" class="px-1.5 py-0.2 rounded-md bg-white/20 font-mono text-[10px]">0</span>
                             </button>
                         </div>
 
-                        <!-- 3-Stat Live Shield Strip -->
-                        <div class="grid grid-cols-3 gap-1.5 text-center">
-                            <button type="button" onclick="app.openAppBlockerModal('apps')" class="p-2 rounded-xl bg-slate-50/90 dark:bg-zinc-950/80 border border-slate-200/80 dark:border-zinc-800 hover:border-violet-400/60 transition-colors">
-                                <div class="text-[8.5px] uppercase font-bold text-slate-400">Blocked</div>
-                                <div id="fc-ab-count" class="text-sm font-black font-mono mt-0.5 text-rose-500">0</div>
-                            </button>
-                            <button type="button" onclick="app.openAppBlockerModal('shorts')" class="p-2 rounded-xl bg-slate-50/90 dark:bg-zinc-950/80 border border-slate-200/80 dark:border-zinc-800 hover:border-violet-400/60 transition-colors">
-                                <div class="text-[8.5px] uppercase font-bold text-slate-400">YT Shorts</div>
-                                <div id="fc-ab-shorts-state" class="text-[11px] font-black font-mono mt-1 text-emerald-500">ON</div>
-                            </button>
-                            <button type="button" onclick="app.openAppBlockerModal('setup')" class="p-2 rounded-xl bg-slate-50/90 dark:bg-zinc-950/80 border border-slate-200/80 dark:border-zinc-800 hover:border-violet-400/60 transition-colors">
-                                <div class="text-[8.5px] uppercase font-bold text-slate-400">Saves Today</div>
-                                <div id="fc-ab-blocked-today" class="text-sm font-black font-mono mt-0.5 text-violet-500">0</div>
-                            </button>
-                        </div>
-
-                        <!-- Fast Inline Switches -->
-                        <div class="grid grid-cols-1 gap-1.5 pt-0.5">
-                            <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-slate-50/80 dark:bg-zinc-950/70 border border-slate-200/70 dark:border-zinc-800">
-                                <div class="min-w-0">
-                                    <span class="text-[11px] font-bold block leading-tight">Block Apps in Focus</span>
-                                    <span class="text-[9px] text-slate-400">Auto-locks on Start · pauses on Break</span>
-                                </div>
-                                <button type="button" id="fc-ab-focus-sw" onclick="app.toggleBlockerSetting('blockDuringFocus')" class="ab-switch" aria-label="Toggle Block Apps in Focus"></button>
+                        <!-- Simple 3-Way App Blocking Mode -->
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between px-0.5">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Block Selected Apps</span>
+                                <span id="fc-ab-saves-badge" class="text-[9.5px] font-mono text-slate-400">0 saves today</span>
                             </div>
-                            <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/40">
-                                <div class="min-w-0">
-                                    <span class="text-[11px] font-bold block leading-tight text-rose-700 dark:text-rose-300 flex items-center gap-1.5"><i class="fab fa-youtube text-rose-500"></i><span>Block YT Shorts (Keep Long-Form)</span></span>
-                                    <span class="text-[9px] text-slate-500 dark:text-zinc-400">Lectures, search & playlists keep playing</span>
-                                </div>
-                                <button type="button" id="fc-ab-shorts-sw" onclick="app.toggleBlockerSetting('shortsAlwaysOn')" class="ab-switch ab-sw-rose" aria-label="Toggle YouTube Shorts Shield"></button>
+                            <div class="ab-mode-seg">
+                                <button type="button" id="fc-ab-mode-off" onclick="app.setBlockerAppMode('off')" class="ab-mode-btn">Off</button>
+                                <button type="button" id="fc-ab-mode-focus" onclick="app.setBlockerAppMode('focus')" class="ab-mode-btn">In Focus</button>
+                                <button type="button" id="fc-ab-mode-always" onclick="app.setBlockerAppMode('always')" class="ab-mode-btn">Always</button>
                             </div>
                         </div>
 
-                        <button type="button" id="fc-ab-setup-nudge" onclick="app.openAppBlockerModal('setup')" class="hidden w-full py-2 px-3 rounded-xl bg-amber-500/12 hover:bg-amber-500/20 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-[10px] font-bold items-center justify-between gap-2">
-                            <span id="fc-ab-nudge-txt" class="truncate"><i class="fas fa-exclamation-triangle mr-1.5"></i>Native APK setup required for OS blocking</span>
-                            <span class="font-mono font-black uppercase text-[9px] shrink-0">Setup →</span>
+                        <!-- Clean YouTube Shorts Toggle -->
+                        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/40">
+                            <div class="min-w-0">
+                                <span class="text-[11px] font-bold block leading-tight text-rose-700 dark:text-rose-300 flex items-center gap-1.5"><i class="fab fa-youtube text-rose-500"></i><span>Block YouTube Shorts</span></span>
+                                <span class="text-[9.5px] text-slate-500 dark:text-zinc-400">Normal videos &amp; lectures keep working</span>
+                            </div>
+                            <button type="button" id="fc-ab-shorts-sw" onclick="app.toggleBlockerSetting('shortsBlockEnabled')" class="ab-switch ab-sw-rose" aria-label="Toggle YouTube Shorts Shield"></button>
+                        </div>
+
+                        <!-- Shown ONLY when Accessibility permission is needed -->
+                        <button type="button" id="fc-ab-setup-nudge" onclick="app.openAppBlockerModal('settings')" class="hidden w-full py-2 px-3 rounded-xl bg-amber-500/12 hover:bg-amber-500/20 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-[10px] font-bold items-center justify-between gap-2">
+                            <span id="fc-ab-nudge-txt" class="truncate"><i class="fas fa-shield-alt mr-1.5"></i>Enable Accessibility to activate</span>
+                            <span class="font-mono font-black uppercase text-[9px] shrink-0">Fix →</span>
                         </button>
                     </div>
 
@@ -5630,7 +5636,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.12</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.13</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -5925,221 +5931,177 @@
     </div>
 
 
-    <!-- MODAL: APP BLOCKER & YOUTUBE SHORTS SHIELD (REGAIN-STYLE CONTROL CENTER) -->
+    <!-- MODAL: APP SHIELD (SIMPLIFIED 2-TAB CONTROL CENTER) -->
     <div id="app-blocker-modal" class="modal-overlay" style="z-index: 113;" onclick="if(event.target===this) app.closeModal('app-blocker-modal')">
-        <div class="modal-box modal-box-lg p-5 space-y-3.5">
-            <!-- Hero Status Banner -->
-            <div class="ab-hero-banner space-y-2.5">
-                <div class="flex items-start justify-between gap-3">
+        <div class="modal-box p-5 space-y-3.5">
+            <!-- Clean Compact Header -->
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-zinc-800 pb-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-9 h-9 rounded-xl bg-violet-500/15 border border-violet-500/35 text-violet-600 dark:text-violet-300 flex items-center justify-center shrink-0">
+                        <i class="fas fa-shield-alt text-sm"></i>
+                    </span>
                     <div class="min-w-0">
-                        <div class="flex items-center gap-1.5 text-[9.5px] font-mono font-black uppercase tracking-[0.22em] text-violet-300">
-                            <span id="ab-hero-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                            <span id="ab-hero-kicker">APP SHIELD // REGAIN ENGINE</span>
+                        <div class="flex items-center gap-1.5">
+                            <span id="ab-hero-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                            <h3 class="font-black text-base tracking-tight">App Shield</h3>
                         </div>
-                        <h3 class="text-lg sm:text-xl font-black tracking-tight text-white mt-0.5">Focus Blocker &amp; Shorts Shield</h3>
-                        <p id="ab-hero-sub" class="text-[11px] text-violet-200/80 mt-0.5 leading-snug">Block distracting apps, enforce daily limits, and block YouTube Shorts while watching long-form lectures.</p>
+                        <p id="ab-hero-sub" class="text-[10.5px] text-slate-400 truncate">Select apps to block</p>
                     </div>
-                    <button type="button" onclick="app.closeModal('app-blocker-modal')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0"><i class="fas fa-times text-xs"></i></button>
                 </div>
-
-                <!-- Strict Lock Notice -->
-                <div id="ab-strict-lock-banner" class="hidden px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-400/45 text-rose-200 text-[10.5px] font-mono font-bold items-center justify-between gap-2">
-                    <span><i class="fas fa-lock mr-1.5"></i>Strict Mode Active — Weakening shields is locked until Focus ends</span>
-                    <span id="ab-lock-timer" class="text-white shrink-0">--:--</span>
-                </div>
+                <button type="button" onclick="app.closeModal('app-blocker-modal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center shrink-0"><i class="fas fa-times text-xs"></i></button>
             </div>
 
-            <!-- 3-Tab Switcher -->
+            <!-- Strict Lock Notice (Shown only during locked Focus session) -->
+            <div id="ab-strict-lock-banner" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-600 dark:text-rose-200 text-[10.5px] font-mono font-bold items-center justify-between gap-2">
+                <span><i class="fas fa-lock mr-1.5"></i>Strict Lock active until Focus ends</span>
+                <span id="ab-lock-timer" class="shrink-0">--:--</span>
+            </div>
+
+            <!-- One-Tap Accessibility Prompt (Shown only if Accessibility is OFF) -->
+            <div id="ab-quick-perm-banner" class="hidden p-3 rounded-xl bg-amber-500/12 border border-amber-500/35 items-center justify-between gap-2.5">
+                <div class="min-w-0">
+                    <div id="ab-quick-perm-title" class="text-xs font-black text-amber-700 dark:text-amber-300">Accessibility Needed</div>
+                    <div id="ab-quick-perm-sub" class="text-[10px] text-slate-600 dark:text-zinc-300 truncate">Turn on 21 App &amp; Shorts Shield once</div>
+                </div>
+                <button type="button" onclick="app.openBlockerPermission('accessibility')" class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-[10px] font-black uppercase shrink-0">Enable</button>
+            </div>
+
+            <!-- Clean 2-Tab Switcher -->
             <div class="flex bg-slate-100 dark:bg-zinc-950 p-1 rounded-xl border border-slate-200 dark:border-zinc-800 gap-1">
-                <button type="button" id="ab-tab-apps" onclick="app.setAppBlockerTab('apps')" class="ab-tab-btn is-on"><i class="fas fa-th-large mr-1"></i>Apps</button>
-                <button type="button" id="ab-tab-shorts" onclick="app.setAppBlockerTab('shorts')" class="ab-tab-btn"><i class="fab fa-youtube mr-1"></i>YT Shorts &amp; Rules</button>
-                <button type="button" id="ab-tab-setup" onclick="app.setAppBlockerTab('setup')" class="ab-tab-btn"><i class="fas fa-shield-alt mr-1"></i>Permissions</button>
+                <button type="button" id="ab-tab-apps" onclick="app.setAppBlockerTab('apps')" class="ab-tab-btn is-on"><i class="fas fa-th-large mr-1.5"></i>Apps</button>
+                <button type="button" id="ab-tab-settings" onclick="app.setAppBlockerTab('settings')" class="ab-tab-btn"><i class="fas fa-sliders-h mr-1.5"></i>Settings</button>
             </div>
 
-            <!-- TAB 1: APPS & DAILY LIMITS -->
-            <div id="ab-panel-apps" class="space-y-3">
-                <div class="flex flex-wrap items-center gap-2">
-                    <div class="relative flex-1 min-w-[160px]">
+            <!-- TAB 1: APPS -->
+            <div id="ab-panel-apps" class="space-y-2.5">
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1 min-w-0">
                         <i class="fas fa-search text-[11px] text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        <input type="text" id="ab-app-search" oninput="app.renderAppBlockerApps()" placeholder="Search installed apps or package..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
+                        <input type="text" id="ab-app-search" oninput="app.renderAppBlockerApps()" placeholder="Search apps..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
                     </div>
-                    <button type="button" onclick="app.blockRecommendedApps()" class="px-2.5 py-2 rounded-xl bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/35 text-rose-600 dark:text-rose-300 text-[10px] font-black uppercase whitespace-nowrap">Block Preset</button>
-                    <button type="button" onclick="app.refreshInstalledApps(true)" id="ab-refresh-apps-btn" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[10px] font-bold uppercase whitespace-nowrap"><i class="fas fa-sync-alt mr-1"></i>Scan</button>
-                </div>
-
-                <!-- Helpful YouTube Tip -->
-                <div class="px-3 py-2 rounded-xl bg-sky-500/10 border border-sky-500/25 text-[10.5px] text-sky-700 dark:text-sky-300 flex items-center gap-2">
-                    <i class="fas fa-info-circle shrink-0"></i>
-                    <span>Want YouTube lectures without Shorts? Leave <b>YouTube</b> unchecked here and turn on <b>Shorts Shield</b> in the next tab.</span>
+                    <button type="button" onclick="app.refreshInstalledApps(true)" id="ab-refresh-apps-btn" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[10.5px] font-bold whitespace-nowrap shrink-0"><i class="fas fa-sync-alt mr-1"></i>Scan</button>
                 </div>
 
                 <!-- Apps List -->
-                <div id="ab-apps-list" class="space-y-2 max-h-[38vh] overflow-y-auto pr-0.5"></div>
+                <div id="ab-apps-list" class="space-y-1.5 max-h-[44vh] overflow-y-auto pr-0.5"></div>
 
-                <!-- Add Custom Package Manually -->
-                <form onsubmit="app.addCustomBlockedApp(event)" class="grid grid-cols-12 gap-1.5 pt-2 border-t border-slate-100 dark:border-zinc-800">
-                    <input type="text" id="ab-custom-label" placeholder="App name (e.g. X)" class="col-span-4 p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
-                    <input type="text" id="ab-custom-pkg" placeholder="Package (com.twitter.android)" class="col-span-5 p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-[11px] font-mono outline-none">
-                    <button type="submit" class="col-span-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-[10.5px] font-black uppercase">+ Block</button>
-                </form>
+                <!-- Tucked-away Manual Package Add -->
+                <details class="pt-1 border-t border-slate-100 dark:border-zinc-800 text-xs">
+                    <summary class="cursor-pointer text-[10.5px] font-bold text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 select-none py-1">+ Add app by package name</summary>
+                    <form onsubmit="app.addCustomBlockedApp(event)" class="grid grid-cols-12 gap-1.5 pt-2">
+                        <input type="text" id="ab-custom-label" placeholder="Name" class="col-span-4 p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
+                        <input type="text" id="ab-custom-pkg" placeholder="com.app.id" class="col-span-5 p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-[11px] font-mono outline-none">
+                        <button type="submit" class="col-span-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-[10.5px] font-black uppercase">Add</button>
+                    </form>
+                </details>
             </div>
 
-            <!-- TAB 2: YOUTUBE SHORTS SHIELD & RULES -->
-            <div id="ab-panel-shorts" class="hidden space-y-3">
-                <!-- YouTube Shorts Dedicated Shield Card -->
-                <div class="p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50 space-y-3">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-1.5">
-                                <i class="fab fa-youtube text-rose-500 text-sm"></i>
-                                <h4 class="text-xs font-black uppercase tracking-wider text-rose-700 dark:text-rose-300">YouTube Shorts Shield</h4>
-                            </div>
-                            <p class="text-[10.5px] text-slate-600 dark:text-zinc-300 mt-1 leading-relaxed">Detects YouTube's full-screen Shorts player via Android Accessibility node IDs (<code class="text-[9.5px] font-mono">reel_recycler</code>, <code class="text-[9.5px] font-mono">reel_player_page_container</code>, <code class="text-[9.5px] font-mono">reel_watch_fragment_root</code>) while keeping <b>long-form videos, search, subscriptions, and playlists working</b>.</p>
-                        </div>
-                        <button type="button" id="ab-yt-master-sw" onclick="app.toggleBlockerSetting('shortsBlockEnabled')" class="ab-switch ab-sw-rose mt-0.5"></button>
+            <!-- TAB 2: SETTINGS & PERMISSIONS -->
+            <div id="ab-panel-settings" class="hidden space-y-3 max-h-[56vh] overflow-y-auto pr-0.5">
+                <!-- App Blocking Mode -->
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold">When to Block Apps</span>
+                        <span id="ab-mode-hint" class="text-[10px] font-mono text-slate-400">During Focus</span>
                     </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-rose-200/60 dark:border-rose-900/40">
-                        <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-white/80 dark:bg-zinc-950/80 border border-rose-200/60 dark:border-zinc-800">
-                            <div>
-                                <span class="text-[11px] font-bold block leading-tight">Always-On Shorts Block</span>
-                                <span class="text-[9px] text-slate-400">Even outside Focus sessions</span>
-                            </div>
-                            <button type="button" id="ab-yt-always-sw" onclick="app.toggleBlockerSetting('shortsAlwaysOn')" class="ab-switch ab-sw-rose"></button>
-                        </div>
-                        <div class="px-2.5 py-2 rounded-xl bg-white/80 dark:bg-zinc-950/80 border border-rose-200/60 dark:border-zinc-800 space-y-1">
-                            <label class="text-[9.5px] font-bold uppercase text-slate-400 block">When Short Opens</label>
-                            <select id="ab-shorts-action" onchange="app.setBlockerField('shortsAction', this.value)" class="w-full p-1.5 rounded-lg bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
-                                <option value="back">Press Back (Stay in YouTube)</option>
-                                <option value="overlay">Show Shield Overlay</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-white/80 dark:bg-zinc-950/80 border border-rose-200/60 dark:border-zinc-800">
-                        <div>
-                            <span class="text-[11px] font-bold block leading-tight">Also Block Shorts in Browsers</span>
-                            <span class="text-[9px] text-slate-400">Blocks youtube.com/shorts in Chrome/Brave/Edge (keeps /watch)</span>
-                        </div>
-                        <button type="button" id="ab-yt-browser-sw" onclick="app.toggleBlockerSetting('blockBrowserShorts')" class="ab-switch ab-sw-rose"></button>
+                    <div class="ab-mode-seg">
+                        <button type="button" id="ab-mode-off" onclick="app.setBlockerAppMode('off')" class="ab-mode-btn">Off</button>
+                        <button type="button" id="ab-mode-focus" onclick="app.setBlockerAppMode('focus')" class="ab-mode-btn">In Focus</button>
+                        <button type="button" id="ab-mode-always" onclick="app.setBlockerAppMode('always')" class="ab-mode-btn">Always</button>
                     </div>
                 </div>
 
-                <!-- General Blocking Rules -->
-                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
-                    <h4 class="text-[10px] font-black uppercase tracking-widest text-slate-500">Blocking Rules &amp; Strict Mode</h4>
+                <!-- YouTube Shorts Simple Card -->
+                <div class="p-3 rounded-2xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/50 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-rose-700 dark:text-rose-300 flex items-center gap-1.5"><i class="fab fa-youtube text-rose-500"></i><span>Block YouTube Shorts</span></div>
+                        <div class="text-[10px] text-slate-500 dark:text-zinc-400 mt-0.5">Always-on in YouTube &amp; browsers · keeps normal videos</div>
+                    </div>
+                    <button type="button" id="ab-yt-master-sw" onclick="app.toggleBlockerSetting('shortsBlockEnabled')" class="ab-switch ab-sw-rose shrink-0"></button>
+                </div>
+
+                <!-- Core Rules -->
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div>
-                            <span class="text-xs font-bold block">Strict Mode Lock</span>
-                            <span class="text-[10px] text-slate-400">Prevents disabling shields or unblocking apps mid-Focus</span>
+                            <span class="text-xs font-bold block">Strict Lock</span>
+                            <span class="text-[10px] text-slate-400">Can't turn off shield while Focus runs</span>
                         </div>
                         <button type="button" id="ab-strict-sw" onclick="app.toggleBlockerSetting('strictLock')" class="ab-switch"></button>
                     </div>
                     <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-zinc-800">
                         <div>
-                            <span class="text-xs font-bold block">Count Blocked Tries as Slips</span>
-                            <span class="text-[10px] text-slate-400">Syncs blocked attempts into Focus session slips</span>
+                            <span class="text-xs font-bold block">Block Action</span>
+                            <span class="text-[10px] text-slate-400">Show shield screen or go Home</span>
                         </div>
-                        <button type="button" id="ab-slips-sw" onclick="app.toggleBlockerSetting('logBlocksAsSlips')" class="ab-switch"></button>
-                    </div>
-                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-zinc-800">
-                        <div>
-                            <span class="text-xs font-bold block">Blocked App Action</span>
-                            <span class="text-[10px] text-slate-400">How blocked apps are intercepted</span>
+                        <div class="flex bg-slate-200/70 dark:bg-zinc-900 p-0.5 rounded-lg text-[10px] font-bold shrink-0">
+                            <button type="button" id="ab-act-overlay" onclick="app.setBlockerField('blockAction', 'overlay')" class="px-2.5 py-1 rounded-md transition-colors">Shield</button>
+                            <button type="button" id="ab-act-home" onclick="app.setBlockerField('blockAction', 'home')" class="px-2.5 py-1 rounded-md transition-colors">Home</button>
                         </div>
-                        <select id="ab-block-action" onchange="app.setBlockerField('blockAction', this.value)" class="p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none max-w-[140px]">
-                            <option value="overlay">Shield Screen</option>
-                            <option value="home">Bounce Home</option>
-                        </select>
                     </div>
-                    <div class="pt-2 border-t border-slate-200/70 dark:border-zinc-800 space-y-1">
-                        <label class="block text-[9.5px] font-bold uppercase text-slate-400">Shield Screen Reminder (Defaults to Pinned Goal)</label>
-                        <input type="text" id="ab-shield-quote" onchange="app.setBlockerField('shieldQuote', this.value.trim())" placeholder="Leave blank to show your pinned Long-Term Goal..." class="w-full p-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
-                    </div>
-                </div>
-
-                <!-- Focus Zone Daily Schedule -->
-                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <div>
-                            <h4 class="text-xs font-bold">Scheduled Block Window</h4>
-                            <p class="text-[10px] text-slate-400">Automatically block selected apps during these hours daily</p>
+                    <div class="pt-2 border-t border-slate-200/70 dark:border-zinc-800 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-bold block">Daily Schedule</span>
+                                <span class="text-[10px] text-slate-400">Auto-block selected apps on a schedule</span>
+                            </div>
+                            <button type="button" id="ab-sched-sw" onclick="app.toggleBlockerSetting('scheduleEnabled')" class="ab-switch"></button>
                         </div>
-                        <button type="button" id="ab-sched-sw" onclick="app.toggleBlockerSetting('scheduleEnabled')" class="ab-switch"></button>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Start</label>
-                            <input type="time" id="ab-sched-start" value="06:00" onchange="app.setBlockerField('scheduleStart', this.value)" class="w-full p-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-bold outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">End</label>
-                            <input type="time" id="ab-sched-end" value="22:00" onchange="app.setBlockerField('scheduleEnd', this.value)" class="w-full p-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-bold outline-none">
+                        <div id="ab-sched-times" class="hidden grid-cols-2 gap-2 pt-1">
+                            <div>
+                                <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Start</label>
+                                <input type="time" id="ab-sched-start" value="06:00" onchange="app.setBlockerField('scheduleStart', this.value)" class="w-full p-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-bold outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">End</label>
+                                <input type="time" id="ab-sched-end" value="22:00" onchange="app.setBlockerField('scheduleEnd', this.value)" class="w-full p-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-bold outline-none">
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Today's Blocked Attempts Feed -->
-                <div class="space-y-1.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-mono font-black uppercase tracking-widest text-slate-400">Today's Intercepted Attempts</span>
-                        <span id="ab-log-summary" class="text-[10px] font-mono text-rose-500 font-bold">0 blocked</span>
-                    </div>
-                    <div id="ab-events-list" class="space-y-1.5 max-h-36 overflow-y-auto pr-0.5"></div>
-                </div>
-            </div>
-
-            <!-- TAB 3: NATIVE PERMISSIONS & REALME 12 PRO SETUP -->
-            <div id="ab-panel-setup" class="hidden space-y-3">
-                <div id="ab-native-status-card" class="p-3.5 rounded-2xl border space-y-2"></div>
-
+                <!-- Clean 2-Row Permissions -->
                 <div class="space-y-2">
                     <div id="ab-perm-acc" class="ab-perm-row">
                         <div class="min-w-0">
-                            <div class="text-xs font-bold flex items-center gap-1.5"><i class="fas fa-universal-access text-violet-500"></i><span>Accessibility Service</span></div>
-                            <div class="text-[10px] text-slate-500 dark:text-zinc-400">Required to detect blocked apps &amp; YouTube Shorts player</div>
+                            <div class="text-xs font-bold">Accessibility Service</div>
+                            <div class="text-[10px] text-slate-500 dark:text-zinc-400">Required for App Shield &amp; YT Shorts</div>
                         </div>
                         <button type="button" onclick="app.openBlockerPermission('accessibility')" id="ab-perm-acc-btn" class="px-3 py-1.5 rounded-xl bg-violet-600 text-white text-[10px] font-black uppercase shrink-0">Enable</button>
                     </div>
-                    <div id="ab-perm-ovl" class="ab-perm-row">
-                        <div class="min-w-0">
-                            <div class="text-xs font-bold flex items-center gap-1.5"><i class="fas fa-layer-group text-blue-500"></i><span>Display Over Other Apps</span></div>
-                            <div class="text-[10px] text-slate-500 dark:text-zinc-400">Shows the "Locked In" full-screen block shield</div>
-                        </div>
-                        <button type="button" onclick="app.openBlockerPermission('overlay')" id="ab-perm-ovl-btn" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-[10px] font-black uppercase shrink-0">Grant</button>
-                    </div>
-                    <div id="ab-perm-usg" class="ab-perm-row">
-                        <div class="min-w-0">
-                            <div class="text-xs font-bold flex items-center gap-1.5"><i class="fas fa-chart-pie text-emerald-500"></i><span>Usage Access</span></div>
-                            <div class="text-[10px] text-slate-500 dark:text-zinc-400">Tracks per-app screen time for Daily Limits</div>
-                        </div>
-                        <button type="button" onclick="app.openBlockerPermission('usage')" id="ab-perm-usg-btn" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[10px] font-black uppercase shrink-0">Grant</button>
-                    </div>
                     <div id="ab-perm-bat" class="ab-perm-row">
                         <div class="min-w-0">
-                            <div class="text-xs font-bold flex items-center gap-1.5"><i class="fas fa-battery-full text-amber-500"></i><span>Unrestricted Battery</span></div>
-                            <div class="text-[10px] text-slate-500 dark:text-zinc-400">Prevents Realme UI from killing the shield</div>
+                            <div class="text-xs font-bold">Unrestricted Battery</div>
+                            <div class="text-[10px] text-slate-500 dark:text-zinc-400">Keeps shield running in background</div>
                         </div>
                         <button type="button" onclick="app.openBlockerPermission('battery')" id="ab-perm-bat-btn" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-[10px] font-black uppercase shrink-0">Fix</button>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="app.refreshBlockerNativeStatus(true)" class="py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-bold uppercase tracking-wider"><i class="fas fa-sync-alt mr-1.5"></i>Re-check Status</button>
-                    <button type="button" onclick="app.testBlockerOverlay()" class="py-2 rounded-xl bg-violet-600/15 hover:bg-violet-600/25 border border-violet-500/35 text-violet-600 dark:text-violet-300 text-xs font-bold uppercase tracking-wider"><i class="fas fa-eye mr-1.5"></i>Test Shield</button>
-                </div>
-
-                <!-- Sideloaded APK + Realme UI Instructions -->
-                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2 text-[10.5px] leading-relaxed text-slate-600 dark:text-zinc-300">
-                    <div class="font-black uppercase tracking-wider text-slate-700 dark:text-zinc-100 flex items-center gap-1.5">
-                        <i class="fas fa-mobile-alt text-violet-500"></i><span>Realme 12 Pro / Android 13–16 Note</span>
+                <!-- More Options (Cleanly tucked away) -->
+                <details class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs space-y-2.5">
+                    <summary class="cursor-pointer font-bold text-slate-500 dark:text-zinc-400 select-none">More options &amp; help</summary>
+                    <div class="pt-2 space-y-2.5">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="app.refreshBlockerNativeStatus(true)" class="py-2 rounded-xl bg-slate-200/70 dark:bg-zinc-800 text-[11px] font-bold"><i class="fas fa-sync-alt mr-1"></i>Refresh</button>
+                            <button type="button" onclick="app.testBlockerOverlay()" class="py-2 rounded-xl bg-violet-600/15 text-violet-600 dark:text-violet-300 border border-violet-500/30 text-[11px] font-bold"><i class="fas fa-eye mr-1"></i>Test Shield</button>
+                        </div>
+                        <div id="ab-perm-usg" class="ab-perm-row">
+                            <div class="min-w-0">
+                                <div class="text-[11px] font-bold">Usage Access (Optional)</div>
+                                <div class="text-[9.5px] text-slate-400">Only needed if you set per-app daily limits</div>
+                            </div>
+                            <button type="button" onclick="app.openBlockerPermission('usage')" id="ab-perm-usg-btn" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[9.5px] font-black uppercase shrink-0">Grant</button>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="block text-[9.5px] font-bold uppercase text-slate-400">Shield Reminder Text</label>
+                            <input type="text" id="ab-shield-quote" onchange="app.setBlockerField('shieldQuote', this.value.trim())" placeholder="Defaults to your pinned goal..." class="w-full p-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
+                        </div>
+                        <p class="text-[10px] text-slate-500 dark:text-zinc-400 leading-relaxed">
+                            If Accessibility is greyed out on Android 13–16: tap <button type="button" onclick="app.openBlockerPermission('app_info')" class="underline font-bold text-violet-500">App Info</button> → <b>⋮</b> → <b>Allow restricted settings</b>.
+                        </p>
                     </div>
-                    <ol class="list-decimal pl-4 space-y-1">
-                        <li>Because this APK is sideloaded, Android typically disables Accessibility at first. Tap <button type="button" onclick="app.openBlockerPermission('app_info')" class="underline font-bold text-violet-500">App Info</button> → tap <b>⋮ (top-right)</b> → <b>Allow restricted settings</b>.</li>
-                        <li>Return here and enable <b>Accessibility Service → 21 App &amp; Shorts Shield</b>.</li>
-                        <li>Also set <b>Battery → Unrestricted / Allow background activity</b> and lock <b>21</b> in Recents so Realme UI won't kill the blocker.</li>
-                        <li>Safety: Phone, Contacts, SystemUI, Launcher, and <b>21</b> are excluded from blocking. Android Settings is left unblocked so you cannot lock yourself out.</li>
-                    </ol>
-                </div>
+                </details>
             </div>
         </div>
     </div>
@@ -7626,7 +7588,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.12',
+            APP_BUILD_VERSION: '1.3.13',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -19530,9 +19492,10 @@
                 if (app.currentTab === 'focus') app.renderFocus();
             },
 
-            // --- APP BLOCKER & YOUTUBE SHORTS SHIELD (REGAIN-STYLE · NATIVE BRIDGE + WEB PREVIEW) ---
+            // --- APP SHIELD & YOUTUBE SHORTS BLOCKER (v1.3.13 — SIMPLIFIED + ALWAYS-ON + INSTANT SYNC) ---
             defaultBlockerConfig: () => ({
                 enabled: true,
+                alwaysBlock: false,
                 blockDuringFocus: true,
                 strictLock: true,
                 logBlocksAsSlips: true,
@@ -19597,6 +19560,45 @@
                 return null;
             },
 
+            getBlockerAppMode: () => {
+                const c = app.blockerCfg || app.defaultBlockerConfig();
+                if (!c.enabled) return 'off';
+                if (c.alwaysBlock) return 'always';
+                if (c.blockDuringFocus) return 'focus';
+                return 'off';
+            },
+
+            setBlockerAppMode: (mode) => {
+                if (!app.blockerCfg) app.initAppBlocker();
+                const cur = app.getBlockerAppMode();
+                if (mode === cur) return;
+                // Guard weakening during strict Focus session
+                if (mode === 'off' && cur !== 'off') {
+                    if (!app.guardStrictUnlock('App Shield')) return;
+                }
+                if (mode === 'always') {
+                    app.blockerCfg.enabled = true;
+                    app.blockerCfg.alwaysBlock = true;
+                    app.blockerCfg.blockDuringFocus = true;
+                } else if (mode === 'focus') {
+                    app.blockerCfg.enabled = true;
+                    app.blockerCfg.alwaysBlock = false;
+                    app.blockerCfg.blockDuringFocus = true;
+                } else {
+                    app.blockerCfg.enabled = false;
+                    app.blockerCfg.alwaysBlock = false;
+                    app.blockerCfg.blockDuringFocus = false;
+                }
+                app.saveBlockerConfig();
+                if (document.getElementById('app-blocker-modal')?.classList.contains('open')) app.renderAppBlockerModal();
+                const msg = mode === 'always'
+                    ? 'App Shield: Blocking selected apps Always'
+                    : mode === 'focus'
+                        ? 'App Shield: Blocks during Focus sessions'
+                        : 'App Shield: App blocking paused';
+                app.showToast(msg);
+            },
+
             initAppBlocker: () => {
                 const def = app.defaultBlockerConfig();
                 let saved = {};
@@ -19656,6 +19658,7 @@
                 const f = app.focus || {};
                 const isFocusWork = Boolean(f.running && !f.onBreak && !f.onPrime);
                 const sessionActive = Boolean(isFocusWork && app.blockerCfg.blockDuringFocus && app.blockerCfg.enabled);
+                const alwaysBlock = Boolean(app.blockerCfg.alwaysBlock && app.blockerCfg.enabled);
                 const sessionEndWallMs = (sessionActive && f.mode !== 'stopwatch' && f.startedAt)
                     ? (Date.now() + Math.max(0, (f.targetMs || 0) - app.getFocusElapsedMs()))
                     : 0;
@@ -19669,8 +19672,11 @@
                 }
                 const payload = {
                     ...app.blockerCfg,
+                    alwaysBlock,
                     sessionActive,
                     sessionEndWallMs,
+                    shortsAlwaysOn: Boolean(app.blockerCfg.shortsBlockEnabled),
+                    blockBrowserShorts: Boolean(app.blockerCfg.shortsBlockEnabled),
                     sessionLabel: app.getFocusActiveLabel ? app.getFocusActiveLabel() : 'Focus Session',
                     goalHint: goalHint || 'Stay on target. Return to 21.',
                     updatedAt: Date.now()
@@ -19701,6 +19707,7 @@
                         shortsBlockedToday: Number(st && st.shortsBlockedToday) || 0,
                         usageByPkgMs: (st && st.usageByPkgMs && typeof st.usageByPkgMs === 'object') ? st.usageByPkgMs : {}
                     };
+                    await app.syncNativeBlockerState();
                     await app.pollNativeBlockedEvents();
                     if (showMsg) app.showToast('Shield status refreshed');
                 } catch (e) {
@@ -19741,7 +19748,7 @@
             refreshInstalledApps: async (notify = false) => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin) {
-                    if (notify) app.showToast('Install updated APK to scan all Realme apps — showing presets');
+                    if (notify) app.showToast('Showing preset apps (install APK to scan phone apps)');
                     return;
                 }
                 try {
@@ -19750,7 +19757,7 @@
                         app.blockerInstalledApps = res.apps
                             .filter(a => a && a.packageName)
                             .sort((a, b) => String(a.label || '').localeCompare(String(b.label || '')));
-                        if (notify) app.showToast(`Loaded ${app.blockerInstalledApps.length} installed apps`);
+                        if (notify) app.showToast(`Loaded ${app.blockerInstalledApps.length} apps`);
                         app.renderAppBlockerApps();
                     }
                 } catch (e) {
@@ -19789,69 +19796,78 @@
                 const st = app.blockerNativeStatus || {};
                 const ready = Boolean(st.available && st.accessibilityEnabled);
                 const f = app.focus || {};
-                const activeNow = Boolean(ready && ((f.running && !f.onBreak && !f.onPrime && c.blockDuringFocus) || (c.shortsBlockEnabled && c.shortsAlwaysOn) || c.scheduleEnabled));
+                const mode = app.getBlockerAppMode();
+                const inFocusNow = Boolean(f.running && !f.onBreak && !f.onPrime);
+                const blockingAppsNow = Boolean(ready && (mode === 'always' || (mode === 'focus' && inFocusNow) || c.scheduleEnabled));
+                const activeNow = Boolean(blockingAppsNow || (ready && c.shortsBlockEnabled));
 
                 const card = document.getElementById('fc-blocker-card');
                 if (card) card.classList.toggle('ab-active-shield', activeNow);
 
                 const pill = document.getElementById('fc-ab-status-pill');
-                const sub = document.getElementById('fc-ab-sub');
-                const nudge = document.getElementById('fc-ab-setup-nudge');
-                const nudgeTxt = document.getElementById('fc-ab-nudge-txt');
-
                 if (pill) {
                     if (!st.available) {
-                        pill.innerText = app.isNativeApp() ? 'APK Needed' : 'Android Only';
+                        pill.innerText = app.isNativeApp() ? 'APK Needed' : 'Android';
                         pill.className = 'text-[8.5px] font-mono font-black uppercase px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30';
                     } else if (!st.accessibilityEnabled) {
-                        pill.innerText = 'Perm Needed';
+                        pill.innerText = 'Setup';
                         pill.className = 'text-[8.5px] font-mono font-black uppercase px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30';
-                    } else if (activeNow) {
-                        pill.innerText = (f.running && !f.onBreak && !f.onPrime) ? 'Shielding' : 'Armed';
+                    } else if (blockingAppsNow) {
+                        pill.innerText = mode === 'always' ? 'Always On' : 'Shielding';
                         pill.className = 'text-[8.5px] font-mono font-black uppercase px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/35';
+                    } else if (activeNow) {
+                        pill.innerText = 'Ready';
+                        pill.className = 'text-[8.5px] font-mono font-black uppercase px-1.5 py-0.5 rounded-md bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/35';
                     } else {
-                        pill.innerText = 'Standby';
+                        pill.innerText = 'Off';
                         pill.className = 'text-[8.5px] font-mono font-black uppercase px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400';
                     }
                 }
+
+                const nApps = (c.blockedPackages || []).length;
+                const sub = document.getElementById('fc-ab-sub');
                 if (sub) {
-                    const nApps = (c.blockedPackages || []).length;
-                    sub.innerText = c.shortsBlockEnabled
-                        ? `${nApps} apps · YT Shorts shield active`
-                        : `${nApps} apps blocked · Shorts open`;
+                    const modeLabel = mode === 'always' ? 'Always blocked' : mode === 'focus' ? 'Blocked in Focus' : 'Paused';
+                    sub.innerText = `${nApps} ${nApps === 1 ? 'app' : 'apps'} · ${modeLabel}`;
                 }
-
                 const cnt = document.getElementById('fc-ab-count');
-                if (cnt) cnt.innerText = (c.blockedPackages || []).length;
-                const shEl = document.getElementById('fc-ab-shorts-state');
-                if (shEl) {
-                    const on = Boolean(c.shortsBlockEnabled);
-                    shEl.innerText = on ? (c.shortsAlwaysOn ? 'ALWAYS' : 'FOCUS') : 'OFF';
-                    shEl.className = `text-[10.5px] font-black font-mono mt-1 ${on ? 'text-emerald-500' : 'text-slate-400'}`;
-                }
-                const btEl = document.getElementById('fc-ab-blocked-today');
-                if (btEl) btEl.innerText = (st.blockedToday || 0) + (st.shortsBlockedToday || 0);
+                if (cnt) cnt.innerText = nApps;
 
-                const fSw = document.getElementById('fc-ab-focus-sw');
-                if (fSw) fSw.classList.toggle('is-on', Boolean(c.blockDuringFocus));
+                const totSaves = (st.blockedToday || 0) + (st.shortsBlockedToday || 0);
+                const sv = document.getElementById('fc-ab-saves-badge');
+                if (sv) sv.innerText = `${totSaves} ${totSaves === 1 ? 'save' : 'saves'} today`;
+
+                // Sync 3-way mode buttons on card
+                const setModeBtns = (prefix) => {
+                    const bOff = document.getElementById(prefix + 'off');
+                    const bFoc = document.getElementById(prefix + 'focus');
+                    const bAlw = document.getElementById(prefix + 'always');
+                    if (bOff) bOff.className = `ab-mode-btn ${mode === 'off' ? 'is-on-off' : ''}`;
+                    if (bFoc) bFoc.className = `ab-mode-btn ${mode === 'focus' ? 'is-on-focus' : ''}`;
+                    if (bAlw) bAlw.className = `ab-mode-btn ${mode === 'always' ? 'is-on-always' : ''}`;
+                };
+                setModeBtns('fc-ab-mode-');
+
                 const sSw = document.getElementById('fc-ab-shorts-sw');
-                if (sSw) sSw.classList.toggle('is-on', Boolean(c.shortsBlockEnabled && c.shortsAlwaysOn));
+                if (sSw) sSw.classList.toggle('is-on', Boolean(c.shortsBlockEnabled));
 
+                const nudge = document.getElementById('fc-ab-setup-nudge');
+                const nudgeTxt = document.getElementById('fc-ab-nudge-txt');
                 if (nudge) {
                     const showNudge = !ready;
                     nudge.classList.toggle('hidden', !showNudge);
                     nudge.classList.toggle('flex', showNudge);
                     if (nudgeTxt) {
                         nudgeTxt.innerHTML = !st.available
-                            ? '<i class="fas fa-exclamation-triangle mr-1.5"></i>Rebuild APK with native AppBlocker files to activate'
-                            : '<i class="fas fa-shield-alt mr-1.5"></i>Enable Accessibility Service to activate blocking';
+                            ? '<i class="fas fa-exclamation-triangle mr-1.5"></i>Install APK build to enable OS blocking'
+                            : '<i class="fas fa-shield-alt mr-1.5"></i>Enable Accessibility Service to activate';
                     }
                 }
             },
 
             openAppBlockerModal: (tab = 'apps') => {
                 if (!app.blockerCfg) app.initAppBlocker();
-                app.blockerTab = ['apps', 'shorts', 'setup'].includes(tab) ? tab : 'apps';
+                app.blockerTab = tab === 'apps' ? 'apps' : 'settings';
                 app.refreshBlockerNativeStatus(false);
                 if (app.getBlockerPlugin() && app.blockerInstalledApps.length === 0) {
                     app.refreshInstalledApps(false);
@@ -19861,18 +19877,31 @@
             },
 
             setAppBlockerTab: (tab) => {
-                app.blockerTab = ['apps', 'shorts', 'setup'].includes(tab) ? tab : 'apps';
+                app.blockerTab = tab === 'apps' ? 'apps' : 'settings';
                 app.renderAppBlockerModal();
             },
 
             renderAppBlockerModal: () => {
-                const t = app.blockerTab || 'apps';
-                ['apps', 'shorts', 'setup'].forEach(k => {
+                const t = app.blockerTab === 'settings' ? 'settings' : 'apps';
+                ['apps', 'settings'].forEach(k => {
                     const b = document.getElementById('ab-tab-' + k);
                     const p = document.getElementById('ab-panel-' + k);
                     if (b) b.classList.toggle('is-on', k === t);
                     if (p) p.classList.toggle('hidden', k !== t);
                 });
+
+                const c = app.blockerCfg || app.defaultBlockerConfig();
+                const st = app.blockerNativeStatus || {};
+                const ready = Boolean(st.available && st.accessibilityEnabled);
+
+                const hDot = document.getElementById('ab-hero-dot');
+                if (hDot) hDot.className = `w-2 h-2 rounded-full shrink-0 ${ready ? 'bg-emerald-400 goal-beacon' : 'bg-amber-400'}`;
+                const hSub = document.getElementById('ab-hero-sub');
+                if (hSub) {
+                    const n = (c.blockedPackages || []).length;
+                    const tot = (st.blockedToday || 0) + (st.shortsBlockedToday || 0);
+                    hSub.innerText = `${n} blocked · ${tot} saved today`;
+                }
 
                 const locked = app.isBlockerStrictlyLocked();
                 const lckBan = document.getElementById('ab-strict-lock-banner');
@@ -19887,13 +19916,15 @@
                     }
                 }
 
-                const st = app.blockerNativeStatus || {};
-                const hDot = document.getElementById('ab-hero-dot');
-                if (hDot) hDot.className = `w-1.5 h-1.5 rounded-full ${st.available && st.accessibilityEnabled ? 'bg-emerald-400 goal-beacon' : 'bg-amber-400'}`;
+                const qPerm = document.getElementById('ab-quick-perm-banner');
+                if (qPerm) {
+                    const showPerm = st.available && !st.accessibilityEnabled;
+                    qPerm.classList.toggle('hidden', !showPerm);
+                    qPerm.classList.toggle('flex', showPerm);
+                }
 
                 if (t === 'apps') app.renderAppBlockerApps();
-                else if (t === 'shorts') app.renderAppBlockerRules();
-                else app.renderAppBlockerSetup();
+                else app.renderAppBlockerSettings();
             },
 
             renderAppBlockerApps: () => {
@@ -19910,7 +19941,7 @@
                 });
 
                 if (apps.length === 0) {
-                    list.innerHTML = `<div class="text-center py-6 text-xs font-mono text-slate-400">No matching apps. Add a package name below.</div>`;
+                    list.innerHTML = `<div class="text-center py-6 text-xs font-mono text-slate-400">No matching apps.</div>`;
                     return;
                 }
 
@@ -19919,23 +19950,25 @@
                     const limMin = parseInt(limits[a.packageName], 10) || 0;
                     const usedMin = Math.round((Number(usageMap[a.packageName]) || 0) / 60000);
                     const isYT = a.packageName === 'com.google.android.youtube';
+                    const subText = isYT
+                        ? 'Blocks full app (leave off for Shorts-only)'
+                        : usedMin > 0
+                            ? `${usedMin}m used today`
+                            : (a.source === 'custom' ? a.packageName : '');
                     return `
                     <div class="ab-app-row ${isBlk ? 'ab-blocked' : ''}">
                         <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                            <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isBlk ? 'bg-rose-500/20 text-rose-500' : 'bg-slate-200/70 dark:bg-zinc-800 text-slate-500 dark:text-zinc-300'}">
-                                <i class="${a.icon || 'fas fa-cube'} text-sm"></i>
+                            <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${isBlk ? 'bg-rose-500/20 text-rose-500' : 'bg-slate-200/70 dark:bg-zinc-800 text-slate-500 dark:text-zinc-300'}">
+                                <i class="${a.icon || 'fas fa-cube'} text-xs"></i>
                             </span>
                             <div class="min-w-0 flex-1">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="text-xs font-bold truncate">${escapeHTML(a.label)}</span>
-                                    ${isYT ? `<span class="text-[8px] font-mono font-black px-1 py-0.5 rounded bg-sky-500/15 text-sky-500 shrink-0">Use Shorts Shield</span>` : ''}
-                                </div>
-                                <div class="text-[9.5px] font-mono text-slate-400 truncate">${escapeHTML(a.packageName)}${usedMin > 0 ? ` · ${usedMin}m used` : ''}</div>
+                                <div class="text-xs font-bold truncate">${escapeHTML(a.label)}</div>
+                                ${subText ? `<div class="text-[9.5px] text-slate-400 truncate">${escapeHTML(subText)}</div>` : ''}
                             </div>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" data-pkg="${escapeHTML(a.packageName)}" data-lbl="${escapeHTML(a.label)}" onclick="app.setAppDailyLimitPrompt(this.dataset.pkg, this.dataset.lbl)" title="Set daily time limit" class="px-2 py-1 rounded-lg text-[9.5px] font-mono font-bold border ${limMin > 0 ? 'bg-amber-500/15 border-amber-500/40 text-amber-600 dark:text-amber-300' : 'bg-white/70 dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 text-slate-500'}">
-                                ${limMin > 0 ? `${limMin}m/d` : 'Limit'}
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" data-pkg="${escapeHTML(a.packageName)}" data-lbl="${escapeHTML(a.label)}" onclick="app.setAppDailyLimitPrompt(this.dataset.pkg, this.dataset.lbl)" title="Set daily time limit" class="h-7 px-2 rounded-lg text-[9.5px] font-mono font-bold border ${limMin > 0 ? 'bg-amber-500/15 border-amber-500/40 text-amber-600 dark:text-amber-300' : 'bg-transparent border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200'}">
+                                ${limMin > 0 ? `${limMin}m` : '<i class="far fa-clock text-[11px]"></i>'}
                             </button>
                             <button type="button" data-pkg="${escapeHTML(a.packageName)}" onclick="app.toggleBlockedApp(this.dataset.pkg)" class="ab-switch ab-sw-rose ${isBlk ? 'is-on' : ''}" aria-label="Block ${escapeHTML(a.label)}"></button>
                         </div>
@@ -19954,18 +19987,7 @@
                     list.push(pkg);
                 }
                 app.saveBlockerConfig();
-                app.renderAppBlockerApps();
-            },
-
-            blockRecommendedApps: () => {
-                if (!app.blockerCfg) return;
-                const rec = ['com.instagram.android', 'com.dts.freefiremax', 'com.pubg.imobile', 'com.snapchat.android', 'com.reddit.frontpage', 'com.facebook.katana', 'com.zhiliaoapp.musically', 'com.netflix.mediaclient'];
-                const set = new Set(app.blockerCfg.blockedPackages || []);
-                rec.forEach(p => set.add(p));
-                app.blockerCfg.blockedPackages = Array.from(set);
-                app.saveBlockerConfig();
-                app.renderAppBlockerApps();
-                app.showToast('Recommended distracting apps blocked');
+                app.renderAppBlockerModal();
             },
 
             addCustomBlockedApp: (e) => {
@@ -19987,18 +20009,18 @@
                 if (lEl) lEl.value = '';
                 if (pEl) pEl.value = '';
                 app.saveBlockerConfig();
-                app.renderAppBlockerApps();
-                app.showToast(`Added ${label} to blocklist`);
+                app.renderAppBlockerModal();
+                app.showToast(`Added ${label}`);
             },
 
             setAppDailyLimitPrompt: async (pkg, label) => {
                 if (!pkg || !app.blockerCfg) return;
                 const cur = parseInt((app.blockerCfg.dailyLimits || {})[pkg], 10) || 0;
                 const val = await app.askPrompt(
-                    `Daily limit in minutes for ${label} (0 to remove limit):`,
+                    `Daily limit in minutes for ${label} (0 to remove):`,
                     'e.g., 20',
-                    'Save Limit',
-                    'Daily App Limit',
+                    'Save',
+                    'Daily Limit',
                     cur > 0 ? String(cur) : '',
                     false
                 );
@@ -20010,41 +20032,61 @@
                 else app.blockerCfg.dailyLimits[pkg] = mins;
                 app.saveBlockerConfig();
                 app.renderAppBlockerApps();
-                app.showToast(mins > 0 ? `${label}: ${mins}m/day limit set` : `${label} daily limit cleared`);
+                app.showToast(mins > 0 ? `${label}: ${mins}m/day limit` : `${label} limit removed`);
             },
 
             toggleBlockerSetting: (key) => {
                 if (!app.blockerCfg) app.initAppBlocker();
                 const cur = Boolean(app.blockerCfg[key]);
-                if (cur && ['blockDuringFocus', 'shortsBlockEnabled', 'shortsAlwaysOn', 'blockBrowserShorts', 'strictLock', 'scheduleEnabled'].includes(key)) {
-                    if (!app.guardStrictUnlock(key === 'shortsBlockEnabled' || key === 'shortsAlwaysOn' ? 'YouTube Shorts Shield' : 'App Shield')) return;
+                if (cur && ['blockDuringFocus', 'alwaysBlock', 'shortsBlockEnabled', 'shortsAlwaysOn', 'strictLock', 'scheduleEnabled'].includes(key)) {
+                    if (!app.guardStrictUnlock(key.includes('shorts') ? 'YouTube Shorts Shield' : 'App Shield')) return;
                 }
                 app.blockerCfg[key] = !cur;
-                if (key === 'shortsAlwaysOn' && app.blockerCfg.shortsAlwaysOn) app.blockerCfg.shortsBlockEnabled = true;
+                if (key === 'shortsBlockEnabled') {
+                    app.blockerCfg.shortsAlwaysOn = app.blockerCfg.shortsBlockEnabled;
+                    app.blockerCfg.blockBrowserShorts = app.blockerCfg.shortsBlockEnabled;
+                }
                 app.saveBlockerConfig();
-                if (document.getElementById('app-blocker-modal')?.classList.contains('open')) app.renderAppBlockerRules();
+                if (document.getElementById('app-blocker-modal')?.classList.contains('open')) app.renderAppBlockerModal();
             },
 
             setBlockerField: (key, val) => {
                 if (!app.blockerCfg) app.initAppBlocker();
                 app.blockerCfg[key] = val;
                 app.saveBlockerConfig();
+                if (document.getElementById('app-blocker-modal')?.classList.contains('open')) app.renderAppBlockerSettings();
             },
 
-            renderAppBlockerRules: () => {
+            renderAppBlockerSettings: () => {
                 const c = app.blockerCfg || app.defaultBlockerConfig();
+                const st = app.blockerNativeStatus || {};
+                const mode = app.getBlockerAppMode();
+
+                const bOff = document.getElementById('ab-mode-off');
+                const bFoc = document.getElementById('ab-mode-focus');
+                const bAlw = document.getElementById('ab-mode-always');
+                if (bOff) bOff.className = `ab-mode-btn ${mode === 'off' ? 'is-on-off' : ''}`;
+                if (bFoc) bFoc.className = `ab-mode-btn ${mode === 'focus' ? 'is-on-focus' : ''}`;
+                if (bAlw) bAlw.className = `ab-mode-btn ${mode === 'always' ? 'is-on-always' : ''}`;
+                const hint = document.getElementById('ab-mode-hint');
+                if (hint) hint.innerText = mode === 'always' ? '24/7 Active' : mode === 'focus' ? 'During Focus' : 'Paused';
+
                 const setSw = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle('is-on', Boolean(on)); };
                 setSw('ab-yt-master-sw', c.shortsBlockEnabled);
-                setSw('ab-yt-always-sw', c.shortsBlockEnabled && c.shortsAlwaysOn);
-                setSw('ab-yt-browser-sw', c.shortsBlockEnabled && c.blockBrowserShorts !== false);
                 setSw('ab-strict-sw', c.strictLock);
-                setSw('ab-slips-sw', c.logBlocksAsSlips);
                 setSw('ab-sched-sw', c.scheduleEnabled);
 
-                const sa = document.getElementById('ab-shorts-action');
-                if (sa) sa.value = c.shortsAction || 'back';
-                const ba = document.getElementById('ab-block-action');
-                if (ba) ba.value = c.blockAction || 'overlay';
+                const act = c.blockAction === 'home' ? 'home' : 'overlay';
+                const ao = document.getElementById('ab-act-overlay');
+                const ah = document.getElementById('ab-act-home');
+                if (ao) ao.className = `px-2.5 py-1 rounded-md transition-colors ${act === 'overlay' ? 'bg-violet-600 text-white' : 'text-slate-500 dark:text-zinc-400'}`;
+                if (ah) ah.className = `px-2.5 py-1 rounded-md transition-colors ${act === 'home' ? 'bg-violet-600 text-white' : 'text-slate-500 dark:text-zinc-400'}`;
+
+                const stRow = document.getElementById('ab-sched-times');
+                if (stRow) {
+                    stRow.classList.toggle('hidden', !c.scheduleEnabled);
+                    stRow.classList.toggle('grid', Boolean(c.scheduleEnabled));
+                }
                 const ss = document.getElementById('ab-sched-start');
                 if (ss) ss.value = c.scheduleStart || '06:00';
                 const se = document.getElementById('ab-sched-end');
@@ -20052,52 +20094,7 @@
                 const sq = document.getElementById('ab-shield-quote');
                 if (sq) sq.value = c.shieldQuote || '';
 
-                const evList = document.getElementById('ab-events-list');
-                const evSum = document.getElementById('ab-log-summary');
-                const st = app.blockerNativeStatus || {};
-                const tot = (st.blockedToday || 0) + (st.shortsBlockedToday || 0);
-                if (evSum) evSum.innerText = `${tot} blocked (${st.shortsBlockedToday || 0} Shorts)`;
-                if (evList) {
-                    const evs = app.blockerEvents || [];
-                    if (evs.length === 0) {
-                        evList.innerHTML = `<div class="text-center py-4 text-[11px] font-mono text-slate-400 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-dashed border-slate-200 dark:border-zinc-800">No blocked attempts logged today.</div>`;
-                    } else {
-                        evList.innerHTML = evs.slice(0, 25).map(ev => {
-                            const tm = ev.ts ? new Date(ev.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-                            const isShorts = ev.reason === 'youtube_shorts';
-                            return `
-                            <div class="px-2.5 py-1.5 rounded-xl bg-rose-500/8 border border-rose-500/20 flex items-center justify-between gap-2 text-[11px]">
-                                <span class="truncate font-bold"><i class="${isShorts ? 'fab fa-youtube text-rose-500' : 'fas fa-ban text-rose-500'} mr-1.5"></i>${escapeHTML(ev.label || ev.packageName || 'App')}</span>
-                                <span class="text-[9.5px] font-mono text-slate-400 shrink-0">${isShorts ? 'Shorts' : 'Blocked'}${tm ? ` · ${tm}` : ''}</span>
-                            </div>`;
-                        }).join('');
-                    }
-                }
-            },
-
-            renderAppBlockerSetup: () => {
-                const st = app.blockerNativeStatus || {};
-                const card = document.getElementById('ab-native-status-card');
-                if (card) {
-                    if (!st.available) {
-                        card.className = 'p-3.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 space-y-1.5';
-                        card.innerHTML = `
-                            <div class="text-xs font-black text-amber-700 dark:text-amber-300 flex items-center gap-1.5"><i class="fas fa-tools"></i><span>Native Android Plugin Required (One-Time APK Build)</span></div>
-                            <p class="text-[10.5px] text-slate-600 dark:text-zinc-300 leading-relaxed">An OTA HTML update cannot intercept other Android apps. Drop the companion <b>21-android-app-blocker-v1.3.12.zip</b> files (<code>AppBlockerPlugin.java</code>, <code>AppBlockerService.java</code>, XML &amp; manifest snippet) into your Capacitor Android Studio project, rebuild the APK once, and these switches connect to Android OS blocking.</p>`;
-                    } else if (!st.accessibilityEnabled) {
-                        card.className = 'p-3.5 rounded-2xl border border-rose-500/35 bg-rose-500/10 space-y-1';
-                        card.innerHTML = `
-                            <div class="text-xs font-black text-rose-600 dark:text-rose-300"><i class="fas fa-exclamation-circle mr-1.5"></i>Plugin Detected — Enable Accessibility Service Below</div>
-                            <p class="text-[10.5px] text-slate-600 dark:text-zinc-300">Allow Restricted Settings in App Info first if the Accessibility toggle is greyed out.</p>`;
-                    } else {
-                        card.className = 'p-3.5 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 space-y-1';
-                        card.innerHTML = `
-                            <div class="text-xs font-black text-emerald-700 dark:text-emerald-300"><i class="fas fa-check-circle mr-1.5"></i>App Shield &amp; YouTube Shorts Blocker Online</div>
-                            <p class="text-[10.5px] text-slate-600 dark:text-zinc-300">Native Android watcher is live. Blocked today: <b>${st.blockedToday || 0}</b> apps · <b>${st.shortsBlockedToday || 0}</b> Shorts.</p>`;
-                    }
-                }
-
-                const setPerm = (rowId, btnId, ok, okTxt = 'Enabled', badTxt = 'Enable') => {
+                const setPerm = (rowId, btnId, ok, okTxt = 'Active', badTxt = 'Enable') => {
                     const row = document.getElementById(rowId);
                     const btn = document.getElementById(btnId);
                     if (row) row.classList.toggle('is-ok', Boolean(ok));
@@ -20107,15 +20104,14 @@
                     }
                 };
                 setPerm('ab-perm-acc', 'ab-perm-acc-btn', st.accessibilityEnabled, 'Active', 'Enable');
-                setPerm('ab-perm-ovl', 'ab-perm-ovl-btn', st.overlayEnabled, 'Granted', 'Grant');
-                setPerm('ab-perm-usg', 'ab-perm-usg-btn', st.usageStatsEnabled, 'Granted', 'Grant');
                 setPerm('ab-perm-bat', 'ab-perm-bat-btn', st.batteryIgnored, 'OK', 'Fix');
+                setPerm('ab-perm-usg', 'ab-perm-usg-btn', st.usageStatsEnabled, 'OK', 'Grant');
             },
 
             openBlockerPermission: async (type) => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin) {
-                    app.showToast('Available after rebuilding the APK with AppBlockerPlugin.java', 2600);
+                    app.showToast('Available inside the compiled Android APK', 2400);
                     return;
                 }
                 try {
@@ -20128,13 +20124,13 @@
             testBlockerOverlay: async () => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin) {
-                    app.showToast('Preview: On the updated APK, this shows the native Shield screen', 2600);
+                    app.showToast('Available inside the compiled Android APK', 2400);
                     return;
                 }
                 try {
                     await plugin.testOverlay();
                 } catch (e) {
-                    app.showToast('Grant "Display over other apps" first');
+                    app.showToast('Enable Accessibility Service first');
                 }
             },
 

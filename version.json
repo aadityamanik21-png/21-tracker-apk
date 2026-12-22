@@ -1,5 +1,5 @@
 {
-  "version": "1.3.12",
-  "title": "Regain-Style App Blocker Center, YouTube Shorts Shield & Native Android Companion",
-  "notes": "Added a Regain-style App Shield directly inside the Focus tab with app blocklist management, per-app Daily Time Limits, Scheduled Block Windows, Strict Mode Lock (with live countdown preventing weakening shields mid-session), Slip syncing, custom/pinned-goal Shield reminders, and a dedicated YouTube Shorts Shield (app + mobile browsers) that keeps long-form videos, search, and playlists working. OS-level blocking activates once the companion native Android files (21-android-app-blocker-v1.3.12.zip) are compiled into the APK."
+  "version": "1.3.13",
+  "title": "App Shield Fix (Always-On & Instant Overlay) + Simplified UI",
+  "notes": "Fixed App Shield not blocking apps by switching to native Accessibility Overlay (no extra overlay permission needed), preventing SystemUI from dismissing the shield, adding an Always-On block mode alongside In-Focus blocking, and syncing config immediately to the live service. Simplified the App Shield card and modal into a clean 2-tab layout (Apps & Settings)."
 }
