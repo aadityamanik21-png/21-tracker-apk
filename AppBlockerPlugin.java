@@ -34,7 +34,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.20).
+ * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.23).
  * Tracks MainActivity foreground/background lifecycle and excludes system/launcher apps
  * from the installed apps picker, plus home-screen widget snapshot & action sync.
  */
@@ -42,6 +42,7 @@ import java.util.Set;
 public class AppBlockerPlugin extends Plugin {
 
     private static volatile String pendingOpenTab = "";
+    private static volatile String pendingOpenAction = "";
 
     private void captureIntentTab(Intent intent) {
         if (intent == null) return;
@@ -49,6 +50,11 @@ public class AppBlockerPlugin extends Plugin {
         if (tab != null && !tab.isEmpty()) {
             pendingOpenTab = tab;
             intent.removeExtra(Widget21Helper.EXTRA_OPEN_TAB);
+        }
+        String act = intent.getStringExtra(Widget21Helper.EXTRA_OPEN_ACTION);
+        if (act != null && !act.isEmpty()) {
+            pendingOpenAction = act;
+            intent.removeExtra(Widget21Helper.EXTRA_OPEN_ACTION);
         }
     }
 
@@ -364,11 +370,14 @@ public class AppBlockerPlugin extends Plugin {
 
             if (getActivity() != null) captureIntentTab(getActivity().getIntent());
             String openTab = pendingOpenTab != null ? pendingOpenTab : "";
+            String openAction = pendingOpenAction != null ? pendingOpenAction : "";
             pendingOpenTab = "";
+            pendingOpenAction = "";
 
             JSObject ret = new JSObject();
             ret.put("actions", arr);
             ret.put("openTab", openTab);
+            ret.put("openAction", openAction);
             call.resolve(ret);
         } catch (Throwable e) {
             call.reject("Could not read widget actions: " + e.getMessage());

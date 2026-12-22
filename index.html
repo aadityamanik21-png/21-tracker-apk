@@ -5799,7 +5799,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.22</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.23</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openPermissionsModal(true);" class="w-full p-3.5 rounded-xl bg-violet-50/70 dark:bg-violet-950/25 border border-violet-200 dark:border-violet-900/50 text-violet-700 dark:text-violet-300 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-user-shield mr-2 text-violet-500"></i>App Permissions &amp; Setup</span>
@@ -5807,7 +5807,7 @@
             </button>
             <button type="button" onclick="app.openWidgetsGuide()" class="w-full p-3.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-th-large mr-2 text-emerald-500"></i>Home Screen Widgets</span>
-                <span class="text-[10px] font-mono opacity-80">3 Minimalist</span>
+                <span class="text-[10px] font-mono opacity-80">6 Life-OS</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -7983,7 +7983,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.22',
+            APP_BUILD_VERSION: '1.3.23',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -8350,7 +8350,7 @@
                 }
             },
 
-            // Minimalist Android Home Screen Widgets Bridge (Debounced Snapshot + 1-Tap Action Queue)
+            // 6-Widget Life-OS Android Home Screen Bridge (Debounced Snapshot + 1-Tap Action Queue + Deep Actions)
             _widgetSyncTimer: null,
             syncWidgetSnapshot: (immediate = false) => {
                 if (!app.isNativeApp()) return;
@@ -8367,28 +8367,150 @@
                         const widgetTasks = todayTargets
                             .filter(t => !t.failed)
                             .sort((a, b) => (a.completed === b.completed ? 0 : a.completed ? 1 : -1))
-                            .slice(0, 2)
-                            .map(t => ({ id: t.id, text: t.title || '', done: Boolean(t.completed) }));
+                            .slice(0, 4)
+                            .map(t => ({
+                                id: t.id,
+                                text: t.title || '',
+                                done: Boolean(t.completed),
+                                prio: t.priority || 'Medium'
+                            }));
                         const prios = (Array.isArray(v.priorities) ? v.priorities : [])
                             .map((p, origIdx) => ({ origIdx, text: (p && p.text ? p.text.trim() : ''), done: Boolean(p && p.done) }))
                             .filter(p => p.text)
                             .slice(0, 2);
-                        const focusMins = Array.isArray(todayLog.focusSessions)
-                            ? todayLog.focusSessions.reduce((acc, s) => acc + (parseInt(s.mins, 10) || 0), 0)
-                            : 0;
+
+                        // Alignment & live planned time blocks
+                        let alignment = 0;
+                        let hasPlan = false;
+                        let widgetBlocks = [];
+                        try {
+                            const vr = app.calcVRMetrics(today);
+                            if (vr) {
+                                hasPlan = (vr.totalPlanned || 0) > 0;
+                                alignment = Math.max(0, Math.min(100, Math.round(vr.alignment || 0)));
+                            }
+                            const normBlocks = app.normalizeVisionBlocks(v) || [];
+                            widgetBlocks = normBlocks
+                                .filter(b => b && b.start && b.end && b.type !== 'wakeup' && b.type !== 'sleep')
+                                .sort((a, b) => String(a.start).localeCompare(String(b.start)))
+                                .slice(0, 12)
+                                .map(b => ({
+                                    start: b.start,
+                                    end: b.end,
+                                    type: (b.type || 'Focus').replace(/^\w/, c => c.toUpperCase()),
+                                    label: (b.plan || b.label || '').trim()
+                                }));
+                        } catch (e) {}
+
+                        // Pinned North Star Goal
+                        let goalTitle = '';
+                        let goalDaysLeft = -9999;
+                        try {
+                            const topGoal = (app.getActiveGoalsSorted() || [])[0];
+                            if (topGoal && topGoal.title) {
+                                goalTitle = String(topGoal.title).trim();
+                                const dLeft = app.getGoalDaysLeft(topGoal.deadline);
+                                if (typeof dLeft === 'number' && !isNaN(dLeft)) goalDaysLeft = dLeft;
+                            }
+                        } catch (e) {}
+
+                        // Habit Radar: up to 3 Habit Markers with 7-day dot strip ending today
+                        const last7 = [];
+                        for (let offset = 6; offset >= 0; offset--) {
+                            last7.push(app.addDaysISO(today, -offset));
+                        }
+                        const widgetHabits = (app.getHabitMarkers() || []).slice(0, 3).map(m => {
+                            const dots = last7.map(iso => {
+                                const st = app.evalMarkerStatus(m, iso);
+                                return st && st.state ? st.state : 'empty';
+                            });
+                            return {
+                                id: m.id,
+                                label: m.label || 'Habit',
+                                nature: m.nature || 'good',
+                                todayState: dots[dots.length - 1] || 'empty',
+                                dots
+                            };
+                        });
+
+                        // Iron Rules from Mistakes & Hard Truths (newest first, deduplicated)
+                        const ironRules = [];
+                        const seenRules = new Set();
+                        Object.keys(app.logs || {}).sort().reverse().forEach(d => {
+                            const entry = app.logs[d];
+                            if (!entry || !Array.isArray(entry.mistakes)) return;
+                            entry.mistakes.forEach(m => {
+                                const fix = (m && m.fix ? String(m.fix).trim() : '');
+                                if (fix && !seenRules.has(fix.toLowerCase()) && ironRules.length < 10) {
+                                    seenRules.add(fix.toLowerCase());
+                                    ironRules.push(fix);
+                                }
+                            });
+                        });
+
+                        // Finance Vault snapshot (Balance + Current Month Spend vs Budget)
+                        let balText = '₹0';
+                        let spendText = 'Spent ₹0 this mo';
+                        let budgetPct = 0;
+                        let overBudget = false;
+                        try {
+                            if (app.finance && Array.isArray(app.finance.accounts)) {
+                                let totalBal = 0;
+                                app.finance.accounts.forEach(a => { totalBal += app.getAccountBalance(a.id); });
+                                balText = app.fmtMoney(totalBal);
+                                const curYm = today.slice(0, 7);
+                                const mExp = (app.finance.transactions || [])
+                                    .filter(t => t && !t.ledgerId && t.type === 'expense' && String(t.date || '').startsWith(curYm))
+                                    .reduce((acc, t) => acc + (parseFloat(t.amount) || 0), 0);
+                                const mBud = parseFloat(app.finance.monthlyBudget) || 0;
+                                if (mBud > 0) {
+                                    spendText = `Spent ${app.fmtMoney(mExp)} / ${app.fmtMoney(mBud)}`;
+                                    budgetPct = Math.min(100, Math.round((mExp / mBud) * 100));
+                                    overBudget = mExp > mBud;
+                                } else {
+                                    spendText = `Spent ${app.fmtMoney(mExp)} this mo`;
+                                    budgetPct = mExp > 0 ? 35 : 0;
+                                }
+                            }
+                        } catch (e) {}
+
+                        const focusSessions = Array.isArray(todayLog.focusSessions) ? todayLog.focusSessions : [];
+                        const focusMins = focusSessions.reduce((acc, s) => acc + (parseInt(s.mins, 10) || 0), 0);
                         const cfg = app.blockerCfg || app.defaultBlockerConfig();
                         const payload = {
                             date: today,
                             streak: (streaks && streaks.task && streaks.task.count) || 0,
+                            studyStreak: (streaks && streaks.study && streaks.study.count) || 0,
+                            practiceStreak: (streaks && streaks.practice && streaks.practice.count) || 0,
+                            exerciseStreak: (streaks && streaks.exercise && streaks.exercise.count) || 0,
+                            taskHit: Boolean(streaks && streaks.task && streaks.task.hit),
+                            studyHit: Boolean(streaks && streaks.study && streaks.study.hit),
+                            practiceHit: Boolean(streaks && streaks.practice && streaks.practice.hit),
+                            exerciseHit: Boolean(streaks && streaks.exercise && streaks.exercise.hit),
+                            goalTitle,
+                            goalDaysLeft,
+                            hasPlan,
+                            alignment,
+                            blocks: widgetBlocks,
                             doneToday,
                             totalToday: todayTargets.length,
                             studyHrs: parseFloat(todayLog.study) || 0,
+                            practiceHrs: parseFloat(todayLog.practice) || 0,
+                            revisionHrs: parseFloat(todayLog.revision) || 0,
                             exerciseDone: todayLog.exercise === 'Yes',
+                            wakeTime: todayLog.wake || '',
                             shieldOn: Boolean(cfg.enabled && cfg.alwaysBlock),
                             shortsOn: Boolean(cfg.shortsBlockEnabled),
                             priorities: prios,
                             tasks: widgetTasks,
+                            habits: widgetHabits,
+                            ironRules,
+                            balText,
+                            spendText,
+                            budgetPct,
+                            overBudget,
                             focusMins,
+                            focusCount: focusSessions.length,
                             updatedAt: Date.now()
                         };
                         const rawJson = JSON.stringify(payload);
@@ -8410,7 +8532,14 @@
             openWidgetsGuide: () => {
                 app.syncWidgetSnapshot(true);
                 app.showNotice(
-                    'Long-press your Android home screen → tap Widgets → find 21:\n\n• 21 · Today\'s Plan (4×2) — Check off top priorities & targets\n• 21 · Quick Log (4×1) — Streak, +0.5h Study & Gym toggle\n• 21 · Focus & Shield (4×1) — Jump to Focus, toggle Shield & Shorts\n\nAll widgets synced now!',
+                    'Long-press your Android home screen → tap Widgets → find 21 (6 Life-OS Widgets):\n\n' +
+                    '• 21 · North Star (4×2) — Pinned Goal countdown, Alignment %, live Time Block & all 4 Streaks\n' +
+                    '• 21 · Daily Mission (4×3) — Progress bar, Top 2 Priorities, 4 Targets & 1-tap +Target\n' +
+                    '• 21 · Habit Radar (4×2) — 7-day habit consistency dots & 1-tap Clean/Hit check-in\n' +
+                    '• 21 · Deep Focus (4×2) — Instant 25m/45m/60m Focus launchers + App Shield & YT Shorts toggles\n' +
+                    '• 21 · Output Logger (4×2) — Study, Practice & Revision +0.5h meters + Gym & Wake Now stamp\n' +
+                    '• 21 · Oath & Vault (4×2) — Cycling Iron Rules from Mistakes + Vault Balance, Budget bar & -Expense\n\n' +
+                    'All 6 widgets synced now!',
                     'Home Screen Widgets'
                 );
             },
@@ -8424,6 +8553,13 @@
                     const today = app.getTodayISO();
                     let dataChanged = false;
                     let shieldChanged = false;
+                    const ensureLog = (d) => {
+                        if (!app.logs[d]) {
+                            app.logs[d] = { date: d, updatedAt: Date.now(), journalUpdatedAt: Date.now(), study: '', practice: '', revision: '', weight: '', exercise: 'No', diet: '', wake: '', bf: '', lunch: '', snacks: '', dinner: '', sleep: '', sleepQuality: '', notes: '', custom: {}, mistakes: [], dietMeals: [], focusSessions: [] };
+                        }
+                        if (!app.logs[d].custom || typeof app.logs[d].custom !== 'object') app.logs[d].custom = {};
+                        return app.logs[d];
+                    };
                     actions.forEach(a => {
                         if (!a || !a.type) return;
                         const d = a.date || today;
@@ -8443,20 +8579,35 @@
                                 t.updatedAt = Date.now();
                                 dataChanged = true;
                             }
-                        } else if (a.type === 'add_study' || a.type === 'set_exercise') {
-                            if (!app.logs[d]) {
-                                app.logs[d] = { date: d, updatedAt: Date.now(), journalUpdatedAt: Date.now(), study: '', practice: '', revision: '', weight: '', exercise: 'No', diet: '', wake: '', bf: '', lunch: '', snacks: '', dinner: '', sleep: '', sleepQuality: '', notes: '', custom: {}, mistakes: [], dietMeals: [], focusSessions: [] };
-                            }
-                            if (a.type === 'add_study') {
-                                const cur = parseFloat(app.logs[d].study) || 0;
+                        } else if (a.type === 'add_study' || a.type === 'add_practice' || a.type === 'add_revision' || a.type === 'set_exercise' || a.type === 'log_wake') {
+                            const lg = ensureLog(d);
+                            if (a.type === 'add_study' || a.type === 'add_practice' || a.type === 'add_revision') {
+                                const field = a.type === 'add_study' ? 'study' : a.type === 'add_practice' ? 'practice' : 'revision';
+                                const cur = parseFloat(lg[field]) || 0;
                                 const add = parseFloat(a.delta) || 0.5;
-                                app.logs[d].study = String(Math.round((cur + add) * 10) / 10);
-                            } else {
-                                app.logs[d].exercise = a.done ? 'Yes' : 'No';
+                                lg[field] = String(Math.round((cur + add) * 10) / 10);
+                            } else if (a.type === 'set_exercise') {
+                                lg.exercise = a.done ? 'Yes' : 'No';
+                            } else if (a.type === 'log_wake' && a.time) {
+                                lg.wake = String(a.time);
                             }
-                            app.logs[d].updatedAt = Date.now();
-                            app.logs[d].journalUpdatedAt = Date.now();
+                            lg.updatedAt = Date.now();
+                            lg.journalUpdatedAt = Date.now();
                             dataChanged = true;
+                        } else if (a.type === 'toggle_habit' && a.id) {
+                            const marker = (app.markers || []).find(m => m && m.id === a.id);
+                            if (marker) {
+                                const lg = ensureLog(d);
+                                const wantHit = a.state === 'hit';
+                                if (marker.type === 'number') {
+                                    lg.custom[marker.id] = marker.nature === 'bad' ? (wantHit ? '0' : '1') : (wantHit ? '1' : '0');
+                                } else {
+                                    lg.custom[marker.id] = marker.nature === 'bad' ? (wantHit ? 'No' : 'Yes') : (wantHit ? 'Yes' : 'No');
+                                }
+                                lg.updatedAt = Date.now();
+                                lg.journalUpdatedAt = Date.now();
+                                dataChanged = true;
+                            }
                         } else if (a.type === 'set_shield' && app.blockerCfg) {
                             app.blockerCfg.enabled = a.on ? true : app.blockerCfg.enabled;
                             app.blockerCfg.alwaysBlock = Boolean(a.on);
@@ -8476,11 +8627,36 @@
                         app.save();
                         if (app.currentTab === 'stats') app.renderStats();
                         if (app.currentTab === 'log' && !app.journalDirty) app.setLogSubTab(app.logSubTab);
-                        if (app.currentTab === 'plan') app.setPlanSubTab(app.planSubTab);
+                        if (app.currentTab === 'plan') app.loadVisionPlanner(app.visionDate || today);
                         if (app.currentTab === 'schedule') app.renderSchedule();
                     }
                     if (res && res.openTab && ['stats', 'focus', 'finance', 'log', 'schedule', 'plan'].includes(res.openTab)) {
                         if (app.currentTab !== res.openTab) app.switchTab(res.openTab);
+                    }
+                    const oa = res && res.openAction ? String(res.openAction) : '';
+                    if (oa) {
+                        setTimeout(() => {
+                            try {
+                                if (oa === 'start_focus_25' || oa === 'start_focus_45' || oa === 'start_focus_60') {
+                                    const mins = oa === 'start_focus_60' ? 60 : oa === 'start_focus_45' ? 45 : 25;
+                                    if (app.currentTab !== 'focus') app.switchTab('focus');
+                                    if (!app.focus.running && !app.focus.onBreak && !app.focus.onPrime) {
+                                        app.applyQuickFocusMins(mins);
+                                        app.toggleFocusRun(true);
+                                    }
+                                } else if (oa === 'new_target') {
+                                    app.openTaskModal(null, 'task');
+                                } else if (oa === 'new_expense') {
+                                    app.openFinanceTxModal(null, 'expense');
+                                } else if (oa === 'open_goals') {
+                                    app.openGoalsModal(false);
+                                } else if (oa === 'open_streaks') {
+                                    app.openStreakModal();
+                                } else if (oa === 'open_journal') {
+                                    app.setLogSubTab('journal');
+                                }
+                            } catch (e) {}
+                        }, 160);
                     }
                 } catch (e) {}
             },

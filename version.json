@@ -1,5 +1,5 @@
 {
-  "version": "1.3.22",
-  "title": "Rock-Solid App Shield & Working Back-to-21 Button",
-  "notes": "Fixed the shield vanishing to Home after 1.5s or on touch: removed the 1.5s overlayPinnedHomeUntilMs auto-hide timer (replaced with overlayActiveOnHome), restricted system-dialog auto-dismiss to real TYPE_WINDOW_STATE_CHANGED panels (never StatusBar content ticks), swallowed stray background touches on root, and kept the visible overlay window up for up to 220ms while launching explicit MainActivity.class so Android 14-16 BAL reliably opens 21."
+  "version": "1.3.23",
+  "title": "6 Purpose-Built Life-OS Home Screen Widgets + Rock-Solid App Shield",
+  "notes": "Replaced the 3 barebones widgets with a complete 6-widget Life-OS suite: North Star (Goal countdown, Alignment %, live Time Block & 4 Streaks), Daily Mission (Progress bar, Top 2 Priorities, 4 Targets & +Target), Habit Radar (7-day consistency dot heatmap + 1-tap Clean/Hit check-in), Deep Focus (1-tap 25m/45m/60m instant session launchers + Shield & YT Shorts toggles), Output Logger (Study/Practice/Revision +0.5h meters + Gym & Wake Now stamp), and Oath & Vault (cycling Iron Rules from Mistakes + Balance, Budget bar & -Expense). Includes all v1.3.22 App Shield fixes."
 }
