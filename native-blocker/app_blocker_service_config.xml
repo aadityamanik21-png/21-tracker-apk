@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 21 App Shield & YouTube Shorts Blocker Accessibility Config (v1.3.18) -->
+<!-- 21 App Shield & YouTube Shorts Blocker Accessibility Config (v1.3.19) -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeWindowsChanged|typeViewScrolled"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:accessibilityFlags="flagDefault|flagReportViewIds|flagRetrieveInteractiveWindows"
     android:canRetrieveWindowContent="true"
-    android:notificationTimeout="120"
+    android:notificationTimeout="100"
     android:description="@string/app_blocker_service_desc" />

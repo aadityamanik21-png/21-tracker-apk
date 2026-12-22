@@ -34,7 +34,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.18).
+ * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.19).
  * Tracks MainActivity foreground/background lifecycle and excludes system/launcher apps
  * from the installed apps picker.
  */
@@ -81,6 +81,12 @@ public class AppBlockerPlugin extends Plugin {
     protected void handleOnStop() {
         super.handleOnStop();
         AppBlockerService.setHostAppInForeground(false);
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        AppBlockerService.setHostAppInForeground(false);
+        super.handleOnDestroy();
     }
 
     private SharedPreferences sp() {
