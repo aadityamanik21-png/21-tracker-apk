@@ -186,8 +186,8 @@
         button:active:not(:disabled) { transform: scale(0.96); }
         #daily-progress-bar { transition: width 0.32s var(--ease-fluid), background-color 0.24s ease; }
 
-        .anim-glide-right { animation: glideRight 0.22s var(--ease-fluid); will-change: transform, opacity; backface-visibility: hidden; }
-        .anim-glide-left { animation: glideLeft 0.22s var(--ease-fluid); will-change: transform, opacity; backface-visibility: hidden; }
+        .anim-glide-right { animation: glideRight 0.14s var(--ease-fluid); backface-visibility: hidden; }
+        .anim-glide-left { animation: glideLeft 0.14s var(--ease-fluid); backface-visibility: hidden; }
         .anim-pop-soft { animation: popSoft 0.22s var(--ease-fluid); will-change: transform, opacity; backface-visibility: hidden; }
         .anim-sub-pop { animation: subPop 0.2s var(--ease-fluid); will-change: transform, opacity; backface-visibility: hidden; }
         .anim-nav-pop i { animation: navPop 0.26s var(--ease-spring); will-change: transform; }
@@ -805,7 +805,7 @@
         .tri-shell-svg {
             position: absolute; inset: 0; width: 100%; height: 100%;
             overflow: visible; pointer-events: none;
-            transition: filter 0.3s ease;
+            transition: none;
             transform: translateZ(0);
         }
         .tri-shell-bg { fill: rgba(255, 255, 255, 0.94); transition: fill 0.25s ease; }
@@ -814,7 +814,7 @@
         html.dark .tri-shell-border { stroke: rgba(255, 255, 255, 0.15); }
         .tri-dividers { fill: none; stroke: rgba(15, 23, 42, 0.09); stroke-width: 1.1; }
         html.dark .tri-dividers { stroke: rgba(255, 255, 255, 0.1); }
-        .tri-seg { fill: transparent; transition: fill 0.25s ease, filter 0.25s ease; }
+        .tri-seg { fill: transparent; transition: fill 0.16s ease; }
 
         /* 3 Punchy Glowing Main Tab Themes (Original Clean Triangle Glow) */
         #tri-seg-prod.tri-seg-active {
@@ -3137,7 +3137,7 @@
            TAB-MATCHED BOTTOM NAVIGATION TRIANGLE (6 DISTINCT TAB PERSONALITIES)
            ========================================================================= */
         #tri-nav .tri-wing-btn {
-            transition: border-radius 0.26s ease, border-color 0.24s ease, box-shadow 0.24s ease, background-color 0.24s ease, color 0.2s ease, transform 0.16s ease;
+            transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
         }
         #tri-nav .tri-shell-border,
         #tri-nav .tri-shell-bg,
@@ -5799,7 +5799,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.23</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.24</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openPermissionsModal(true);" class="w-full p-3.5 rounded-xl bg-violet-50/70 dark:bg-violet-950/25 border border-violet-200 dark:border-violet-900/50 text-violet-700 dark:text-violet-300 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-user-shield mr-2 text-violet-500"></i>App Permissions &amp; Setup</span>
@@ -5834,6 +5834,26 @@
                 <span><i class="fas fa-trash mr-2"></i>Factory Reset All Data</span>
                 <i class="fas fa-exclamation-triangle"></i>
             </button>
+        </div>
+    </div>
+
+
+    <!-- MODAL: HOME SCREEN WIDGETS HUB (6 LIFE-OS WIDGETS + 1-TAP DIRECT PINNING) -->
+    <div id="widgets-hub-modal" class="modal-overlay" style="z-index: 114;" onclick="if(event.target===this) app.closeModal('widgets-hub-modal')">
+        <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
+                <div>
+                    <h3 class="font-black text-base flex items-center gap-2"><i class="fas fa-th-large text-emerald-500"></i>Home Screen Widgets</h3>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-400">6 Life-OS Widgets · 1-Tap Direct Pin</p>
+                </div>
+                <button type="button" onclick="app.closeModal('widgets-hub-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
+            </div>
+            <div id="widgets-hub-status" class="p-3 rounded-xl text-xs"></div>
+            <div id="widgets-hub-list" class="space-y-2 max-h-[50vh] overflow-y-auto pr-0.5"></div>
+            <div class="pt-2 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between gap-2">
+                <span class="text-[10px] text-slate-400 leading-snug">Tip: If Realme's widget drawer still caches old entries, tap <b>Pin</b> above or restart phone once.</span>
+                <button type="button" onclick="app.openWidgetsGuide()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-black uppercase shrink-0">Refresh</button>
+            </div>
         </div>
     </div>
 
@@ -7983,7 +8003,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.23',
+            APP_BUILD_VERSION: '1.3.24',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -8529,19 +8549,103 @@
                 else app._widgetSyncTimer = setTimeout(pushNow, 180);
             },
 
-            openWidgetsGuide: () => {
+            WIDGET_CATALOG: [
+                { cls: '.NorthStarWidgetProvider', name: '21 · North Star', size: '4×2', desc: 'Pinned Goal countdown, Alignment %, live Time Block & all 4 Streaks', accent: 'text-sky-500', icon: 'fa-compass' },
+                { cls: '.PlanWidgetProvider', name: '21 · Daily Mission', size: '4×3', desc: 'Daily progress bar, Top 2 Priorities, 4 Targets & 1-tap +Target', accent: 'text-indigo-500', icon: 'fa-check-double' },
+                { cls: '.HabitRadarWidgetProvider', name: '21 · Habit Radar', size: '4×2', desc: '7-day habit consistency dots & 1-tap Clean/Hit check-in', accent: 'text-amber-500', icon: 'fa-fire-alt' },
+                { cls: '.FocusShieldWidgetProvider', name: '21 · Deep Focus', size: '4×2', desc: '1-tap 25m / 45m / 60m Focus launchers + Shield & YT Shorts toggles', accent: 'text-violet-500', icon: 'fa-stopwatch' },
+                { cls: '.QuickLogWidgetProvider', name: '21 · Output Logger', size: '4×2', desc: 'Study, Practice & Revision +0.5h meters + Gym & Wake Now stamp', accent: 'text-cyan-500', icon: 'fa-bolt' },
+                { cls: '.VaultOathWidgetProvider', name: '21 · Oath & Vault', size: '4×2', desc: 'Cycling Iron Rules from Mistakes + Balance, Budget bar & -Expense', accent: 'text-emerald-500', icon: 'fa-shield-alt' }
+            ],
+
+            openWidgetsGuide: async () => {
+                app.closeModal('settings-modal');
                 app.syncWidgetSnapshot(true);
-                app.showNotice(
-                    'Long-press your Android home screen → tap Widgets → find 21 (6 Life-OS Widgets):\n\n' +
-                    '• 21 · North Star (4×2) — Pinned Goal countdown, Alignment %, live Time Block & all 4 Streaks\n' +
-                    '• 21 · Daily Mission (4×3) — Progress bar, Top 2 Priorities, 4 Targets & 1-tap +Target\n' +
-                    '• 21 · Habit Radar (4×2) — 7-day habit consistency dots & 1-tap Clean/Hit check-in\n' +
-                    '• 21 · Deep Focus (4×2) — Instant 25m/45m/60m Focus launchers + App Shield & YT Shorts toggles\n' +
-                    '• 21 · Output Logger (4×2) — Study, Practice & Revision +0.5h meters + Gym & Wake Now stamp\n' +
-                    '• 21 · Oath & Vault (4×2) — Cycling Iron Rules from Mistakes + Vault Balance, Budget bar & -Expense\n\n' +
-                    'All 6 widgets synced now!',
-                    'Home Screen Widgets'
-                );
+                const modal = document.getElementById('widgets-hub-modal');
+                const statusEl = document.getElementById('widgets-hub-status');
+                const listEl = document.getElementById('widgets-hub-list');
+                if (!modal || !statusEl || !listEl) return;
+                modal.classList.add('open');
+
+                const plugin = app.getBlockerPlugin();
+                let installedSet = new Set();
+                let installedCount = 0;
+                let pinSupported = false;
+                let hasNativeQuery = false;
+
+                if (plugin && typeof plugin.getInstalledWidgets === 'function') {
+                    try {
+                        const res = await plugin.getInstalledWidgets();
+                        hasNativeQuery = true;
+                        installedCount = Number(res && res.count) || 0;
+                        pinSupported = Boolean(res && res.pinSupported);
+                        ((res && res.providers) || []).forEach(p => {
+                            if (p && p.shortName) installedSet.add(p.shortName);
+                            if (p && p.className) {
+                                const dot = p.className.lastIndexOf('.');
+                                if (dot >= 0) installedSet.add(p.className.slice(dot));
+                            }
+                        });
+                    } catch (e) {}
+                }
+
+                if (!app.isNativeApp()) {
+                    statusEl.className = 'p-3 rounded-xl text-xs bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300';
+                    statusEl.innerHTML = '<b>Web Preview:</b> Home screen widgets are available inside the installed Android APK.';
+                } else if (!hasNativeQuery) {
+                    statusEl.className = 'p-3 rounded-xl text-xs bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 leading-relaxed';
+                    statusEl.innerHTML = '<b>Old APK Detected (OTA Only):</b> Your web UI updated via OTA, but OTA cannot add new Android widgets. Download &amp; install the new <b>21-Tracker.apk (v1.3.24)</b> from GitHub Actions Artifacts to unlock all 6 widgets.';
+                } else if (installedCount < 6) {
+                    statusEl.className = 'p-3 rounded-xl text-xs bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 leading-relaxed';
+                    statusEl.innerHTML = `<b>Installed APK has ${installedCount}/6 widgets:</b> Make sure <code>native-blocker/apply-blocker.js</code> is updated on GitHub, rebuild the APK, and install the new <b>21-Tracker.apk</b>.`;
+                } else {
+                    statusEl.className = 'p-3 rounded-xl text-xs bg-emerald-500/15 border border-emerald-500/40 text-emerald-800 dark:text-emerald-200 leading-relaxed';
+                    statusEl.innerHTML = `<b>All ${installedCount}/6 Widgets Installed in APK!</b> Tap <b>Pin</b> on any widget below to add it straight to your home screen (bypasses Realme launcher cache).`;
+                }
+
+                listEl.innerHTML = app.WIDGET_CATALOG.map(w => {
+                    const isCompiled = !hasNativeQuery ? false : installedSet.has(w.cls);
+                    const btnHtml = (hasNativeQuery && isCompiled && pinSupported)
+                        ? `<button type="button" onclick="app.pinHomeWidget('${w.cls}', '${w.name.replace(/'/g, '')}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-black uppercase shrink-0">Pin</button>`
+                        : (hasNativeQuery && isCompiled)
+                            ? `<span class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[9.5px] font-mono font-bold shrink-0">Ready</span>`
+                            : `<span class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[9.5px] font-mono font-bold shrink-0">Needs APK</span>`;
+                    return `
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-2.5">
+                        <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                            <span class="w-8 h-8 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center justify-center shrink-0 ${w.accent}">
+                                <i class="fas ${w.icon} text-xs"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-black truncate">${w.name}</span>
+                                    <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 shrink-0">${w.size}</span>
+                                </div>
+                                <p class="text-[10.5px] text-slate-500 dark:text-zinc-400 leading-snug mt-0.5">${w.desc}</p>
+                            </div>
+                        </div>
+                        ${btnHtml}
+                    </div>`;
+                }).join('');
+            },
+
+            pinHomeWidget: async (providerClass, label) => {
+                const plugin = app.getBlockerPlugin();
+                if (!plugin || typeof plugin.pinWidget !== 'function') {
+                    app.showToast('Install the v1.3.24 APK to pin widgets directly');
+                    return;
+                }
+                try {
+                    app.syncWidgetSnapshot(true);
+                    const res = await plugin.pinWidget({ providerClass });
+                    if (res && res.ok) {
+                        app.showToast(`Confirm "${label}" on your home screen`);
+                    } else {
+                        app.showToast('Long-press home screen → Widgets → 21');
+                    }
+                } catch (e) {
+                    app.showToast((e && e.message) ? e.message : 'Long-press home screen → Widgets → 21');
+                }
             },
 
             pollWidgetActions: async () => {
@@ -9690,6 +9794,7 @@
                 } catch (e) {}
 
                 app._dataRev++;
+                app._tabRenderKey = {};
                 app._invalidateIndexes();
             },
 
@@ -10286,6 +10391,17 @@
                 if (changed) app.save();
             },
 
+            _tabSwitchToken: 0,
+            _uiSaveTimer: null,
+            _tabRenderRaf: null,
+            scheduleSaveUIState: (triggerSync = false) => {
+                if (app._uiSaveTimer) clearTimeout(app._uiSaveTimer);
+                app._uiSaveTimer = setTimeout(() => {
+                    app._uiSaveTimer = null;
+                    if (typeof app.saveUIState === 'function') app.saveUIState(triggerSync);
+                }, 650);
+            },
+
             switchTab: async (tab, silentState = false) => {
                 if (app.currentTab === 'log' && app.logSubTab === 'journal' && tab !== 'log' && app.journalDirty) {
                     if (!(await app.askConfirm('You have unsaved changes in Journal. Leave without saving?', 'Leave'))) return;
@@ -10293,15 +10409,19 @@
                 }
                 if (tab !== 'log' && app.rnEditing) app.rnSetEditing(false);
                 const prevTab = app.currentTab;
+                const sameTab = prevTab === tab;
                 const order = ['stats', 'focus', 'finance', 'log', 'schedule', 'plan'];
                 const dir = order.indexOf(tab) >= order.indexOf(prevTab) ? 1 : -1;
                 app.currentTab = tab;
-                document.body.dataset.tab = tab;
+
+                // Phase 1 (Instant Paint <2ms): Swap active tab & nav state FIRST before any heavy DOM/chart work
+                if (!sameTab || document.body.dataset.tab !== tab) {
+                    document.body.dataset.tab = tab;
+                }
 
                 const titles = { stats: 'Audit', focus: 'Focus', finance: 'Finance', plan: 'Blueprint', log: 'Journal', schedule: 'Agenda' };
                 const subEl = document.getElementById('header-subtitle');
-                subEl.innerText = titles[tab];
-                if (prevTab !== tab) app.animateEl(subEl, 'anim-sub-pop');
+                if (subEl && subEl.textContent !== titles[tab]) subEl.textContent = titles[tab];
 
                 const prodTabs = ['stats', 'log', 'schedule', 'plan'];
                 const isProd = prodTabs.includes(tab);
@@ -10321,15 +10441,19 @@
                     if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
                     const nav = document.getElementById('nav-' + t);
                     if (nav) nav.classList.toggle('tri-active', t === tab);
-                    if (t === tab && prevTab !== tab) {
-                        app.animateEl(viewEl, dir > 0 ? 'anim-glide-right' : 'anim-glide-left');
-                        app.animateEl(nav, 'anim-nav-pop');
-                    }
                     const rail = document.getElementById('rail-' + t);
                     if (rail) {
                         rail.className = `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-colors ${t === tab ? (railTheme[t] || 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400') : 'text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-900 border border-transparent'}`;
                     }
                 });
+
+                if (!sameTab) {
+                    const activeView = document.getElementById('view-' + tab);
+                    if (activeView && (!app.prefs || !app.prefs.reduceMotion)) {
+                        activeView.classList.remove('anim-glide-right', 'anim-glide-left');
+                        activeView.classList.add(dir > 0 ? 'anim-glide-right' : 'anim-glide-left');
+                    }
+                }
 
                 app._triLockUntil = Date.now() + 350;
                 const triNav = document.getElementById('tri-nav');
@@ -10339,15 +10463,11 @@
                     triNav.dataset.triTab = isProd ? 'prod' : tab;
                     triNav.dataset.activeTab = tab;
                 }
-                if (!silentState && typeof app.saveUIState === 'function') app.saveUIState(true);
                 const pillLbl = document.getElementById('tri-restore-label');
                 const tabNames = { stats: 'Stats', log: 'Log', schedule: 'Schedule', plan: 'Plan', finance: 'Finance', focus: 'Focus' };
-                if (pillLbl) pillLbl.innerText = tabNames[tab] || 'Menu';
+                if (pillLbl) pillLbl.textContent = tabNames[tab] || 'Menu';
                 const prodBtn = document.getElementById('nav-productivity');
-                if (prodBtn) {
-                    prodBtn.classList.toggle('tri-active', isProd);
-                    if (isProd && !prodTabs.includes(prevTab)) app.animateEl(prodBtn, 'anim-nav-pop');
-                }
+                if (prodBtn) prodBtn.classList.toggle('tri-active', isProd);
                 const segProd = document.getElementById('tri-seg-prod');
                 const segFin = document.getElementById('tri-seg-finance');
                 const segFoc = document.getElementById('tri-seg-focus');
@@ -10355,47 +10475,77 @@
                 if (segFin) segFin.classList.toggle('tri-seg-active', tab === 'finance');
                 if (segFoc) segFoc.classList.toggle('tri-seg-active', tab === 'focus');
 
-                if (prevTab !== tab) {
+                if (!sameTab) {
                     app.resetMainScroll('auto');
                 } else if (!silentState && app.getMainScrollY() > 8) {
                     app.resetMainScroll('smooth');
                 }
 
+                // Debounce UI-state localStorage & cloud handoff so tab switch NEVER blocks on I/O
+                if (!silentState) app.scheduleSaveUIState(true);
+
+                // Phase 2: Check per-tab revision cache; if already clean, ZERO DOM rebuild happens!
                 const dk = document.documentElement.classList.contains('dark') ? '1' : '0';
                 const td = app.getTodayISO();
                 if (!app._tabRenderKey) app._tabRenderKey = {};
+
+                let cacheKey = '';
                 if (tab === 'stats') {
-                    const k = `${app._dataRev}|${td}|${dk}|${app.statsSubTab}|${app.vrDate}|${app.detailedChartFilter}|${app.vrHabitScope || '7d'}`;
-                    if (app._tabRenderKey.stats !== k) {
-                        app._tabRenderKey.stats = k;
-                        app.renderStats();
-                    }
+                    cacheKey = `${app._dataRev}|${td}|${dk}|${app.statsSubTab}|${app.vrDate}|${app.detailedChartFilter}|${app.vrHabitScope || '7d'}`;
                 } else if (tab === 'focus') {
-                    app.renderFocus();
+                    const f = app.focus || {};
+                    const b = app.blockerCfg || {};
+                    cacheKey = `${app._dataRev}|${td}|${dk}|${app.focusHistoryScope}|${f.mode}|${f.pomoFocusMin}|${f.timerMin}|${f.running ? 1 : 0}|${f.paused ? 1 : 0}|${f.onBreak ? 1 : 0}|${f.onPrime ? 1 : 0}|${f.category}|${f.taskId}|${b.alwaysBlock ? 1 : 0}|${b.shortsBlockEnabled ? 1 : 0}|${(b.blockedPackages || []).length}`;
                 } else if (tab === 'finance') {
                     const ym = app.financeCursor ? `${app.financeCursor.getFullYear()}-${app.financeCursor.getMonth()}` : '';
-                    const k = `${app._dataRev}|${td}|${dk}|${app.activeFinanceLedger}|${ym}|${app.financeTypeFilter}|${app.financeCatFilter}|${app.financeSearch}|${app.financeChartMode}|${app.financeReorderMode ? 1 : 0}`;
-                    if (app._tabRenderKey.finance !== k) {
-                        app._tabRenderKey.finance = k;
-                        app.renderFinance();
-                    }
+                    cacheKey = `${app._dataRev}|${td}|${dk}|${app.activeFinanceLedger}|${ym}|${app.financeTypeFilter}|${app.financeCatFilter}|${app.financeSearch}|${app.financeChartMode}|${app.financeReorderMode ? 1 : 0}`;
                 } else if (tab === 'plan') {
-                    app.setPlanSubTab(app.planSubTab);
+                    cacheKey = `${app._dataRev}|${td}|${dk}|${app.visionPlanDate || td}`;
                 } else if (tab === 'log') {
-                    await app.setLogSubTab(app.logSubTab);
+                    const lc = app.logHmCursor ? `${app.logHmCursor.getFullYear()}-${app.logHmCursor.getMonth()}-${app.logHmCursor.getDate()}` : '';
+                    cacheKey = `${app._dataRev}|${td}|${dk}|${app.logSubTab}|${app.logHmScope}|${lc}|${app.currentLogDate}`;
                 } else if (tab === 'schedule') {
-                    const sm = app.scheduleMonth ? `${app.scheduleMonth.getFullYear()}-${app.scheduleMonth.getMonth()}` : '';
-                    const k = `${app._dataRev}|${td}|${dk}|${app.scheduleMode}|${sm}|${app.scheduleAllLimit || 45}`;
-                    if (app._tabRenderKey.schedule !== k) {
-                        app._tabRenderKey.schedule = k;
+                    const sc = app.scheduleCursor ? `${app.scheduleCursor.getFullYear()}-${app.scheduleCursor.getMonth()}` : '';
+                    cacheKey = `${app._dataRev}|${td}|${dk}|${app.scheduleMode}|${sc}|${app.scheduleAllLimit || 45}`;
+                }
+
+                const needsRender = app._tabRenderKey[tab] !== cacheKey;
+                const tok = ++app._tabSwitchToken;
+                if (app._tabRenderRaf) { cancelAnimationFrame(app._tabRenderRaf); app._tabRenderRaf = null; }
+
+                if (!needsRender) {
+                    app._lastFocusUiKey = '';
+                    app.updateFocusClockUI();
+                    return;
+                }
+
+                // Defer heavy DOM/chart rebuild to next paint frame so the tab switch feels instantaneous,
+                // and cancel automatically if user taps another tab before frame commits!
+                const runTabRender = () => {
+                    app._tabRenderRaf = null;
+                    if (tok !== app._tabSwitchToken || app.currentTab !== tab) return;
+                    app._tabRenderKey[tab] = cacheKey;
+                    if (tab === 'stats') {
+                        app.renderStats();
+                    } else if (tab === 'focus') {
+                        app.renderFocus();
+                    } else if (tab === 'finance') {
+                        app.renderFinance();
+                    } else if (tab === 'plan') {
+                        app.setPlanSubTab(app.planSubTab);
+                    } else if (tab === 'log') {
+                        app.setLogSubTab(app.logSubTab);
+                    } else if (tab === 'schedule') {
                         app.renderSchedule();
                     }
-                }
-                app._lastFocusUiKey = '';
-                app.updateFocusClockUI();
+                    app._lastFocusUiKey = '';
+                    app.updateFocusClockUI();
+                };
 
-                if (prevTab !== tab) {
-                    requestAnimationFrame(() => app.resetMainScroll('auto'));
+                if (silentState) {
+                    runTabRender();
+                } else {
+                    app._tabRenderRaf = requestAnimationFrame(runTabRender);
                 }
             },
 
@@ -16037,8 +16187,8 @@
             },
 
             setStatsSubTab: (sub) => {
-                if (app._tabRenderKey) delete app._tabRenderKey.stats;
                 const prevSub = app.statsSubTab;
+                if (prevSub !== sub && app._tabRenderKey) delete app._tabRenderKey.stats;
                 app.statsSubTab = sub;
                 ['vision', 'detailed'].forEach(s => {
                     const btn = document.getElementById('stats-subtab-' + s);

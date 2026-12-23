@@ -1,5 +1,5 @@
 {
-  "version": "1.3.23",
-  "title": "6 Purpose-Built Life-OS Home Screen Widgets + Rock-Solid App Shield",
-  "notes": "Replaced the 3 barebones widgets with a complete 6-widget Life-OS suite: North Star (Goal countdown, Alignment %, live Time Block & 4 Streaks), Daily Mission (Progress bar, Top 2 Priorities, 4 Targets & +Target), Habit Radar (7-day consistency dot heatmap + 1-tap Clean/Hit check-in), Deep Focus (1-tap 25m/45m/60m instant session launchers + Shield & YT Shorts toggles), Output Logger (Study/Practice/Revision +0.5h meters + Gym & Wake Now stamp), and Oath & Vault (cycling Iron Rules from Mistakes + Balance, Budget bar & -Expense). Includes all v1.3.22 App Shield fixes."
+  "version": "1.3.24",
+  "title": "Instant 120Hz Tab Switching + Direct 1-Tap Widget Pinning Hub",
+  "notes": "Fixed slow tab switching: fixed the broken Stats render-cache invalidation bug, added full revision caching to all 6 tabs (Stats, Focus, Finance, Plan, Log, Schedule), fixed the scheduleCursor cache key, moved tab rendering to two-phase instant paint with debounced UI-state saves, and removed heavy animated CSS filter drop-shadow transitions on the bottom triangle nav. Added native getInstalledWidgets() diagnostics and 1-tap direct Android widget pinning (requestPinAppWidget) inside Settings → Home Screen Widgets to bypass Realme/ColorOS launcher caching."
 }

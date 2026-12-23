@@ -2,6 +2,8 @@ package com.strict21.tracker;
 
 import android.app.AppOpsManager;
 import android.app.NotificationManager;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProviderInfo;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -34,7 +36,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.23).
+ * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.24).
  * Tracks MainActivity foreground/background lifecycle and excludes system/launcher apps
  * from the installed apps picker, plus home-screen widget snapshot & action sync.
  */
@@ -381,6 +383,82 @@ public class AppBlockerPlugin extends Plugin {
             call.resolve(ret);
         } catch (Throwable e) {
             call.reject("Could not read widget actions: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void getInstalledWidgets(PluginCall call) {
+        try {
+            Context ctx = getContext();
+            AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+            String pkg = ctx.getPackageName();
+            JSArray list = new JSArray();
+            boolean pinSupported = false;
+            if (mgr != null) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    try { pinSupported = mgr.isRequestPinAppWidgetSupported(); } catch (Throwable ignored) {}
+                }
+                List<AppWidgetProviderInfo> providers = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                        ? mgr.getInstalledProvidersForPackage(pkg, null)
+                        : mgr.getInstalledProviders();
+                if (providers != null) {
+                    for (AppWidgetProviderInfo info : providers) {
+                        if (info == null || info.provider == null) continue;
+                        if (!pkg.equals(info.provider.getPackageName())) continue;
+                        String shortCls = info.provider.getShortClassName();
+                        String clsName = info.provider.getClassName();
+                        int activeCount = 0;
+                        try {
+                            int[] ids = mgr.getAppWidgetIds(info.provider);
+                            activeCount = ids != null ? ids.length : 0;
+                        } catch (Throwable ignored) {}
+                        JSObject row = new JSObject();
+                        row.put("className", clsName);
+                        row.put("shortName", shortCls);
+                        row.put("label", info.loadLabel(ctx.getPackageManager()));
+                        row.put("activeCount", activeCount);
+                        list.put(row);
+                    }
+                }
+            }
+            JSObject ret = new JSObject();
+            ret.put("count", list.length());
+            ret.put("pinSupported", pinSupported);
+            ret.put("providers", list);
+            call.resolve(ret);
+        } catch (Throwable e) {
+            call.reject("Could not query widgets: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void pinWidget(PluginCall call) {
+        try {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+                call.reject("Direct widget pinning requires Android 8.0+.");
+                return;
+            }
+            Context ctx = getContext();
+            AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+            if (mgr == null || !mgr.isRequestPinAppWidgetSupported()) {
+                call.reject("Your launcher does not support direct widget pinning. Long-press your home screen -> Widgets -> 21.");
+                return;
+            }
+            String shortCls = call.getString("providerClass", "");
+            if (shortCls == null || shortCls.trim().isEmpty()) {
+                call.reject("Missing providerClass.");
+                return;
+            }
+            String pkg = ctx.getPackageName();
+            String fullCls = shortCls.startsWith(".") ? (pkg + shortCls) : (shortCls.contains(".") ? shortCls : (pkg + "." + shortCls));
+            ComponentName cn = new ComponentName(pkg, fullCls);
+            boolean ok = mgr.requestPinAppWidget(cn, null, null);
+            JSObject ret = new JSObject();
+            ret.put("ok", ok);
+            ret.put("provider", fullCls);
+            call.resolve(ret);
+        } catch (Throwable e) {
+            call.reject("Could not pin widget: " + e.getMessage());
         }
     }
 }
