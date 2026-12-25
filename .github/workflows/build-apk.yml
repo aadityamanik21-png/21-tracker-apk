@@ -106,7 +106,59 @@ jobs:
           npx cap sync android
 
       - name: Inject Native App Blocker & YT Shorts Shield
-        run: node native-blocker/apply-blocker.js     
+        run: node native-blocker/apply-blocker.js
+
+      - name: Sync APK version from version.json & verify 6 widgets
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys
+
+          with open("version.json", "r", encoding="utf-8") as f:
+              ver = str(json.load(f)["version"]).strip()
+          parts = [int(x) for x in re.findall(r"\d+", ver)[:3]]
+          while len(parts) < 3:
+              parts.append(0)
+          vcode = parts[0] * 10000 + parts[1] * 100 + parts[2]
+
+          # 1. Guarantee versionCode & versionName in android/app/build.gradle(.kts)
+          gradle_path = "android/app/build.gradle" if os.path.exists("android/app/build.gradle") else "android/app/build.gradle.kts"
+          assert os.path.exists(gradle_path), f"Missing {gradle_path}"
+          is_kts = gradle_path.endswith(".kts")
+          with open(gradle_path, "r", encoding="utf-8") as f:
+              g = f.read()
+
+          vc_rep = f"versionCode = {vcode}" if is_kts else f"versionCode {vcode}"
+          vn_rep = f'versionName = "{ver}"' if is_kts else f'versionName "{ver}"'
+          g, c1 = re.subn(r"\bversionCode\s*(?:=\s*)?\d+", vc_rep, g, count=1)
+          g, c2 = re.subn(r'\bversionName\s*(?:=\s*)?["\'][^"\']*["\']', vn_rep, g, count=1)
+          if c1 == 0 or c2 == 0:
+              raise RuntimeError(f"Could not find versionCode/versionName in {gradle_path} (c1={c1}, c2={c2})")
+          with open(gradle_path, "w", encoding="utf-8") as f:
+              f.write(g)
+          print(f"[Verify] Android APK version locked -> versionCode={vcode}, versionName={ver}")
+
+          # 2. Verify all 6 widgets + Control Panel + Calendar Alerts were injected (catches stale native-blocker/ files!)
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              m = f.read()
+          required = [
+              ".NorthStarWidgetProvider",
+              ".PlanWidgetProvider",
+              ".HabitRadarWidgetProvider",
+              ".FocusShieldWidgetProvider",
+              ".QuickLogWidgetProvider",
+              ".VaultOathWidgetProvider",
+              ".BlockerControlReceiver",
+              ".CalendarAlarmReceiver",
+              ".SystemEventReceiver",
+          ]
+          missing = [r for r in required if f'android:name="{r}"' not in m]
+          if missing:
+              print("ERROR: Your native-blocker/ folder on GitHub is OUTDATED! Missing from AndroidManifest.xml:", missing)
+              print("FIX: Open the native-blocker/ folder on GitHub and upload all 4 new files inside it (especially apply-blocker.js).")
+              sys.exit(1)
+          print("[Verify] Confirmed all 6 Life-OS widgets + Blocker Control Panel + Calendar Alerts in AndroidManifest.xml!")
+          PY
 
       - name: Inject 21 app icons, dark splash, notification icon & permissions
         run: |
@@ -201,12 +253,14 @@ jobs:
 
       - name: Prepare APK artifact
         run: |
+          APP_VER=$(python3 -c "import json; print(json.load(open('version.json'))['version'])")
           mkdir -p release-apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk release-apk/21-Tracker.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk "release-apk/21-Tracker-v${APP_VER}.apk"
+          ls -lh release-apk/
 
       - name: Upload downloadable APK
         uses: actions/upload-artifact@v4
         with:
           name: 21-Tracker-APK
-          path: release-apk/21-Tracker.apk
+          path: release-apk/21-Tracker-v*.apk
           retention-days: 30
