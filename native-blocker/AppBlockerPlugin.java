@@ -56,7 +56,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.33).
+ * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.34).
  * Tracks MainActivity foreground/background lifecycle and excludes system/launcher apps
  * from the installed apps picker, plus home-screen widget snapshot & action sync.
  */
@@ -534,8 +534,10 @@ public class AppBlockerPlugin extends Plugin {
             item.put("id", 39999);
             item.put("title", call.getString("title", "In 10 min · 21 Calendar Test"));
             item.put("body", call.getString("body", "Google Calendar-style heads-up alert with Snooze 10m & Mark Done is working!"));
-            item.put("subText", "21 Calendar");
+            item.put("subText", "Calendar Test");
             item.put("kind", "event");
+            item.put("priority", call.getString("priority", "normal"));
+            item.put("snoozeMin", call.getInt("snoozeMin", 10));
             item.put("openTab", "schedule");
             item.put("accent", "#38BDF8");
             long delayMs = Math.max(1500L, call.getInt("delayMs", 3000));
@@ -816,7 +818,7 @@ public class AppBlockerPlugin extends Plugin {
                 conn.setInstanceFollowRedirects(false);
                 conn.setConnectTimeout(18000);
                 conn.setReadTimeout(30000);
-                conn.setRequestProperty("User-Agent", "Strict21-Android-Updater/1.3.33");
+                conn.setRequestProperty("User-Agent", "Strict21-Android-Updater/1.3.34");
                 conn.setRequestProperty("Accept", "application/octet-stream, application/vnd.android.package-archive, */*");
                 int code = conn.getResponseCode();
                 if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
