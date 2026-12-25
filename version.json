@@ -1,5 +1,5 @@
 {
-  "version": "1.3.25",
-  "title": "Fixed 6 Widgets Permanently, Full ZIP Export (Photos + Files), Google Calendar Alerts & Blocker Control Panel",
-  "notes": "Fixed the apply-blocker.js bug that broke widget injection and added automatic build.gradle versionCode bumping from version.json plus MY_PACKAGE_REPLACED SystemEventReceiver so all 6 Life-OS widgets register cleanly on Android/Realme UI. Added real local IndexedDB file/video storage and Full ZIP Backup Export/Import bundling all photos, scans, doodles, and attached files (kept local-only so Cloud Sync stays fast). Added a native Google Calendar-style exact AlarmManager notification system (Events, Hourly Blocks, Morning Targets, Evening Review, Snooze 10m, Mark Done, Start Focus) and a persistent Notification Shade Control Panel whenever App Blocker or YT Shorts Shield is active (Pause 10m, Resume, Shorts toggle, Shield OFF)."
+  "version": "1.3.26",
+  "title": "Guaranteed APK Versioning (1.3.26 / code 10326), 6 Widgets Verification, Full ZIP Export, Calendar Alerts & Blocker Control Panel",
+  "notes": "Enforces Android versionCode (10326) and versionName (1.3.26) in both apply-blocker.js and build-apk.yml (handling Groovy & Kotlin DSL), fails fast if native-blocker/ files on GitHub are outdated, outputs versioned 21-Tracker-v1.3.26.apk, and includes all 6 Life-OS widgets, Full ZIP backup (photos + attached files), Google Calendar-style exact notifications, and the persistent App Blocker Notification Shade Control Panel."
 }
