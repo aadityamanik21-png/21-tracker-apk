@@ -73,7 +73,7 @@ import java.util.Set;
  *    empty space while keeping all pinned buttons responsive outside `ScrollView`.
  */
 public class AppBlockerService extends AccessibilityService {
-    public static final String SERVICE_VERSION = "1.3.22";
+    public static final String SERVICE_VERSION = "1.3.26";
     public static final String PREFS_NAME = "strict_21_blocker";
     public static final String KEY_CONFIG = "config_json";
     public static final String KEY_EVENTS = "blocked_events_json";
@@ -273,6 +273,7 @@ public class AppBlockerService extends AccessibilityService {
             svc.resetThrottleState();
             svc.boostWatchdogUntilMs = System.currentTimeMillis() + 4000L;
             svc.runOnMain(() -> {
+                BlockerControlReceiver.updateControlPanel(svc);
                 if (svc.needsWatchdogMonitoring()) {
                     svc.scheduleWatchdog();
                     if (!svc.isDeviceLocked() && !hostAppInForeground) {
@@ -357,6 +358,7 @@ public class AppBlockerService extends AccessibilityService {
         buildSafeSystemAllowlist();
         registerSafeReceivers();
         reloadConfigIfNeeded(true);
+        BlockerControlReceiver.updateControlPanel(this);
         if (needsWatchdogMonitoring() && isScreenInteractive() && !isDeviceLocked()) {
             scheduleWatchdog();
         }
@@ -382,6 +384,7 @@ public class AppBlockerService extends AccessibilityService {
         unregisterSafeReceivers();
         stopWatchdog();
         hideAllOverlays();
+        BlockerControlReceiver.cancelControlPanel(this);
         hostAppInForeground = false;
         instance = null;
         super.onDestroy();
@@ -996,6 +999,7 @@ public class AppBlockerService extends AccessibilityService {
 
     private String getBlockReasonForPackage(String pkg, long now) {
         if (pkg == null || pkg.isEmpty() || safeSystemPkgs.contains(pkg)) return null;
+        if (cachedCfg.optLong("pausedUntilMs", 0L) > now) return null;
 
         boolean masterEnabled = cachedCfg.optBoolean("enabled", true);
         boolean alwaysBlock = cachedCfg.optBoolean("alwaysBlock", false);
@@ -1258,6 +1262,8 @@ public class AppBlockerService extends AccessibilityService {
                     .putInt(KEY_SHORTS_TODAY, sht)
                     .putString(KEY_EVENTS, arr.toString())
                     .apply();
+            Widget21Helper.refreshAllWidgets(this);
+            BlockerControlReceiver.updateControlPanel(this);
         } catch (Throwable ignored) {}
     }
 
