@@ -1,5 +1,5 @@
 {
-  "version": "1.3.35",
-  "title": "Exact Google Calendar Notifications, Carbon-Glass Widgets with -/+ on Every Log Item & Section Deep-Linking",
-  "notes": "Rebuilt Event & Target notification settings to match Google Calendar on Android: All-day toggle switch, up to 5 stacked notification rows with remove X and an authentic '+ Add notification' dialog (Timed presets: At time, 5m, 10m, 15m, 30m, 1h, 1d, 1w + Custom minutes/hours/days/weeks; All-day presets: On the day / 1-2d / 1w before at exact HH:mm), full repeat options (Daily, Weekdays, Weekly, Monthly, Yearly), and 4 separate Google Calendar default notification lists (Timed Events, All-Day Events, Timed Targets, All-Day Targets). Redesigned all 6 home screen widgets in a sleek Carbon-Glass aesthetic with dedicated - and + stepper icons on EVERY log item (Study, Practice, Revision, Sleep Quality, Weight kg, Diet, Meals, Habits, and all Custom Trackers), plus exact portion-level deep-linking so tapping any part of any widget opens 21 straight to that specific section and highlights it."
+  "version": "1.3.36",
+  "title": "Fixed Input Popup Layering Inside Task & Event Notification Settings",
+  "notes": "Fixed modal z-index layering so the tactile Numpad, Select Picker, Time Picker, Date Picker, and Color Picker always open cleanly ON TOP of the Google Calendar Notification Picker and all nested settings modals (z-index 160 vs 122), plus added quick-pick timing chips to the custom notification number input."
 }
