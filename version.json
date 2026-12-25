@@ -1,5 +1,5 @@
 {
-  "version": "1.3.37",
-  "title": "Regain-Style Minimalist Dark & Light Widgets + Focused 4-Tab Journal Redesign",
-  "notes": "Redesigned all 6 home screen widgets in a calm, uncluttered Regain-style minimalist aesthetic with full Dark and Light mode support (selectable in Widgets Hub as Auto, Dark, or Light—syncing instantly with the app theme). Kept each widget focused on its 1 core job while preserving direct section deep-linking. Redesigned the Journal section into a clean, calm 4-tab workspace (Check-In | Habits | Mistakes | Notes) with tactile -/+ output steppers, 1-tap Exercise & Diet pills, auto sleep duration, collapsible Meal Times, and dedicated distraction-free Habits, Mistakes, and Notes views—keeping 100% of existing features intact."
+  "version": "1.3.39",
+  "title": "Alignment Calendar Widget, Study Hour Goals in Vision vs Reality, Clean Flat Journal & All Histories Hub",
+  "notes": "Replaced all 6 old widgets with a brand-new 4-widget ultra-minimal Regain-style suite (Dark & Light mode): 1) Alignment Calendar (exact monthly circular-ring calendar with < Month Year > navigation displaying every day's Vision vs Reality Alignment % arc), 2) Study & Focus (daily Study Goal meter with -/+ & live Focus timer), 3) Today (minimal checklist), and 4) Habits (clean 7-day dots). Added full Study Hour Goals (default daily goal + per-day Plan override) directly factored into Vision vs Reality Alignment %. Stripped old brown overrides and redesigned Journal into a serene, flat Apple-style grouped layout with collapsible Mistakes & Meals. Added a unified All Histories & Archives hub inside Detailed Stats giving 1-tap access to Daily Logs, Vision vs Reality, Focus Sessions, Mistakes, Notes, Streaks, Finance Ledger, and Recycle Bin."
 }
