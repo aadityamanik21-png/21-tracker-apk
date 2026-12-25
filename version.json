@@ -1,5 +1,5 @@
 {
-  "version": "1.3.36",
-  "title": "Fixed Input Popup Layering Inside Task & Event Notification Settings",
-  "notes": "Fixed modal z-index layering so the tactile Numpad, Select Picker, Time Picker, Date Picker, and Color Picker always open cleanly ON TOP of the Google Calendar Notification Picker and all nested settings modals (z-index 160 vs 122), plus added quick-pick timing chips to the custom notification number input."
+  "version": "1.3.37",
+  "title": "Regain-Style Minimalist Dark & Light Widgets + Focused 4-Tab Journal Redesign",
+  "notes": "Redesigned all 6 home screen widgets in a calm, uncluttered Regain-style minimalist aesthetic with full Dark and Light mode support (selectable in Widgets Hub as Auto, Dark, or Light—syncing instantly with the app theme). Kept each widget focused on its 1 core job while preserving direct section deep-linking. Redesigned the Journal section into a clean, calm 4-tab workspace (Check-In | Habits | Mistakes | Notes) with tactile -/+ output steppers, 1-tap Exercise & Diet pills, auto sleep duration, collapsible Meal Times, and dedicated distraction-free Habits, Mistakes, and Notes views—keeping 100% of existing features intact."
 }

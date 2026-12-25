@@ -1351,17 +1351,11 @@
             body:not(.force-phone) #log-panel-history > * { margin-top: 0 !important; }
             body:not(.force-phone) #log-panel-history > :nth-child(1) { grid-column: span 8; }
             body:not(.force-phone) #log-panel-history > :nth-child(2) { grid-column: span 4; grid-template-columns: 1fr; gap: 14px; }
-            body:not(.force-phone) #log-panel-journal > :nth-child(2) {
-                display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
-                gap: 20px; align-items: start;
+            body:not(.force-phone) #jrn-sec-checkin:not(.hidden) {
+                display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start;
             }
-            body:not(.force-phone) #log-panel-journal > :nth-child(2) > * { margin-top: 0 !important; }
-            body:not(.force-phone) #log-panel-journal > :nth-child(2) > :nth-child(1) { grid-column: 1 / -1; }
-            body:not(.force-phone) #log-panel-journal > :nth-child(2) > :nth-child(2) { grid-column: 1 / span 6; grid-row: 2 / span 2; }
-            body:not(.force-phone) #log-panel-journal > :nth-child(2) > :nth-child(3),
-            body:not(.force-phone) #log-panel-journal > :nth-child(2) > :nth-child(4) { grid-column: 1 / span 6; }
-            body:not(.force-phone) #log-panel-journal > :nth-child(2) > :nth-child(5) { grid-column: 7 / span 6; grid-row: 2; }
-            body:not(.force-phone) #log-panel-journal > :nth-child(2) > :nth-child(6) { grid-column: 7 / span 6; grid-row: 3; border-top: 0; padding-top: 0; }
+            body:not(.force-phone) #jrn-sec-checkin > * { margin-top: 0 !important; }
+            body:not(.force-phone) #jrn-sec-checkin > :nth-child(3) { grid-column: 1 / -1; }
 
             /* Desktop Bento: Schedule (Even Row Heights, Zero Ragged Voids) */
             body:not(.force-phone) #schedule-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
@@ -1417,14 +1411,9 @@
         body.force-desktop #log-panel-history > * { margin-top: 0 !important; }
         body.force-desktop #log-panel-history > :nth-child(1) { grid-column: span 8; }
         body.force-desktop #log-panel-history > :nth-child(2) { grid-column: span 4; grid-template-columns: 1fr; gap: 14px; }
-        body.force-desktop #log-panel-journal > :nth-child(2) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: start; }
-        body.force-desktop #log-panel-journal > :nth-child(2) > * { margin-top: 0 !important; }
-        body.force-desktop #log-panel-journal > :nth-child(2) > :nth-child(1) { grid-column: 1 / -1; }
-        body.force-desktop #log-panel-journal > :nth-child(2) > :nth-child(2) { grid-column: 1 / span 6; grid-row: 2 / span 2; }
-        body.force-desktop #log-panel-journal > :nth-child(2) > :nth-child(3),
-        body.force-desktop #log-panel-journal > :nth-child(2) > :nth-child(4) { grid-column: 1 / span 6; }
-        body.force-desktop #log-panel-journal > :nth-child(2) > :nth-child(5) { grid-column: 7 / span 6; grid-row: 2; }
-        body.force-desktop #log-panel-journal > :nth-child(2) > :nth-child(6) { grid-column: 7 / span 6; grid-row: 3; border-top: 0; padding-top: 0; }
+        body.force-desktop #jrn-sec-checkin:not(.hidden) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+        body.force-desktop #jrn-sec-checkin > * { margin-top: 0 !important; }
+        body.force-desktop #jrn-sec-checkin > :nth-child(3) { grid-column: 1 / -1; }
         body.force-desktop #schedule-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
         body.force-desktop #schedule-list > * { margin-top: 0 !important; }
         body.force-desktop #schedule-list > div { align-items: flex-start; }
@@ -1539,8 +1528,7 @@
         @media (min-width: 1024px) and (max-width: 1179px) {
             body:not(.force-phone) #vision-planner-card { display: flex; flex-direction: column; gap: 16px; }
             body:not(.force-phone) #vision-planner-card > :nth-child(4) { border-top: 1px solid rgba(148,163,184,0.18); padding-top: 12px; }
-            body:not(.force-phone) #log-panel-journal > :nth-child(2) { display: flex; flex-direction: column; gap: 16px; }
-            body:not(.force-phone) #log-panel-journal > :nth-child(2) > :nth-child(6) { border-top: 1px solid rgba(148,163,184,0.18); padding-top: 12px; }
+            body:not(.force-phone) #jrn-sec-checkin:not(.hidden) { display: flex; flex-direction: column; gap: 14px; }
             body:not(.force-phone) #finance-grid { display: flex; flex-direction: column; gap: 14px; }
         }
 
@@ -4417,40 +4405,119 @@
             </div>
 
             <!-- SUB-TAB B: JOURNAL (DATA ENTRY) -->
-            <div id="log-panel-journal" class="hidden space-y-4">
-                <div class="flex flex-wrap justify-between items-center gap-2">
-                    <div>
-                        <h2 class="font-black text-sm uppercase tracking-wider">Journal Entry</h2>
-                        <p class="text-[10px] text-slate-400 font-mono">Log Mistakes, Biometrics & Habits</p>
+            <div id="log-panel-journal" class="hidden space-y-3.5">
+                <!-- Minimal Journal Header Bar: Date Stepper + Save Pill -->
+                <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <button type="button" onclick="app.stepJournalDate(-1)" title="Previous day" class="w-7 h-7 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-300 flex items-center justify-center shrink-0 active:scale-95 transition-transform">
+                            <i class="fas fa-chevron-left text-[10px]"></i>
+                        </button>
+                        <input type="date" id="log-date" onchange="app.loadLogDate(this.value)" class="bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl px-2.5 py-1 text-[11px] font-mono font-bold outline-none w-[112px] sm:w-auto">
+                        <button type="button" onclick="app.stepJournalDate(1)" title="Next day" class="w-7 h-7 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-300 flex items-center justify-center shrink-0 active:scale-95 transition-transform">
+                            <i class="fas fa-chevron-right text-[10px]"></i>
+                        </button>
+                        <button id="log-today-btn" type="button" onclick="app.loadLogDate(app.getTodayISO())" class="hidden px-2 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[9.5px] font-bold uppercase shrink-0">Today</button>
+                        <span id="log-date-label" class="hidden sm:inline text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 ml-1 truncate">--</span>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                        <button id="log-today-btn" type="button" onclick="app.loadLogDate(app.getTodayISO())" class="hidden px-2 py-1.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-300 dark:border-amber-800 text-[10px] font-bold uppercase active:scale-95 transition-transform">Today</button>
-                        <input type="date" id="log-date" onchange="app.loadLogDate(this.value)" class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl px-3 py-1.5 text-xs font-mono font-bold outline-none transition-colors">
-                    </div>
+                    <button id="btn-save-log" type="button" onclick="app.saveLog()" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-black tracking-wide shrink-0 active:scale-95 transition-transform flex items-center gap-1.5">
+                        <i class="fas fa-check text-[10px]"></i><span>Save</span>
+                    </button>
                 </div>
 
-                <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 space-y-5">
-                    <div class="flex justify-between items-center border-b border-slate-100 dark:border-zinc-800 pb-3">
-                        <span id="log-date-label" class="text-xs font-mono font-black uppercase tracking-widest">--</span>
-                        <button id="btn-save-log" onclick="app.saveLog()" class="px-4 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-bold active:scale-95 transition-transform">Save Log</button>
+                <!-- Clean 4-Tab Focused Journal Strip (Zero Endless Scroll Wall!) -->
+                <div class="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-200/70 dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800" role="tablist">
+                    <button type="button" id="jrn-tab-checkin" onclick="app.setJournalSection('checkin')" class="py-2 px-1 rounded-xl text-[11px] font-bold transition-colors flex items-center justify-center gap-1 bg-white dark:bg-zinc-800 text-slate-900 dark:text-white shadow-sm">
+                        <span>Check-In</span>
+                    </button>
+                    <button type="button" id="jrn-tab-habits" onclick="app.setJournalSection('habits')" class="py-2 px-1 rounded-xl text-[11px] font-bold transition-colors flex items-center justify-center gap-1 text-slate-500 dark:text-zinc-400">
+                        <span>Habits</span>
+                        <span id="jrn-tab-habits-badge" class="text-[9px] font-mono opacity-75"></span>
+                    </button>
+                    <button type="button" id="jrn-tab-mistakes" onclick="app.setJournalSection('mistakes')" class="py-2 px-1 rounded-xl text-[11px] font-bold transition-colors flex items-center justify-center gap-1 text-slate-500 dark:text-zinc-400">
+                        <span>Mistakes</span>
+                        <span id="jrn-tab-mistakes-badge" class="text-[9px] font-mono opacity-75"></span>
+                    </button>
+                    <button type="button" id="jrn-tab-notes" onclick="app.setJournalSection('notes')" class="py-2 px-1 rounded-xl text-[11px] font-bold transition-colors flex items-center justify-center gap-1 text-slate-500 dark:text-zinc-400">
+                        <span>Notes</span>
+                        <span id="jrn-tab-notes-dot" class="hidden w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                    </button>
+                </div>
+
+                <!-- SECTION 1: CHECK-IN (Clean 3-Card Daily Routine, Output, Sleep & Diet) -->
+                <div id="jrn-sec-checkin" class="space-y-3">
+                    <!-- Card A: Core Output & Movement -->
+                    <div id="log-journal-routine" class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-xs font-black tracking-tight">Output &amp; Movement</h3>
+                                <p class="text-[10px] text-slate-400">Tap − / + or number to log hours</p>
+                            </div>
+                            <span id="jrn-total-hrs" class="px-2.5 py-1 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 text-[10.5px] font-mono font-black">0.0h total</span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800 space-y-2 text-center">
+                                <label class="block text-[9.5px] font-black uppercase tracking-wider text-sky-600 dark:text-sky-400">Study</label>
+                                <div class="flex items-center justify-between gap-1">
+                                    <button type="button" onclick="app.stepJournalHours('log-study', -0.5)" class="w-6 h-6 rounded-lg bg-slate-200/80 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-xs font-black flex items-center justify-center shrink-0">−</button>
+                                    <input type="number" id="log-study" min="0" step="0.5" placeholder="0" oninput="app.syncJournalCheckInUI()" onchange="app.syncJournalCheckInUI()" class="w-full min-w-0 text-center bg-transparent text-sm font-mono font-black outline-none">
+                                    <button type="button" onclick="app.stepJournalHours('log-study', 0.5)" class="w-6 h-6 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 text-xs font-black flex items-center justify-center shrink-0">+</button>
+                                </div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800 space-y-2 text-center">
+                                <label class="block text-[9.5px] font-black uppercase tracking-wider text-violet-600 dark:text-violet-400">Practice</label>
+                                <div class="flex items-center justify-between gap-1">
+                                    <button type="button" onclick="app.stepJournalHours('log-practice', -0.5)" class="w-6 h-6 rounded-lg bg-slate-200/80 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-xs font-black flex items-center justify-center shrink-0">−</button>
+                                    <input type="number" id="log-practice" min="0" step="0.5" placeholder="0" oninput="app.syncJournalCheckInUI()" onchange="app.syncJournalCheckInUI()" class="w-full min-w-0 text-center bg-transparent text-sm font-mono font-black outline-none">
+                                    <button type="button" onclick="app.stepJournalHours('log-practice', 0.5)" class="w-6 h-6 rounded-lg bg-violet-500/15 text-violet-600 dark:text-violet-400 text-xs font-black flex items-center justify-center shrink-0">+</button>
+                                </div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800 space-y-2 text-center">
+                                <label class="block text-[9.5px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">Revision</label>
+                                <div class="flex items-center justify-between gap-1">
+                                    <button type="button" onclick="app.stepJournalHours('log-revision', -0.5)" class="w-6 h-6 rounded-lg bg-slate-200/80 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-xs font-black flex items-center justify-center shrink-0">−</button>
+                                    <input type="number" id="log-revision" min="0" step="0.5" placeholder="0" oninput="app.syncJournalCheckInUI()" onchange="app.syncJournalCheckInUI()" class="w-full min-w-0 text-center bg-transparent text-sm font-mono font-black outline-none">
+                                    <button type="button" onclick="app.stepJournalHours('log-revision', 0.5)" class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-black flex items-center justify-center shrink-0">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Clean 1-Tap Exercise Toggle (backed by #log-exercise) -->
+                        <div onclick="app.toggleJournalExercise()" role="button" tabindex="0" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800 flex items-center justify-between gap-2 cursor-pointer">
+                            <span class="text-xs font-bold flex items-center gap-2">
+                                <i class="fas fa-dumbbell text-emerald-500 text-xs"></i><span>Exercise / Workout</span>
+                            </span>
+                            <button type="button" id="jrn-ex-sw" onclick="event.stopPropagation(); app.toggleJournalExercise();" class="ab-switch" aria-label="Toggle Exercise"></button>
+                            <select id="log-exercise" onchange="app.syncJournalCheckInUI()" class="hidden">
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+                            </select>
+                        </div>
                     </div>
 
-                    <!-- Daily Routine & Core Output -->
-                    <div id="log-journal-routine" class="space-y-3">
-                        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Daily Routine</p>
-
-                        <!-- Top Row: Wake Up, Sleep & Sleep Quality -->
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <!-- Card B: Sleep & Body -->
+                    <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-xs font-black tracking-tight">Sleep &amp; Body</h3>
+                            <span id="jrn-sleep-dur" class="text-[10px] font-mono font-bold text-slate-400">--</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
                             <div>
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Wake Up</label>
-                                <input type="time" id="log-wake" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-[9.5px] font-bold uppercase text-slate-400">Wake Up</label>
+                                    <button type="button" onclick="app.stampJournalTimeNow('log-wake')" class="text-[9px] font-mono font-bold text-amber-600 dark:text-amber-400">Now</button>
+                                </div>
+                                <input type="time" id="log-wake" onchange="app.syncJournalCheckInUI()" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-bold outline-none">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Sleep</label>
-                                <input type="time" id="log-sleep" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-[9.5px] font-bold uppercase text-slate-400">Sleep</label>
+                                    <button type="button" onclick="app.stampJournalTimeNow('log-sleep')" class="text-[9px] font-mono font-bold text-indigo-500">Now</button>
+                                </div>
+                                <input type="time" id="log-sleep" onchange="app.syncJournalCheckInUI()" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-bold outline-none">
                             </div>
-                            <div class="col-span-2 sm:col-span-1">
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Sleep Quality</label>
+                            <div>
+                                <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-1">Sleep Quality</label>
                                 <select id="log-sleep-quality" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
                                     <option value="">Unlogged</option>
                                     <option value="Deep">Deep (Restful)</option>
@@ -4459,131 +4526,127 @@
                                     <option value="Poor">Poor</option>
                                 </select>
                             </div>
-                        </div>
-
-                        <!-- Meals, Output & Biometrics -->
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                             <div>
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Breakfast</label>
-                                <input type="time" id="log-bf" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Lunch</label>
-                                <input type="time" id="log-lunch" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Snacks</label>
-                                <input type="time" id="log-snacks" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Dinner</label>
-                                <input type="time" id="log-dinner" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Study (Hrs)</label>
-                                <input type="number" id="log-study" min="0" step="0.5" placeholder="0" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Practice (Hrs)</label>
-                                <input type="number" id="log-practice" min="0" step="0.5" placeholder="0" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Revision (Hrs)</label>
-                                <input type="number" id="log-revision" min="0" step="0.5" placeholder="0" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Exercise</label>
-                                <select id="log-exercise" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
-                                    <option value="No">No</option>
-                                    <option value="Yes">Yes</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Diet Quality</label>
-                                <select id="log-diet" onchange="app.onDietQualityChange()" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
-                                    <option value="">Unlogged</option>
-                                    <option value="Clean">Clean</option>
-                                    <option value="Average">Average</option>
-                                    <option value="Junk">Junk</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Weight (kg)</label>
-                                <input type="number" id="log-weight" min="0" step="0.1" placeholder="0.0" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
+                                <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-1">Weight (kg)</label>
+                                <input type="number" id="log-weight" min="0" step="0.1" placeholder="0.0" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-bold outline-none">
                             </div>
                         </div>
                     </div>
 
-                    <!-- Progressive Diet Meal Logger (Appears after selecting Diet Quality) -->
-                    <div id="diet-details-box" class="hidden p-3.5 rounded-2xl bg-teal-50/70 dark:bg-teal-950/20 border border-teal-200 dark:border-teal-900/40 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <p class="text-[10px] font-black uppercase tracking-widest text-teal-700 dark:text-teal-400"><i class="fas fa-utensils mr-1.5"></i>What did you eat?</p>
-                            <span class="text-[9px] font-mono text-teal-600/70 dark:text-teal-400/70">Select meal type</span>
+                    <!-- Card C: Diet & Meals (Clean Pills + Collapsible Meal Timestamps) -->
+                    <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-xs font-black tracking-tight">Diet &amp; Meals</h3>
+                            <button type="button" onclick="app.toggleJournalMealTimes()" class="text-[10px] font-bold text-slate-500 dark:text-zinc-400 flex items-center gap-1">
+                                <i class="far fa-clock text-[9px]"></i><span id="jrn-mealtimes-lbl">Meal times</span>
+                                <i id="jrn-mealtimes-chev" class="fas fa-chevron-down text-[8.5px] transition-transform"></i>
+                            </button>
                         </div>
-                        <div class="grid grid-cols-4 gap-1.5">
-                            <button type="button" onclick="app.selectMealType('Breakfast')" id="meal-btn-Breakfast" class="py-1.5 rounded-xl text-[11px] font-bold border border-teal-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 transition-colors">Breakfast</button>
-                            <button type="button" onclick="app.selectMealType('Lunch')" id="meal-btn-Lunch" class="py-1.5 rounded-xl text-[11px] font-bold border border-teal-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 transition-colors">Lunch</button>
-                            <button type="button" onclick="app.selectMealType('Dinner')" id="meal-btn-Dinner" class="py-1.5 rounded-xl text-[11px] font-bold border border-teal-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 transition-colors">Dinner</button>
-                            <button type="button" onclick="app.selectMealType('Snacks')" id="meal-btn-Snacks" class="py-1.5 rounded-xl text-[11px] font-bold border border-teal-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 transition-colors">Snacks</button>
+
+                        <!-- 3-Way Clean Diet Quality Pills (backed by #log-diet) -->
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button type="button" id="jrn-diet-Clean" onclick="app.setJournalDiet('Clean')" class="py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 text-slate-500 transition-colors">Clean</button>
+                            <button type="button" id="jrn-diet-Average" onclick="app.setJournalDiet('Average')" class="py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 text-slate-500 transition-colors">Average</button>
+                            <button type="button" id="jrn-diet-Junk" onclick="app.setJournalDiet('Junk')" class="py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 text-slate-500 transition-colors">Junk</button>
                         </div>
-                        <div id="diet-meal-entry-row" class="hidden space-y-1.5">
-                            <label id="diet-meal-prompt" class="block text-[10px] font-bold text-teal-700 dark:text-teal-400">What did you eat?</label>
-                            <div class="flex gap-2">
-                                <input type="text" id="diet-meal-input" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();app.addDietMeal();}" placeholder="e.g., 2 roti, dal, salad..." class="flex-1 p-2 rounded-xl bg-white dark:bg-zinc-950 border border-teal-200 dark:border-zinc-800 text-xs outline-none">
-                                <button type="button" onclick="app.addDietMeal()" class="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold shrink-0">Add</button>
+                        <select id="log-diet" onchange="app.onDietQualityChange()" class="hidden">
+                            <option value="">Unlogged</option>
+                            <option value="Clean">Clean</option>
+                            <option value="Average">Average</option>
+                            <option value="Junk">Junk</option>
+                        </select>
+
+                        <!-- Collapsible 4 Meal Timestamps -->
+                        <div id="jrn-mealtimes-wrap" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
+                            <div>
+                                <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-1">Breakfast</label>
+                                <input type="time" id="log-bf" onchange="app.syncJournalCheckInUI()" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-1">Lunch</label>
+                                <input type="time" id="log-lunch" onchange="app.syncJournalCheckInUI()" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-1">Snacks</label>
+                                <input type="time" id="log-snacks" onchange="app.syncJournalCheckInUI()" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-1">Dinner</label>
+                                <input type="time" id="log-dinner" onchange="app.syncJournalCheckInUI()" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
                             </div>
                         </div>
-                        <div id="diet-meals-list" class="flex flex-wrap gap-1.5"></div>
-                    </div>
 
-                    <!-- Habit Markers (Redesigned) + Non-Habit Custom Markers (Stacked in Child-4 Wrapper) -->
-                    <div class="space-y-4">
-                        <!-- 1. Habit Markers Area -->
-                        <div id="habit-markers-section" class="jm-panel space-y-3">
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-2.5 min-w-0">
-                                    <span class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                                        <i class="fas fa-fire-alt text-xs"></i>
-                                    </span>
-                                    <div class="min-w-0">
-                                        <div class="flex items-center gap-1.5">
-                                            <h3 class="text-xs font-black uppercase tracking-wider text-stone-800 dark:text-amber-50 truncate">Habit Markers</h3>
-                                            <span id="habit-markers-count" class="text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 shrink-0">0</span>
-                                        </div>
-                                        <p class="text-[10px] text-stone-500 dark:text-stone-400 truncate">Daily habits & vices · tracked in heatmaps</p>
-                                    </div>
+                        <!-- Progressive Diet Meal Logger (Appears after selecting Diet Quality) -->
+                        <div id="diet-details-box" class="hidden p-3 rounded-xl bg-teal-50/70 dark:bg-teal-950/20 border border-teal-200 dark:border-teal-900/40 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <p class="text-[10px] font-black uppercase tracking-widest text-teal-700 dark:text-teal-400"><i class="fas fa-utensils mr-1.5"></i>What did you eat?</p>
+                                <span class="text-[9px] font-mono text-teal-600/70 dark:text-teal-400/70">Select meal</span>
+                            </div>
+                            <div class="grid grid-cols-4 gap-1.5">
+                                <button type="button" onclick="app.selectMealType('Breakfast')" id="meal-btn-Breakfast" class="py-1.5 rounded-xl text-[11px] font-bold border border-teal-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 transition-colors">Breakfast</button>
+                                <button type="button" onclick="app.selectMealType('Lunch')" id="meal-btn-Lunch" class="py-1.5 rounded-xl text-[11px] font-bold border border-teal-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 transition-colors">Lunch</button>
+                                <button type="button" onclick="app.selectMealType('Dinner')" id="meal-btn-Dinner" class="py-1.5 rounded-xl text-[11px] font-bold border border-teal-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 transition-colors">Dinner</button>
+                                <button type="button" onclick="app.selectMealType('Snacks')" id="meal-btn-Snacks" class="py-1.5 rounded-xl text-[11px] font-bold border border-teal-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 transition-colors">Snacks</button>
+                            </div>
+                            <div id="diet-meal-entry-row" class="hidden space-y-1.5">
+                                <label id="diet-meal-prompt" class="block text-[10px] font-bold text-teal-700 dark:text-teal-400">What did you eat?</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="diet-meal-input" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();app.addDietMeal();}" placeholder="e.g., 2 roti, dal, salad..." class="flex-1 p-2 rounded-xl bg-white dark:bg-zinc-950 border border-teal-200 dark:border-zinc-800 text-xs outline-none">
+                                    <button type="button" onclick="app.addDietMeal()" class="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold shrink-0">Add</button>
                                 </div>
-                                <button type="button" onclick="app.openMarkerModal('habit')" class="px-3 py-1.5 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-[10.5px] font-bold tracking-wide shadow-sm flex items-center gap-1 shrink-0 whitespace-nowrap">
-                                    <i class="fas fa-plus text-[9px]"></i><span>Add new habit</span>
-                                </button>
                             </div>
-                            <div id="custom-markers-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-                        </div>
-
-                        <!-- 2. Non-Habit Custom Markers Area -->
-                        <div id="custom-trackers-section" class="jm-panel jm-panel-custom space-y-3">
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-2.5 min-w-0">
-                                    <span class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-                                        <i class="fas fa-sliders-h text-xs"></i>
-                                    </span>
-                                    <div class="min-w-0">
-                                        <div class="flex items-center gap-1.5">
-                                            <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-sky-50 truncate">Custom Markers</h3>
-                                            <span id="nonhabit-markers-count" class="text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0">0</span>
-                                        </div>
-                                        <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Non-habit metrics, ratings & tags · no slip penalty</p>
-                                    </div>
-                                </div>
-                                <button type="button" onclick="app.openMarkerModal('custom')" class="px-3 py-1.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-[10.5px] font-bold tracking-wide shadow-sm flex items-center gap-1 shrink-0 whitespace-nowrap">
-                                    <i class="fas fa-plus text-[9px]"></i><span>Add marker</span>
-                                </button>
-                            </div>
-                            <div id="nonhabit-markers-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                            <div id="diet-meals-list" class="flex flex-wrap gap-1.5"></div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- MISTAKES & HARD TRUTHS (HEART-HITTING ACCOUNTABILITY DOSSIER) -->
+                <!-- SECTION 2: HABITS & CUSTOM MARKERS -->
+                <div id="jrn-sec-habits" class="hidden space-y-3.5">
+                    <div id="habit-markers-section" class="jm-panel space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                                    <i class="fas fa-fire-alt text-xs"></i>
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <h3 class="text-xs font-black uppercase tracking-wider text-stone-800 dark:text-amber-50 truncate">Habit Markers</h3>
+                                        <span id="habit-markers-count" class="text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 shrink-0">0</span>
+                                    </div>
+                                    <p class="text-[10px] text-stone-500 dark:text-stone-400 truncate">Daily habits &amp; vices · tracked in heatmaps</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="app.openMarkerModal('habit')" class="px-3 py-1.5 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-[10.5px] font-bold tracking-wide shadow-sm flex items-center gap-1 shrink-0 whitespace-nowrap">
+                                <i class="fas fa-plus text-[9px]"></i><span>Add habit</span>
+                            </button>
+                        </div>
+                        <div id="custom-markers-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                    </div>
+
+                    <div id="custom-trackers-section" class="jm-panel jm-panel-custom space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                                    <i class="fas fa-sliders-h text-xs"></i>
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-sky-50 truncate">Custom Trackers</h3>
+                                        <span id="nonhabit-markers-count" class="text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0">0</span>
+                                    </div>
+                                    <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Metrics, ratings &amp; tags · no slip penalty</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="app.openMarkerModal('custom')" class="px-3 py-1.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-[10.5px] font-bold tracking-wide shadow-sm flex items-center gap-1 shrink-0 whitespace-nowrap">
+                                <i class="fas fa-plus text-[9px]"></i><span>Add tracker</span>
+                            </button>
+                        </div>
+                        <div id="nonhabit-markers-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: MISTAKES & IRON RULES -->
+                <div id="jrn-sec-mistakes" class="hidden">
                     <div class="mk-dossier-panel space-y-3">
                         <div class="flex items-start justify-between gap-2">
                             <div class="flex items-center gap-2.5 min-w-0">
@@ -4592,7 +4655,7 @@
                                 </span>
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-1.5">
-                                        <h3 class="text-xs font-black uppercase tracking-wider text-rose-700 dark:text-rose-300 truncate">Mistakes & Hard Truths</h3>
+                                        <h3 class="text-xs font-black uppercase tracking-wider text-rose-700 dark:text-rose-300 truncate">Mistakes &amp; Hard Truths</h3>
                                         <span id="journal-mistakes-count" class="text-[9.5px] font-mono font-black px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-300 shrink-0">0</span>
                                     </div>
                                     <p class="text-[10px] text-rose-900/65 dark:text-rose-200/65 truncate">Face what cost you today. Never pay twice.</p>
@@ -4603,10 +4666,8 @@
                             </button>
                         </div>
 
-                        <!-- Logged Mistakes List (Scar & Oath Cards) -->
                         <div id="journal-mistakes-list" class="space-y-2.5"></div>
 
-                        <!-- Add New Mistake Form -->
                         <div class="space-y-2 pt-2.5 border-t border-rose-500/20">
                             <input type="text" id="m-err-text" placeholder="What cost you today? Be brutally honest..." class="w-full p-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-rose-200 dark:border-rose-900/40 text-xs font-bold outline-none">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -4626,9 +4687,13 @@
                             </div>
                         </div>
                     </div>
+                </div>
 
+                <!-- SECTION 4: DEDICATED NOTES WORKSPACE -->
+                <div id="jrn-sec-notes" class="hidden">
+                    <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-3">
                     <!-- Realme Notes App (v1.2.19 — Bulletproof Pure-DOM Format Engine) -->
-                    <div id="rn-notes-anchor" class="pt-2 border-t border-slate-100 dark:border-zinc-800">
+                    <div id="rn-notes-anchor" class="pt-0">
                         <div id="rn-notes-card" class="rn-card" data-rn-editing="0">
                             <!-- Top Bar (Left [← or Notes ⤢] · Right [↶ ↷ Share ⋮] OR [↶ ↷ ⋮ Done]) -->
                             <div class="rn-topbar">
@@ -4825,8 +4890,8 @@
                             </div>
                         </div>
                     </div>
+                    </div>
                 </div>
-
             </div>
         </section>
 
@@ -5917,7 +5982,7 @@
                 <div class="flex items-center gap-2">
                     <h3 class="font-black text-base tracking-tight">Settings</h3>
                     <button type="button" onclick="app.checkSelfUpdate(true)" title="Check for updates" class="px-2 py-0.5 rounded-full bg-cyan-500/12 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 text-[10px] font-mono font-bold">
-                        <span id="settings-app-ver">v1.3.36</span>
+                        <span id="settings-app-ver">v1.3.37</span>
                     </button>
                 </div>
                 <button type="button" onclick="app.closeModal('settings-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
@@ -6388,6 +6453,18 @@
                     <p class="text-[10px] uppercase tracking-widest text-slate-400">6 Life-OS Widgets · 1-Tap Direct Pin</p>
                 </div>
                 <button type="button" onclick="app.closeModal('widgets-hub-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
+            </div>
+            <!-- Widget Theme Switcher (Auto / Dark / Light) -->
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <span class="text-xs font-black block">Widget Theme</span>
+                    <span class="text-[10px] text-slate-400 block">Minimalist Dark or Light look</span>
+                </div>
+                <div class="ab-mode-seg shrink-0" style="width: 170px;">
+                    <button type="button" id="wt-btn-auto" onclick="app.setWidgetTheme('auto')" class="ab-tab-btn is-on" style="padding:5px 4px;font-size:10px;">Auto</button>
+                    <button type="button" id="wt-btn-dark" onclick="app.setWidgetTheme('dark')" class="ab-tab-btn" style="padding:5px 4px;font-size:10px;">Dark</button>
+                    <button type="button" id="wt-btn-light" onclick="app.setWidgetTheme('light')" class="ab-tab-btn" style="padding:5px 4px;font-size:10px;">Light</button>
+                </div>
             </div>
             <div id="widgets-hub-status" class="p-3 rounded-xl text-xs"></div>
             <div id="widgets-hub-list" class="space-y-2 max-h-[50vh] overflow-y-auto pr-0.5"></div>
@@ -8622,7 +8699,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.36',
+            APP_BUILD_VERSION: '1.3.37',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -9485,6 +9562,8 @@
                         const cfg = app.blockerCfg || app.defaultBlockerConfig();
                         const payload = {
                             date: today,
+                            widgetTheme: localStorage.getItem('strict_widget_theme') || 'auto',
+                            appDark: document.documentElement.classList.contains('dark'),
                             streak: (streaks && streaks.task && streaks.task.count) || 0,
                             studyStreak: (streaks && streaks.study && streaks.study.count) || 0,
                             practiceStreak: (streaks && streaks.practice && streaks.practice.count) || 0,
@@ -9559,15 +9638,34 @@
             },
 
             WIDGET_CATALOG: [
-                { cls: '.NorthStarWidgetProvider', name: '21 · North Star', size: '4×2+', desc: 'Goal countdown + %, Alignment %, Live Block + Next Event, ↻ refresh & 4 Streaks', accent: 'text-sky-500', icon: 'fa-compass' },
-                { cls: '.PlanWidgetProvider', name: '21 · Daily Mission', size: '4×3+', desc: 'Responsive 2–6 tasks/page, 1-tap Left/All filter, Top 2 Priorities, paging & +Target', accent: 'text-indigo-500', icon: 'fa-check-double' },
-                { cls: '.HabitRadarWidgetProvider', name: '21 · Habit Radar', size: '4×2+', desc: 'Carbon UI · Dedicated − / + on every Habit & Custom Tracker + tap row to open exact section', accent: 'text-amber-500', icon: 'fa-fire-alt' },
-                { cls: '.FocusShieldWidgetProvider', name: '21 · Deep Focus', size: '4×2', desc: 'Live Focus Chronometer + progress bar, 25/45/60m launchers, 10m Pause & Shorts toggle', accent: 'text-violet-500', icon: 'fa-stopwatch' },
-                { cls: '.QuickLogWidgetProvider', name: '21 · Output Logger', size: '4×2', desc: 'Carbon UI · 3-Tab Logger with − / + on every item (Study, Prac, Rev, Sleep Q, Weight, Diet)', accent: 'text-cyan-500', icon: 'fa-bolt' },
-                { cls: '.VaultOathWidgetProvider', name: '21 · Oath & Vault', size: '4×2', desc: '‹ › Iron Rules + 1-tap +Scar, Balance, Daily Safe-Spend allowance, -Exp & +Inc', accent: 'text-emerald-500', icon: 'fa-shield-alt' }
+                { cls: '.NorthStarWidgetProvider', name: '21 · North Star', size: '4×2', desc: 'Minimal Goal, Alignment %, live block & airy 4-streak line (Dark & Light)', accent: 'text-sky-500', icon: 'fa-compass' },
+                { cls: '.PlanWidgetProvider', name: '21 · Today', size: '4×3', desc: 'Calm checklist with progress line, Top 2 Priorities, Left/All filter & +', accent: 'text-indigo-500', icon: 'fa-check-double' },
+                { cls: '.HabitRadarWidgetProvider', name: '21 · Habits', size: '4×2', desc: 'Clean 7-day dot matrix + 1-tap check-in & Custom Trackers switch', accent: 'text-amber-500', icon: 'fa-fire-alt' },
+                { cls: '.FocusShieldWidgetProvider', name: '21 · Focus', size: '4×2', desc: 'Regain-style 25/45/60m pills, live Focus Chronometer & Shield/Shorts toggles', accent: 'text-violet-500', icon: 'fa-stopwatch' },
+                { cls: '.QuickLogWidgetProvider', name: '21 · Daily Log', size: '4×2', desc: 'Clean Study, Practice & Revision −/+ rows + Gym, Wake & Journal shortcut', accent: 'text-cyan-500', icon: 'fa-bolt' },
+                { cls: '.VaultOathWidgetProvider', name: '21 · Oath & Vault', size: '4×2', desc: 'Minimal Iron Rule quote card + Vault Balance, Safe/day & −Exp / +Inc', accent: 'text-emerald-500', icon: 'fa-shield-alt' }
             ],
 
+            syncWidgetThemeUI: () => {
+                const mode = localStorage.getItem('strict_widget_theme') || 'auto';
+                ['auto', 'dark', 'light'].forEach(k => {
+                    const b = document.getElementById('wt-btn-' + k);
+                    if (b) b.classList.toggle('is-on', k === mode);
+                });
+            },
+
+            setWidgetTheme: (mode = 'auto') => {
+                const m = ['auto', 'dark', 'light'].includes(mode) ? mode : 'auto';
+                localStorage.setItem('strict_widget_theme', m);
+                app.syncWidgetThemeUI();
+                const btn = document.getElementById('wt-btn-' + m);
+                if (btn) app.triggerAnim(btn, 'anim-pill-pop');
+                if (typeof app.syncWidgetSnapshot === 'function') app.syncWidgetSnapshot(true);
+                app.showToast(`Widget theme: ${m === 'auto' ? 'Auto (Follow App)' : m === 'dark' ? 'Minimal Dark' : 'Minimal Light'}`);
+            },
+
             openWidgetsGuide: async () => {
+                app.syncWidgetThemeUI();
                 app.closeModal('settings-modal');
                 app.syncWidgetSnapshot(true);
                 const modal = document.getElementById('widgets-hub-modal');
@@ -9607,10 +9705,10 @@
                     statusEl.innerHTML = '<b>Web Preview:</b> Home screen widgets are available inside the installed Android APK.';
                 } else if (!hasNativeQuery) {
                     statusEl.className = 'p-3 rounded-xl text-xs bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 leading-relaxed';
-                    statusEl.innerHTML = '<b>Old APK Detected (OTA Only):</b> Your web UI updated via OTA, but OTA cannot add new Android widgets. Download &amp; install <b>21-Tracker-v1.3.36.apk</b> from GitHub Actions Artifacts to unlock all 6 widgets.';
+                    statusEl.innerHTML = '<b>Old APK Detected (OTA Only):</b> Your web UI updated via OTA, but OTA cannot add new Android widgets. Download &amp; install <b>21-Tracker-v1.3.37.apk</b> from GitHub Actions Artifacts to unlock all 6 widgets.';
                 } else if (installedCount < 6) {
                     statusEl.className = 'p-3 rounded-xl text-xs bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 leading-relaxed';
-                    statusEl.innerHTML = `<b>Installed APK has ${installedCount}/6 widgets:</b> Update all 4 files inside <code>native-blocker/</code> on GitHub, rebuild, and install <b>21-Tracker-v1.3.36.apk</b>.`;
+                    statusEl.innerHTML = `<b>Installed APK has ${installedCount}/6 widgets:</b> Update all 4 files inside <code>native-blocker/</code> on GitHub, rebuild, and install <b>21-Tracker-v1.3.37.apk</b>.`;
                 } else {
                     statusEl.className = 'p-3 rounded-xl text-xs bg-emerald-500/15 border border-emerald-500/40 text-emerald-800 dark:text-emerald-200 leading-relaxed';
                     statusEl.innerHTML = `<b>All ${installedCount}/6 Widgets Installed${apkVerInfo}!</b> Tap <b>Pin</b> on any widget below to place it straight on your home screen.`;
@@ -9645,7 +9743,7 @@
             pinHomeWidget: async (providerClass, label) => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.pinWidget !== 'function') {
-                    app.showToast('Install the v1.3.36 APK to pin widgets directly');
+                    app.showToast('Install the v1.3.37 APK to pin widgets directly');
                     return;
                 }
                 try {
@@ -9841,42 +9939,52 @@
                                 } else if (oa === 'open_journal' || oa === 'focus_journal_routine') {
                                     if (app.currentTab !== 'log') app.switchTab('log');
                                     app.setLogSubTab('journal');
+                                    app.setJournalSection('checkin', false);
                                     jumpToEl('log-journal-routine', false);
                                 } else if (oa === 'focus_journal_study') {
                                     if (app.currentTab !== 'log') app.switchTab('log');
                                     app.setLogSubTab('journal');
+                                    app.setJournalSection('checkin', false);
                                     jumpToEl('log-study', true);
                                 } else if (oa === 'focus_journal_practice') {
                                     if (app.currentTab !== 'log') app.switchTab('log');
                                     app.setLogSubTab('journal');
+                                    app.setJournalSection('checkin', false);
                                     jumpToEl('log-practice', true);
                                 } else if (oa === 'focus_journal_revision') {
                                     if (app.currentTab !== 'log') app.switchTab('log');
                                     app.setLogSubTab('journal');
+                                    app.setJournalSection('checkin', false);
                                     jumpToEl('log-revision', true);
                                 } else if (oa === 'focus_journal_sleep') {
                                     if (app.currentTab !== 'log') app.switchTab('log');
                                     app.setLogSubTab('journal');
+                                    app.setJournalSection('checkin', false);
                                     jumpToEl('log-sleep-quality', false);
                                 } else if (oa === 'focus_journal_weight') {
                                     if (app.currentTab !== 'log') app.switchTab('log');
                                     app.setLogSubTab('journal');
+                                    app.setJournalSection('checkin', false);
                                     jumpToEl('log-weight', true);
                                 } else if (oa === 'focus_journal_habits') {
                                     if (app.currentTab !== 'log') app.switchTab('log');
                                     app.setLogSubTab('journal');
+                                    app.setJournalSection('habits', false);
                                     jumpToEl('habit-markers-section', false);
                                 } else if (oa === 'focus_journal_trackers') {
                                     if (app.currentTab !== 'log') app.switchTab('log');
                                     app.setLogSubTab('journal');
+                                    app.setJournalSection('habits', false);
                                     jumpToEl('nonhabit-markers-grid', false);
                                 } else if (oa === 'focus_journal_mistakes_list') {
                                     if (app.currentTab !== 'log') app.switchTab('log');
                                     app.setLogSubTab('journal');
+                                    app.setJournalSection('mistakes', false);
                                     jumpToEl('journal-mistakes-list', false);
                                 } else if (oa === 'open_journal_meal') {
                                     if (app.currentTab !== 'log') app.switchTab('log');
                                     app.setLogSubTab('journal');
+                                    app.setJournalSection('checkin', false);
                                     setTimeout(() => {
                                         const box = document.getElementById('diet-details-box');
                                         if (box) box.classList.remove('hidden');
@@ -9889,6 +9997,7 @@
                                 } else if (oa === 'open_journal_mistakes') {
                                     if (app.currentTab !== 'log') app.switchTab('log');
                                     app.setLogSubTab('journal');
+                                    app.setJournalSection('mistakes', false);
                                     jumpToEl('m-err-text', true);
                                 } else if (oa === 'open_blocker') {
                                     if (app.currentTab !== 'focus') app.switchTab('focus');
@@ -12781,6 +12890,8 @@
                 const list = document.getElementById('journal-mistakes-list');
                 const cntEl = document.getElementById('journal-mistakes-count');
                 if (cntEl) cntEl.innerText = app.tempMistakes.length;
+                const mb = document.getElementById('jrn-tab-mistakes-badge');
+                if (mb) mb.textContent = app.tempMistakes.length > 0 ? String(app.tempMistakes.length) : '';
                 if (!list) return;
                 if (app.tempMistakes.length === 0) {
                     list.innerHTML = `<div class="px-3 py-2.5 rounded-xl bg-emerald-500/8 border border-emerald-500/20 text-[11px] font-mono text-emerald-700 dark:text-emerald-400 flex items-center gap-2"><i class="fas fa-shield-alt text-emerald-500"></i><span>Zero mistakes logged for this date so far. Stay sharp.</span></div>`;
@@ -13852,6 +13963,142 @@
                 const cEl = document.getElementById('nonhabit-markers-count');
                 if (hEl) hEl.innerText = habits.length ? `${hDone}/${habits.length}` : '0';
                 if (cEl) cEl.innerText = customs.length ? `${cDone}/${customs.length}` : '0';
+                const hb = document.getElementById('jrn-tab-habits-badge');
+                if (hb) hb.textContent = habits.length ? `${hDone}/${habits.length}` : '';
+            },
+
+            journalSection: 'checkin',
+
+            setJournalSection: (sec = 'checkin', animate = true) => {
+                const s = ['checkin', 'habits', 'mistakes', 'notes'].includes(sec) ? sec : 'checkin';
+                app.journalSection = s;
+                ['checkin', 'habits', 'mistakes', 'notes'].forEach(k => {
+                    const btn = document.getElementById('jrn-tab-' + k);
+                    const panel = document.getElementById('jrn-sec-' + k);
+                    const on = k === s;
+                    if (btn) {
+                        btn.className = `py-2 px-1 rounded-xl text-[11px] font-bold transition-colors flex items-center justify-center gap-1 ${on ? 'bg-white dark:bg-zinc-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400'}`;
+                    }
+                    if (panel) panel.classList.toggle('hidden', !on);
+                });
+                if (animate) {
+                    const actBtn = document.getElementById('jrn-tab-' + s);
+                    const actPanel = document.getElementById('jrn-sec-' + s);
+                    if (actBtn) app.triggerAnim(actBtn, 'anim-pill-pop');
+                    if (actPanel) app.triggerAnim(actPanel, 'anim-panel-fade');
+                }
+            },
+
+            stepJournalDate: (deltaDays) => {
+                const base = app.currentLogDate || app.getTodayISO();
+                const next = app.addDaysISO(base, deltaDays);
+                if (next > app.getTodayISO()) return;
+                app.loadLogDate(next);
+            },
+
+            stepJournalHours: (inputId, delta) => {
+                const el = document.getElementById(inputId);
+                if (!el) return;
+                const cur = parseFloat(el.value) || 0;
+                const next = Math.max(0, Math.round((cur + delta) * 100) / 100);
+                el.value = next > 0 ? String(next) : '';
+                app.journalDirty = true;
+                app.triggerAnim(el, 'anim-num-pop');
+                app.syncJournalCheckInUI();
+            },
+
+            toggleJournalExercise: () => {
+                const sel = document.getElementById('log-exercise');
+                if (!sel) return;
+                sel.value = sel.value === 'Yes' ? 'No' : 'Yes';
+                app.journalDirty = true;
+                app.syncJournalCheckInUI();
+            },
+
+            stampJournalTimeNow: (inputId) => {
+                const el = document.getElementById(inputId);
+                if (!el) return;
+                const d = new Date();
+                el.value = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+                app.journalDirty = true;
+                app.triggerAnim(el, 'anim-pill-pop');
+                app.syncJournalCheckInUI();
+            },
+
+            setJournalDiet: (val) => {
+                const sel = document.getElementById('log-diet');
+                if (!sel) return;
+                sel.value = (sel.value === val) ? '' : val;
+                app.journalDirty = true;
+                app.onDietQualityChange();
+                app.syncJournalCheckInUI();
+                const btn = document.getElementById('jrn-diet-' + val);
+                if (btn) app.triggerAnim(btn, 'anim-pill-pop');
+            },
+
+            toggleJournalMealTimes: (forceOpen = null) => {
+                const wrap = document.getElementById('jrn-mealtimes-wrap');
+                const chev = document.getElementById('jrn-mealtimes-chev');
+                if (!wrap) return;
+                const open = forceOpen === null ? wrap.classList.contains('hidden') : Boolean(forceOpen);
+                wrap.classList.toggle('hidden', !open);
+                if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+                if (open) app.triggerAnim(wrap, 'anim-panel-fade');
+            },
+
+            syncJournalCheckInUI: () => {
+                const st = parseFloat(document.getElementById('log-study')?.value) || 0;
+                const pr = parseFloat(document.getElementById('log-practice')?.value) || 0;
+                const rv = parseFloat(document.getElementById('log-revision')?.value) || 0;
+                const tot = Math.round((st + pr + rv) * 100) / 100;
+                const totEl = document.getElementById('jrn-total-hrs');
+                if (totEl) totEl.textContent = `${tot % 1 === 0 ? tot.toFixed(1) : tot}h total`;
+
+                const exSw = document.getElementById('jrn-ex-sw');
+                const exVal = document.getElementById('log-exercise')?.value === 'Yes';
+                if (exSw) exSw.classList.toggle('is-on', exVal);
+
+                const wStr = document.getElementById('log-wake')?.value || '';
+                const sStr = document.getElementById('log-sleep')?.value || '';
+                const durEl = document.getElementById('jrn-sleep-dur');
+                if (durEl) {
+                    if (wStr.includes(':') && sStr.includes(':')) {
+                        const [wh, wm] = wStr.split(':').map(Number);
+                        const [sh, sm] = sStr.split(':').map(Number);
+                        let diff = (wh * 60 + wm) - (sh * 60 + sm);
+                        if (diff <= 0) diff += 1440;
+                        durEl.textContent = (diff >= 60 && diff <= 1080) ? `${(diff / 60).toFixed(1)}h sleep` : '--';
+                    } else {
+                        durEl.textContent = '--';
+                    }
+                }
+
+                const dietVal = document.getElementById('log-diet')?.value || '';
+                const dietStyles = {
+                    Clean: 'bg-emerald-500/15 border-emerald-500/45 text-emerald-600 dark:text-emerald-400',
+                    Average: 'bg-amber-500/15 border-amber-500/45 text-amber-600 dark:text-amber-400',
+                    Junk: 'bg-rose-500/15 border-rose-500/45 text-rose-600 dark:text-rose-400'
+                };
+                ['Clean', 'Average', 'Junk'].forEach(k => {
+                    const b = document.getElementById('jrn-diet-' + k);
+                    if (!b) return;
+                    const active = dietVal === k;
+                    b.className = `py-2 rounded-xl text-xs font-bold border transition-colors ${active ? dietStyles[k] : 'border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 text-slate-500'}`;
+                });
+
+                const mtCount = ['log-bf', 'log-lunch', 'log-snacks', 'log-dinner'].filter(id => Boolean(document.getElementById(id)?.value)).length;
+                const mtLbl = document.getElementById('jrn-mealtimes-lbl');
+                if (mtLbl) mtLbl.textContent = mtCount > 0 ? `Meal times (${mtCount}/4)` : 'Meal times';
+
+                const hCount = document.getElementById('habit-markers-count')?.textContent || '';
+                const hb = document.getElementById('jrn-tab-habits-badge');
+                if (hb) hb.textContent = (hCount && hCount !== '0') ? hCount : '';
+                const mCount = (app.tempMistakes || []).length;
+                const mb = document.getElementById('jrn-tab-mistakes-badge');
+                if (mb) mb.textContent = mCount > 0 ? String(mCount) : '';
+                const nDot = document.getElementById('jrn-tab-notes-dot');
+                const noteTxt = (document.getElementById('rn-editor')?.innerText || '').trim();
+                if (nDot) nDot.classList.toggle('hidden', noteTxt.length === 0);
             },
 
             loadLogDate: async (dateStr) => {
@@ -13904,6 +14151,8 @@
                 const mealInp = document.getElementById('diet-meal-input');
                 if (mealInp) mealInp.value = '';
                 app.renderDietDetailsUI();
+                app.syncJournalCheckInUI();
+                app.setJournalSection(app.journalSection || 'checkin', false);
             },
 
             onDietQualityChange: () => {
@@ -27819,6 +28068,7 @@
                     tc.setAttribute('content', isDark ? '#09090b' : '#f8fafc');
                 }
                 if (typeof app.syncThemeToggleUI === 'function') app.syncThemeToggleUI(true);
+                if (typeof app.syncWidgetSnapshot === 'function') app.syncWidgetSnapshot(true);
                 if (typeof app.syncNativeStatusBar === 'function') app.syncNativeStatusBar();
                 if (app.currentTab === 'stats' && app.statsSubTab === 'detailed') app.renderDetailedStats();
                 if (app.currentTab === 'finance') app.renderFinance();
@@ -27933,7 +28183,7 @@
                 if (plugin && typeof plugin.openExactAlarmSettings === 'function') {
                     await plugin.openExactAlarmSettings().catch(() => {});
                 } else {
-                    app.showToast('Install v1.3.36 APK to configure exact alarms');
+                    app.showToast('Install v1.3.37 APK to configure exact alarms');
                 }
             },
 
@@ -28069,7 +28319,7 @@
             sendTestCalendarAlert: async (priority = 'normal') => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.testCalendarNotification !== 'function') {
-                    app.showToast('Install the v1.3.36 APK to test native Calendar alerts');
+                    app.showToast('Install the v1.3.37 APK to test native Calendar alerts');
                     return;
                 }
                 try {
