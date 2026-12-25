@@ -73,7 +73,7 @@ import java.util.Set;
  *    empty space while keeping all pinned buttons responsive outside `ScrollView`.
  */
 public class AppBlockerService extends AccessibilityService {
-    public static final String SERVICE_VERSION = "1.3.27";
+    public static final String SERVICE_VERSION = "1.3.29";
     public static final String PREFS_NAME = "strict_21_blocker";
     public static final String KEY_CONFIG = "config_json";
     public static final String KEY_EVENTS = "blocked_events_json";
@@ -999,7 +999,18 @@ public class AppBlockerService extends AccessibilityService {
 
     private String getBlockReasonForPackage(String pkg, long now) {
         if (pkg == null || pkg.isEmpty() || safeSystemPkgs.contains(pkg)) return null;
-        if (cachedCfg.optLong("pausedUntilMs", 0L) > now) return null;
+        long pausedUntil = cachedCfg.optLong("pausedUntilMs", 0L);
+        if (pausedUntil > now) return null;
+        if (pausedUntil > 0L) {
+            try {
+                cachedCfg.put("pausedUntilMs", 0L);
+                String updated = cachedCfg.toString();
+                lastRawCfg = updated;
+                prefs().edit().putString(KEY_CONFIG, updated).apply();
+                BlockerControlReceiver.updateControlPanel(this);
+                Widget21Helper.refreshAllWidgets(this);
+            } catch (Throwable ignored) {}
+        }
 
         boolean masterEnabled = cachedCfg.optBoolean("enabled", true);
         boolean alwaysBlock = cachedCfg.optBoolean("alwaysBlock", false);

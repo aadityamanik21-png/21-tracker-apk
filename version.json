@@ -1,5 +1,5 @@
 {
-  "version": "1.3.27",
-  "title": "Purposeful Live Notifications & Fully Interactive 6-Widget Life-OS Suite",
-  "notes": "Upgraded notifications into a full OS-native suite: Live ongoing Focus Timer notification with native Android Chronometer countdown, progress bar, and Pause/Lock-In/End controls; Live Chronometer countdown on the App Blocker Control Panel during 10m pause; Google Calendar-style InboxStyle Morning Agenda Briefings, Streak-at-Risk Rescue Alerts, dynamic block-duration Start Focus actions, exact time-block boundary widget auto-refresh, and a live Next Armed Alerts preview queue. Upgraded all 6 widgets with pagination for ALL today's tasks and ALL habits, per-habit streaks + 3-state undoable check-in, true 2-state Live Focus Chronometer right on the home screen, Output Logger Undo (-0.5h) + Sleep stamp, and Oath & Vault Prev/Next rules + both -Exp and +Inc actions."
+  "version": "1.3.29",
+  "title": "Native In-App APK Self-Updater (Like OTA) + Persistent Signing & Edge-Case Fixes",
+  "notes": "21 now self-updates its full native Android APK directly inside the app just like OTA: checks GitHub Releases for newer nativeCode, downloads with live MB/% progress bar, verifies SHA-256 checksum & package archive integrity, guides 1-time Install Unknown Apps permission with auto-resume, and launches Android's native installer via FileProvider. Added persistent keystore signing in GitHub Actions (APK_KEYSTORE_B64 secret + cache fallback) so updates never fail with signature conflicts. Fixed stale OTA bundle overriding newly installed APKs, auto-pruned old OTA/APK caches, protected active Focus & unsaved Journal from silent update reloads, and added back-button cancel support."
 }
