@@ -37,7 +37,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.25).
+ * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.27).
  * Tracks MainActivity foreground/background lifecycle and excludes system/launcher apps
  * from the installed apps picker, plus home-screen widget snapshot & action sync.
  */
@@ -516,11 +516,33 @@ public class AppBlockerPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void updateLiveFocusNotification(PluginCall call) {
+        try {
+            String raw = call.getString("stateJson", "{}");
+            JSONObject obj = new JSONObject(raw == null || raw.isEmpty() ? "{}" : raw);
+            BlockerControlReceiver.updateLiveFocusNotification(getContext(), obj);
+            JSObject ret = new JSObject();
+            ret.put("ok", true);
+            call.resolve(ret);
+        } catch (Throwable e) {
+            call.reject("Could not update live focus notification: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
     public void getCalendarNotifStatus(PluginCall call) {
         Context ctx = getContext();
+        JSArray upArr = new JSArray();
+        try {
+            JSONArray rawUp = CalendarReminderManager.getUpcomingList(ctx);
+            for (int i = 0; i < rawUp.length(); i++) {
+                upArr.put(JSObject.fromJSONObject(rawUp.getJSONObject(i)));
+            }
+        } catch (Throwable ignored) {}
         JSObject ret = new JSObject();
         ret.put("notificationsEnabled", areNotificationsEnabled());
         ret.put("exactAlarmsAllowed", CalendarReminderManager.canScheduleExactAlarms(ctx));
+        ret.put("upcoming", upArr);
         call.resolve(ret);
     }
 
