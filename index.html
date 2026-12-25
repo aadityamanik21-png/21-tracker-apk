@@ -3646,6 +3646,47 @@
         .fs-day-btn.is-on {
             background: #7c3aed; border-color: #8b5cf6; color: #ffffff;
         }
+        /* Regain Schedule Planner & Creator Chips (v1.3.42) */
+        .rg-chip {
+            padding: 6px 11px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 700;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(148, 163, 184, 0.08);
+            color: #64748b;
+            white-space: nowrap;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+        html.dark .rg-chip {
+            border-color: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
+            color: #a1a1aa;
+        }
+        .rg-chip.is-on {
+            background: #7c3aed !important;
+            border-color: #8b5cf6 !important;
+            color: #ffffff !important;
+        }
+        .rg-week-pill {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 3px; padding: 6px 2px; border-radius: 12px;
+            font-size: 10.5px; font-weight: 800; color: #64748b;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        html.dark .rg-week-pill { color: #71717a; }
+        .rg-week-pill.is-on {
+            background: rgba(124, 58, 237, 0.16);
+            color: #7c3aed;
+        }
+        html.dark .rg-week-pill.is-on {
+            background: rgba(139, 92, 246, 0.22);
+            color: #ddd6fe;
+        }
+        .rg-week-dot {
+            width: 4px; height: 4px; border-radius: 9999px; background: transparent;
+        }
+        .rg-week-pill.has-item .rg-week-dot { background: #34d399; }
 
         /* Fullscreen App Permissions Onboarding Setup Screen (v1.3.17) */
         #perm-setup-modal.perm-fs-screen {
@@ -5054,19 +5095,25 @@
 
                 <!-- 2 & 3. ONLY APP SHIELD + FOCUS HISTORY BELOW -->
                 <div class="fc-side space-y-3 sm:space-y-4">
-                    <!-- 1. SCHEDULED FOCUS (REGAIN-STYLE AUTO LAUNCH WITH MUSIC) -->
+                    <!-- 1. REGAIN-STYLE FOCUS SCHEDULE PLANNER -->
                     <div id="fc-schedules-card" class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
                                 <span class="w-8 h-8 rounded-xl bg-violet-500/15 border border-violet-500/30 text-violet-600 dark:text-violet-300 flex items-center justify-center shrink-0">
-                                    <i class="fas fa-calendar-check text-xs"></i>
+                                    <i class="fas fa-calendar-alt text-xs"></i>
                                 </span>
-                                <h3 class="text-xs font-black uppercase tracking-widest text-slate-700 dark:text-violet-100 truncate">Scheduled Focus</h3>
+                                <h3 class="text-xs font-black uppercase tracking-widest text-slate-700 dark:text-violet-100 truncate">Focus Schedules</h3>
                             </div>
-                            <button type="button" onclick="app.openFocusSchedModal(null)" class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-[10.5px] font-black tracking-wide shrink-0 flex items-center gap-1">
-                                <i class="fas fa-plus text-[9px]"></i><span>Schedule</span>
-                            </button>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" id="fs-filter-all" onclick="app.setFocusSchedFilterDay(-1)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-[10px] font-bold text-slate-500 dark:text-zinc-300">All</button>
+                                <button type="button" onclick="app.openFocusSchedModal(null)" class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-[10.5px] font-black tracking-wide flex items-center gap-1">
+                                    <i class="fas fa-plus text-[9px]"></i><span>New</span>
+                                </button>
+                            </div>
                         </div>
+                        <!-- Regain 7-Day Weekly Strip (M T W T F S S) -->
+                        <div id="fc-sched-weekbar" class="grid grid-cols-7 gap-1 p-1 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800"></div>
+                        <!-- Scheduled Timeline List -->
                         <div id="fc-schedules-list" class="space-y-2"></div>
                     </div>
 
@@ -6007,7 +6054,7 @@
                 <div class="flex items-center gap-2">
                     <h3 class="font-black text-base tracking-tight">Settings</h3>
                     <button type="button" onclick="app.checkSelfUpdate(true)" title="Check for updates" class="px-2 py-0.5 rounded-full bg-cyan-500/12 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 text-[10px] font-mono font-bold">
-                        <span id="settings-app-ver">v1.3.41</span>
+                        <span id="settings-app-ver">v1.3.42</span>
                     </button>
                 </div>
                 <button type="button" onclick="app.closeModal('settings-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
@@ -6858,81 +6905,108 @@
     </div>
 
 
-    <!-- MODAL: CREATE / EDIT FOCUS SCHEDULE (REGAIN-STYLE) -->
+    <!-- MODAL: REGAIN-STYLE FOCUS SCHEDULE CREATOR (v1.3.42) -->
     <div id="focus-sched-modal" class="modal-overlay" style="z-index: 115;" onclick="if(event.target===this) app.closeModal('focus-sched-modal')">
-        <div class="modal-box max-w-sm bg-white dark:bg-zinc-900 p-4 sm:p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3">
+        <div class="modal-box max-w-sm bg-white dark:bg-zinc-900 p-4 sm:p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3.5">
             <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-2.5">
-                <h3 id="fs-modal-title" class="font-black text-base tracking-tight flex items-center gap-2">
-                    <i class="fas fa-clock text-violet-500 text-sm"></i><span>Focus Schedule</span>
-                </h3>
+                <h3 id="fs-modal-title" class="font-black text-base tracking-tight">New Schedule</h3>
                 <button type="button" onclick="app.closeModal('focus-sched-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
             </div>
-            <form onsubmit="app.saveFocusSchedule(event)" class="space-y-3">
+            <form onsubmit="app.saveFocusSchedule(event)" class="space-y-3.5">
                 <input type="hidden" id="fs-id">
-                <div>
-                    <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-1">Session Name</label>
-                    <input type="text" id="fs-title" required maxlength="40" placeholder="e.g., Morning Deep Work" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
-                </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div>
-                        <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-1">Start Time</label>
-                        <input type="time" id="fs-time" required value="06:00" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-bold outline-none">
+                <input type="hidden" id="fs-mode" value="timer">
+                <input type="hidden" id="fs-cat" value="study">
+                <input type="hidden" id="fs-music" value="ambient">
+                <input type="hidden" id="fs-mins" value="45">
+
+                <!-- 1. Name & Regain Focus Tag Chips -->
+                <div class="space-y-2">
+                    <input type="text" id="fs-title" required maxlength="40" placeholder="Session name (e.g., Morning Deep Work)" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm font-bold outline-none">
+                    <div class="flex items-center gap-1.5 overflow-x-auto scroller pb-0.5">
+                        <button type="button" data-fs-cat="study" onclick="app.setFocusSchedCat('study')" class="rg-chip is-on">Study</button>
+                        <button type="button" data-fs-cat="practice" onclick="app.setFocusSchedCat('practice')" class="rg-chip">Practice</button>
+                        <button type="button" data-fs-cat="revision" onclick="app.setFocusSchedCat('revision')" class="rg-chip">Revision</button>
+                        <button type="button" data-fs-cat="exercise" onclick="app.setFocusSchedCat('exercise')" class="rg-chip">Exercise</button>
+                        <button type="button" data-fs-cat="other" onclick="app.setFocusSchedCat('other')" class="rg-chip">Work</button>
                     </div>
-                    <div>
-                        <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-1">Duration (Min)</label>
-                        <input type="number" id="fs-mins" required min="5" max="240" value="45" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-bold outline-none">
+                </div>
+
+                <!-- 2. Regain Start -> End Time Range Card + Quick Duration Chips -->
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Time Window</span>
+                        <span id="fs-dur-pill" class="px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 text-[10px] font-mono font-black">45m</span>
+                    </div>
+                    <div class="grid grid-cols-11 items-center gap-1.5">
+                        <div class="col-span-5">
+                            <span class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5 pl-1">Start</span>
+                            <input type="time" id="fs-time" required value="06:00" onchange="app.onFocusSchedTimeChange('start')" class="w-full py-2 px-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-sm font-mono font-black text-center outline-none">
+                        </div>
+                        <div class="col-span-1 text-center text-slate-400 pt-3"><i class="fas fa-arrow-right text-[10px]"></i></div>
+                        <div class="col-span-5">
+                            <span class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5 pl-1">End</span>
+                            <input type="time" id="fs-end-time" required value="06:45" onchange="app.onFocusSchedTimeChange('end')" class="w-full py-2 px-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-sm font-mono font-black text-center outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-5 gap-1">
+                        <button type="button" data-fs-qdur="25" onclick="app.applyFocusSchedQuickDur(25)" class="py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10.5px] font-mono font-bold">25m</button>
+                        <button type="button" data-fs-qdur="45" onclick="app.applyFocusSchedQuickDur(45)" class="py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10.5px] font-mono font-bold">45m</button>
+                        <button type="button" data-fs-qdur="60" onclick="app.applyFocusSchedQuickDur(60)" class="py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10.5px] font-mono font-bold">1h</button>
+                        <button type="button" data-fs-qdur="90" onclick="app.applyFocusSchedQuickDur(90)" class="py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10.5px] font-mono font-bold">1.5h</button>
+                        <button type="button" data-fs-qdur="120" onclick="app.applyFocusSchedQuickDur(120)" class="py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10.5px] font-mono font-bold">2h</button>
                     </div>
                 </div>
-                <div>
-                    <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-1.5">Repeat Days</label>
+
+                <!-- 3. Repeat Presets + Monday-First Circular Days (M T W T F S S) -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-1.5">
+                        <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Repeat</span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" id="fs-rep-daily" onclick="app.setFocusSchedRepeatPreset('daily')" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-zinc-800 text-slate-500">Daily</button>
+                            <button type="button" id="fs-rep-weekdays" onclick="app.setFocusSchedRepeatPreset('weekdays')" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-zinc-800 text-slate-500">Weekdays</button>
+                            <button type="button" id="fs-rep-once" onclick="app.setFocusSchedRepeatPreset('once')" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-zinc-800 text-slate-500">Once</button>
+                        </div>
+                    </div>
                     <div id="fs-days-row" class="flex items-center justify-between gap-1">
-                        <button type="button" data-fs-day="0" onclick="app.toggleFocusSchedDay(0)" class="fs-day-btn">S</button>
                         <button type="button" data-fs-day="1" onclick="app.toggleFocusSchedDay(1)" class="fs-day-btn is-on">M</button>
                         <button type="button" data-fs-day="2" onclick="app.toggleFocusSchedDay(2)" class="fs-day-btn is-on">T</button>
                         <button type="button" data-fs-day="3" onclick="app.toggleFocusSchedDay(3)" class="fs-day-btn is-on">W</button>
                         <button type="button" data-fs-day="4" onclick="app.toggleFocusSchedDay(4)" class="fs-day-btn is-on">T</button>
                         <button type="button" data-fs-day="5" onclick="app.toggleFocusSchedDay(5)" class="fs-day-btn is-on">F</button>
                         <button type="button" data-fs-day="6" onclick="app.toggleFocusSchedDay(6)" class="fs-day-btn is-on">S</button>
+                        <button type="button" data-fs-day="0" onclick="app.toggleFocusSchedDay(0)" class="fs-day-btn">S</button>
                     </div>
                 </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div>
-                        <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-1">Mode</label>
-                        <select id="fs-mode" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
-                            <option value="pomodoro">Pomodoro</option>
-                            <option value="timer" selected>Timer</option>
-                            <option value="stopwatch">Stopwatch</option>
-                        </select>
+
+                <!-- 4. Focus Mode Segmented Control -->
+                <div class="ab-mode-seg">
+                    <button type="button" data-fs-mode="timer" onclick="app.setFocusSchedMode('timer')" class="ab-tab-btn is-on">Timer</button>
+                    <button type="button" data-fs-mode="pomodoro" onclick="app.setFocusSchedMode('pomodoro')" class="ab-tab-btn">Pomodoro</button>
+                    <button type="button" data-fs-mode="stopwatch" onclick="app.setFocusSchedMode('stopwatch')" class="ab-tab-btn">Stopwatch</button>
+                </div>
+
+                <!-- 5. Soundscape Pills + Strict Mode Switch -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center gap-1.5 overflow-x-auto scroller pb-0.5">
+                        <button type="button" data-fs-music="ambient" onclick="app.setFocusSchedMusic('ambient')" class="rg-chip is-on">♪ Ambient</button>
+                        <button type="button" data-fs-music="rain" onclick="app.setFocusSchedMusic('rain')" class="rg-chip">♪ Rain</button>
+                        <button type="button" data-fs-music="lofi" onclick="app.setFocusSchedMusic('lofi')" class="rg-chip">♪ Lo-Fi</button>
+                        <button type="button" data-fs-music="prime" onclick="app.setFocusSchedMusic('prime')" class="rg-chip">♪ Prime</button>
+                        <button type="button" data-fs-music="chime" onclick="app.setFocusSchedMusic('chime')" class="rg-chip">♪ Chime</button>
+                        <button type="button" data-fs-music="silent" onclick="app.setFocusSchedMusic('silent')" class="rg-chip">Muted</button>
                     </div>
-                    <div>
-                        <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-1">Category</label>
-                        <select id="fs-cat" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
-                            <option value="study">Study</option>
-                            <option value="practice">Practice</option>
-                            <option value="revision">Revision</option>
-                            <option value="exercise">Exercise</option>
-                            <option value="other">Other</option>
-                        </select>
+                    <div onclick="app.toggleFocusSchedStrict()" role="button" tabindex="0" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between cursor-pointer">
+                        <span class="text-xs font-bold flex items-center gap-2"><i class="fas fa-lock text-violet-500 text-[11px]"></i><span>Strict Mode</span></span>
+                        <button type="button" id="fs-strict-sw" onclick="event.stopPropagation(); app.toggleFocusSchedStrict();" class="ab-switch is-on" aria-label="Strict Mode"></button>
+                        <input type="checkbox" id="fs-strict" checked class="hidden">
                     </div>
                 </div>
-                <div class="grid grid-cols-2 gap-2.5 items-end">
-                    <div>
-                        <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-1">Launch Music</label>
-                        <select id="fs-music" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
-                            <option value="ambient">Ambient Focus</option>
-                            <option value="prime">Prime Music</option>
-                            <option value="chime">Soft Chime</option>
-                            <option value="silent">Silent</option>
-                        </select>
-                    </div>
-                    <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 cursor-pointer">
-                        <span class="text-xs font-bold">Strict Lock</span>
-                        <input type="checkbox" id="fs-strict" checked class="w-4 h-4 accent-violet-600">
-                    </label>
-                </div>
-                <div class="flex items-center gap-2 pt-1">
-                    <button type="button" id="fs-del-btn" onclick="app.deleteEditingFocusSchedule()" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-bold">Delete</button>
-                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-black tracking-wide">Save Schedule</button>
+
+                <!-- 6. Action Dock -->
+                <div class="flex items-center gap-2 pt-0.5">
+                    <button type="button" id="fs-del-btn" onclick="app.deleteEditingFocusSchedule()" class="hidden px-3 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-bold shrink-0">Delete</button>
+                    <button type="button" onclick="app.previewCurrentFocusSchedulePopup()" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-xs font-bold shrink-0">Test Popup</button>
+                    <button type="submit" class="fc-now-cta flex-1 py-2.5 rounded-xl text-white text-xs font-black tracking-wide">Save Schedule</button>
                 </div>
             </form>
         </div>
@@ -8747,7 +8821,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.41',
+            APP_BUILD_VERSION: '1.3.42',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -9803,7 +9877,7 @@
             pinHomeWidget: async (providerClass, label) => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.pinWidget !== 'function') {
-                    app.showToast('Install the v1.3.41 APK to pin widgets directly');
+                    app.showToast('Install the v1.3.42 APK to pin widgets directly');
                     return;
                 }
                 try {
@@ -9942,6 +10016,14 @@
                         setTimeout(() => {
                             try {
                                 const fm = oa.match(/^start_focus_(\d+)$/);
+                                const ssm = oa.match(/^start_sched_(.+)$/);
+                                if (ssm) {
+                                    if (app.currentTab !== 'focus') app.switchTab('focus');
+                                    if (typeof app.startFocusScheduleDirectly === 'function') {
+                                        app.startFocusScheduleDirectly(ssm[1]);
+                                    }
+                                    return;
+                                }
                                 const fsm = oa.match(/^launch_sched_(.+)$/);
                                 if (fsm) {
                                     if (app.currentTab !== 'focus') app.switchTab('focus');
@@ -23593,9 +23675,11 @@
             },
 
             // =========================================================================
-            // REGAIN-STYLE FOCUS SCHEDULE ENGINE + FULLSCREEN START PAGE WITH MUSIC (v1.3.41)
+            // REGAIN-STYLE FOCUS SCHEDULE PLANNER + DIRECT FULLSCREEN LAUNCH ENGINE (v1.3.42)
             // =========================================================================
             focusSchedules: [],
+            _fsFilterDay: -1,
+            _fsModalDays: [1, 2, 3, 4, 5, 6],
             _activeSchedLaunch: null,
             _schedMusicCtx: null,
             _schedMusicNodes: [],
@@ -23611,16 +23695,34 @@
                 } catch (e) {
                     app.focusSchedules = [];
                 }
+                app._fsFilterDay = -1;
                 app.renderFocusSchedules();
                 if (app._schedWatchTimer) clearInterval(app._schedWatchTimer);
-                app._schedWatchTimer = setInterval(() => app.checkFocusSchedulesTick(), 10000);
-                setTimeout(() => app.checkFocusSchedulesTick(), 2200);
+                app._schedWatchTimer = setInterval(() => app.checkFocusSchedulesTick(), 5000);
+                setTimeout(() => app.checkFocusSchedulesTick(), 1800);
             },
 
             saveFocusSchedulesStore: () => {
                 try { localStorage.setItem('strict_focus_schedules', JSON.stringify(app.focusSchedules || [])); } catch (e) {}
                 app.renderFocusSchedules();
                 if (typeof app.syncCalendarNotifications === 'function') app.syncCalendarNotifications(false);
+            },
+
+            _parseMin: (hhmm) => {
+                if (!hhmm || !String(hhmm).includes(':')) return 0;
+                const [h, m] = String(hhmm).split(':').map(Number);
+                return ((h || 0) * 60) + (m || 0);
+            },
+
+            _fmtMinToHHMM: (totalMin) => {
+                const m = ((totalMin % 1440) + 1440) % 1440;
+                return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+            },
+
+            _fmtDurShort: (mins) => {
+                const n = Math.max(5, parseInt(mins, 10) || 45);
+                const h = Math.floor(n / 60), r = n % 60;
+                return h > 0 ? (r > 0 ? `${h}h ${r}m` : `${h}h`) : `${n}m`;
             },
 
             _fmtSchedDays: (days) => {
@@ -23633,51 +23735,194 @@
                 return arr.map(d => names[d] || '').join(' ');
             },
 
+            setFocusSchedFilterDay: (dayIdx) => {
+                app._fsFilterDay = (app._fsFilterDay === dayIdx) ? -1 : dayIdx;
+                app.renderFocusSchedules();
+            },
+
             renderFocusSchedules: () => {
+                const items = Array.isArray(app.focusSchedules) ? app.focusSchedules : [];
+                const todayDow = new Date().getDay();
+                const filterDay = typeof app._fsFilterDay === 'number' ? app._fsFilterDay : -1;
+
+                // 1. Render Regain Monday-First 7-Day Strip
+                const wkBar = document.getElementById('fc-sched-weekbar');
+                const allBtn = document.getElementById('fs-filter-all');
+                if (allBtn) {
+                    allBtn.className = `px-2.5 py-1 rounded-lg text-[10px] font-bold transition-colors ${filterDay === -1 ? 'bg-violet-500/15 text-violet-600 dark:text-violet-300' : 'bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-300'}`;
+                }
+                if (wkBar) {
+                    const order = [{ d: 1, l: 'M' }, { d: 2, l: 'T' }, { d: 3, l: 'W' }, { d: 4, l: 'T' }, { d: 5, l: 'F' }, { d: 6, l: 'S' }, { d: 0, l: 'S' }];
+                    wkBar.innerHTML = order.map(o => {
+                        const hasItem = items.some(s => s && s.enabled !== false && (!Array.isArray(s.days) || s.days.length === 0 || s.days.includes(o.d)));
+                        const isOn = filterDay === o.d;
+                        const isToday = o.d === todayDow;
+                        return `<button type="button" onclick="app.setFocusSchedFilterDay(${o.d})" class="rg-week-pill ${isOn ? 'is-on' : ''} ${hasItem ? 'has-item' : ''}">
+                            <span class="${isToday && !isOn ? 'text-emerald-500 font-black' : ''}">${o.l}</span>
+                            <span class="rg-week-dot"></span>
+                        </button>`;
+                    }).join('');
+                }
+
+                // 2. Render Timeline List
                 const list = document.getElementById('fc-schedules-list');
                 if (!list) return;
-                const items = Array.isArray(app.focusSchedules) ? app.focusSchedules : [];
-                if (items.length === 0) {
-                    list.innerHTML = `<button type="button" onclick="app.openFocusSchedModal(null)" class="w-full py-3 px-3 rounded-xl border border-dashed border-slate-300 dark:border-zinc-700 text-xs font-bold text-slate-400 hover:text-violet-500 hover:border-violet-400/60 transition-colors flex items-center justify-center gap-1.5"><i class="fas fa-plus text-[10px]"></i><span>Add Focus Schedule</span></button>`;
+                const filtered = items
+                    .filter(s => filterDay === -1 || !Array.isArray(s.days) || s.days.length === 0 || s.days.includes(filterDay))
+                    .slice()
+                    .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+
+                if (filtered.length === 0) {
+                    list.innerHTML = `<button type="button" onclick="app.openFocusSchedModal(null)" class="w-full py-3 px-3 rounded-xl border border-dashed border-slate-300 dark:border-zinc-700 text-xs font-bold text-slate-400 hover:text-violet-500 hover:border-violet-400/60 transition-colors flex items-center justify-center gap-1.5"><i class="fas fa-plus text-[10px]"></i><span>Create Focus Schedule</span></button>`;
                     return;
                 }
-                const musicLabels = { ambient: 'Ambient', prime: 'Prime Music', chime: 'Chime', silent: 'Silent' };
-                list.innerHTML = items.slice().sort((a, b) => String(a.time || '').localeCompare(String(b.time || ''))).map(s => `
-                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800 flex items-center justify-between gap-2">
+
+                const catBar = { study: '#38bdf8', practice: '#a855f7', revision: '#f59e0b', exercise: '#10b981', other: '#64748b' };
+                const musicLbl = { ambient: 'Ambient', rain: 'Rain', lofi: 'Lo-Fi', prime: 'Prime', chime: 'Chime', silent: 'Muted' };
+
+                list.innerHTML = filtered.map(s => {
+                    const startT = s.time || '06:00';
+                    const endT = s.endTime || app._fmtMinToHHMM(app._parseMin(startT) + (parseInt(s.mins, 10) || 45));
+                    const barCol = catBar[s.category] || '#8b5cf6';
+                    return `
+                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800 flex items-center justify-between gap-2.5">
                         <button type="button" onclick="app.openFocusSchedModal('${s.id}')" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
-                            <span class="px-2 py-1 rounded-lg bg-violet-500/12 text-violet-600 dark:text-violet-300 text-xs font-mono font-black shrink-0">${escapeHTML(s.time || '06:00')}</span>
+                            <span class="w-1 h-9 rounded-full shrink-0" style="background:${barCol}; opacity:${s.enabled === false ? 0.35 : 1};"></span>
                             <div class="min-w-0 flex-1">
-                                <div class="text-xs font-bold truncate ${s.enabled === false ? 'opacity-45 line-through' : ''}">${escapeHTML(s.title || 'Focus Session')}</div>
-                                <div class="text-[9.5px] font-mono text-slate-400 truncate">${s.mins || 45}m · ${escapeHTML(s.category || 'study')} · ${app._fmtSchedDays(s.days)} · ♪ ${musicLabels[s.music] || 'Ambient'}</div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[11px] font-mono font-black text-violet-600 dark:text-violet-300">${escapeHTML(startT)}–${escapeHTML(endT)}</span>
+                                    <span class="text-[9.5px] font-mono font-bold px-1.5 py-0.2 rounded bg-slate-200/80 dark:bg-zinc-800 text-slate-500 dark:text-zinc-300">${app._fmtDurShort(s.mins)}</span>
+                                </div>
+                                <div class="text-xs font-bold truncate mt-0.5 ${s.enabled === false ? 'opacity-45 line-through' : ''}">${escapeHTML(s.title || 'Focus Session')}</div>
+                                <div class="text-[9.5px] font-mono text-slate-400 truncate">${app._fmtSchedDays(s.days)} · ♪ ${musicLbl[s.music] || 'Ambient'}${s.strictMode ? ' · Strict' : ''}</div>
                             </div>
                         </button>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="app.triggerFocusScheduleById('${s.id}', true)" title="Preview Launch Screen" class="w-7 h-7 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-600 dark:text-violet-300 flex items-center justify-center text-[10px]">
+                            <button type="button" onclick="app.triggerFocusScheduleById('${s.id}', true)" title="Launch Now" class="w-7 h-7 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-600 dark:text-violet-300 flex items-center justify-center text-[10px]">
                                 <i class="fas fa-play"></i>
                             </button>
                             <button type="button" onclick="app.toggleFocusScheduleEnabled('${s.id}')" class="ab-switch ${s.enabled !== false ? 'is-on' : ''}" aria-label="Toggle Schedule"></button>
                         </div>
-                    </div>`).join('');
+                    </div>`;
+                }).join('');
             },
-
-            _fsModalDays: [1, 2, 3, 4, 5, 6],
 
             openFocusSchedModal: (id = null) => {
                 const existing = id ? (app.focusSchedules || []).find(s => s.id === id) : null;
+                const titleHdr = document.getElementById('fs-modal-title');
+                if (titleHdr) titleHdr.textContent = existing ? 'Edit Schedule' : 'New Schedule';
+
+                const startT = existing ? (existing.time || '06:00') : '06:00';
+                const mins = existing ? Math.max(5, parseInt(existing.mins, 10) || 45) : 45;
+                const endT = existing && existing.endTime ? existing.endTime : app._fmtMinToHHMM(app._parseMin(startT) + mins);
+
                 document.getElementById('fs-id').value = existing ? existing.id : '';
                 document.getElementById('fs-title').value = existing ? (existing.title || '') : '';
-                document.getElementById('fs-time').value = existing ? (existing.time || '06:00') : '06:00';
-                document.getElementById('fs-mins').value = existing ? (existing.mins || 45) : 45;
-                document.getElementById('fs-mode').value = existing ? (existing.mode || 'timer') : 'timer';
-                document.getElementById('fs-cat').value = existing ? (existing.category || 'study') : 'study';
-                document.getElementById('fs-music').value = existing ? (existing.music || 'ambient') : 'ambient';
-                document.getElementById('fs-strict').checked = existing ? Boolean(existing.strictMode) : true;
-                app._fsModalDays = existing && Array.isArray(existing.days) ? existing.days.slice() : [1, 2, 3, 4, 5, 6];
+                document.getElementById('fs-time').value = startT;
+                document.getElementById('fs-end-time').value = endT;
+                document.getElementById('fs-mins').value = String(mins);
+
+                app.setFocusSchedCat(existing ? (existing.category || 'study') : 'study', false);
+                app.setFocusSchedMode(existing ? (existing.mode || 'timer') : 'timer');
+                app.setFocusSchedMusic(existing ? (existing.music || 'ambient') : 'ambient');
+                app.toggleFocusSchedStrict(existing ? Boolean(existing.strictMode) : true);
+
+                app._fsModalDays = existing && Array.isArray(existing.days)
+                    ? existing.days.slice()
+                    : (app._fsFilterDay >= 0 ? [app._fsFilterDay] : [1, 2, 3, 4, 5, 6]);
                 app.syncFocusSchedDaysUI();
+                app.syncFocusSchedDurUI();
+
                 const delBtn = document.getElementById('fs-del-btn');
                 if (delBtn) delBtn.classList.toggle('hidden', !existing);
                 const m = document.getElementById('focus-sched-modal');
                 if (m) m.classList.add('open');
+            },
+
+            setFocusSchedCat: (cat, autofillTitle = true) => {
+                const inp = document.getElementById('fs-cat');
+                if (inp) inp.value = cat;
+                document.querySelectorAll('#focus-sched-modal [data-fs-cat]').forEach(b => {
+                    b.classList.toggle('is-on', b.getAttribute('data-fs-cat') === cat);
+                });
+                if (autofillTitle) {
+                    const tEl = document.getElementById('fs-title');
+                    const presets = { study: 'Deep Study', practice: 'Practice Block', revision: 'Revision Sprint', exercise: 'Workout Session', other: 'Deep Work' };
+                    if (tEl && (!tEl.value.trim() || Object.values(presets).includes(tEl.value.trim()))) {
+                        tEl.value = presets[cat] || 'Focus Session';
+                    }
+                }
+            },
+
+            setFocusSchedMode: (mode) => {
+                const inp = document.getElementById('fs-mode');
+                if (inp) inp.value = mode;
+                document.querySelectorAll('#focus-sched-modal [data-fs-mode]').forEach(b => {
+                    b.classList.toggle('is-on', b.getAttribute('data-fs-mode') === mode);
+                });
+            },
+
+            setFocusSchedMusic: (music) => {
+                const inp = document.getElementById('fs-music');
+                if (inp) inp.value = music;
+                document.querySelectorAll('#focus-sched-modal [data-fs-music]').forEach(b => {
+                    b.classList.toggle('is-on', b.getAttribute('data-fs-music') === music);
+                });
+            },
+
+            toggleFocusSchedStrict: (forceVal = null) => {
+                const chk = document.getElementById('fs-strict');
+                const sw = document.getElementById('fs-strict-sw');
+                const next = forceVal === null ? !(chk && chk.checked) : Boolean(forceVal);
+                if (chk) chk.checked = next;
+                if (sw) sw.classList.toggle('is-on', next);
+            },
+
+            onFocusSchedTimeChange: (which) => {
+                const stEl = document.getElementById('fs-time');
+                const enEl = document.getElementById('fs-end-time');
+                const mEl = document.getElementById('fs-mins');
+                if (!stEl || !enEl || !mEl) return;
+                const sMin = app._parseMin(stEl.value || '06:00');
+                if (which === 'start') {
+                    const curDur = Math.max(5, Math.min(240, parseInt(mEl.value, 10) || 45));
+                    enEl.value = app._fmtMinToHHMM(sMin + curDur);
+                } else {
+                    let eMin = app._parseMin(enEl.value || '06:45');
+                    let diff = eMin - sMin;
+                    if (diff <= 0) diff += 1440;
+                    diff = Math.max(5, Math.min(240, diff));
+                    mEl.value = String(diff);
+                }
+                app.syncFocusSchedDurUI();
+            },
+
+            applyFocusSchedQuickDur: (mins) => {
+                const stEl = document.getElementById('fs-time');
+                const enEl = document.getElementById('fs-end-time');
+                const mEl = document.getElementById('fs-mins');
+                const safe = Math.max(5, Math.min(240, parseInt(mins, 10) || 45));
+                if (mEl) mEl.value = String(safe);
+                if (stEl && enEl) enEl.value = app._fmtMinToHHMM(app._parseMin(stEl.value || '06:00') + safe);
+                app.syncFocusSchedDurUI();
+            },
+
+            syncFocusSchedDurUI: () => {
+                const mins = Math.max(5, parseInt(document.getElementById('fs-mins')?.value, 10) || 45);
+                const pill = document.getElementById('fs-dur-pill');
+                if (pill) pill.textContent = app._fmtDurShort(mins);
+                document.querySelectorAll('#focus-sched-modal [data-fs-qdur]').forEach(b => {
+                    const v = parseInt(b.getAttribute('data-fs-qdur'), 10);
+                    const on = v === mins;
+                    b.className = `py-1.5 rounded-lg border text-[10.5px] font-mono font-bold transition-colors ${on ? 'bg-violet-600 border-violet-500 text-white' : 'bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300'}`;
+                });
+            },
+
+            setFocusSchedRepeatPreset: (preset) => {
+                if (preset === 'daily') app._fsModalDays = [0, 1, 2, 3, 4, 5, 6];
+                else if (preset === 'weekdays') app._fsModalDays = [1, 2, 3, 4, 5];
+                else app._fsModalDays = [];
+                app.syncFocusSchedDaysUI();
             },
 
             toggleFocusSchedDay: (d) => {
@@ -23689,36 +23934,76 @@
             },
 
             syncFocusSchedDaysUI: () => {
+                const arr = Array.isArray(app._fsModalDays) ? app._fsModalDays.slice().sort((a, b) => a - b) : [];
                 document.querySelectorAll('#fs-days-row [data-fs-day]').forEach(btn => {
                     const d = parseInt(btn.getAttribute('data-fs-day'), 10);
-                    btn.classList.toggle('is-on', (app._fsModalDays || []).includes(d));
+                    btn.classList.toggle('is-on', arr.includes(d));
                 });
+                const isDaily = arr.length === 7;
+                const isWd = arr.length === 5 && arr.join(',') === '1,2,3,4,5';
+                const isOnce = arr.length === 0;
+                const setP = (id, on) => {
+                    const el = document.getElementById(id);
+                    if (el) el.className = `px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors ${on ? 'bg-violet-600 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-500'}`;
+                };
+                setP('fs-rep-daily', isDaily);
+                setP('fs-rep-weekdays', isWd);
+                setP('fs-rep-once', isOnce);
+            },
+
+            _readFocusSchedDraftFromModal: () => {
+                const time = (document.getElementById('fs-time')?.value || '06:00').trim();
+                const mins = Math.max(5, Math.min(240, parseInt(document.getElementById('fs-mins')?.value, 10) || 45));
+                const endTime = (document.getElementById('fs-end-time')?.value || app._fmtMinToHHMM(app._parseMin(time) + mins)).trim();
+                return {
+                    id: (document.getElementById('fs-id')?.value || '').trim(),
+                    title: (document.getElementById('fs-title')?.value || '').trim() || 'Focus Session',
+                    time,
+                    endTime,
+                    mins,
+                    mode: document.getElementById('fs-mode')?.value || 'timer',
+                    category: document.getElementById('fs-cat')?.value || 'study',
+                    music: document.getElementById('fs-music')?.value || 'ambient',
+                    strictMode: Boolean(document.getElementById('fs-strict')?.checked),
+                    days: Array.isArray(app._fsModalDays) ? app._fsModalDays.slice().sort((a, b) => a - b) : []
+                };
             },
 
             saveFocusSchedule: (e) => {
                 if (e) e.preventDefault();
-                const id = (document.getElementById('fs-id')?.value || '').trim();
-                const title = (document.getElementById('fs-title')?.value || '').trim() || 'Focus Session';
-                const time = (document.getElementById('fs-time')?.value || '06:00').trim();
-                const mins = Math.max(5, Math.min(240, parseInt(document.getElementById('fs-mins')?.value, 10) || 45));
-                const mode = document.getElementById('fs-mode')?.value || 'timer';
-                const category = document.getElementById('fs-cat')?.value || 'study';
-                const music = document.getElementById('fs-music')?.value || 'ambient';
-                const strictMode = Boolean(document.getElementById('fs-strict')?.checked);
-                const days = Array.isArray(app._fsModalDays) ? app._fsModalDays.slice().sort((a, b) => a - b) : [];
-
+                const d = app._readFocusSchedDraftFromModal();
                 if (!Array.isArray(app.focusSchedules)) app.focusSchedules = [];
-                if (id) {
-                    const idx = app.focusSchedules.findIndex(x => x.id === id);
-                    if (idx >= 0) {
-                        app.focusSchedules[idx] = { ...app.focusSchedules[idx], title, time, mins, mode, category, music, strictMode, days, enabled: true };
-                    }
+                if (d.id) {
+                    const idx = app.focusSchedules.findIndex(x => x.id === d.id);
+                    if (idx >= 0) app.focusSchedules[idx] = { ...app.focusSchedules[idx], ...d, enabled: true };
                 } else {
-                    app.focusSchedules.push({ id: 'fs_' + Date.now(), title, time, mins, mode, category, music, strictMode, days, enabled: true });
+                    app.focusSchedules.push({ ...d, id: 'fs_' + Date.now(), enabled: true });
                 }
                 app.closeModal('focus-sched-modal');
                 app.saveFocusSchedulesStore();
-                app.showToast(`Scheduled ${time} · ${title}`);
+                app.showToast(`Scheduled ${d.time}–${d.endTime} · ${d.title}`);
+            },
+
+            previewCurrentFocusSchedulePopup: async () => {
+                const d = app._readFocusSchedDraftFromModal();
+                const plugin = app.getBlockerPlugin ? app.getBlockerPlugin() : null;
+                if (plugin && typeof plugin.testFocusScheduleOverlay === 'function') {
+                    try {
+                        await plugin.testFocusScheduleOverlay({
+                            schedId: d.id || '',
+                            title: d.title,
+                            timeRange: `${d.time} – ${d.endTime}`,
+                            mins: d.mins,
+                            mode: d.mode,
+                            category: d.category,
+                            music: d.music,
+                            strictMode: d.strictMode
+                        });
+                        return;
+                    } catch (e) {}
+                }
+                app.closeModal('focus-sched-modal');
+                app.openFocusScheduleLaunch(d);
             },
 
             toggleFocusScheduleEnabled: (id) => {
@@ -23748,7 +24033,6 @@
                 const dow = now.getDay();
                 const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
-                // 1. Check any active snoozed schedule first
                 for (const s of app.focusSchedules) {
                     if (!s || s.enabled === false) continue;
                     const snzUntil = app._schedSnoozeMap[s.id] || 0;
@@ -23759,7 +24043,6 @@
                     }
                 }
 
-                // 2. Check exact HH:mm match for today
                 for (const s of app.focusSchedules) {
                     if (!s || s.enabled === false || s.time !== hhmm) continue;
                     const days = Array.isArray(s.days) ? s.days : [];
@@ -23782,6 +24065,15 @@
                 app.openFocusScheduleLaunch(s);
             },
 
+            startFocusScheduleDirectly: (id) => {
+                const s = (app.focusSchedules || []).find(x => x.id === id);
+                if (!s) return;
+                const today = app.getTodayISO();
+                try { localStorage.setItem(`strict_fs_fired_${s.id}_${today}_${s.time}`, '1'); } catch (e) {}
+                app._activeSchedLaunch = s;
+                app.acceptFocusScheduleLaunch();
+            },
+
             openFocusScheduleLaunch: (sched) => {
                 if (!sched) return;
                 app._activeSchedLaunch = sched;
@@ -23794,20 +24086,19 @@
                 const mLbl = document.getElementById('fsl-music-lbl');
                 const eq = document.getElementById('fsl-eq');
 
-                if (badge) badge.textContent = `SCHEDULED · ${sched.time || 'NOW'}`;
+                const endT = sched.endTime || app._fmtMinToHHMM(app._parseMin(sched.time || '06:00') + (parseInt(sched.mins, 10) || 45));
+                if (badge) badge.textContent = `${sched.time || 'NOW'} – ${endT}`;
                 if (title) title.textContent = sched.title || 'Focus Session';
-                if (durBig) durBig.textContent = sched.mode === 'stopwatch' ? '∞' : `${sched.mins || 45}m`;
+                if (durBig) durBig.textContent = sched.mode === 'stopwatch' ? '∞' : app._fmtDurShort(sched.mins);
                 const modeCap = (sched.mode || 'timer').replace(/^\w/, c => c.toUpperCase());
                 const catCap = (sched.category || 'study').replace(/^\w/, c => c.toUpperCase());
                 if (meta) meta.textContent = `${modeCap} · ${catCap}${sched.strictMode ? ' · Strict' : ''}`;
 
                 const musicChoice = sched.music || 'ambient';
                 const primeTitle = (app.prime && app.prime.source && app.prime.title) ? app.prime.title : '';
+                const mNames = { ambient: 'Ambient Focus', rain: 'Rain Focus', lofi: 'Lo-Fi Pulse', chime: 'Soft Chime', silent: 'Muted' };
                 if (mLbl) {
-                    mLbl.textContent = musicChoice === 'silent' ? 'Muted'
-                        : musicChoice === 'chime' ? 'Soft Chime'
-                        : (musicChoice === 'prime' && primeTitle) ? primeTitle
-                        : 'Ambient Focus';
+                    mLbl.textContent = (musicChoice === 'prime' && primeTitle) ? primeTitle : (mNames[musicChoice] || 'Ambient Focus');
                 }
                 if (eq) eq.classList.toggle('is-muted', musicChoice === 'silent');
 
@@ -23832,11 +24123,33 @@
                     } catch (e) {}
                 }
 
-                // Warm Regain-style Ambient Focus Pad + Gentle Melodic Chime Loop (100% Offline Web Audio)
                 const ctx = app.ensureAudioCtx ? app.ensureAudioCtx() : null;
                 if (!ctx) return;
                 app._schedMusicCtx = ctx;
                 app._schedMusicNodes = [];
+
+                if (kind === 'rain') {
+                    try {
+                        const sr = ctx.sampleRate;
+                        const buf = ctx.createBuffer(1, sr * 3, sr);
+                        const ch = buf.getChannelData(0);
+                        let last = 0;
+                        for (let i = 0; i < ch.length; i++) {
+                            const w = Math.random() * 2 - 1;
+                            last = last * 0.92 + w * 0.08;
+                            ch[i] = last * 1.4;
+                        }
+                        const src = ctx.createBufferSource();
+                        src.buffer = buf; src.loop = true;
+                        const g = ctx.createGain();
+                        g.gain.setValueAtTime(0.001, ctx.currentTime);
+                        g.gain.linearRampToValueAtTime(0.18, ctx.currentTime + 0.9);
+                        src.connect(g).connect(ctx.destination);
+                        src.start();
+                        app._schedMusicNodes.push(src, g);
+                    } catch (e) {}
+                    return;
+                }
 
                 const playPhrase = () => {
                     if (!app._activeSchedLaunch || app._schedMusicMuted) return;
@@ -23858,13 +24171,12 @@
                             });
                             return;
                         }
-                        // Warm ambient chord (Cadd9 -> Am7 alternating harmonic drone + delicate bell arpeggio)
                         const chordIdx = (app._schedChordStep = ((app._schedChordStep || 0) + 1) % 2);
                         const padFreqs = chordIdx === 0 ? [130.81, 196.0, 293.66] : [110.0, 164.81, 261.63];
                         padFreqs.forEach(freq => {
                             const osc = ctx.createOscillator();
                             const g = ctx.createGain();
-                            osc.type = 'sine';
+                            osc.type = kind === 'lofi' ? 'triangle' : 'sine';
                             osc.frequency.setValueAtTime(freq, now);
                             g.gain.setValueAtTime(0.0001, now);
                             g.gain.linearRampToValueAtTime(0.045, now + 0.9);
@@ -23918,7 +24230,8 @@
                     if (lbl) lbl.textContent = 'Muted';
                 } else {
                     const kind = (app._activeSchedLaunch && app._activeSchedLaunch.music) || 'ambient';
-                    if (lbl) lbl.textContent = kind === 'chime' ? 'Soft Chime' : kind === 'prime' ? 'Prime Music' : 'Ambient Focus';
+                    const mNames = { ambient: 'Ambient Focus', rain: 'Rain Focus', lofi: 'Lo-Fi Pulse', prime: 'Prime Music', chime: 'Soft Chime' };
+                    if (lbl) lbl.textContent = mNames[kind] || 'Ambient Focus';
                     app.startFocusSchedMusic(kind === 'silent' ? 'ambient' : kind);
                 }
             },
@@ -23940,6 +24253,11 @@
                     else if (f.mode === 'timer') f.timerMin = mins;
                     f.category = sched.category || 'study';
                     f.strictMode = Boolean(sched.strictMode);
+                    if (sched.music === 'rain' && f.sound === 'off') f.sound = 'rain';
+                    else if ((sched.music === 'ambient' || sched.music === 'lofi') && f.sound === 'off') f.sound = 'brown';
+                    else if (sched.music === 'prime' && app.prime && app.prime.source && typeof app.playPrimeMedia === 'function') {
+                        app.prime.bgActive = true; app.prime.bgManualPaused = false; app.playPrimeMedia();
+                    }
                     f.targetMs = app.getFocusTargetMs();
                     app.saveFocusState();
                     app.renderFocus();
@@ -23957,9 +24275,8 @@
                 if (ov) ov.classList.remove('open');
                 app.stopFocusSchedMusic(true);
                 if (!sched) return;
-                const snzAt = Date.now() + (mins * 60000);
-                app._schedSnoozeMap[sched.id] = snzAt;
-                app.showToast(`Snoozed "${sched.title}" for ${mins} min`);
+                app._schedSnoozeMap[sched.id] = Date.now() + (mins * 60000);
+                app.showToast(`Snoozed "${sched.title}" for ${mins}m`);
             },
 
             skipFocusScheduleLaunch: () => {
@@ -28838,7 +29155,7 @@
                 if (plugin && typeof plugin.openExactAlarmSettings === 'function') {
                     await plugin.openExactAlarmSettings().catch(() => {});
                 } else {
-                    app.showToast('Install v1.3.41 APK to configure exact alarms');
+                    app.showToast('Install v1.3.42 APK to configure exact alarms');
                 }
             },
 
@@ -28974,7 +29291,7 @@
             sendTestCalendarAlert: async (priority = 'normal') => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.testCalendarNotification !== 'function') {
-                    app.showToast('Install the v1.3.41 APK to test native Calendar alerts');
+                    app.showToast('Install the v1.3.42 APK to test native Calendar alerts');
                     return;
                 }
                 try {
@@ -29343,10 +29660,12 @@
                         });
                     }
 
-                    // 7. Regain-Style Scheduled Focus Full-Screen Alarms (Always armed when enabled!)
+                    // 7. Regain-Style Scheduled Focus Direct Full-Screen Popup Alarms (NO Notification!)
                     (app.focusSchedules || []).forEach(fs => {
                         if (!fs || fs.enabled === false || !fs.time) return;
                         const fsDays = Array.isArray(fs.days) ? fs.days : [];
+                        const endT = fs.endTime || (app._fmtMinToHHMM ? app._fmtMinToHHMM(app._parseMin(fs.time) + (parseInt(fs.mins, 10) || 45)) : '');
+                        const timeRange = endT ? `${fs.time} – ${endT}` : fs.time;
                         days.forEach(iso => {
                             const [yy, mm, dd] = iso.split('-').map(Number);
                             const dt = new Date(yy, mm - 1, dd);
@@ -29357,13 +29676,21 @@
                                 id: hashId(`fsched|${fs.id}|${iso}`, 64000),
                                 fireAt,
                                 title: `Time to Focus · ${fs.title || 'Focus Session'}`,
-                                body: `${fs.mins || 45}m · ${(fs.category || 'study').replace(/^\w/, ch => ch.toUpperCase())} · Tap to launch with music`,
+                                body: `${fs.mins || 45}m · ${(fs.category || 'study').replace(/^\w/, ch => ch.toUpperCase())}`,
                                 subText: 'Scheduled Focus',
                                 kind: 'focus_schedule',
                                 priority: 'urgent',
                                 snoozeMin: 5,
                                 openTab: 'focus',
                                 openAction: `launch_sched_${fs.id}`,
+                                schedId: fs.id || '',
+                                schedTitle: fs.title || 'Focus Session',
+                                timeRange,
+                                mins: parseInt(fs.mins, 10) || 45,
+                                mode: fs.mode || 'timer',
+                                category: fs.category || 'study',
+                                music: fs.music || 'ambient',
+                                strictMode: Boolean(fs.strictMode),
                                 accent: '#8B5CF6'
                             });
                         });

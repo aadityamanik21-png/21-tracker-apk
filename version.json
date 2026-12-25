@@ -1,5 +1,5 @@
 {
-  "version": "1.3.41",
-  "title": "Regain-Style Scheduled Focus with Music, Fixed Focus Custom Time Overlap & Tightened Popups",
-  "notes": "Fixed the Pomodoro/Timer custom duration stepper overflow in Focus Setup so -5/50/+5 and -1/10/+1 fit cleanly on all screen sizes. Readjusted all modal headers, toggles, and Settings tiles so zero awkward empty space remains from removed explanation texts. Added a Regain-style Scheduled Focus system in the Focus tab with repeat days, mode/duration/category, launch music (built-in offline Ambient Focus soundscape, Prime Music, or Soft Chime), native exact full-screen Android alarm delivery (USE_FULL_SCREEN_INTENT), and a fullscreen Regain-style Start Focus launch screen with Start Now, Snooze 5m, and Skip Today."
+  "version": "1.3.42",
+  "title": "Direct Full-Screen Focus Schedule Popup (Like App Blocker) + Exact Regain Schedule Planner",
+  "notes": "Replaced scheduled Focus notification alarms with a direct full-screen native system overlay (FocusScheduleOverlay.java, using the same WindowManager overlay engine as App Blocker) that pops directly on top of any app with built-in offline AudioTrack focus music (Ambient, Rain, Lo-Fi, Soft Chime), Start Focus Now (auto-starts the session immediately), Snooze 5m, and Skip Today. Redesigned Focus Schedules to match Regain's Schedule Planner: Monday-first 7-day weekly calendar strip with activity dots, color-coded timeline cards, and a Regain-style Schedule Creator with tag chips, Start -> End time window with auto duration & quick-duration chips (25m/45m/1h/1.5h/2h), Repeat presets + circular M-S pills, segmented Mode bar, horizontal Soundscape chips, Strict Mode switch, and a 1-tap Test Popup button."
 }
