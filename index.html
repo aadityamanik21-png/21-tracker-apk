@@ -5505,10 +5505,16 @@
                     <input type="text" id="t-title" required placeholder="e.g., 45m Deep Work / Mock Test" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm font-semibold outline-none">
                 </div>
 
-                <!-- Date Field -->
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Date</label>
-                    <input type="date" id="t-deadline" required class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-bold outline-none">
+                <!-- Date & Optional Target Due Time -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Date</label>
+                        <input type="date" id="t-deadline" required class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-bold outline-none">
+                    </div>
+                    <div id="t-due-time-wrap">
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Due Time (Optional)</label>
+                        <input type="time" id="t-due-time" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-bold outline-none">
+                    </div>
                 </div>
 
                 <!-- Color Picker (Syncs to Google Calendar for Events) -->
@@ -5586,21 +5592,73 @@
                         <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Event Notes / Location</label>
                         <input type="text" id="t-event-notes" placeholder="e.g., Online link, room, or agenda..." class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
                     </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Repeat Event</label>
+                        <select id="t-event-repeat" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
+                            <option value="none">Does not repeat</option>
+                            <option value="daily">Every day</option>
+                            <option value="weekly">Every week</option>
+                            <option value="monthly">Every month</option>
+                        </select>
+                    </div>
                     <p class="text-[10px] font-mono text-indigo-500">Syncs directly as a Google Calendar Event.</p>
                 </div>
 
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1"><i class="fas fa-bell mr-1 text-sky-500"></i>Calendar Alert Reminder</label>
-                    <select id="t-reminder" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
-                        <option value="default">Default alert (10 min before)</option>
-                        <option value="0">At start time</option>
-                        <option value="5">5 minutes before</option>
-                        <option value="10">10 minutes before</option>
-                        <option value="15">15 minutes before</option>
-                        <option value="30">30 minutes before</option>
-                        <option value="60">1 hour before</option>
-                        <option value="-1">No reminder</option>
-                    </select>
+                <!-- Google Calendar-Style Multi-Notification Settings -->
+                <div class="p-3.5 rounded-2xl bg-sky-50/60 dark:bg-sky-950/20 border border-sky-200/80 dark:border-sky-900/50 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10.5px] font-black uppercase tracking-wider text-sky-700 dark:text-sky-300 flex items-center gap-1.5">
+                            <i class="fas fa-bell text-sky-500"></i><span>Notifications</span>
+                        </span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" id="t-rem-mode-def" onclick="app.setTaskReminderMode('default')" class="px-2 py-0.5 rounded-md text-[9.5px] font-bold transition-colors">Default</button>
+                            <button type="button" id="t-rem-mode-cust" onclick="app.setTaskReminderMode('custom')" class="px-2 py-0.5 rounded-md text-[9.5px] font-bold transition-colors">Custom</button>
+                            <button type="button" id="t-rem-mode-none" onclick="app.setTaskReminderMode('none')" class="px-2 py-0.5 rounded-md text-[9.5px] font-bold transition-colors">Off</button>
+                        </div>
+                    </div>
+
+                    <div id="t-rem-default-hint" class="text-[10.5px] text-slate-500 dark:text-zinc-400">Uses your default Calendar Alert reminders.</div>
+
+                    <div id="t-rem-custom-wrap" class="hidden space-y-2">
+                        <div id="t-rem-chips" class="flex flex-wrap gap-1.5"></div>
+                        <div class="flex flex-wrap gap-1">
+                            <button type="button" onclick="app.addTaskReminderItem(0)" class="px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-sky-200 dark:border-zinc-800 text-[10px] font-bold text-sky-700 dark:text-sky-300">+ At time</button>
+                            <button type="button" onclick="app.addTaskReminderItem(10)" class="px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-sky-200 dark:border-zinc-800 text-[10px] font-bold text-sky-700 dark:text-sky-300">+ 10m</button>
+                            <button type="button" onclick="app.addTaskReminderItem(30)" class="px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-sky-200 dark:border-zinc-800 text-[10px] font-bold text-sky-700 dark:text-sky-300">+ 30m</button>
+                            <button type="button" onclick="app.addTaskReminderItem(60)" class="px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-sky-200 dark:border-zinc-800 text-[10px] font-bold text-sky-700 dark:text-sky-300">+ 1h</button>
+                            <button type="button" onclick="app.addTaskReminderItem(1440)" class="px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-sky-200 dark:border-zinc-800 text-[10px] font-bold text-sky-700 dark:text-sky-300">+ 1 day</button>
+                        </div>
+                        <div class="flex items-center gap-1.5 pt-1">
+                            <input type="number" id="t-rem-cust-val" min="1" max="999" placeholder="15" class="w-16 p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-bold outline-none">
+                            <select id="t-rem-cust-unit" class="flex-1 p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
+                                <option value="1">minutes before</option>
+                                <option value="60">hours before</option>
+                                <option value="1440">days before</option>
+                            </select>
+                            <button type="button" onclick="app.addCustomTaskReminderFromInput()" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white text-[10.5px] font-black uppercase">Add</button>
+                        </div>
+                    </div>
+
+                    <div id="t-rem-opts-row" class="grid grid-cols-2 gap-2 pt-2 border-t border-sky-200/60 dark:border-sky-900/40">
+                        <div>
+                            <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Alert Style</label>
+                            <select id="t-notif-priority" class="w-full p-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-bold outline-none">
+                                <option value="normal">Normal (Sound + Vibrate)</option>
+                                <option value="urgent">Urgent (Alarm Tone ⚡)</option>
+                                <option value="silent">Silent (Visual Only)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Snooze Button</label>
+                            <select id="t-notif-snooze" class="w-full p-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-bold outline-none">
+                                <option value="0">Global Default</option>
+                                <option value="5">5 minutes</option>
+                                <option value="10">10 minutes</option>
+                                <option value="15">15 minutes</option>
+                                <option value="30">30 minutes</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
 
                 <button type="submit" id="t-submit-btn" class="w-full py-3 bg-blue-600 text-white font-bold text-sm rounded-xl">Save Target</button>
@@ -5866,7 +5924,7 @@
                 <div class="flex items-center gap-2">
                     <h3 class="font-black text-base tracking-tight">Settings</h3>
                     <button type="button" onclick="app.checkSelfUpdate(true)" title="Check for updates" class="px-2 py-0.5 rounded-full bg-cyan-500/12 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 text-[10px] font-mono font-bold">
-                        <span id="settings-app-ver">v1.3.33</span>
+                        <span id="settings-app-ver">v1.3.34</span>
                     </button>
                 </div>
                 <button type="button" onclick="app.closeModal('settings-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
@@ -6048,142 +6106,233 @@
         </div>
     </div>
 
-    <!-- MODAL: GOOGLE CALENDAR-STYLE NOTIFICATIONS & REMINDERS (v1.3.27) -->
+    <!-- MODAL: GOOGLE CALENDAR-GRADE NOTIFICATION SETTINGS CENTER (v1.3.34 · 3-Tab Rules | Defaults | Queue) -->
     <div id="cal-notif-modal" class="modal-overlay" style="z-index: 114;" onclick="if(event.target===this) app.closeModal('cal-notif-modal')">
         <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3.5">
-            <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
+            <!-- Header -->
+            <div class="flex items-center justify-between">
                 <div>
-                    <h3 class="font-black text-base flex items-center gap-2"><i class="fas fa-bell text-sky-500"></i>Calendar &amp; Focus Alerts</h3>
-                    <p id="cn-summary-sub" class="text-[10px] uppercase tracking-widest text-slate-400">Exact OS alarms · Live Focus timer · Rescue alerts</p>
+                    <h3 class="font-black text-base flex items-center gap-2"><i class="fas fa-bell text-sky-500"></i>Calendar &amp; Task Alerts</h3>
+                    <p id="cn-summary-sub" class="text-[10px] uppercase tracking-widest text-slate-400">Exact OS alarms · Multi-channel · Quiet Hours</p>
                 </div>
                 <button type="button" onclick="app.closeModal('cal-notif-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
             </div>
 
-            <!-- Master Enable Switch -->
-            <div class="p-3 rounded-xl bg-sky-50/70 dark:bg-sky-950/25 border border-sky-200 dark:border-sky-900/50 flex items-center justify-between gap-3">
+            <!-- Master Switch -->
+            <div class="p-3 rounded-2xl bg-sky-50/70 dark:bg-sky-950/25 border border-sky-200 dark:border-sky-900/50 flex items-center justify-between gap-3">
                 <div>
                     <span class="text-xs font-black text-sky-800 dark:text-sky-200 block">Enable Calendar &amp; Life Alerts</span>
-                    <span class="text-[10px] text-slate-500 dark:text-zinc-400">Heads-up alerts with Snooze 10m, Mark Done &amp; Start Focus</span>
+                    <span class="text-[10px] text-slate-500 dark:text-zinc-400">Exact OS alarms with custom Snooze, Done &amp; Focus</span>
                 </div>
                 <button type="button" id="cn-sw-enabled" onclick="app.toggleCalNotifField('enabled')" class="ab-switch"></button>
             </div>
 
-            <!-- Alert Rules -->
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <span class="text-xs font-bold block">Morning Agenda Briefing</span>
-                        <span class="text-[10px] text-slate-400">Daily Inbox summary of priorities, events &amp; streak</span>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <input type="time" id="cn-briefing-time" value="07:30" onchange="app.setCalNotifField('morningBriefingTime', this.value)" class="w-20 p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-mono font-bold outline-none">
-                        <button type="button" id="cn-sw-briefing" onclick="app.toggleCalNotifField('notifyMorningBriefing')" class="ab-switch"></button>
-                    </div>
-                </div>
+            <!-- 3-Tab Segmented Switcher -->
+            <div class="ab-mode-seg" role="tablist">
+                <button type="button" id="cn-tab-rules" onclick="app.setCalNotifTab('rules')" class="ab-tab-btn is-on">Rules</button>
+                <button type="button" id="cn-tab-defaults" onclick="app.setCalNotifTab('defaults')" class="ab-tab-btn">Defaults</button>
+                <button type="button" id="cn-tab-queue" onclick="app.setCalNotifTab('queue')" class="ab-tab-btn">Queue &amp; Test</button>
+            </div>
 
-                <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-zinc-800">
-                    <div class="min-w-0">
-                        <span class="text-xs font-bold block">Scheduled Events</span>
-                        <span class="text-[10px] text-slate-400">Notify before event start time</span>
+            <!-- TAB 1: ALERT RULES -->
+            <div id="cn-panel-rules" class="space-y-2.5">
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <span class="text-xs font-bold block">Morning Agenda Briefing</span>
+                            <span class="text-[10px] text-slate-400">Inbox summary of priorities, events &amp; streak</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <input type="time" id="cn-briefing-time" value="07:30" onchange="app.setCalNotifField('morningBriefingTime', this.value)" class="w-20 p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-mono font-bold outline-none">
+                            <button type="button" id="cn-sw-briefing" onclick="app.toggleCalNotifField('notifyMorningBriefing')" class="ab-switch"></button>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <select id="cn-event-lead" onchange="app.setCalNotifField('eventLeadMin', Number(this.value))" class="p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-bold outline-none">
-                            <option value="0">At start</option>
-                            <option value="5">5m before</option>
-                            <option value="10">10m before</option>
-                            <option value="15">15m before</option>
-                            <option value="30">30m before</option>
-                            <option value="60">1h before</option>
-                        </select>
+
+                    <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-zinc-800">
+                        <div class="min-w-0">
+                            <span class="text-xs font-bold block">Scheduled Events</span>
+                            <span class="text-[10px] text-slate-400">Uses per-event or default multi-reminders</span>
+                        </div>
                         <button type="button" id="cn-sw-events" onclick="app.toggleCalNotifField('notifyEvents')" class="ab-switch"></button>
                     </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-zinc-800">
+                        <div class="min-w-0">
+                            <span class="text-xs font-bold block">Targets (Tasks)</span>
+                            <span class="text-[10px] text-slate-400">All-day target time + exact due-time alerts</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <input type="time" id="cn-task-time" value="09:00" onchange="app.setCalNotifField('taskMorningTime', this.value)" class="w-20 p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-mono font-bold outline-none">
+                            <button type="button" id="cn-sw-tasks" onclick="app.toggleCalNotifField('notifyTasks')" class="ab-switch"></button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-zinc-800">
+                        <div class="min-w-0">
+                            <span class="text-xs font-bold block">Hourly Blueprint Blocks</span>
+                            <span class="text-[10px] text-slate-400">Start alerts with exact-duration Focus button</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <select id="cn-block-lead" onchange="app.setCalNotifField('blockLeadMin', Number(this.value))" class="p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-bold outline-none">
+                                <option value="0">At start</option>
+                                <option value="5">5m before</option>
+                                <option value="10">10m before</option>
+                                <option value="15">15m before</option>
+                            </select>
+                            <button type="button" id="cn-sw-blocks" onclick="app.toggleCalNotifField('notifyBlocks')" class="ab-switch"></button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-zinc-800">
+                        <div class="min-w-0">
+                            <span class="text-xs font-bold block">Block-End Log Prompt</span>
+                            <span class="text-[10px] text-slate-400">Reminds you to log hours when a block finishes</span>
+                        </div>
+                        <button type="button" id="cn-sw-blockend" onclick="app.toggleCalNotifField('notifyBlockEnd')" class="ab-switch"></button>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-zinc-800">
+                        <div class="min-w-0">
+                            <span class="text-xs font-bold block">Streak Rescue Alert</span>
+                            <span class="text-[10px] text-slate-400">Warns if targets or study streak is still at risk</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <input type="time" id="cn-rescue-time" value="20:00" onchange="app.setCalNotifField('streakRescueTime', this.value)" class="w-20 p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-mono font-bold outline-none">
+                            <button type="button" id="cn-sw-rescue" onclick="app.toggleCalNotifField('notifyStreakRescue')" class="ab-switch"></button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-zinc-800">
+                        <div class="min-w-0">
+                            <span class="text-xs font-bold block">Evening Journal Audit</span>
+                            <span class="text-[10px] text-slate-400">Daily Vision vs Reality &amp; Journal check-in</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <input type="time" id="cn-evening-time" value="21:30" onchange="app.setCalNotifField('eveningReviewTime', this.value)" class="w-20 p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-mono font-bold outline-none">
+                            <button type="button" id="cn-sw-evening" onclick="app.toggleCalNotifField('notifyEvening')" class="ab-switch"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: GOOGLE CALENDAR-STYLE DEFAULTS & QUIET HOURS -->
+            <div id="cn-panel-defaults" class="hidden space-y-2.5">
+                <!-- Default Event Multi-Reminders -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black">Default Event Notifications</span>
+                        <span class="text-[9.5px] font-mono text-slate-400">Up to 4</span>
+                    </div>
+                    <div id="cn-def-ev-chips" class="flex flex-wrap gap-1.5"></div>
+                    <div class="flex flex-wrap gap-1">
+                        <button type="button" onclick="app.addCalDefaultReminder('event', 0)" class="px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10px] font-bold">+ At start</button>
+                        <button type="button" onclick="app.addCalDefaultReminder('event', 10)" class="px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10px] font-bold">+ 10m</button>
+                        <button type="button" onclick="app.addCalDefaultReminder('event', 30)" class="px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10px] font-bold">+ 30m</button>
+                        <button type="button" onclick="app.addCalDefaultReminder('event', 60)" class="px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10px] font-bold">+ 1h</button>
+                        <button type="button" onclick="app.addCalDefaultReminder('event', 1440)" class="px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10px] font-bold">+ 1 day</button>
+                    </div>
+                    <div class="pt-2 border-t border-slate-200/70 dark:border-zinc-800 flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold text-slate-600 dark:text-zinc-300">All-Day Event Alert</span>
+                        <div class="flex items-center gap-1.5">
+                            <select id="cn-allday-offset" onchange="app.setCalNotifField('allDayEventOffsetDays', Number(this.value))" class="p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10.5px] font-bold outline-none">
+                                <option value="0">Same day</option>
+                                <option value="1">1 day before</option>
+                            </select>
+                            <input type="time" id="cn-allday-time" value="09:00" onchange="app.setCalNotifField('allDayEventTime', this.value)" class="w-20 p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-mono font-bold outline-none">
+                        </div>
+                    </div>
                 </div>
 
-                <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-zinc-800">
-                    <div class="min-w-0">
-                        <span class="text-xs font-bold block">Hourly Blueprint Blocks</span>
-                        <span class="text-[10px] text-slate-400">Includes 1-tap Start Focus matching block duration</span>
+                <!-- Default Timed Target Multi-Reminders -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black">Default Timed Target Alerts</span>
+                        <span class="text-[9.5px] font-mono text-slate-400">When Due Time set</span>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <select id="cn-block-lead" onchange="app.setCalNotifField('blockLeadMin', Number(this.value))" class="p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-bold outline-none">
-                            <option value="0">At start</option>
-                            <option value="5">5m before</option>
-                            <option value="10">10m before</option>
-                            <option value="15">15m before</option>
+                    <div id="cn-def-tsk-chips" class="flex flex-wrap gap-1.5"></div>
+                    <div class="flex flex-wrap gap-1">
+                        <button type="button" onclick="app.addCalDefaultReminder('task', 0)" class="px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10px] font-bold">+ At due</button>
+                        <button type="button" onclick="app.addCalDefaultReminder('task', 15)" class="px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10px] font-bold">+ 15m</button>
+                        <button type="button" onclick="app.addCalDefaultReminder('task', 30)" class="px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10px] font-bold">+ 30m</button>
+                        <button type="button" onclick="app.addCalDefaultReminder('task', 60)" class="px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[10px] font-bold">+ 1h</button>
+                    </div>
+                </div>
+
+                <!-- Default Snooze + Quiet Hours (Do Not Disturb) -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-bold block">Default Snooze Duration</span>
+                            <span class="text-[10px] text-slate-400">Action button on Calendar &amp; Task alerts</span>
+                        </div>
+                        <select id="cn-def-snooze" onchange="app.setCalNotifField('defaultSnoozeMin', Number(this.value))" class="p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-bold outline-none">
+                            <option value="5">5 min</option>
+                            <option value="10">10 min</option>
+                            <option value="15">15 min</option>
+                            <option value="30">30 min</option>
                         </select>
-                        <button type="button" id="cn-sw-blocks" onclick="app.toggleCalNotifField('notifyBlocks')" class="ab-switch"></button>
                     </div>
-                </div>
 
-                <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-zinc-800">
-                    <div class="min-w-0">
-                        <span class="text-xs font-bold block">Daily Targets Reminder</span>
-                        <span class="text-[10px] text-slate-400">Alerts with 1-tap Mark Done for targets due</span>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <input type="time" id="cn-task-time" value="09:00" onchange="app.setCalNotifField('taskMorningTime', this.value)" class="w-20 p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-mono font-bold outline-none">
-                        <button type="button" id="cn-sw-tasks" onclick="app.toggleCalNotifField('notifyTasks')" class="ab-switch"></button>
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-zinc-800">
-                    <div class="min-w-0">
-                        <span class="text-xs font-bold block">Streak Rescue Alert</span>
-                        <span class="text-[10px] text-slate-400">Warns you if targets or study streak is still at risk</span>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <input type="time" id="cn-rescue-time" value="20:00" onchange="app.setCalNotifField('streakRescueTime', this.value)" class="w-20 p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-mono font-bold outline-none">
-                        <button type="button" id="cn-sw-rescue" onclick="app.toggleCalNotifField('notifyStreakRescue')" class="ab-switch"></button>
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-zinc-800">
-                    <div class="min-w-0">
-                        <span class="text-xs font-bold block">Evening Journal Check-In</span>
-                        <span class="text-[10px] text-slate-400">Daily Vision vs Reality &amp; Log reminder</span>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <input type="time" id="cn-evening-time" value="21:30" onchange="app.setCalNotifField('eveningReviewTime', this.value)" class="w-20 p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-mono font-bold outline-none">
-                        <button type="button" id="cn-sw-evening" onclick="app.toggleCalNotifField('notifyEvening')" class="ab-switch"></button>
+                    <div class="pt-2.5 border-t border-slate-200/70 dark:border-zinc-800 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-bold block">Quiet Hours (DND)</span>
+                                <span class="text-[10px] text-slate-400">Silences normal alerts during sleep hours</span>
+                            </div>
+                            <button type="button" id="cn-sw-quiet" onclick="app.toggleCalNotifField('quietHoursEnabled')" class="ab-switch"></button>
+                        </div>
+                        <div id="cn-quiet-times" class="hidden space-y-2 pt-1">
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Quiet Start</label>
+                                    <input type="time" id="cn-quiet-start" value="22:30" onchange="app.setCalNotifField('quietStart', this.value)" class="w-full p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-bold outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Quiet End</label>
+                                    <input type="time" id="cn-quiet-end" value="06:00" onchange="app.setCalNotifField('quietEnd', this.value)" class="w-full p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-bold outline-none">
+                                </div>
+                            </div>
+                            <label class="flex items-center justify-between text-[11px] font-bold text-slate-600 dark:text-zinc-300 cursor-pointer">
+                                <span>Allow Urgent ⚡ alerts during Quiet Hours</span>
+                                <input type="checkbox" id="cn-quiet-urgent" onchange="app.setCalNotifField('quietAllowUrgent', this.checked)" class="w-4 h-4 accent-rose-600">
+                            </label>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Live Armed Alerts Queue -->
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Next Armed Alerts</span>
-                    <span id="cn-armed-count" class="text-[10px] font-mono font-bold text-sky-500">0 armed</span>
-                </div>
-                <div id="cn-upcoming-list" class="space-y-1.5 max-h-36 overflow-y-auto pr-0.5 text-xs"></div>
-            </div>
-
-            <!-- Permissions Status -->
-            <div class="space-y-2">
-                <div id="cn-perm-notif" class="ab-perm-row">
-                    <div class="min-w-0">
-                        <span class="text-xs font-bold block">Notifications Permission</span>
-                        <span class="text-[10px] text-slate-400">Required for alerts, Live Focus &amp; Control Panel</span>
+            <!-- TAB 3: LIVE ARMED QUEUE, PERMISSIONS & TESTS -->
+            <div id="cn-panel-queue" class="hidden space-y-2.5">
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Next Armed Alerts</span>
+                        <span id="cn-armed-count" class="text-[10px] font-mono font-bold text-sky-500">0 armed</span>
                     </div>
-                    <button type="button" id="cn-perm-notif-btn" onclick="app.openBlockerPerm('notifications')" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-[10px] font-black uppercase shrink-0">Enable</button>
+                    <div id="cn-upcoming-list" class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5 text-xs"></div>
                 </div>
-                <div id="cn-perm-exact" class="ab-perm-row">
-                    <div class="min-w-0">
-                        <span class="text-xs font-bold block">Exact Alarms (On-Time Delivery)</span>
-                        <span class="text-[10px] text-slate-400">Fires at the exact minute even in Doze mode</span>
-                    </div>
-                    <button type="button" id="cn-perm-exact-btn" onclick="app.openExactAlarmPerm()" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-[10px] font-black uppercase shrink-0">Allow</button>
-                </div>
-            </div>
 
-            <!-- Test & Sync Actions -->
-            <div class="grid grid-cols-2 gap-2 pt-1">
-                <button type="button" onclick="app.sendTestCalendarAlert()" class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5">
-                    <i class="fas fa-paper-plane text-[10px]"></i><span>Test Alert (3s)</span>
-                </button>
-                <button type="button" onclick="app.syncCalendarNotifications(true)" class="py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-zinc-950 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5">
-                    <i class="fas fa-sync-alt text-[10px]"></i><span>Sync Alerts</span>
-                </button>
+                <div class="space-y-2">
+                    <div id="cn-perm-notif" class="ab-perm-row">
+                        <div class="min-w-0">
+                            <span class="text-xs font-bold block">Notifications Permission</span>
+                            <span class="text-[10px] text-slate-400">Required for alerts, Live Focus &amp; Control Panel</span>
+                        </div>
+                        <button type="button" id="cn-perm-notif-btn" onclick="app.openBlockerPerm('notifications')" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-[10px] font-black uppercase shrink-0">Enable</button>
+                    </div>
+                    <div id="cn-perm-exact" class="ab-perm-row">
+                        <div class="min-w-0">
+                            <span class="text-xs font-bold block">Exact Alarms (On-Time Delivery)</span>
+                            <span class="text-[10px] text-slate-400">Fires at the exact minute even in Doze mode</span>
+                        </div>
+                        <button type="button" id="cn-perm-exact-btn" onclick="app.openExactAlarmPerm()" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-[10px] font-black uppercase shrink-0">Allow</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 pt-1">
+                    <button type="button" onclick="app.sendTestCalendarAlert('normal')" class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-black uppercase">Test Normal</button>
+                    <button type="button" onclick="app.sendTestCalendarAlert('urgent')" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-black uppercase">Test Urgent</button>
+                    <button type="button" onclick="app.syncCalendarNotifications(true)" class="py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-zinc-950 text-[11px] font-black uppercase">Sync Now</button>
+                </div>
             </div>
         </div>
     </div>
@@ -8431,7 +8580,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.33',
+            APP_BUILD_VERSION: '1.3.34',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -9181,6 +9330,32 @@
                             };
                         });
 
+                        // Non-Habit Custom Trackers for Habit Radar's Trackers mode (up to 12)
+                        const widgetCustomTrackers = (app.getCustomMarkers ? app.getCustomMarkers() : []).slice(0, 12).map(m => {
+                            const val = (todayLog.custom && todayLog.custom[m.id] !== undefined && todayLog.custom[m.id] !== null)
+                                ? String(todayLog.custom[m.id]) : '';
+                            return {
+                                id: m.id,
+                                label: m.label || 'Tracker',
+                                type: m.type || 'yesno',
+                                unit: m.unit || '',
+                                scaleMax: parseInt(m.scaleMax, 10) || 5,
+                                options: Array.isArray(m.options) ? m.options.slice(0, 8) : [],
+                                val
+                            };
+                        });
+
+                        // Last known weight (today or most recent logged day) for Weight Stepper
+                        let weightKg = parseFloat(todayLog.weight) || 0;
+                        let lastKnownWeightKg = weightKg;
+                        if (!lastKnownWeightKg && app.logs) {
+                            const sortedDates = Object.keys(app.logs).sort().reverse();
+                            for (let i = 0; i < sortedDates.length && i < 60; i++) {
+                                const wv = parseFloat((app.logs[sortedDates[i]] || {}).weight);
+                                if (wv > 0) { lastKnownWeightKg = wv; break; }
+                            }
+                        }
+
                         // Iron Rules from Mistakes & Hard Truths (newest first, deduplicated)
                         const ironRules = [];
                         const seenRules = new Set();
@@ -9292,13 +9467,22 @@
                             revisionHrs: parseFloat(todayLog.revision) || 0,
                             exerciseDone: todayLog.exercise === 'Yes',
                             dietQuality: todayLog.diet || '',
+                            sleepQuality: todayLog.sleepQuality || '',
+                            weightKg,
+                            lastKnownWeightKg,
                             wakeTime: todayLog.wake || '',
                             sleepTime: todayLog.sleep || '',
+                            bfTime: todayLog.bf || '',
+                            lunchTime: todayLog.lunch || '',
+                            snacksTime: todayLog.snacks || '',
+                            dinnerTime: todayLog.dinner || '',
+                            mealNotesCount: Array.isArray(todayLog.dietMeals) ? todayLog.dietMeals.length : 0,
                             shieldOn: Boolean(cfg.enabled && cfg.alwaysBlock),
                             shortsOn: Boolean(cfg.shortsBlockEnabled),
                             priorities: prios,
                             tasks: widgetTasks,
                             habits: widgetHabits,
+                            customTrackers: widgetCustomTrackers,
                             ironRules,
                             balText,
                             safeDailyText,
@@ -9335,9 +9519,9 @@
             WIDGET_CATALOG: [
                 { cls: '.NorthStarWidgetProvider', name: '21 · North Star', size: '4×2+', desc: 'Goal countdown + %, Alignment %, Live Block + Next Event, ↻ refresh & 4 Streaks', accent: 'text-sky-500', icon: 'fa-compass' },
                 { cls: '.PlanWidgetProvider', name: '21 · Daily Mission', size: '4×3+', desc: 'Responsive 2–6 tasks/page, 1-tap Left/All filter, Top 2 Priorities, paging & +Target', accent: 'text-indigo-500', icon: 'fa-check-double' },
-                { cls: '.HabitRadarWidgetProvider', name: '21 · Habit Radar', size: '4×2+', desc: 'Responsive 3–5 habits/page, Day-of-Week strip, 7D dots + score & undoable check-in', accent: 'text-amber-500', icon: 'fa-fire-alt' },
+                { cls: '.HabitRadarWidgetProvider', name: '21 · Habit Radar', size: '4×2+', desc: 'Dual Habits + Custom Trackers mode, 3–5 rows/page, Day strip, 7D dots & live check-in', accent: 'text-amber-500', icon: 'fa-fire-alt' },
                 { cls: '.FocusShieldWidgetProvider', name: '21 · Deep Focus', size: '4×2', desc: 'Live Focus Chronometer + progress bar, 25/45/60m launchers, 10m Pause & Shorts toggle', accent: 'text-violet-500', icon: 'fa-stopwatch' },
-                { cls: '.QuickLogWidgetProvider', name: '21 · Output Logger', size: '4×2', desc: 'Study/Prac/Rev target meters, 1-tap Undo, Gym, Diet cycle, Wake & Sleep stamps', accent: 'text-cyan-500', icon: 'fa-bolt' },
+                { cls: '.QuickLogWidgetProvider', name: '21 · Output Logger', size: '4×2', desc: '3-Tab Detailed Logger (Output +0.25/0.5h | Body: Sleep Q & Weight kg | 4 Meal Stamps)', accent: 'text-cyan-500', icon: 'fa-bolt' },
                 { cls: '.VaultOathWidgetProvider', name: '21 · Oath & Vault', size: '4×2', desc: '‹ › Iron Rules + 1-tap +Scar, Balance, Daily Safe-Spend allowance, -Exp & +Inc', accent: 'text-emerald-500', icon: 'fa-shield-alt' }
             ],
 
@@ -9381,10 +9565,10 @@
                     statusEl.innerHTML = '<b>Web Preview:</b> Home screen widgets are available inside the installed Android APK.';
                 } else if (!hasNativeQuery) {
                     statusEl.className = 'p-3 rounded-xl text-xs bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 leading-relaxed';
-                    statusEl.innerHTML = '<b>Old APK Detected (OTA Only):</b> Your web UI updated via OTA, but OTA cannot add new Android widgets. Download &amp; install <b>21-Tracker-v1.3.33.apk</b> from GitHub Actions Artifacts to unlock all 6 widgets.';
+                    statusEl.innerHTML = '<b>Old APK Detected (OTA Only):</b> Your web UI updated via OTA, but OTA cannot add new Android widgets. Download &amp; install <b>21-Tracker-v1.3.34.apk</b> from GitHub Actions Artifacts to unlock all 6 widgets.';
                 } else if (installedCount < 6) {
                     statusEl.className = 'p-3 rounded-xl text-xs bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 leading-relaxed';
-                    statusEl.innerHTML = `<b>Installed APK has ${installedCount}/6 widgets:</b> Update all 4 files inside <code>native-blocker/</code> on GitHub, rebuild, and install <b>21-Tracker-v1.3.33.apk</b>.`;
+                    statusEl.innerHTML = `<b>Installed APK has ${installedCount}/6 widgets:</b> Update all 4 files inside <code>native-blocker/</code> on GitHub, rebuild, and install <b>21-Tracker-v1.3.34.apk</b>.`;
                 } else {
                     statusEl.className = 'p-3 rounded-xl text-xs bg-emerald-500/15 border border-emerald-500/40 text-emerald-800 dark:text-emerald-200 leading-relaxed';
                     statusEl.innerHTML = `<b>All ${installedCount}/6 Widgets Installed${apkVerInfo}!</b> Tap <b>Pin</b> on any widget below to place it straight on your home screen.`;
@@ -9419,7 +9603,7 @@
             pinHomeWidget: async (providerClass, label) => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.pinWidget !== 'function') {
-                    app.showToast('Install the v1.3.33 APK to pin widgets directly');
+                    app.showToast('Install the v1.3.34 APK to pin widgets directly');
                     return;
                 }
                 try {
@@ -9470,7 +9654,7 @@
                                 t.updatedAt = Date.now();
                                 dataChanged = true;
                             }
-                        } else if (a.type === 'add_study' || a.type === 'add_practice' || a.type === 'add_revision' || a.type === 'set_exercise' || a.type === 'set_diet' || a.type === 'log_wake' || a.type === 'log_sleep') {
+                        } else if (a.type === 'add_study' || a.type === 'add_practice' || a.type === 'add_revision' || a.type === 'set_exercise' || a.type === 'set_diet' || a.type === 'set_sleep_quality' || a.type === 'set_weight' || a.type === 'stamp_meal' || a.type === 'set_custom_marker' || a.type === 'log_wake' || a.type === 'log_sleep') {
                             const lg = ensureLog(d);
                             if (a.type === 'add_study' || a.type === 'add_practice' || a.type === 'add_revision') {
                                 const field = a.type === 'add_study' ? 'study' : a.type === 'add_practice' ? 'practice' : 'revision';
@@ -9484,6 +9668,15 @@
                                 lg.wake = String(a.time);
                             } else if (a.type === 'set_diet') {
                                 lg.diet = String(a.diet || '');
+                            } else if (a.type === 'set_sleep_quality') {
+                                lg.sleepQuality = String(a.quality || '');
+                            } else if (a.type === 'set_weight' && a.weight !== undefined) {
+                                const wv = parseFloat(a.weight);
+                                lg.weight = (!isNaN(wv) && wv > 0) ? String(Math.round(wv * 10) / 10) : '';
+                            } else if (a.type === 'stamp_meal' && ['bf', 'lunch', 'snacks', 'dinner'].includes(a.meal)) {
+                                lg[a.meal] = String(a.time || '');
+                            } else if (a.type === 'set_custom_marker' && a.id) {
+                                lg.custom[a.id] = a.val !== undefined && a.val !== null ? String(a.val) : '';
                             } else if (a.type === 'log_sleep' && a.time) {
                                 lg.sleep = String(a.time);
                             }
@@ -9566,6 +9759,18 @@
                                     app.openStreakModal();
                                 } else if (oa === 'open_journal') {
                                     app.setLogSubTab('journal');
+                                } else if (oa === 'open_journal_meal') {
+                                    app.setLogSubTab('journal');
+                                    setTimeout(() => {
+                                        const box = document.getElementById('diet-details-box');
+                                        if (box) box.classList.remove('hidden');
+                                        if (typeof app.selectMealType === 'function') {
+                                            const h = new Date().getHours();
+                                            app.selectMealType(h < 11 ? 'Breakfast' : h < 16 ? 'Lunch' : h < 19 ? 'Snacks' : 'Dinner');
+                                        }
+                                        const inp = document.getElementById('diet-meal-input');
+                                        if (inp) { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); inp.focus(); }
+                                    }, 220);
                                 } else if (oa === 'open_journal_mistakes') {
                                     app.setLogSubTab('journal');
                                     setTimeout(() => {
@@ -12703,11 +12908,103 @@
             },
 
 
+            _taskRemMode: 'default',
+            _taskRemList: [],
+
+            fmtReminderOffset: (mins) => {
+                const m = Number(mins) || 0;
+                if (m <= 0) return 'At time';
+                if (m % 1440 === 0) { const d = m / 1440; return `${d} day${d === 1 ? '' : 's'} before`; }
+                if (m % 60 === 0) { const h = m / 60; return `${h} hr${h === 1 ? '' : 's'} before`; }
+                return `${m} min before`;
+            },
+
+            setTaskReminderMode: (mode = 'default') => {
+                app._taskRemMode = ['default', 'custom', 'none'].includes(mode) ? mode : 'default';
+                if (app._taskRemMode === 'custom' && app._taskRemList.length === 0) {
+                    const isEv = document.getElementById('t-item-type')?.value === 'event';
+                    const c = app.calNotifCfg || app.defaultCalNotifConfig();
+                    const baseDefs = isEv ? (c.defaultEventReminders || [10]) : (c.defaultTaskReminders || [15]);
+                    app._taskRemList = baseDefs.slice(0, 4);
+                }
+                app.renderTaskReminderBuilder();
+            },
+
+            addTaskReminderItem: (mins) => {
+                const m = Math.max(0, Math.min(40320, parseInt(mins, 10) || 0));
+                if (!Array.isArray(app._taskRemList)) app._taskRemList = [];
+                if (app._taskRemList.includes(m)) {
+                    app.showToast('Reminder already added');
+                    return;
+                }
+                if (app._taskRemList.length >= 4) {
+                    app.showToast('Maximum 4 reminders per item');
+                    return;
+                }
+                app._taskRemMode = 'custom';
+                app._taskRemList.push(m);
+                app._taskRemList.sort((a, b) => b - a);
+                app.renderTaskReminderBuilder();
+            },
+
+            addCustomTaskReminderFromInput: () => {
+                const vEl = document.getElementById('t-rem-cust-val');
+                const uEl = document.getElementById('t-rem-cust-unit');
+                const v = parseInt(vEl?.value, 10);
+                const mult = parseInt(uEl?.value, 10) || 1;
+                if (!v || v < 1) { app.showToast('Enter a positive number'); return; }
+                app.addTaskReminderItem(v * mult);
+                if (vEl) vEl.value = '';
+            },
+
+            removeTaskReminderItem: (mins) => {
+                app._taskRemList = (app._taskRemList || []).filter(x => x !== Number(mins));
+                if (app._taskRemList.length === 0) app._taskRemMode = 'none';
+                app.renderTaskReminderBuilder();
+            },
+
+            renderTaskReminderBuilder: () => {
+                const m = app._taskRemMode || 'default';
+                const setBtn = (id, on) => {
+                    const b = document.getElementById(id);
+                    if (!b) return;
+                    b.className = `px-2 py-0.5 rounded-md text-[9.5px] font-bold transition-colors ${on ? 'bg-sky-600 text-white' : 'bg-white/80 dark:bg-zinc-900 text-slate-500 dark:text-zinc-400 border border-slate-200 dark:border-zinc-800'}`;
+                };
+                setBtn('t-rem-mode-def', m === 'default');
+                setBtn('t-rem-mode-cust', m === 'custom');
+                setBtn('t-rem-mode-none', m === 'none');
+
+                const hint = document.getElementById('t-rem-default-hint');
+                const wrap = document.getElementById('t-rem-custom-wrap');
+                const optsRow = document.getElementById('t-rem-opts-row');
+                const chipsEl = document.getElementById('t-rem-chips');
+
+                if (hint) {
+                    hint.classList.toggle('hidden', m !== 'default');
+                    const isEv = document.getElementById('t-item-type')?.value === 'event';
+                    const c = app.calNotifCfg || app.defaultCalNotifConfig();
+                    const defs = isEv ? (c.defaultEventReminders || [10]) : (c.defaultTaskReminders || [15]);
+                    hint.textContent = `Default: ${defs.map(app.fmtReminderOffset).join(', ') || 'None'}`;
+                }
+                if (wrap) wrap.classList.toggle('hidden', m !== 'custom');
+                if (optsRow) optsRow.classList.toggle('hidden', m === 'none');
+                if (chipsEl && m === 'custom') {
+                    chipsEl.innerHTML = (app._taskRemList || []).map(min => `
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-600/15 border border-sky-500/35 text-sky-700 dark:text-sky-300 text-[10.5px] font-bold anim-badge-pop">
+                            <i class="fas fa-bell text-[9px]"></i>
+                            <span>${app.fmtReminderOffset(min)}</span>
+                            <button type="button" onclick="app.removeTaskReminderItem(${min})" class="text-sky-500 hover:text-rose-500 ml-0.5"><i class="fas fa-times text-[9px]"></i></button>
+                        </span>`).join('');
+                }
+            },
+
             setTaskModalMode: (mode) => {
                 document.getElementById('t-item-type').value = mode;
                 const isEvent = mode === 'event';
                 document.getElementById('t-task-fields').classList.toggle('hidden', isEvent);
                 document.getElementById('t-event-fields').classList.toggle('hidden', !isEvent);
+                const dtWrap = document.getElementById('t-due-time-wrap');
+                if (dtWrap) dtWrap.classList.toggle('hidden', isEvent);
 
                 const btnTask = document.getElementById('t-mode-task');
                 const btnEvent = document.getElementById('t-mode-event');
@@ -12719,6 +13016,7 @@
                 const subBtn = document.getElementById('t-submit-btn');
                 subBtn.innerText = isEvent ? 'SAVE EVENT' : 'SAVE TARGET';
                 subBtn.className = `w-full py-3 rounded-[4px] border-[1.5px] ${isEvent ? 'bg-slate-900 dark:bg-rose-600 border-slate-900 dark:border-rose-500' : 'bg-rose-600 border-rose-700'} text-white font-mono font-black uppercase tracking-wider text-xs`;
+                if (typeof app.renderTaskReminderBuilder === 'function') app.renderTaskReminderBuilder();
             },
 
             openTaskModal: (id = null, forceMode = 'task', presetDate = null) => {
@@ -12737,8 +13035,12 @@
                 document.getElementById('t-start-time').value = '';
                 document.getElementById('t-end-time').value = '';
                 document.getElementById('t-event-notes').value = '';
-                const remEl0 = document.getElementById('t-reminder');
-                if (remEl0) remEl0.value = 'default';
+                const dtEl0 = document.getElementById('t-due-time'); if (dtEl0) dtEl0.value = '';
+                const erEl0 = document.getElementById('t-event-repeat'); if (erEl0) erEl0.value = 'none';
+                const npEl0 = document.getElementById('t-notif-priority'); if (npEl0) npEl0.value = 'normal';
+                const nsEl0 = document.getElementById('t-notif-snooze'); if (nsEl0) nsEl0.value = '0';
+                app._taskRemMode = 'default';
+                app._taskRemList = [];
                 document.querySelectorAll('.day-toggle').forEach(b => b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600'));
 
                 let mode = forceMode;
@@ -12760,8 +13062,23 @@
                         document.getElementById('t-start-time').value = t.startTime || '';
                         document.getElementById('t-end-time').value = t.endTime || '';
                         document.getElementById('t-event-notes').value = t.eventNotes || '';
-                        const remEl1 = document.getElementById('t-reminder');
-                        if (remEl1) remEl1.value = (t.reminderMin === undefined || t.reminderMin === null || t.reminderMin === '') ? 'default' : String(t.reminderMin);
+                        const dtEl1 = document.getElementById('t-due-time'); if (dtEl1) dtEl1.value = t.dueTime || '';
+                        const erEl1 = document.getElementById('t-event-repeat'); if (erEl1) erEl1.value = t.eventRepeat || 'none';
+                        const npEl1 = document.getElementById('t-notif-priority'); if (npEl1) npEl1.value = t.notifPriority || 'normal';
+                        const nsEl1 = document.getElementById('t-notif-snooze'); if (nsEl1) nsEl1.value = String(t.notifSnoozeMin || 0);
+                        if (t.remindersMode === 'none' || Number(t.reminderMin) === -1) {
+                            app._taskRemMode = 'none';
+                            app._taskRemList = [];
+                        } else if (Array.isArray(t.reminders) && t.reminders.length > 0) {
+                            app._taskRemMode = 'custom';
+                            app._taskRemList = t.reminders.map(x => parseInt(x, 10)).filter(x => !isNaN(x) && x >= 0);
+                        } else if (t.reminderMin !== undefined && t.reminderMin !== null && t.reminderMin !== '' && Number(t.reminderMin) >= 0) {
+                            app._taskRemMode = 'custom';
+                            app._taskRemList = [parseInt(t.reminderMin, 10)];
+                        } else {
+                            app._taskRemMode = 'default';
+                            app._taskRemList = [];
+                        }
                         app.renderColorPicker(t.colorId || '');
                         if (t.recurringDays) {
                             t.recurringDays.forEach(d => {
@@ -12792,11 +13109,14 @@
                     colorId: document.getElementById('t-color') ? document.getElementById('t-color').value : '',
                     startTime: isEvent ? document.getElementById('t-start-time').value : '',
                     endTime: isEvent ? document.getElementById('t-end-time').value : '',
+                    dueTime: !isEvent ? (document.getElementById('t-due-time')?.value || '') : '',
                     eventNotes: isEvent ? document.getElementById('t-event-notes').value.trim() : '',
-                    reminderMin: (() => {
-                        const rv = document.getElementById('t-reminder') ? document.getElementById('t-reminder').value : 'default';
-                        return rv === 'default' ? '' : parseInt(rv, 10);
-                    })(),
+                    eventRepeat: isEvent ? (document.getElementById('t-event-repeat')?.value || 'none') : 'none',
+                    remindersMode: app._taskRemMode || 'default',
+                    reminders: app._taskRemMode === 'custom' ? (app._taskRemList || []).slice(0, 4) : [],
+                    reminderMin: app._taskRemMode === 'none' ? -1 : (app._taskRemMode === 'custom' && app._taskRemList && app._taskRemList.length ? app._taskRemList[0] : ''),
+                    notifPriority: document.getElementById('t-notif-priority')?.value || 'normal',
+                    notifSnoozeMin: parseInt(document.getElementById('t-notif-snooze')?.value, 10) || 0,
                     recurring,
                     recurringDays,
                     identity: isEvent ? '' : document.getElementById('t-identity').value.trim(),
@@ -27190,7 +27510,7 @@
             },
 
             // =========================================================================
-            // GOOGLE CALENDAR-STYLE EXACT NOTIFICATION ENGINE (v1.3.27)
+            // GOOGLE CALENDAR-GRADE EXACT NOTIFICATION ENGINE (v1.3.34)
             // =========================================================================
             defaultCalNotifConfig: () => ({
                 enabled: true,
@@ -27198,10 +27518,20 @@
                 morningBriefingTime: '07:30',
                 notifyEvents: true,
                 eventLeadMin: 10,
+                defaultEventReminders: [30, 10],
+                allDayEventOffsetDays: 0,
+                allDayEventTime: '09:00',
                 notifyBlocks: true,
                 blockLeadMin: 5,
+                notifyBlockEnd: false,
                 notifyTasks: true,
                 taskMorningTime: '09:00',
+                defaultTaskReminders: [15, 0],
+                defaultSnoozeMin: 10,
+                quietHoursEnabled: false,
+                quietStart: '22:30',
+                quietEnd: '06:00',
+                quietAllowUrgent: true,
                 notifyStreakRescue: true,
                 streakRescueTime: '20:00',
                 notifyEvening: true,
@@ -27211,7 +27541,14 @@
             initCalendarNotifications: () => {
                 try {
                     const saved = JSON.parse(localStorage.getItem('strict_cal_notif_cfg') || 'null');
-                    app.calNotifCfg = { ...app.defaultCalNotifConfig(), ...(saved && typeof saved === 'object' ? saved : {}) };
+                    const def = app.defaultCalNotifConfig();
+                    app.calNotifCfg = { ...def, ...(saved && typeof saved === 'object' ? saved : {}) };
+                    if (!Array.isArray(app.calNotifCfg.defaultEventReminders)) {
+                        app.calNotifCfg.defaultEventReminders = [Number(app.calNotifCfg.eventLeadMin ?? 10)];
+                    }
+                    if (!Array.isArray(app.calNotifCfg.defaultTaskReminders)) {
+                        app.calNotifCfg.defaultTaskReminders = [15, 0];
+                    }
                 } catch (e) {
                     app.calNotifCfg = app.defaultCalNotifConfig();
                 }
@@ -27228,7 +27565,49 @@
                 const el = document.getElementById('settings-calnotif-badge');
                 if (!el) return;
                 const c = app.calNotifCfg || app.defaultCalNotifConfig();
-                el.innerText = c.enabled ? `${app._lastScheduledCalCount || 0} Armed` : 'Off';
+                el.textContent = c.enabled ? `${app._lastScheduledCalCount || 0} Armed` : 'Off';
+            },
+
+            setCalNotifTab: (tab = 'rules', animate = true) => {
+                const t = ['rules', 'defaults', 'queue'].includes(tab) ? tab : 'rules';
+                app.calNotifTab = t;
+                ['rules', 'defaults', 'queue'].forEach(k => {
+                    const b = document.getElementById('cn-tab-' + k);
+                    const p = document.getElementById('cn-panel-' + k);
+                    if (b) b.classList.toggle('is-on', k === t);
+                    if (p) p.classList.toggle('hidden', k !== t);
+                });
+                if (animate) {
+                    const b = document.getElementById('cn-tab-' + t);
+                    const p = document.getElementById('cn-panel-' + t);
+                    if (b) app.triggerAnim(b, 'anim-pill-pop');
+                    if (p) app.triggerAnim(p, 'anim-panel-fade');
+                }
+            },
+
+            addCalDefaultReminder: (kind, mins) => {
+                if (!app.calNotifCfg) app.initCalendarNotifications();
+                const key = kind === 'task' ? 'defaultTaskReminders' : 'defaultEventReminders';
+                const arr = Array.isArray(app.calNotifCfg[key]) ? app.calNotifCfg[key].slice() : [];
+                const m = Math.max(0, Math.min(40320, parseInt(mins, 10) || 0));
+                if (arr.includes(m)) { app.showToast('Already in defaults'); return; }
+                if (arr.length >= 4) { app.showToast('Max 4 default reminders'); return; }
+                arr.push(m);
+                arr.sort((a, b) => b - a);
+                app.calNotifCfg[key] = arr;
+                if (kind === 'event' && arr.length) app.calNotifCfg.eventLeadMin = arr[0];
+                app.saveCalNotifCfg();
+                app.renderCalendarNotifModal();
+                app.syncCalendarNotifications(true);
+            },
+
+            removeCalDefaultReminder: (kind, mins) => {
+                if (!app.calNotifCfg) app.initCalendarNotifications();
+                const key = kind === 'task' ? 'defaultTaskReminders' : 'defaultEventReminders';
+                app.calNotifCfg[key] = (app.calNotifCfg[key] || []).filter(x => x !== Number(mins));
+                app.saveCalNotifCfg();
+                app.renderCalendarNotifModal();
+                app.syncCalendarNotifications(true);
             },
 
             toggleCalNotifField: (key) => {
@@ -27252,7 +27631,7 @@
                 if (plugin && typeof plugin.openExactAlarmSettings === 'function') {
                     await plugin.openExactAlarmSettings().catch(() => {});
                 } else {
-                    app.showToast('Install v1.3.33 APK to configure exact alarms');
+                    app.showToast('Install v1.3.34 APK to configure exact alarms');
                 }
             },
 
@@ -27260,6 +27639,7 @@
                 if (!app.calNotifCfg) app.initCalendarNotifications();
                 const m = document.getElementById('cal-notif-modal');
                 if (m) m.classList.add('open');
+                app.setCalNotifTab(app.calNotifTab || 'rules', false);
                 await app.renderCalendarNotifModal();
             },
 
@@ -27270,17 +27650,45 @@
                 setSw('cn-sw-briefing', c.notifyMorningBriefing !== false);
                 setSw('cn-sw-events', c.notifyEvents);
                 setSw('cn-sw-blocks', c.notifyBlocks);
+                setSw('cn-sw-blockend', Boolean(c.notifyBlockEnd));
                 setSw('cn-sw-tasks', c.notifyTasks);
                 setSw('cn-sw-rescue', c.notifyStreakRescue !== false);
                 setSw('cn-sw-evening', c.notifyEvening);
+                setSw('cn-sw-quiet', Boolean(c.quietHoursEnabled));
 
                 const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
                 setVal('cn-briefing-time', c.morningBriefingTime || '07:30');
-                setVal('cn-event-lead', String(c.eventLeadMin ?? 10));
                 setVal('cn-block-lead', String(c.blockLeadMin ?? 5));
                 setVal('cn-task-time', c.taskMorningTime || '09:00');
                 setVal('cn-rescue-time', c.streakRescueTime || '20:00');
                 setVal('cn-evening-time', c.eveningReviewTime || '21:30');
+                setVal('cn-allday-offset', String(c.allDayEventOffsetDays || 0));
+                setVal('cn-allday-time', c.allDayEventTime || '09:00');
+                setVal('cn-def-snooze', String(c.defaultSnoozeMin || 10));
+                setVal('cn-quiet-start', c.quietStart || '22:30');
+                setVal('cn-quiet-end', c.quietEnd || '06:00');
+
+                const qWrap = document.getElementById('cn-quiet-times');
+                if (qWrap) qWrap.classList.toggle('hidden', !c.quietHoursEnabled);
+                const qUrg = document.getElementById('cn-quiet-urgent');
+                if (qUrg) qUrg.checked = c.quietAllowUrgent !== false;
+
+                const renderDefChips = (elId, kind, list) => {
+                    const el = document.getElementById(elId);
+                    if (!el) return;
+                    const arr = Array.isArray(list) ? list : [];
+                    if (arr.length === 0) {
+                        el.innerHTML = `<span class="text-[10.5px] text-slate-400">No default alerts (tap + below)</span>`;
+                        return;
+                    }
+                    el.innerHTML = arr.map(min => `
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-500/35 text-sky-700 dark:text-sky-300 text-[10.5px] font-bold">
+                            <span>${app.fmtReminderOffset(min)}</span>
+                            <button type="button" onclick="app.removeCalDefaultReminder('${kind}', ${min})" class="text-sky-500 hover:text-rose-500"><i class="fas fa-times text-[9px]"></i></button>
+                        </span>`).join('');
+                };
+                renderDefChips('cn-def-ev-chips', 'event', c.defaultEventReminders);
+                renderDefChips('cn-def-tsk-chips', 'task', c.defaultTaskReminders);
 
                 let notifOk = false;
                 let exactOk = false;
@@ -27299,7 +27707,7 @@
                     const btn = document.getElementById(btnId);
                     if (row) row.classList.toggle('is-ok', Boolean(ok));
                     if (btn) {
-                        btn.innerText = ok ? okTxt : badTxt;
+                        btn.textContent = ok ? okTxt : badTxt;
                         btn.className = ok
                             ? 'px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 text-[10px] font-black uppercase shrink-0'
                             : 'px-3 py-1.5 rounded-xl bg-sky-600 text-white text-[10px] font-black uppercase shrink-0';
@@ -27311,24 +27719,32 @@
                 const armedEl = document.getElementById('cn-armed-count');
                 const upListEl = document.getElementById('cn-upcoming-list');
                 const nowMs = Date.now();
-                const futureUp = upcoming.filter(x => x && x.fireAt > nowMs - 5000).slice(0, 8);
-                if (armedEl) armedEl.innerText = `${app._lastScheduledCalCount || futureUp.length} armed`;
+                const futureUp = upcoming.filter(x => x && x.fireAt > nowMs - 5000).slice(0, 12);
+                if (armedEl) armedEl.textContent = `${app._lastScheduledCalCount || futureUp.length} armed`;
                 if (upListEl) {
                     if (!c.enabled || futureUp.length === 0) {
-                        upListEl.innerHTML = `<div class="text-[11px] text-slate-400 py-1">${c.enabled ? 'No upcoming alerts in the next 7 days. Add an event, time block, or tap Sync Alerts.' : 'Alerts are currently turned off.'}</div>`;
+                        upListEl.innerHTML = `<div class="text-[11px] text-slate-400 py-1">${c.enabled ? 'No upcoming alerts in the next 7 days. Add an event, target, or tap Sync Now.' : 'Alerts are currently turned off.'}</div>`;
                     } else {
                         const today = app.getTodayISO();
                         const tmrw = app.addDaysISO(today, 1);
                         upListEl.innerHTML = futureUp.map(item => {
                             const dt = new Date(item.fireAt);
                             const iso = app.formatISO(dt);
-                            const dayLbl = iso === today ? 'Today' : iso === tmrw ? 'Tmrw' : dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+                            const dayLbl = iso === today ? 'Today' : iso === tmrw ? 'Tmrw' : `${app._DAYS_SHORT[dt.getDay()]} ${dt.getDate()}`;
                             const tLbl = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                            const pBadge = item.priority === 'urgent'
+                                ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-500 text-[8.5px] font-mono font-black uppercase shrink-0">URGENT</span>'
+                                : item.priority === 'silent'
+                                    ? '<span class="px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-400 text-[8.5px] font-mono font-bold uppercase shrink-0">SILENT</span>'
+                                    : '';
                             return `
                             <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800">
                                 <div class="min-w-0 flex-1">
-                                    <div class="text-[11px] font-bold truncate">${escapeHTML(item.title || 'Alert')}</div>
-                                    <div class="text-[9.5px] font-mono text-slate-400 truncate">${escapeHTML(item.subText || '21 Calendar')}</div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-[11px] font-bold truncate">${escapeHTML(item.title || 'Alert')}</span>
+                                        ${pBadge}
+                                    </div>
+                                    <div class="text-[9.5px] font-mono text-slate-400 truncate">${escapeHTML(item.subText || 'Calendar')}</div>
                                 </div>
                                 <span class="text-[10px] font-mono font-bold text-sky-600 dark:text-sky-400 shrink-0">${dayLbl} ${tLbl}</span>
                             </div>`;
@@ -27339,23 +27755,31 @@
                 const sub = document.getElementById('cn-summary-sub');
                 if (sub) {
                     const n = app._lastScheduledCalCount || futureUp.length;
-                    sub.innerText = c.enabled ? `${n} upcoming alert(s) armed · Exact OS alarms` : 'Calendar alerts paused';
+                    sub.textContent = c.enabled ? `${n} armed · Snooze ${c.defaultSnoozeMin || 10}m${c.quietHoursEnabled ? ' · Quiet ON' : ''}` : 'Calendar alerts paused';
                 }
             },
 
-            sendTestCalendarAlert: async () => {
+            sendTestCalendarAlert: async (priority = 'normal') => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.testCalendarNotification !== 'function') {
-                    app.showToast('Install the v1.3.33 APK to test native Calendar alerts');
+                    app.showToast('Install the v1.3.34 APK to test native Calendar alerts');
                     return;
                 }
                 try {
+                    const c = app.calNotifCfg || app.defaultCalNotifConfig();
                     const LN = app.getNativePlugin('LocalNotifications');
                     if (LN && typeof LN.requestPermissions === 'function') {
                         await LN.requestPermissions().catch(() => {});
                     }
-                    await plugin.testCalendarNotification({ delayMs: 3000 });
-                    app.showToast('Heads-up Calendar alert firing in 3 seconds...');
+                    const isUrg = priority === 'urgent';
+                    await plugin.testCalendarNotification({
+                        title: isUrg ? 'Urgent · Mock Exam Deadline' : 'In 10m · Physics Revision',
+                        body: isUrg ? 'Alarm-priority vibration & tone active. Tap Snooze or Open.' : 'Google Calendar-style alert with custom Snooze & actions!',
+                        priority,
+                        snoozeMin: Number(c.defaultSnoozeMin) || 10,
+                        delayMs: 3000
+                    });
+                    app.showToast(`${isUrg ? 'Urgent' : 'Normal'} alert firing in 3 seconds...`);
                 } catch (e) {
                     app.showToast('Could not schedule test alert');
                 }
@@ -27391,6 +27815,19 @@
                         if (!y || !m || !d || isNaN(hh) || isNaN(mm)) return 0;
                         return new Date(y, m - 1, d, hh, mm, 0, 0).getTime();
                     };
+                    const parseHHMM = (s) => {
+                        if (!s || !String(s).includes(':')) return -1;
+                        const [h, m] = String(s).split(':').map(Number);
+                        return (isNaN(h) || isNaN(m)) ? -1 : (h * 60 + m);
+                    };
+                    const qStartMin = parseHHMM(c.quietStart || '22:30');
+                    const qEndMin = parseHHMM(c.quietEnd || '06:00');
+                    const isInQuietHours = (tsMs) => {
+                        if (!c.quietHoursEnabled || qStartMin < 0 || qEndMin < 0 || qStartMin === qEndMin) return false;
+                        const dt = new Date(tsMs);
+                        const cur = dt.getHours() * 60 + dt.getMinutes();
+                        return qStartMin < qEndMin ? (cur >= qStartMin && cur < qEndMin) : (cur >= qStartMin || cur < qEndMin);
+                    };
                     const hashId = (str, base) => {
                         let h = 2166136261;
                         for (let i = 0; i < str.length; i++) {
@@ -27399,19 +27836,63 @@
                         }
                         return base + (Math.abs(h) % 8500);
                     };
+                    const defSnooze = Math.max(1, Number(c.defaultSnoozeMin) || 10);
 
                     const list = [];
+                    const pushAlert = (item) => {
+                        if (!item || !item.fireAt || item.fireAt <= now + 5000 || item.fireAt > horizonMs) return;
+                        let prio = item.priority || 'normal';
+                        if (isInQuietHours(item.fireAt)) {
+                            if (prio === 'urgent' && c.quietAllowUrgent !== false) {
+                                // Urgent breaks through Quiet Hours!
+                            } else {
+                                prio = 'silent';
+                            }
+                        }
+                        item.priority = prio;
+                        item.snoozeMin = Math.max(1, Number(item.snoozeMin) || defSnooze);
+                        list.push(item);
+                    };
+
                     const days = [];
                     for (let off = 0; off < 7; off++) days.push(app.addDaysISO(today, off));
-                    const daySet = new Set(days);
                     const { targetsByDeadline, byDeadline } = app.getTaskIndexes();
                     const streaks = app.getStreaks ? app.getStreaks() : null;
 
-                    // 1. Morning Agenda Briefing (Google Calendar-style InboxStyle daily summary)
+                    // Helper to expand Event occurrence dates across the next 7 days (supports eventRepeat!)
+                    const getEventDatesInWindow = (ev) => {
+                        if (!ev || !ev.deadline) return [];
+                        const rep = ev.eventRepeat || 'none';
+                        if (rep === 'none') return days.includes(ev.deadline) ? [ev.deadline] : [];
+                        const out = [];
+                        const [sy, sm, sd] = ev.deadline.split('-').map(Number);
+                        const startDt = new Date(sy, sm - 1, sd);
+                        days.forEach(iso => {
+                            if (iso < ev.deadline) return;
+                            if (rep === 'daily') { out.push(iso); return; }
+                            const [yy, mm, dd] = iso.split('-').map(Number);
+                            const dt = new Date(yy, mm - 1, dd);
+                            if (rep === 'weekly' && dt.getDay() === startDt.getDay()) out.push(iso);
+                            else if (rep === 'monthly' && dd === sd) out.push(iso);
+                        });
+                        return out;
+                    };
+
+                    const resolveItemReminders = (item, defaultArr) => {
+                        if (item.remindersMode === 'none' || Number(item.reminderMin) === -1) return [];
+                        if (Array.isArray(item.reminders) && item.reminders.length > 0) {
+                            return item.reminders.map(x => parseInt(x, 10)).filter(x => !isNaN(x) && x >= 0).slice(0, 4);
+                        }
+                        if (item.reminderMin !== undefined && item.reminderMin !== null && item.reminderMin !== '' && Number(item.reminderMin) >= 0) {
+                            return [parseInt(item.reminderMin, 10)];
+                        }
+                        return (Array.isArray(defaultArr) && defaultArr.length ? defaultArr : [10]).slice(0, 4);
+                    };
+
+                    // 1. Morning Agenda Briefing (InboxStyle daily summary)
                     if (c.notifyMorningBriefing !== false) {
                         days.slice(0, 4).forEach(iso => {
                             const fireAt = parseDateTime(iso, c.morningBriefingTime || '07:30');
-                            if (fireAt <= now + 5000 || fireAt > horizonMs) return;
                             const dayAll = byDeadline.get(iso) || [];
                             const evs = dayAll.filter(t => t && t.itemType === 'event');
                             const tsks = (targetsByDeadline.get(iso) || []).filter(t => t && !t.completed && !t.failed);
@@ -27423,7 +27904,7 @@
                             if (tsks.length > 0) lines.push(`✓ ${tsks.length} target(s) due today`);
                             if (streaks && streaks.task && streaks.task.count > 0) lines.push(`🔥 Protect your ${streaks.task.count}-day execution streak`);
                             if (lines.length === 0) lines.push('Set your Top 2 Priorities and hourly blocks in Plan.');
-                            list.push({
+                            pushAlert({
                                 id: hashId('brief|' + iso, 26000),
                                 fireAt,
                                 title: `Good Morning · Today's 21 Agenda`,
@@ -27437,35 +27918,61 @@
                         });
                     }
 
-                    // 2. Scheduled Events (per-event custom lead time or default lead time)
+                    // 2. Scheduled Events (Multi-Reminders + Event Recurrence + All-Day offset!)
                     if (c.notifyEvents) {
+                        const evDefs = Array.isArray(c.defaultEventReminders) ? c.defaultEventReminders : [Number(c.eventLeadMin ?? 10)];
                         (app.tasks || []).forEach(t => {
-                            if (!t || t.itemType !== 'event' || !daySet.has(t.deadline)) return;
-                            const remSetting = (t.reminderMin === undefined || t.reminderMin === null || t.reminderMin === '') ? Number(c.eventLeadMin ?? 10) : Number(t.reminderMin);
-                            if (remSetting < 0) return;
-                            const startAt = t.startTime
-                                ? parseDateTime(t.deadline, t.startTime)
-                                : parseDateTime(t.deadline, c.taskMorningTime || '09:00');
-                            if (!startAt) return;
-                            const fireAt = startAt - (remSetting * 60000);
-                            if (fireAt <= now + 5000 || fireAt > horizonMs) return;
-                            const leadPrefix = remSetting > 0 ? `In ${remSetting}m · ` : 'Starting now · ';
-                            const timeRange = t.startTime ? (t.endTime ? `${t.startTime} – ${t.endTime}` : t.startTime) : 'All day';
-                            list.push({
-                                id: hashId('ev|' + t.id + '|' + t.deadline, 31000),
-                                fireAt,
-                                title: leadPrefix + (t.title || 'Event'),
-                                body: t.eventNotes ? `${timeRange} · ${t.eventNotes}` : `${timeRange} · Tap to view in Agenda`,
-                                subText: 'Calendar Event',
-                                kind: 'event',
-                                taskId: t.id || '',
-                                openTab: 'schedule',
-                                accent: '#6366F1'
+                            if (!t || t.itemType !== 'event') return;
+                            const occDates = getEventDatesInWindow(t);
+                            if (occDates.length === 0) return;
+                            const remMins = resolveItemReminders(t, evDefs);
+                            if (remMins.length === 0) return;
+
+                            occDates.forEach(occIso => {
+                                if (t.startTime) {
+                                    const startAt = parseDateTime(occIso, t.startTime);
+                                    if (!startAt) return;
+                                    const timeRange = t.endTime ? `${t.startTime} – ${t.endTime}` : t.startTime;
+                                    remMins.forEach((rm, rIdx) => {
+                                        const leadPrefix = rm === 0 ? 'Starting now · ' : `In ${app.fmtReminderOffset(rm).replace(' before', '')} · `;
+                                        pushAlert({
+                                            id: hashId(`ev|${t.id}|${occIso}|${rm}`, 31000 + (rIdx * 100)),
+                                            fireAt: startAt - (rm * 60000),
+                                            title: leadPrefix + (t.title || 'Event'),
+                                            body: t.eventNotes ? `${timeRange} · ${t.eventNotes}` : `${timeRange} · Tap to view in Agenda`,
+                                            subText: 'Calendar Event',
+                                            kind: 'event',
+                                            priority: t.notifPriority || 'normal',
+                                            snoozeMin: t.notifSnoozeMin || defSnooze,
+                                            taskId: t.id || '',
+                                            openTab: 'schedule',
+                                            accent: '#6366F1'
+                                        });
+                                    });
+                                } else {
+                                    // All-day Event uses All-Day Event offset & time
+                                    const offDays = Number(c.allDayEventOffsetDays) || 0;
+                                    const alertIso = offDays > 0 ? app.addDaysISO(occIso, -offDays) : occIso;
+                                    const fireAt = parseDateTime(alertIso, c.allDayEventTime || '09:00');
+                                    pushAlert({
+                                        id: hashId(`ev_allday|${t.id}|${occIso}`, 31000),
+                                        fireAt,
+                                        title: (offDays > 0 ? 'Tomorrow · ' : 'Today · ') + (t.title || 'Event'),
+                                        body: t.eventNotes ? `All-day · ${t.eventNotes}` : 'All-day Calendar Event',
+                                        subText: 'Calendar Event',
+                                        kind: 'event',
+                                        priority: t.notifPriority || 'normal',
+                                        snoozeMin: t.notifSnoozeMin || defSnooze,
+                                        taskId: t.id || '',
+                                        openTab: 'schedule',
+                                        accent: '#6366F1'
+                                    });
+                                }
                             });
                         });
                     }
 
-                    // 3. Hourly Vision Blueprint Blocks (with dynamic exact-duration Start Focus button!)
+                    // 3. Hourly Vision Blueprint Blocks (Start Alert + Optional Block-End Log Prompt!)
                     if (c.notifyBlocks) {
                         const bLead = Math.max(0, Number(c.blockLeadMin ?? 5));
                         days.slice(0, 3).forEach(iso => {
@@ -27476,16 +27983,14 @@
                                 if (!b || !b.start || b.type === 'wakeup' || b.type === 'sleep') return;
                                 const startAt = parseDateTime(iso, b.start);
                                 if (!startAt) return;
-                                const fireAt = startAt - (bLead * 60000);
-                                if (fireAt <= now + 5000 || fireAt > horizonMs) return;
                                 const hrs = app.calcIntervalHours ? app.calcIntervalHours(b.start, b.end) : 0.75;
                                 const durMin = Math.max(15, Math.min(120, Math.round((hrs > 0 ? hrs : 0.75) * 60)));
                                 const typeCap = String(b.type || 'Focus').replace(/^\w/, ch => ch.toUpperCase());
                                 const planTxt = (b.plan || b.label || '').trim();
                                 const leadPrefix = bLead > 0 ? `In ${bLead}m · ` : 'Now · ';
-                                list.push({
+                                pushAlert({
                                     id: hashId(`blk|${iso}|${b.start}|${idx}`, 41000),
-                                    fireAt,
+                                    fireAt: startAt - (bLead * 60000),
                                     title: `${leadPrefix}${typeCap} Block (${durMin}m)`,
                                     body: planTxt ? `${b.start}–${b.end || ''} · ${planTxt}` : `${b.start}–${b.end || ''} · Time to execute your blueprint`,
                                     subText: 'Daily Blueprint',
@@ -27494,74 +27999,120 @@
                                     openTab: 'focus',
                                     accent: '#8B5CF6'
                                 });
+                                if (c.notifyBlockEnd && b.end) {
+                                    const endAt = parseDateTime(iso, b.end);
+                                    if (endAt > startAt) {
+                                        pushAlert({
+                                            id: hashId(`blk_end|${iso}|${b.end}|${idx}`, 45000),
+                                            fireAt: endAt,
+                                            title: `${typeCap} Block Complete`,
+                                            body: `Finished ${b.start}–${b.end}. Log your hours on the Output widget or Journal!`,
+                                            subText: 'Blueprint Check-In',
+                                            kind: 'evening',
+                                            openTab: 'log',
+                                            openAction: 'open_journal',
+                                            accent: '#10B981'
+                                        });
+                                    }
+                                }
                             });
                         });
                     }
 
-                    // 4. Daily Targets Reminders (with 1-tap Mark Done!)
+                    // 4. Daily Targets (Timed Targets fire multi-reminders relative to Due Time; All-Day Targets fire at Morning Brief time!)
                     if (c.notifyTasks) {
+                        const tskDefs = Array.isArray(c.defaultTaskReminders) ? c.defaultTaskReminders : [15, 0];
                         days.forEach(iso => {
-                            const due = (targetsByDeadline.get(iso) || []).filter(t => t && !t.completed && !t.failed && Number(t.reminderMin) !== -1);
-                            if (due.length === 0) return;
-                            const fireAt = parseDateTime(iso, c.taskMorningTime || '09:00');
-                            if (fireAt <= now + 5000 || fireAt > horizonMs) return;
-                            if (due.length <= 2) {
-                                due.forEach((t, idx) => {
-                                    list.push({
-                                        id: hashId('tsk|' + t.id + '|' + iso, 51000),
-                                        fireAt: fireAt + (idx * 2000),
-                                        title: `Target Due · ${t.title}`,
-                                        body: `${t.priority || 'Medium'} priority · ${t.category || 'Study'} · Tap Mark Done once finished.`,
+                            const dueAll = (targetsByDeadline.get(iso) || []).filter(t => t && !t.completed && !t.failed && t.remindersMode !== 'none' && Number(t.reminderMin) !== -1);
+                            const timedTargets = dueAll.filter(t => t.dueTime && String(t.dueTime).includes(':'));
+                            const untimedTargets = dueAll.filter(t => !t.dueTime || !String(t.dueTime).includes(':'));
+
+                            // 4a. Timed Targets (Google Calendar Task style — multi-reminders relative to exact dueTime!)
+                            timedTargets.forEach(t => {
+                                const dueAt = parseDateTime(iso, t.dueTime);
+                                if (!dueAt) return;
+                                const remMins = resolveItemReminders(t, tskDefs);
+                                remMins.forEach((rm, rIdx) => {
+                                    const leadPrefix = rm === 0 ? 'Due now · ' : `Due in ${app.fmtReminderOffset(rm).replace(' before', '')} · `;
+                                    pushAlert({
+                                        id: hashId(`tsk_t|${t.id}|${iso}|${rm}`, 51000 + (rIdx * 100)),
+                                        fireAt: dueAt - (rm * 60000),
+                                        title: leadPrefix + (t.title || 'Target'),
+                                        body: `${t.dueTime} · ${t.priority || 'Medium'} priority · ${t.category || 'Study'}`,
                                         subText: 'Target Due',
                                         kind: 'task',
+                                        priority: t.notifPriority || 'normal',
+                                        snoozeMin: t.notifSnoozeMin || defSnooze,
                                         taskId: t.id,
                                         openTab: 'schedule',
                                         accent: '#38BDF8'
                                     });
                                 });
-                            } else {
-                                const top = due[0];
-                                list.push({
-                                    id: hashId('tsk_sum|' + iso, 51000),
-                                    fireAt,
-                                    title: `${due.length} Targets Due Today`,
-                                    body: `Top target: ${top.title} (+${due.length - 1} more). Lock in and clear them.`,
-                                    lines: due.slice(0, 5).map(t => `○ ${t.title} (${t.priority || 'Med'})`),
-                                    subText: 'Daily Targets',
-                                    kind: 'task',
-                                    taskId: top.id,
-                                    openTab: 'schedule',
-                                    accent: '#38BDF8'
-                                });
+                            });
+
+                            // 4b. Untimed All-Day Targets (Morning brief / individual alerts with 1-tap Done)
+                            if (untimedTargets.length > 0) {
+                                const fireAt = parseDateTime(iso, c.taskMorningTime || '09:00');
+                                if (untimedTargets.length <= 2) {
+                                    untimedTargets.forEach((t, idx) => {
+                                        pushAlert({
+                                            id: hashId('tsk|' + t.id + '|' + iso, 54000),
+                                            fireAt: fireAt + (idx * 2000),
+                                            title: `Target Due · ${t.title}`,
+                                            body: `${t.priority || 'Medium'} priority · ${t.category || 'Study'} · Tap Done once finished.`,
+                                            subText: 'Target Due',
+                                            kind: 'task',
+                                            priority: t.notifPriority || 'normal',
+                                            snoozeMin: t.notifSnoozeMin || defSnooze,
+                                            taskId: t.id,
+                                            openTab: 'schedule',
+                                            accent: '#38BDF8'
+                                        });
+                                    });
+                                } else {
+                                    const top = untimedTargets[0];
+                                    const hasUrg = untimedTargets.some(x => x.notifPriority === 'urgent');
+                                    pushAlert({
+                                        id: hashId('tsk_sum|' + iso, 54000),
+                                        fireAt,
+                                        title: `${untimedTargets.length} Targets Due Today`,
+                                        body: `Top target: ${top.title} (+${untimedTargets.length - 1} more).`,
+                                        lines: untimedTargets.slice(0, 5).map(t => `○ ${t.title} (${t.priority || 'Med'})`),
+                                        subText: 'Daily Targets',
+                                        kind: 'task',
+                                        priority: hasUrg ? 'urgent' : 'normal',
+                                        taskId: top.id,
+                                        openTab: 'schedule',
+                                        accent: '#38BDF8'
+                                    });
+                                }
                             }
                         });
                     }
 
-                    // 5. Streak-at-Risk Rescue Alert (fires ONLY if today's streak targets aren't secured yet!)
+                    // 5. Streak-at-Risk Rescue Alert
                     if (c.notifyStreakRescue !== false) {
                         const rescueAt = parseDateTime(today, c.streakRescueTime || '20:00');
-                        if (rescueAt > now + 5000) {
-                            const todayTsk = targetsByDeadline.get(today) || [];
-                            const remTsk = todayTsk.filter(t => t && !t.completed && !t.failed);
-                            const taskNeed = todayTsk.length > 0 && !(streaks && streaks.task && streaks.task.hit);
-                            const studyLog = parseFloat((app.logs[today] || {}).study) || 0;
-                            const studyNeed = (streaks && streaks.study && streaks.study.count > 0) && studyLog <= 3;
-                            if (taskNeed || studyNeed) {
-                                const rLines = [];
-                                if (taskNeed) rLines.push(`⚡ ${remTsk.length} target(s) left to hit 80% today`);
-                                if (studyNeed) rLines.push(`📚 Study logged: ${studyLog}h / >3h needed for streak`);
-                                list.push({
-                                    id: hashId('rescue|' + today, 59000),
-                                    fireAt: rescueAt,
-                                    title: 'Streak at Risk · Finish Strong Tonight',
-                                    body: rLines.join(' · '),
-                                    lines: rLines,
-                                    subText: 'Streak Rescue',
-                                    kind: 'rescue',
-                                    openTab: 'stats',
-                                    accent: '#F43F5E'
-                                });
-                            }
+                        const todayTsk = targetsByDeadline.get(today) || [];
+                        const remTsk = todayTsk.filter(t => t && !t.completed && !t.failed);
+                        const taskNeed = todayTsk.length > 0 && !(streaks && streaks.task && streaks.task.hit);
+                        const studyLog = parseFloat((app.logs[today] || {}).study) || 0;
+                        const studyNeed = (streaks && streaks.study && streaks.study.count > 0) && studyLog <= 3;
+                        if (taskNeed || studyNeed) {
+                            const rLines = [];
+                            if (taskNeed) rLines.push(`⚡ ${remTsk.length} target(s) left to hit 80% today`);
+                            if (studyNeed) rLines.push(`📚 Study logged: ${studyLog}h / >3h needed for streak`);
+                            pushAlert({
+                                id: hashId('rescue|' + today, 59000),
+                                fireAt: rescueAt,
+                                title: 'Streak at Risk · Finish Strong Tonight',
+                                body: rLines.join(' · '),
+                                lines: rLines,
+                                subText: 'Streak Rescue',
+                                kind: 'rescue',
+                                openTab: 'stats',
+                                accent: '#F43F5E'
+                            });
                         }
                     }
 
@@ -27569,8 +28120,7 @@
                     if (c.notifyEvening) {
                         days.slice(0, 5).forEach(iso => {
                             const fireAt = parseDateTime(iso, c.eveningReviewTime || '21:30');
-                            if (fireAt <= now + 5000 || fireAt > horizonMs) return;
-                            list.push({
+                            pushAlert({
                                 id: hashId('eve|' + iso, 61000),
                                 fireAt,
                                 title: 'Evening Audit · Vision vs Reality',
@@ -27585,7 +28135,7 @@
                     }
 
                     list.sort((a, b) => a.fireAt - b.fireAt);
-                    const trimmed = list.slice(0, 65);
+                    const trimmed = list.slice(0, 75);
                     app._lastArmedCalList = trimmed;
                     try {
                         const res = await plugin.syncCalendarReminders({ remindersJson: JSON.stringify(trimmed) });

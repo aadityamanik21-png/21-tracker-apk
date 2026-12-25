@@ -1,5 +1,5 @@
 {
-  "version": "1.3.33",
-  "title": "Automatic Pre-Update Full ZIP Backup & Direct Popup-Free Updates",
-  "notes": "Automatically saves a complete Full Backup (.zip with all data, photos, scans, doodles, and attached files) silently into Downloads/21-Backups/ before every APK and OTA update. Removed the Signing Key Switch and Update Confirmation popups so 21 goes straight from auto-backup to downloading and launching the update automatically."
+  "version": "1.3.34",
+  "title": "Detailed 3-Tab Widget Logger, Custom Trackers Widget & Google Calendar Multi-Notification System",
+  "notes": "Upgraded Output Logger widget into a full 3-tab Daily Journal logger directly on your home screen: Output (+0.5h/+0.25h selectable step, target bars, Undo), Body (Wake/Sleep + auto Sleep Duration, Sleep Quality cycle Deep/Good/Avg/Poor, Weight kg precision stepper -0.5/-0.1/+0.1/+0.5), and Meals (1-tap Breakfast/Lunch/Snacks/Dinner time stamps + Diet cycle + direct +Meal Item / +Mistake), plus a responsive Daily Log Health footer. Added dual Habits / Custom Trackers mode to Habit Radar so every non-habit custom tracker (Yes/No, Number +/-1, Scale, Choice) logs offline from your home screen. Upgraded Tasks & Events with Google Calendar-grade notifications: optional Due Time on Targets, multiple notifications per Event/Target (+At time, +10m, +30m, +1h, +1 day, custom min/hr/day), per-item Alert Style (Normal / Urgent Alarm / Silent) & Snooze duration, Event recurrence (Daily/Weekly/Monthly), and a redesigned 3-tab Calendar Alerts hub (Rules | Defaults | Queue) with Default Event/Target multi-reminders, All-Day event scheduling, Block-End log prompts, and Quiet Hours (DND) with Urgent breakthrough."
 }
