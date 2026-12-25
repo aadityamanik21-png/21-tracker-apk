@@ -27,76 +27,42 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Cache persistent debug keystore (fallback when APK_KEYSTORE_B64 secret is not set)
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: strict21-debug-keystore-v1
+
+      - name: Configure persistent Android APK signing key
+        env:
+          APK_KEYSTORE_B64: ${{ secrets.APK_KEYSTORE_B64 }}
+        run: |
+          mkdir -p ~/.android
+          if [ -n "$APK_KEYSTORE_B64" ]; then
+            echo "$APK_KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > ~/.android/debug.keystore
+            echo "[Sign] Restored PERMANENT signing keystore from GitHub Secret (APK_KEYSTORE_B64)!"
+          elif [ -f ~/.android/debug.keystore ]; then
+            echo "[Sign] Restored cached debug.keystore (consistent signature for in-app self-updates)."
+          else
+            keytool -genkey -v \
+              -keystore ~/.android/debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Strict21,O=21Tracker,C=IN"
+            echo "[Sign] Generated fresh persistent debug.keystore (cached automatically)."
+            echo "[Sign] TIP: For permanent lifetime signing that never expires, add secret APK_KEYSTORE_B64 in Repo Settings -> Secrets."
+          fi
+          keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA256:|Valid from:" || true
+
       - name: Install dependencies
         run: npm install
 
       - name: Build offline web bundle (Tailwind + Font Awesome + Chart.js)
         run: npm run build:web
-
-      - name: Package OTA web bundle & publish direct CDN + GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO_SLUG: ${{ github.repository }}
-        run: |
-          rm -rf release-ota
-          mkdir -p release-ota
-
-          python3 - <<'PY'
-          import hashlib, json, os, zipfile
-
-          zip_path = os.path.join("release-ota", "www-bundle.zip")
-          with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-              for root, _, files in os.walk("www"):
-                  for fn in sorted(files):
-                      full = os.path.join(root, fn)
-                      rel = os.path.relpath(full, "www").replace(os.sep, "/")
-                      zf.write(full, rel)
-
-          with zipfile.ZipFile(zip_path, "r") as zf:
-              names = zf.namelist()
-              assert "index.html" in names, f"index.html missing from zip root: {names[:5]}"
-              assert zf.testzip() is None, "Zip CRC integrity check failed!"
-
-          with open(zip_path, "rb") as f:
-              sha256_hex = hashlib.sha256(f.read()).hexdigest()
-
-          with open("version.json", "r", encoding="utf-8") as f:
-              v = json.load(f)
-
-          repo = os.environ["REPO_SLUG"]
-          v["url"] = f"https://raw.githubusercontent.com/{repo}/ota-dist/www-bundle.zip"
-          v["fallbackUrl"] = f"https://github.com/{repo}/releases/download/ota-latest/www-bundle.zip"
-          v["sha256"] = sha256_hex
-
-          with open(os.path.join("release-ota", "version.json"), "w", encoding="utf-8") as f:
-              json.dump(v, f, indent=2, ensure_ascii=False)
-              f.write("\n")
-
-          print(f"Packaged OTA v{v.get('version', '1.0.0')} ({len(names)} files, {os.path.getsize(zip_path)} bytes, sha256={sha256_hex[:12]}...)")
-          PY
-
-          APP_VER=$(python3 -c "import json; print(json.load(open('version.json'))['version'])")
-
-          # 1. Push single-commit orphan branch 'ota-dist' for zero-redirect HTTPS 200 downloads
-          rm -rf /tmp/ota-dist-repo
-          mkdir -p /tmp/ota-dist-repo
-          cp release-ota/www-bundle.zip release-ota/version.json /tmp/ota-dist-repo/
-          (
-            cd /tmp/ota-dist-repo
-            git init -b ota-dist
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add www-bundle.zip version.json
-            git commit -m "OTA v$APP_VER"
-            git push --force "https://x-access-token:${GH_TOKEN}@github.com/${REPO_SLUG}.git" ota-dist:ota-dist
-          )
-          rm -rf /tmp/ota-dist-repo
-
-          # 2. Also publish fallback GitHub Release 'ota-latest'
-          gh release delete ota-latest --cleanup-tag -y || true
-          gh release create ota-latest release-ota/www-bundle.zip release-ota/version.json \
-            --title "OTA v$APP_VER" \
-            --notes "Automated self-hosted offline OTA bundle for 21"
 
       - name: Initialize & sync Capacitor Android project
         run: |
@@ -105,10 +71,10 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Inject Native App Blocker & YT Shorts Shield
+      - name: Inject Native App Blocker, 6 Widgets, Notifications & APK Self-Updater
         run: node native-blocker/apply-blocker.js
 
-      - name: Sync APK version from version.json & verify 6 widgets
+      - name: Sync APK version from version.json & verify native features
         run: |
           python3 - <<'PY'
           import json, os, re, sys
@@ -137,7 +103,7 @@ jobs:
               f.write(g)
           print(f"[Verify] Android APK version locked -> versionCode={vcode}, versionName={ver}")
 
-          # 2. Verify all 6 widgets + Control Panel + Calendar Alerts were injected (catches stale native-blocker/ files!)
+          # 2. Verify all 6 widgets + Control Panel + Calendar Alerts + Self-Updater permission & FileProvider
           manifest_path = "android/app/src/main/AndroidManifest.xml"
           with open(manifest_path, "r", encoding="utf-8") as f:
               m = f.read()
@@ -151,13 +117,20 @@ jobs:
               ".BlockerControlReceiver",
               ".CalendarAlarmReceiver",
               ".SystemEventReceiver",
+              "android.permission.REQUEST_INSTALL_PACKAGES",
           ]
           missing = [r for r in required if f'android:name="{r}"' not in m]
           if missing:
               print("ERROR: Your native-blocker/ folder on GitHub is OUTDATED! Missing from AndroidManifest.xml:", missing)
-              print("FIX: Open the native-blocker/ folder on GitHub and upload all 4 new files inside it (especially apply-blocker.js).")
+              print("FIX: Open the native-blocker/ folder on GitHub and upload all 4 new files inside it.")
               sys.exit(1)
-          print("[Verify] Confirmed all 6 Life-OS widgets + Blocker Control Panel + Calendar Alerts in AndroidManifest.xml!")
+
+          fp_path = "android/app/src/main/res/xml/file_paths.xml"
+          assert os.path.exists(fp_path), "Missing res/xml/file_paths.xml"
+          with open(fp_path, "r", encoding="utf-8") as f:
+              fp_txt = f.read()
+          assert "strict21_apk_updates" in fp_txt, "Missing strict21_apk_updates cache-path in file_paths.xml"
+          print("[Verify] Confirmed 6 Life-OS widgets + Blocker Control Panel + Calendar Alerts + APK Self-Updater!")
           PY
 
       - name: Inject 21 app icons, dark splash, notification icon & permissions
@@ -169,7 +142,6 @@ jobs:
 
           res_dir = "android/app/src/main/res"
 
-          # 1. Generate all mipmap launcher + adaptive foreground/background icons from icon-1024.png
           if os.path.exists("icon-1024.png"):
               src = Image.open("icon-1024.png").convert("RGBA")
               densities = {
@@ -194,26 +166,22 @@ jobs:
                       os.path.join(mdir, "ic_launcher_background.png"), "PNG"
                   )
 
-          # 2. Replace any default Capacitor splash.png with solid #09090b (zero white boot flash)
           for root, _, files in os.walk(res_dir):
               for fn in files:
                   if fn == "splash.png":
                       p = os.path.join(root, fn)
                       Image.new("RGB", (16, 16), (9, 9, 11)).save(p, "PNG")
 
-          # 3. Set adaptive launcher background color XML to obsidian (#09090b)
           values_dir = os.path.join(res_dir, "values")
           os.makedirs(values_dir, exist_ok=True)
           with open(os.path.join(values_dir, "ic_launcher_background.xml"), "w", encoding="utf-8") as f:
               f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#09090b</color>\n</resources>\n')
 
-          # 4. Copy monochrome Focus notification icon (ic_stat_21.xml)
           if os.path.exists("ic_stat_21.xml"):
               draw_dir = os.path.join(res_dir, "drawable")
               os.makedirs(draw_dir, exist_ok=True)
               shutil.copyfile("ic_stat_21.xml", os.path.join(draw_dir, "ic_stat_21.xml"))
 
-          # 5. Ensure Android 13+ notification & wake permissions in AndroidManifest.xml
           manifest_path = "android/app/src/main/AndroidManifest.xml"
           if os.path.exists(manifest_path):
               with open(manifest_path, "r", encoding="utf-8") as f:
@@ -233,7 +201,6 @@ jobs:
               with open(manifest_path, "w", encoding="utf-8") as f:
                   f.write(m)
 
-          # 6. Darken any white background colors in styles.xml
           styles_path = os.path.join(values_dir, "styles.xml")
           if os.path.exists(styles_path):
               with open(styles_path, "r", encoding="utf-8") as f:
@@ -256,7 +223,93 @@ jobs:
           APP_VER=$(python3 -c "import json; print(json.load(open('version.json'))['version'])")
           mkdir -p release-apk
           cp android/app/build/outputs/apk/debug/app-debug.apk "release-apk/21-Tracker-v${APP_VER}.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "release-apk/21-Tracker.apk"
           ls -lh release-apk/
+
+      - name: Publish OTA Web Bundle + Self-Updating APK Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_SLUG: ${{ github.repository }}
+        run: |
+          rm -rf release-ota
+          mkdir -p release-ota
+
+          python3 - <<'PY'
+          import hashlib, json, os, re, zipfile
+
+          zip_path = os.path.join("release-ota", "www-bundle.zip")
+          with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+              for root, _, files in os.walk("www"):
+                  for fn in sorted(files):
+                      full = os.path.join(root, fn)
+                      rel = os.path.relpath(full, "www").replace(os.sep, "/")
+                      zf.write(full, rel)
+
+          with zipfile.ZipFile(zip_path, "r") as zf:
+              names = zf.namelist()
+              assert "index.html" in names, f"index.html missing from zip root: {names[:5]}"
+              assert zf.testzip() is None, "Zip CRC integrity check failed!"
+
+          with open(zip_path, "rb") as f:
+              web_sha256 = hashlib.sha256(f.read()).hexdigest()
+
+          apk_path = os.path.join("release-apk", "21-Tracker.apk")
+          assert os.path.exists(apk_path), "Built 21-Tracker.apk missing!"
+          with open(apk_path, "rb") as f:
+              apk_sha256 = hashlib.sha256(f.read()).hexdigest()
+          apk_size = os.path.getsize(apk_path)
+
+          with open("version.json", "r", encoding="utf-8") as f:
+              v = json.load(f)
+
+          ver = str(v.get("version", "1.0.0")).strip()
+          parts = [int(x) for x in re.findall(r"\d+", ver)[:3]]
+          while len(parts) < 3:
+              parts.append(0)
+          native_code = parts[0] * 10000 + parts[1] * 100 + parts[2]
+
+          repo = os.environ["REPO_SLUG"]
+          v["url"] = f"https://raw.githubusercontent.com/{repo}/ota-dist/www-bundle.zip"
+          v["fallbackUrl"] = f"https://github.com/{repo}/releases/download/ota-latest/www-bundle.zip"
+          v["sha256"] = web_sha256
+          v["nativeVersion"] = ver
+          v["nativeCode"] = native_code
+          v["apkUrl"] = f"https://github.com/{repo}/releases/download/ota-latest/21-Tracker.apk"
+          v["apkSha256"] = apk_sha256
+          v["apkSize"] = apk_size
+
+          with open(os.path.join("release-ota", "version.json"), "w", encoding="utf-8") as f:
+              json.dump(v, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+
+          print(f"Packaged OTA + APK v{ver} (code={native_code}, www={os.path.getsize(zip_path)}B, apk={apk_size}B, apkSha={apk_sha256[:12]}...)")
+          PY
+
+          APP_VER=$(python3 -c "import json; print(json.load(open('version.json'))['version'])")
+
+          # 1. Push single-commit orphan branch 'ota-dist' for instant zero-redirect manifest & OTA web downloads
+          rm -rf /tmp/ota-dist-repo
+          mkdir -p /tmp/ota-dist-repo
+          cp release-ota/www-bundle.zip release-ota/version.json /tmp/ota-dist-repo/
+          (
+            cd /tmp/ota-dist-repo
+            git init -b ota-dist
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add www-bundle.zip version.json
+            git commit -m "OTA + APK v$APP_VER"
+            git push --force "https://x-access-token:${GH_TOKEN}@github.com/${REPO_SLUG}.git" ota-dist:ota-dist
+          )
+          rm -rf /tmp/ota-dist-repo
+
+          # 2. Publish unified GitHub Release 'ota-latest' containing www-bundle.zip, version.json & direct 21-Tracker.apk
+          gh release delete ota-latest --cleanup-tag -y || true
+          gh release create ota-latest \
+            release-ota/www-bundle.zip \
+            release-ota/version.json \
+            release-apk/21-Tracker.apk \
+            --title "21 v$APP_VER (OTA + Self-Updating APK)" \
+            --notes "Automated self-hosted OTA web bundle + signed self-updating Android APK for 21 v$APP_VER"
 
       - name: Upload downloadable APK
         uses: actions/upload-artifact@v4
