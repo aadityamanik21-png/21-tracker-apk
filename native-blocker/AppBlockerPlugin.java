@@ -8,7 +8,12 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.ContentValues;
 import android.content.pm.PackageInfo;
+import android.content.pm.Signature;
+import android.content.pm.SigningInfo;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import androidx.core.content.FileProvider;
@@ -31,7 +36,9 @@ import org.json.JSONObject;
 
 import java.io.BufferedInputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.OutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -48,7 +55,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.30).
+ * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.31).
  * Tracks MainActivity foreground/background lifecycle and excludes system/launcher apps
  * from the installed apps picker, plus home-screen widget snapshot & action sync.
  */
@@ -650,6 +657,94 @@ public class AppBlockerPlugin extends Plugin {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? info.getLongVersionCode() : info.versionCode;
     }
 
+    @SuppressWarnings("deprecation")
+    private String extractCertSha256(PackageInfo pi) {
+        if (pi == null) return "";
+        try {
+            Signature[] sigs = null;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && pi.signingInfo != null) {
+                SigningInfo si = pi.signingInfo;
+                sigs = si.hasMultipleSigners() ? si.getApkContentsSigners() : si.getSigningCertificateHistory();
+            }
+            if ((sigs == null || sigs.length == 0) && pi.signatures != null) {
+                sigs = pi.signatures;
+            }
+            if (sigs == null || sigs.length == 0 || sigs[0] == null) return "";
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] dig = md.digest(sigs[0].toByteArray());
+            StringBuilder sb = new StringBuilder(dig.length * 2);
+            for (byte b : dig) sb.append(String.format(Locale.US, "%02x", b & 0xff));
+            return sb.toString();
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private String getInstalledCertSha256(Context ctx) {
+        try {
+            int flags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+                    ? PackageManager.GET_SIGNING_CERTIFICATES
+                    : PackageManager.GET_SIGNATURES;
+            PackageInfo pi = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), flags);
+            return extractCertSha256(pi);
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private String getArchiveCertSha256(Context ctx, File apkFile) {
+        if (apkFile == null || !apkFile.exists()) return "";
+        try {
+            int flags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+                    ? PackageManager.GET_SIGNING_CERTIFICATES
+                    : PackageManager.GET_SIGNATURES;
+            PackageInfo pi = ctx.getPackageManager().getPackageArchiveInfo(apkFile.getAbsolutePath(), flags);
+            return extractCertSha256(pi);
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    private String copyApkToPublicDownloads(Context ctx, File srcFile, String displayName) {
+        if (srcFile == null || !srcFile.exists()) return "";
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.Downloads.DISPLAY_NAME, displayName);
+                cv.put(MediaStore.Downloads.MIME_TYPE, "application/vnd.android.package-archive");
+                cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                Uri uri = ctx.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                if (uri != null) {
+                    try (InputStream in = new FileInputStream(srcFile);
+                         OutputStream out = ctx.getContentResolver().openOutputStream(uri)) {
+                        if (out != null) {
+                            byte[] buf = new byte[16384];
+                            int n;
+                            while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+                            out.flush();
+                            return "Downloads/" + displayName;
+                        }
+                    }
+                }
+            }
+            File dlDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+            if (dlDir != null && (dlDir.exists() || dlDir.mkdirs())) {
+                File outF = new File(dlDir, displayName);
+                try (InputStream in = new FileInputStream(srcFile);
+                     FileOutputStream out = new FileOutputStream(outF)) {
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+                    out.flush();
+                    return "Downloads/" + displayName;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return "";
+    }
+
     private void cleanupObsoleteCachedApk() {
         try {
             Context ctx = getContext();
@@ -720,7 +815,7 @@ public class AppBlockerPlugin extends Plugin {
                 conn.setInstanceFollowRedirects(false);
                 conn.setConnectTimeout(18000);
                 conn.setReadTimeout(30000);
-                conn.setRequestProperty("User-Agent", "Strict21-Android-Updater/1.3.30");
+                conn.setRequestProperty("User-Agent", "Strict21-Android-Updater/1.3.31");
                 conn.setRequestProperty("Accept", "application/octet-stream, application/vnd.android.package-archive, */*");
                 int code = conn.getResponseCode();
                 if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
@@ -809,6 +904,7 @@ public class AppBlockerPlugin extends Plugin {
         ret.put("canRequestPackageInstalls", canInstallPackages(ctx));
         ret.put("hasCachedApk", validCached);
         ret.put("cachedApkVersionCode", validCached ? cachedCode : 0L);
+        ret.put("signingCertSha256", getInstalledCertSha256(ctx));
         call.resolve(ret);
     }
 
@@ -909,6 +1005,23 @@ public class AppBlockerPlugin extends Plugin {
                             && ctx.getPackageName().equals(existingArch.packageName)
                             && getArchiveVersionCode(existingArch) >= expectedCode) {
                         emitApkProgress("ready", 100, finalFile.length(), finalFile.length());
+                        String instCert0 = getInstalledCertSha256(ctx);
+                        String archCert0 = getArchiveCertSha256(ctx, finalFile);
+                        if (!instCert0.isEmpty() && !archCert0.isEmpty() && !instCert0.equalsIgnoreCase(archCert0)) {
+                            String verName0 = call.getString("versionName", "");
+                            String dlName0 = (verName0 != null && !verName0.isEmpty()) ? ("21-Tracker-v" + verName0 + ".apk") : "21-Tracker-update.apk";
+                            String savedPath0 = copyApkToPublicDownloads(ctx, finalFile, dlName0);
+                            JSObject ret = new JSObject();
+                            ret.put("ok", true);
+                            ret.put("downloaded", true);
+                            ret.put("signatureMismatch", true);
+                            ret.put("savedPath", savedPath0);
+                            ret.put("installedCert", instCert0);
+                            ret.put("apkCert", archCert0);
+                            ret.put("launchedInstaller", false);
+                            call.resolve(ret);
+                            return;
+                        }
                         if (!canInstallPackages(ctx)) {
                             JSObject ret = new JSObject();
                             ret.put("ok", true);
@@ -978,6 +1091,26 @@ public class AppBlockerPlugin extends Plugin {
 
                 emitApkProgress("ready", 100, finalFile.length(), finalFile.length());
 
+                // Verify signing certificate matches currently installed APK BEFORE launching Android installer!
+                String installedCert = getInstalledCertSha256(ctx);
+                String archiveCert = getArchiveCertSha256(ctx, finalFile);
+                if (!installedCert.isEmpty() && !archiveCert.isEmpty() && !installedCert.equalsIgnoreCase(archiveCert)) {
+                    String verName = call.getString("versionName", "");
+                    String dlName = (verName != null && !verName.isEmpty()) ? ("21-Tracker-v" + verName + ".apk") : "21-Tracker-update.apk";
+                    String savedPath = copyApkToPublicDownloads(ctx, finalFile, dlName);
+                    JSObject ret = new JSObject();
+                    ret.put("ok", true);
+                    ret.put("downloaded", true);
+                    ret.put("signatureMismatch", true);
+                    ret.put("savedPath", savedPath);
+                    ret.put("installedCert", installedCert);
+                    ret.put("apkCert", archiveCert);
+                    ret.put("launchedInstaller", false);
+                    ret.put("versionCode", archCode);
+                    call.resolve(ret);
+                    return;
+                }
+
                 if (!canInstallPackages(ctx)) {
                     JSObject ret = new JSObject();
                     ret.put("ok", true);
@@ -1010,5 +1143,20 @@ public class AppBlockerPlugin extends Plugin {
                 apkDownloadRunning.set(false);
             }
         });
+    }
+
+    @PluginMethod
+    public void requestSelfUninstall(PluginCall call) {
+        try {
+            Context ctx = getContext();
+            Intent intent = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + ctx.getPackageName()));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(intent);
+            JSObject ret = new JSObject();
+            ret.put("ok", true);
+            call.resolve(ret);
+        } catch (Throwable e) {
+            call.reject("Could not open uninstall prompt: " + e.getMessage());
+        }
     }
 }
