@@ -1,5 +1,5 @@
 {
-  "version": "1.3.32",
-  "title": "Redesigned Custom Notification Control Panel, Clean 3-Tab Settings & Dark Mode Toggle",
-  "notes": "Replaced the truncated default Android notification with a custom RemoteViews Life-OS Control Panel & Live Focus Timer UI (both collapsed and expanded) featuring 2 interactive toggle tiles (App Shield + YT Shorts), live pause Chronometer, saves counter, and full-width non-truncating buttons (Pause 10m, 25m Focus, Manage) that look sharp in both Light and Dark shades. Cleaned up Calendar Alert labels so buttons never clip on Realme UI. Redesigned Settings into a calm 3-tab hub (General, Sync & Backup, System) with a smooth animated Dark/Light Mode switch toggle at the top and collapsible Sync credentials."
+  "version": "1.3.33",
+  "title": "Automatic Pre-Update Full ZIP Backup & Direct Popup-Free Updates",
+  "notes": "Automatically saves a complete Full Backup (.zip with all data, photos, scans, doodles, and attached files) silently into Downloads/21-Backups/ before every APK and OTA update. Removed the Signing Key Switch and Update Confirmation popups so 21 goes straight from auto-backup to downloading and launching the update automatically."
 }

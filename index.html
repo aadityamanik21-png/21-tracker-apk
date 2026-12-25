@@ -5866,7 +5866,7 @@
                 <div class="flex items-center gap-2">
                     <h3 class="font-black text-base tracking-tight">Settings</h3>
                     <button type="button" onclick="app.checkSelfUpdate(true)" title="Check for updates" class="px-2 py-0.5 rounded-full bg-cyan-500/12 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 text-[10px] font-mono font-bold">
-                        <span id="settings-app-ver">v1.3.32</span>
+                        <span id="settings-app-ver">v1.3.33</span>
                     </button>
                 </div>
                 <button type="button" onclick="app.closeModal('settings-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
@@ -8431,7 +8431,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.32',
+            APP_BUILD_VERSION: '1.3.33',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -8690,38 +8690,6 @@
                 ov.classList.remove('hidden');
             },
 
-            showApkSignatureSwitchGuide: (remote, savedPath = '') => {
-                const verLbl = (remote && (remote.nativeVersion || remote.version)) || 'latest';
-                const pathLine = savedPath
-                    ? `Saved 21-Tracker-v${verLbl}.apk to ${savedPath}. `
-                    : 'Your installed 21 uses an older temporary signing key. ';
-                app._setUpdateOverlayState({
-                    open: true,
-                    isApk: true,
-                    kicker: '1-Time Signing Key Switch',
-                    title: `Upgrade to v${verLbl}`,
-                    notes: `${pathLine}Save a Full ZIP backup first, uninstall old 21 once, then install the new APK from Downloads (every update after this installs in 1 tap).`,
-                    showProg: false,
-                    actionsHtml: `
-                        <div class="w-full space-y-2">
-                            <button type="button" onclick="app.exportFullZipBackup()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">1. Export Full Backup (.zip)</button>
-                            <div class="flex gap-2">
-                                <button type="button" onclick="app.dismissApkUpdatePrompt()" class="flex-1 py-2.5 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-bold">Later</button>
-                                <button type="button" onclick="app.requestSelfUninstallForUpgrade()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black">2. Uninstall Old 21</button>
-                            </div>
-                        </div>`
-                });
-            },
-
-            requestSelfUninstallForUpgrade: async () => {
-                const plugin = app.getBlockerPlugin();
-                if (plugin && typeof plugin.requestSelfUninstall === 'function') {
-                    await plugin.requestSelfUninstall().catch(() => {});
-                } else {
-                    app.showToast('Uninstall old 21 from Phone Settings, then install the new APK from Downloads', 3600);
-                }
-            },
-
             dismissApkUpdatePrompt: () => {
                 if (app._pendingApkUpdate && app._pendingApkUpdate.nativeCode) {
                     app._apkUpdateDismissedCode = app._pendingApkUpdate.nativeCode;
@@ -8799,14 +8767,25 @@
                     app._setUpdateOverlayState({
                         open: true,
                         isApk: true,
-                        kicker: 'Native APK Self-Update',
-                        title: `Downloading v${verLbl}${sizeMb}`,
-                        notes: remote.notes || 'Downloading verified native Android update...',
+                        kicker: 'Auto Update',
+                        title: `Updating to v${verLbl}${sizeMb}`,
+                        notes: remote.notes || 'Saving full backup & downloading verified Android update...',
                         showProg: true,
-                        pct: 4,
-                        pctText: 'Connecting to GitHub Release...',
+                        pct: 6,
+                        pctText: 'Auto-saving full backup (.zip)...',
                         actionsHtml: `<button type="button" onclick="app.cancelNativeApkDownload()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold">Cancel</button>`
                     });
+
+                    // Automatically save full ZIP backup (all data + photos + attached files) to Downloads/21-Backups/
+                    const bkpRes = await app.autoSaveFullBackupBeforeUpdate(verLbl);
+                    const pctEl0 = document.getElementById('ota-pct');
+                    const barEl0 = document.getElementById('ota-bar');
+                    if (barEl0) barEl0.style.width = '12%';
+                    if (pctEl0) {
+                        pctEl0.textContent = (bkpRes && bkpRes.savedPath)
+                            ? `Backup saved · Downloading v${verLbl}...`
+                            : `Connecting to GitHub Release...`;
+                    }
 
                     if (typeof plugin.addListener === 'function') {
                         progListener = await Promise.resolve(plugin.addListener('apkUpdateProgress', (ev) => {
@@ -8836,11 +8815,6 @@
                         expectedVersionCode: Number(remote.nativeCode) || 0,
                         versionName: verLbl
                     });
-
-                    if (res && res.signatureMismatch) {
-                        app.showApkSignatureSwitchGuide(remote, res.savedPath || '');
-                        return;
-                    }
 
                     if (res && res.needsPermission) {
                         app._setUpdateOverlayState({
@@ -8956,29 +8930,11 @@
                     );
 
                     if (needsApkUpdate) {
+                        if (!manual && app._apkUpdateDismissedCode === remoteNativeCode) return;
                         app._pendingApkUpdate = remote;
                         app.closeModal('settings-modal');
                         app._otaChecking = false;
-
-                        if (manual) {
-                            await app.startNativeApkSelfUpdate(remote);
-                            return;
-                        }
-
-                        // Silent auto-check found a newer native APK: show clean non-intrusive install prompt (once per session)
-                        if (app._apkUpdateDismissedCode === remoteNativeCode) return;
-                        const sizeMb = remote.apkSize > 0 ? ` · ${(remote.apkSize / 1048576).toFixed(1)} MB` : '';
-                        app._setUpdateOverlayState({
-                            open: true,
-                            isApk: true,
-                            kicker: 'Native App Update Ready',
-                            title: `21 v${remoteNativeVer}${sizeMb}`,
-                            notes: remote.notes || 'Includes native widgets, blocker & notification upgrades.',
-                            showProg: false,
-                            actionsHtml: `
-                                <button type="button" onclick="app.dismissApkUpdatePrompt()" class="flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold">Later</button>
-                                <button type="button" onclick="app.startNativeApkSelfUpdate(app._pendingApkUpdate)" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">Update Now</button>`
-                        });
+                        await app.startNativeApkSelfUpdate(remote);
                         return;
                     }
 
@@ -9007,10 +8963,21 @@
                         isApk: false,
                         kicker: 'Live Web Update',
                         title: remote.title ? `${remote.title} (v${remoteVer})` : `Updating to v${remoteVer}`,
+                        notes: remote.notes || 'Auto-saving full backup & applying update...',
+                        showProg: true,
+                        pct: 8,
+                        pctText: 'Auto-saving full backup (.zip)...'
+                    });
+                    await app.autoSaveFullBackupBeforeUpdate(remoteVer);
+                    app._setUpdateOverlayState({
+                        open: true,
+                        isApk: false,
+                        kicker: 'Live Web Update',
+                        title: remote.title ? `${remote.title} (v${remoteVer})` : `Updating to v${remoteVer}`,
                         notes: remote.notes || 'Installing latest improvements...',
                         showProg: true,
-                        pct: alreadyDownloaded ? 85 : 12,
-                        pctText: alreadyDownloaded ? 'Applying update...' : 'Downloading update...'
+                        pct: alreadyDownloaded ? 85 : 14,
+                        pctText: alreadyDownloaded ? 'Backup saved · Applying update...' : 'Backup saved · Downloading update...'
                     });
 
                     if (!alreadyDownloaded) {
@@ -9414,10 +9381,10 @@
                     statusEl.innerHTML = '<b>Web Preview:</b> Home screen widgets are available inside the installed Android APK.';
                 } else if (!hasNativeQuery) {
                     statusEl.className = 'p-3 rounded-xl text-xs bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 leading-relaxed';
-                    statusEl.innerHTML = '<b>Old APK Detected (OTA Only):</b> Your web UI updated via OTA, but OTA cannot add new Android widgets. Download &amp; install <b>21-Tracker-v1.3.32.apk</b> from GitHub Actions Artifacts to unlock all 6 widgets.';
+                    statusEl.innerHTML = '<b>Old APK Detected (OTA Only):</b> Your web UI updated via OTA, but OTA cannot add new Android widgets. Download &amp; install <b>21-Tracker-v1.3.33.apk</b> from GitHub Actions Artifacts to unlock all 6 widgets.';
                 } else if (installedCount < 6) {
                     statusEl.className = 'p-3 rounded-xl text-xs bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 leading-relaxed';
-                    statusEl.innerHTML = `<b>Installed APK has ${installedCount}/6 widgets:</b> Update all 4 files inside <code>native-blocker/</code> on GitHub, rebuild, and install <b>21-Tracker-v1.3.32.apk</b>.`;
+                    statusEl.innerHTML = `<b>Installed APK has ${installedCount}/6 widgets:</b> Update all 4 files inside <code>native-blocker/</code> on GitHub, rebuild, and install <b>21-Tracker-v1.3.33.apk</b>.`;
                 } else {
                     statusEl.className = 'p-3 rounded-xl text-xs bg-emerald-500/15 border border-emerald-500/40 text-emerald-800 dark:text-emerald-200 leading-relaxed';
                     statusEl.innerHTML = `<b>All ${installedCount}/6 Widgets Installed${apkVerInfo}!</b> Tap <b>Pin</b> on any widget below to place it straight on your home screen.`;
@@ -9452,7 +9419,7 @@
             pinHomeWidget: async (providerClass, label) => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.pinWidget !== 'function') {
-                    app.showToast('Install the v1.3.32 APK to pin widgets directly');
+                    app.showToast('Install the v1.3.33 APK to pin widgets directly');
                     return;
                 }
                 try {
@@ -27285,7 +27252,7 @@
                 if (plugin && typeof plugin.openExactAlarmSettings === 'function') {
                     await plugin.openExactAlarmSettings().catch(() => {});
                 } else {
-                    app.showToast('Install v1.3.32 APK to configure exact alarms');
+                    app.showToast('Install v1.3.33 APK to configure exact alarms');
                 }
             },
 
@@ -27379,7 +27346,7 @@
             sendTestCalendarAlert: async () => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.testCalendarNotification !== 'function') {
-                    app.showToast('Install the v1.3.32 APK to test native Calendar alerts');
+                    app.showToast('Install the v1.3.33 APK to test native Calendar alerts');
                     return;
                 }
                 try {
@@ -27804,10 +27771,8 @@
                 return 'bin';
             },
 
-            exportFullZipBackup: async () => {
+            _buildFullBackupZipPackage: async () => {
                 await app.flushStorageNow();
-                app.showToast('Packaging full backup with photos & files...', 3000);
-                // Ensure any legacy inline data:image/ inside notes is extracted to IndexedDB before packing
                 if (app._idbAvailable && app.logs) {
                     for (const d of Object.keys(app.logs)) {
                         const lg = app.logs[d];
@@ -27829,7 +27794,6 @@
                     const recMap = new Map();
                     allRecs.forEach(r => { if (r && r.id) recMap.set(r.id, r); });
 
-                    // Include every referenced photo/file AND every non-orphaned local media/file in IndexedDB
                     allRecs.forEach(r => {
                         if (r && r.id && r.blob && !r.orphanedAt) usedIds.add(r.id);
                     });
@@ -27893,6 +27857,56 @@
 
                 zipEntries.unshift({ name: 'backup.json', data: JSON.stringify(payload, null, 2) });
                 const zipBytes = app._buildZipBytes(zipEntries);
+                return { zipBytes, photoCount, fileCount, missingMedia };
+            },
+
+            autoSaveFullBackupBeforeUpdate: async (targetVer = '') => {
+                if (!app.isNativeApp()) return { ok: false };
+                try {
+                    const today = app.getTodayISO();
+                    const cleanVer = String(targetVer || 'update').replace(/[^a-zA-Z0-9._-]+/g, '');
+                    const tag = `${cleanVer}|${today}`;
+                    if (localStorage.getItem('strict_last_auto_backup_tag') === tag) {
+                        return { ok: true, skipped: true, savedPath: localStorage.getItem('strict_last_auto_backup_path') || '' };
+                    }
+                    const { zipBytes } = await app._buildFullBackupZipPackage();
+                    const fileName = `21_auto_backup_before_v${cleanVer}_${today}.zip`;
+                    const b64Zip = app._u8ToBase64(zipBytes);
+
+                    const plugin = app.getBlockerPlugin();
+                    if (plugin && typeof plugin.saveBackupToDownloads === 'function') {
+                        const res = await plugin.saveBackupToDownloads({
+                            fileName,
+                            base64Data: b64Zip,
+                            subFolder: '21-Backups'
+                        });
+                        if (res && res.ok) {
+                            localStorage.setItem('strict_last_auto_backup_tag', tag);
+                            localStorage.setItem('strict_last_auto_backup_path', res.savedPath || (`Downloads/21-Backups/${fileName}`));
+                            return res;
+                        }
+                    }
+
+                    // Fallback to Capacitor Filesystem Documents directory if running an older native bridge
+                    const Filesystem = app.getNativePlugin('Filesystem');
+                    if (Filesystem && typeof Filesystem.writeFile === 'function') {
+                        await Filesystem.writeFile({
+                            path: fileName,
+                            data: b64Zip,
+                            directory: 'DOCUMENTS'
+                        });
+                        const p = `Documents/${fileName}`;
+                        localStorage.setItem('strict_last_auto_backup_tag', tag);
+                        localStorage.setItem('strict_last_auto_backup_path', p);
+                        return { ok: true, savedPath: p };
+                    }
+                } catch (e) {}
+                return { ok: false };
+            },
+
+            exportFullZipBackup: async () => {
+                app.showToast('Packaging full backup with photos & files...', 3000);
+                const { zipBytes, photoCount, fileCount, missingMedia } = await app._buildFullBackupZipPackage();
                 const fileName = `21_full_backup_${app.getTodayISO()}.zip`;
                 const mbTxt = (zipBytes.length / 1048576).toFixed(2);
                 const summary = `${photoCount} photo(s) & ${fileCount} file(s) bundled (${mbTxt} MB)` + (missingMedia > 0 ? `\n(${missingMedia} uncached remote item(s) skipped)` : '');
@@ -27900,8 +27914,9 @@
                 if (app.isNativeApp()) {
                     const Filesystem = app.getNativePlugin('Filesystem');
                     const Share = app.getNativePlugin('Share');
+                    const plugin = app.getBlockerPlugin();
+                    const b64Zip = app._u8ToBase64(zipBytes);
                     if (Filesystem && typeof Filesystem.writeFile === 'function') {
-                        const b64Zip = app._u8ToBase64(zipBytes);
                         try {
                             const res = await Filesystem.writeFile({
                                 path: fileName,
@@ -27919,6 +27934,21 @@
                                 return;
                             }
                         } catch (e) {}
+                    }
+                    if (plugin && typeof plugin.saveBackupToDownloads === 'function') {
+                        try {
+                            const saved = await plugin.saveBackupToDownloads({
+                                fileName,
+                                base64Data: b64Zip,
+                                subFolder: '21-Backups'
+                            });
+                            if (saved && saved.ok) {
+                                app.showNotice(`Saved to ${saved.savedPath}\n\n${summary}`, 'Full Backup Exported');
+                                return;
+                            }
+                        } catch (e) {}
+                    }
+                    if (Filesystem && typeof Filesystem.writeFile === 'function') {
                         try {
                             await Filesystem.writeFile({
                                 path: fileName,
