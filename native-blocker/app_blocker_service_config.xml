@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 21 App Shield & YouTube Shorts Blocker Accessibility Config (v1.3.32 · Fast-Path) -->
+<!-- 21 App Shield & YouTube Shorts Blocker Accessibility Config (v1.3.33 · Fast-Path) -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeWindowsChanged|typeViewScrolled"
     android:accessibilityFeedbackType="feedbackGeneric"

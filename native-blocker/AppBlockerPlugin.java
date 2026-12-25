@@ -23,6 +23,7 @@ import android.os.PowerManager;
 import android.os.Process;
 import android.provider.Settings;
 import android.text.TextUtils;
+import android.util.Base64;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -55,7 +56,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.32).
+ * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.33).
  * Tracks MainActivity foreground/background lifecycle and excludes system/launcher apps
  * from the installed apps picker, plus home-screen widget snapshot & action sync.
  */
@@ -815,7 +816,7 @@ public class AppBlockerPlugin extends Plugin {
                 conn.setInstanceFollowRedirects(false);
                 conn.setConnectTimeout(18000);
                 conn.setReadTimeout(30000);
-                conn.setRequestProperty("User-Agent", "Strict21-Android-Updater/1.3.32");
+                conn.setRequestProperty("User-Agent", "Strict21-Android-Updater/1.3.33");
                 conn.setRequestProperty("Accept", "application/octet-stream, application/vnd.android.package-archive, */*");
                 int code = conn.getResponseCode();
                 if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
@@ -1005,23 +1006,6 @@ public class AppBlockerPlugin extends Plugin {
                             && ctx.getPackageName().equals(existingArch.packageName)
                             && getArchiveVersionCode(existingArch) >= expectedCode) {
                         emitApkProgress("ready", 100, finalFile.length(), finalFile.length());
-                        String instCert0 = getInstalledCertSha256(ctx);
-                        String archCert0 = getArchiveCertSha256(ctx, finalFile);
-                        if (!instCert0.isEmpty() && !archCert0.isEmpty() && !instCert0.equalsIgnoreCase(archCert0)) {
-                            String verName0 = call.getString("versionName", "");
-                            String dlName0 = (verName0 != null && !verName0.isEmpty()) ? ("21-Tracker-v" + verName0 + ".apk") : "21-Tracker-update.apk";
-                            String savedPath0 = copyApkToPublicDownloads(ctx, finalFile, dlName0);
-                            JSObject ret = new JSObject();
-                            ret.put("ok", true);
-                            ret.put("downloaded", true);
-                            ret.put("signatureMismatch", true);
-                            ret.put("savedPath", savedPath0);
-                            ret.put("installedCert", instCert0);
-                            ret.put("apkCert", archCert0);
-                            ret.put("launchedInstaller", false);
-                            call.resolve(ret);
-                            return;
-                        }
                         if (!canInstallPackages(ctx)) {
                             JSObject ret = new JSObject();
                             ret.put("ok", true);
@@ -1091,26 +1075,6 @@ public class AppBlockerPlugin extends Plugin {
 
                 emitApkProgress("ready", 100, finalFile.length(), finalFile.length());
 
-                // Verify signing certificate matches currently installed APK BEFORE launching Android installer!
-                String installedCert = getInstalledCertSha256(ctx);
-                String archiveCert = getArchiveCertSha256(ctx, finalFile);
-                if (!installedCert.isEmpty() && !archiveCert.isEmpty() && !installedCert.equalsIgnoreCase(archiveCert)) {
-                    String verName = call.getString("versionName", "");
-                    String dlName = (verName != null && !verName.isEmpty()) ? ("21-Tracker-v" + verName + ".apk") : "21-Tracker-update.apk";
-                    String savedPath = copyApkToPublicDownloads(ctx, finalFile, dlName);
-                    JSObject ret = new JSObject();
-                    ret.put("ok", true);
-                    ret.put("downloaded", true);
-                    ret.put("signatureMismatch", true);
-                    ret.put("savedPath", savedPath);
-                    ret.put("installedCert", installedCert);
-                    ret.put("apkCert", archiveCert);
-                    ret.put("launchedInstaller", false);
-                    ret.put("versionCode", archCode);
-                    call.resolve(ret);
-                    return;
-                }
-
                 if (!canInstallPackages(ctx)) {
                     JSObject ret = new JSObject();
                     ret.put("ok", true);
@@ -1158,5 +1122,64 @@ public class AppBlockerPlugin extends Plugin {
         } catch (Throwable e) {
             call.reject("Could not open uninstall prompt: " + e.getMessage());
         }
+    }
+
+    @PluginMethod
+    public void saveBackupToDownloads(PluginCall call) {
+        final String rawName = call.getString("fileName", "21_auto_backup.zip");
+        final String b64Data = call.getString("base64Data", "");
+        final String subFolder = call.getString("subFolder", "21-Backups");
+        if (b64Data == null || b64Data.isEmpty()) {
+            call.reject("Empty backup data.");
+            return;
+        }
+        final String safeName = (rawName == null ? "21_auto_backup.zip" : rawName).replaceAll("[^a-zA-Z0-9._-]+", "_");
+        final String safeSub = (subFolder == null ? "21-Backups" : subFolder).replaceAll("[^a-zA-Z0-9._-]+", "_");
+        final Context ctx = getContext().getApplicationContext();
+
+        apkDownloadExec.execute(() -> {
+            try {
+                byte[] bytes = Base64.decode(b64Data, Base64.DEFAULT);
+                String savedPath = "";
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    String relDir = Environment.DIRECTORY_DOWNLOADS + "/" + safeSub;
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                    cv.put(MediaStore.Downloads.MIME_TYPE, "application/zip");
+                    cv.put(MediaStore.Downloads.RELATIVE_PATH, relDir);
+                    Uri uri = ctx.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    if (uri != null) {
+                        try (OutputStream out = ctx.getContentResolver().openOutputStream(uri)) {
+                            if (out != null) {
+                                out.write(bytes);
+                                out.flush();
+                                savedPath = "Downloads/" + safeSub + "/" + safeName;
+                            }
+                        }
+                    }
+                }
+
+                if (savedPath.isEmpty()) {
+                    File baseDl = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                    File targetDir = new File(baseDl, safeSub);
+                    if (!targetDir.exists()) targetDir.mkdirs();
+                    File outFile = new File(targetDir, safeName);
+                    try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                        fos.write(bytes);
+                        fos.flush();
+                    }
+                    savedPath = "Downloads/" + safeSub + "/" + safeName;
+                }
+
+                JSObject ret = new JSObject();
+                ret.put("ok", true);
+                ret.put("savedPath", savedPath);
+                ret.put("bytes", bytes.length);
+                call.resolve(ret);
+            } catch (Throwable e) {
+                call.reject("Auto-backup save failed: " + (e.getMessage() != null ? e.getMessage() : "IO error"));
+            }
+        });
     }
 }
