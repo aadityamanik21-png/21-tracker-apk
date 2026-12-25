@@ -56,7 +56,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.41).
+ * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.42).
  * Tracks MainActivity foreground/background lifecycle and excludes system/launcher apps
  * from the installed apps picker, plus home-screen widget snapshot & action sync.
  */
@@ -374,6 +374,27 @@ public class AppBlockerPlugin extends Plugin {
                 call.reject("Could not open settings: " + e2.getMessage());
             }
         }
+    }
+
+    @PluginMethod
+    public void testFocusScheduleOverlay(PluginCall call) {
+        Context ctx = getContext();
+        if (!FocusScheduleOverlay.canDrawDirectPopup(ctx)) {
+            call.reject("Enable Display Over Other Apps or Accessibility first.");
+            return;
+        }
+        String schedId = call.getString("schedId", "");
+        String title = call.getString("title", "Focus Session");
+        String timeRange = call.getString("timeRange", "NOW");
+        int mins = call.getInt("mins", 45);
+        String mode = call.getString("mode", "timer");
+        String category = call.getString("category", "study");
+        String music = call.getString("music", "ambient");
+        boolean strictMode = Boolean.TRUE.equals(call.getBoolean("strictMode", true));
+        boolean ok = FocusScheduleOverlay.show(ctx, 64999, schedId, title, timeRange, mins, mode, category, music, strictMode);
+        JSObject ret = new JSObject();
+        ret.put("ok", ok);
+        call.resolve(ret);
     }
 
     @PluginMethod
@@ -826,7 +847,7 @@ public class AppBlockerPlugin extends Plugin {
                 conn.setInstanceFollowRedirects(false);
                 conn.setConnectTimeout(18000);
                 conn.setReadTimeout(30000);
-                conn.setRequestProperty("User-Agent", "Strict21-Android-Updater/1.3.41");
+                conn.setRequestProperty("User-Agent", "Strict21-Android-Updater/1.3.42");
                 conn.setRequestProperty("Accept", "application/octet-stream, application/vnd.android.package-archive, */*");
                 int code = conn.getResponseCode();
                 if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {

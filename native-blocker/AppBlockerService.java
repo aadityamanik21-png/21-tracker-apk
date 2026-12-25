@@ -73,7 +73,7 @@ import java.util.Set;
  *    empty space while keeping all pinned buttons responsive outside `ScrollView`.
  */
 public class AppBlockerService extends AccessibilityService {
-    public static final String SERVICE_VERSION = "1.3.41";
+    public static final String SERVICE_VERSION = "1.3.42";
     public static final String PREFS_NAME = "strict_21_blocker";
     public static final String KEY_CONFIG = "config_json";
     public static final String KEY_EVENTS = "blocked_events_json";
@@ -185,6 +185,7 @@ public class AppBlockerService extends AccessibilityService {
                 stopWatchdog();
                 clearDismissGrace();
                 hideAllOverlays();
+                FocusScheduleOverlay.dismiss(context);
             } else if (Intent.ACTION_SCREEN_ON.equals(action) || Intent.ACTION_USER_PRESENT.equals(action)) {
                 clearDismissGrace();
                 systemDialogPauseUntilMs = 0L;
@@ -241,6 +242,10 @@ public class AppBlockerService extends AccessibilityService {
 
     public static AppBlockerService getInstance() {
         return instance;
+    }
+
+    public static boolean isHostAppInForeground() {
+        return hostAppInForeground;
     }
 
     public static void setHostAppInForeground(final boolean inForeground) {
