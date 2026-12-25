@@ -27,25 +27,27 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Cache persistent debug keystore (fallback when APK_KEYSTORE_B64 secret is not set)
+      - name: Cache persistent signing keystore (fallback when APK_KEYSTORE_B64 secret is not set)
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: strict21-debug-keystore-v1
+          path: .strict21-signing/strict21.keystore
+          key: strict21-signing-key-v2
+          restore-keys: |
+            strict21-signing-key-
 
       - name: Configure persistent Android APK signing key
         env:
           APK_KEYSTORE_B64: ${{ secrets.APK_KEYSTORE_B64 }}
         run: |
-          mkdir -p ~/.android
+          mkdir -p .strict21-signing ~/.android
           if [ -n "$APK_KEYSTORE_B64" ]; then
-            echo "$APK_KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > ~/.android/debug.keystore
+            echo "$APK_KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > .strict21-signing/strict21.keystore
             echo "[Sign] Restored PERMANENT signing keystore from GitHub Secret (APK_KEYSTORE_B64)!"
-          elif [ -f ~/.android/debug.keystore ]; then
-            echo "[Sign] Restored cached debug.keystore (consistent signature for in-app self-updates)."
+          elif [ -f .strict21-signing/strict21.keystore ]; then
+            echo "[Sign] Restored cached persistent keystore (.strict21-signing/strict21.keystore)."
           else
             keytool -genkey -v \
-              -keystore ~/.android/debug.keystore \
+              -keystore .strict21-signing/strict21.keystore \
               -storepass android \
               -alias androiddebugkey \
               -keypass android \
@@ -53,10 +55,13 @@ jobs:
               -keysize 2048 \
               -validity 10000 \
               -dname "CN=Strict21,O=21Tracker,C=IN"
-            echo "[Sign] Generated fresh persistent debug.keystore (cached automatically)."
-            echo "[Sign] TIP: For permanent lifetime signing that never expires, add secret APK_KEYSTORE_B64 in Repo Settings -> Secrets."
+            echo "[Sign] Generated fresh persistent keystore (.strict21-signing/strict21.keystore)."
+            echo "[Sign] TIP: Add secret APK_KEYSTORE_B64 in Repo Settings -> Secrets for lifetime signing."
           fi
-          keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA256:|Valid from:" || true
+          cp .strict21-signing/strict21.keystore ~/.android/debug.keystore
+          CERT_SHA=$(keytool -list -v -keystore .strict21-signing/strict21.keystore -storepass android -alias androiddebugkey | awk '/SHA256:/ {gsub(":", "", $2); print tolower($2); exit}')
+          echo "APK_CERT_SHA256=$CERT_SHA" >> "$GITHUB_ENV"
+          echo "[Sign] Active APK Signing Certificate SHA-256: $CERT_SHA"
 
       - name: Install dependencies
         run: npm install
@@ -74,8 +79,9 @@ jobs:
       - name: Inject Native App Blocker, 6 Widgets, Notifications & APK Self-Updater
         run: node native-blocker/apply-blocker.js
 
-      - name: Sync APK version from version.json & verify native features
+      - name: Sync APK version, wire explicit signingConfigs & verify native features
         run: |
+          cp .strict21-signing/strict21.keystore android/app/strict21.keystore
           python3 - <<'PY'
           import json, os, re, sys
 
@@ -86,7 +92,7 @@ jobs:
               parts.append(0)
           vcode = parts[0] * 10000 + parts[1] * 100 + parts[2]
 
-          # 1. Guarantee versionCode & versionName in android/app/build.gradle(.kts)
+          # 1. Guarantee versionCode, versionName & EXPLICIT signingConfigs.debug in android/app/build.gradle(.kts)
           gradle_path = "android/app/build.gradle" if os.path.exists("android/app/build.gradle") else "android/app/build.gradle.kts"
           assert os.path.exists(gradle_path), f"Missing {gradle_path}"
           is_kts = gradle_path.endswith(".kts")
@@ -99,9 +105,18 @@ jobs:
           g, c2 = re.subn(r'\bversionName\s*(?:=\s*)?["\'][^"\']*["\']', vn_rep, g, count=1)
           if c1 == 0 or c2 == 0:
               raise RuntimeError(f"Could not find versionCode/versionName in {gradle_path} (c1={c1}, c2={c2})")
+
+          if "strict21.keystore" not in g:
+              if is_kts:
+                  sign_block = '\n    signingConfigs {\n        getByName("debug") {\n            storeFile = file("strict21.keystore")\n            storePassword = "android"\n            keyAlias = "androiddebugkey"\n            keyPassword = "android"\n        }\n    }'
+              else:
+                  sign_block = '\n    signingConfigs {\n        debug {\n            storeFile file("strict21.keystore")\n            storePassword "android"\n            keyAlias "androiddebugkey"\n            keyPassword "android"\n        }\n    }'
+              g, sc = re.subn(r"(android\s*\{)", r"\1" + sign_block, g, count=1)
+              assert sc == 1, "Could not inject signingConfigs into android { ... }"
+
           with open(gradle_path, "w", encoding="utf-8") as f:
               f.write(g)
-          print(f"[Verify] Android APK version locked -> versionCode={vcode}, versionName={ver}")
+          print(f"[Verify] Android APK locked -> versionCode={vcode}, versionName={ver}, explicit signingConfigs.debug wired!")
 
           # 2. Verify all 6 widgets + Control Panel + Calendar Alerts + Self-Updater permission & FileProvider
           manifest_path = "android/app/src/main/AndroidManifest.xml"
@@ -122,7 +137,6 @@ jobs:
           missing = [r for r in required if f'android:name="{r}"' not in m]
           if missing:
               print("ERROR: Your native-blocker/ folder on GitHub is OUTDATED! Missing from AndroidManifest.xml:", missing)
-              print("FIX: Open the native-blocker/ folder on GitHub and upload all 4 new files inside it.")
               sys.exit(1)
 
           fp_path = "android/app/src/main/res/xml/file_paths.xml"
@@ -276,18 +290,18 @@ jobs:
           v["nativeCode"] = native_code
           v["apkUrl"] = f"https://github.com/{repo}/releases/download/ota-latest/21-Tracker.apk"
           v["apkSha256"] = apk_sha256
+          v["apkCertSha256"] = os.environ.get("APK_CERT_SHA256", "").strip().lower()
           v["apkSize"] = apk_size
 
           with open(os.path.join("release-ota", "version.json"), "w", encoding="utf-8") as f:
               json.dump(v, f, indent=2, ensure_ascii=False)
               f.write("\n")
 
-          print(f"Packaged OTA + APK v{ver} (code={native_code}, www={os.path.getsize(zip_path)}B, apk={apk_size}B, apkSha={apk_sha256[:12]}...)")
+          print(f"Packaged OTA + APK v{ver} (code={native_code}, cert={v['apkCertSha256'][:12]}..., apk={apk_size}B)")
           PY
 
           APP_VER=$(python3 -c "import json; print(json.load(open('version.json'))['version'])")
 
-          # 1. Push single-commit orphan branch 'ota-dist' for instant zero-redirect manifest & OTA web downloads
           rm -rf /tmp/ota-dist-repo
           mkdir -p /tmp/ota-dist-repo
           cp release-ota/www-bundle.zip release-ota/version.json /tmp/ota-dist-repo/
@@ -302,7 +316,6 @@ jobs:
           )
           rm -rf /tmp/ota-dist-repo
 
-          # 2. Publish unified GitHub Release 'ota-latest' containing www-bundle.zip, version.json & direct 21-Tracker.apk
           gh release delete ota-latest --cleanup-tag -y || true
           gh release create ota-latest \
             release-ota/www-bundle.zip \
