@@ -76,7 +76,7 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Inject Native App Blocker, 6 Widgets, Notifications & APK Self-Updater
+      - name: Inject Native App Blocker, 4 Minimal Widgets, Notifications & APK Self-Updater
         run: node native-blocker/apply-blocker.js
 
       - name: Sync APK version, wire explicit signingConfigs & verify native features
@@ -123,12 +123,10 @@ jobs:
           with open(manifest_path, "r", encoding="utf-8") as f:
               m = f.read()
           required = [
-              ".NorthStarWidgetProvider",
-              ".PlanWidgetProvider",
-              ".HabitRadarWidgetProvider",
-              ".FocusShieldWidgetProvider",
-              ".QuickLogWidgetProvider",
-              ".VaultOathWidgetProvider",
+              ".AlignmentCalendarWidgetProvider",
+              ".MinimalFocusWidgetProvider",
+              ".MinimalTodayWidgetProvider",
+              ".MinimalHabitsWidgetProvider",
               ".BlockerControlReceiver",
               ".CalendarAlarmReceiver",
               ".SystemEventReceiver",
@@ -144,7 +142,7 @@ jobs:
           with open(fp_path, "r", encoding="utf-8") as f:
               fp_txt = f.read()
           assert "strict21_apk_updates" in fp_txt, "Missing strict21_apk_updates cache-path in file_paths.xml"
-          print("[Verify] Confirmed 6 Life-OS widgets + Blocker Control Panel + Calendar Alerts + APK Self-Updater!")
+          print("[Verify] Confirmed 4 Minimal widgets + Blocker Control Panel + Calendar Alerts + APK Self-Updater!")
           PY
 
       - name: Inject 21 app icons, dark splash, notification icon & permissions
