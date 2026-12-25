@@ -1,5 +1,5 @@
 {
-  "version": "1.3.31",
-  "title": "Permanent APK Signing Fix + Tactile Spring Micro-Animations Everywhere",
-  "notes": "Fixed the Android package conflict error permanently by wiring an explicit persistent keystore (android/app/strict21.keystore + APK_KEYSTORE_B64 secret + actions/cache) directly into build.gradle signingConfigs.debug, publishing apkCertSha256 into version.json, and adding pre-install signing certificate verification in AppBlockerPlugin with a guided 1-tap backup/save-APK/uninstall recovery card if an older random-signed build is installed. Added crisp 120Hz GPU micro-animations across the entire app: in-place App Blocker row toggling (zero list teleporting, real spring switch slide, icon pop, row glow & Blocked/Allowed pill), Vision vs Reality & Schedule check-pop win flashes, Journal Habit Marker card/pill/stepper pops, Focus Studio timer bumps, and smooth sub-panel transitions."
+  "version": "1.3.32",
+  "title": "Redesigned Custom Notification Control Panel, Clean 3-Tab Settings & Dark Mode Toggle",
+  "notes": "Replaced the truncated default Android notification with a custom RemoteViews Life-OS Control Panel & Live Focus Timer UI (both collapsed and expanded) featuring 2 interactive toggle tiles (App Shield + YT Shorts), live pause Chronometer, saves counter, and full-width non-truncating buttons (Pause 10m, 25m Focus, Manage) that look sharp in both Light and Dark shades. Cleaned up Calendar Alert labels so buttons never clip on Realme UI. Redesigned Settings into a calm 3-tab hub (General, Sync & Backup, System) with a smooth animated Dark/Light Mode switch toggle at the top and collapsible Sync credentials."
 }

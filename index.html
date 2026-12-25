@@ -5858,113 +5858,195 @@
         </div>
     </div>
 
-    <!-- MODAL: SETTINGS -->
+    <!-- MODAL: SETTINGS (REDESIGNED CLEAN 3-TAB LAYOUT + DARK/LIGHT TOGGLE · v1.3.32) -->
     <div id="settings-modal" class="modal-overlay" onclick="if(event.target===this) app.closeModal('settings-modal')">
-        <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3">
-            <div class="flex justify-between items-center mb-2">
-                <h3 class="font-bold text-base">Settings & Data</h3>
-                <button onclick="app.closeModal('settings-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500"><i class="fas fa-times text-xs"></i></button>
+        <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3.5">
+            <!-- Header -->
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <h3 class="font-black text-base tracking-tight">Settings</h3>
+                    <button type="button" onclick="app.checkSelfUpdate(true)" title="Check for updates" class="px-2 py-0.5 rounded-full bg-cyan-500/12 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 text-[10px] font-mono font-bold">
+                        <span id="settings-app-ver">v1.3.32</span>
+                    </button>
+                </div>
+                <button type="button" onclick="app.closeModal('settings-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
             </div>
 
-            <!-- Cloud & Google Calendar Auto-Sync -->
-            <div class="p-3.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/50 space-y-2.5">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-blue-700 dark:text-blue-400"><i class="fas fa-cloud mr-1.5"></i>Cloud & Google Sync</span>
-                    <span id="gcal-status-badge" class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 text-slate-500">Not Set</span>
-                </div>
-                <input type="text" id="sync-url-input" placeholder="Paste Apps Script Web App URL (/exec)..." onchange="app.saveSyncConfig()" class="w-full p-2 rounded-lg bg-white dark:bg-zinc-950 border border-blue-200 dark:border-zinc-800 text-[11px] font-mono outline-none">
-                <input type="password" id="sync-key-input" placeholder="Enter your Secret Sync Key..." onchange="app.saveSyncConfig()" class="w-full p-2 rounded-lg bg-white dark:bg-zinc-950 border border-blue-200 dark:border-zinc-800 text-[11px] font-mono outline-none">
-                <button onclick="app.syncGCal(false)" class="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold uppercase tracking-wider transition-colors">
-                    <i class="fas fa-sync-alt mr-1.5"></i>Sync Everything Now
-                </button>
+            <!-- 3-Tab Clean Segmented Switcher -->
+            <div class="ab-mode-seg" role="tablist">
+                <button type="button" id="set-tab-general" onclick="app.setSettingsTab('general')" class="ab-tab-btn is-on">General</button>
+                <button type="button" id="set-tab-backup" onclick="app.setSettingsTab('backup')" class="ab-tab-btn">Sync &amp; Backup</button>
+                <button type="button" id="set-tab-system" onclick="app.setSettingsTab('system')" class="ab-tab-btn">System</button>
             </div>
-            <!-- Storage & Performance Health Card (v1.3.0) -->
-            <div class="p-3.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400"><i class="fas fa-database mr-1.5"></i>Storage & Data Health</span>
-                    <span id="storage-engine-badge" class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold">IndexedDB</span>
+
+            <!-- PANEL 1: GENERAL (Appearance Toggle + 2x2 Hub + Quick Tools) -->
+            <div id="set-panel-general" class="space-y-3">
+                <!-- Dark / Light Mode Toggle Card -->
+                <div onclick="app.toggleTheme()" role="button" tabindex="0" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-3 cursor-pointer">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span id="settings-theme-icon" class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-500 dark:text-amber-400 dark:bg-amber-500/15 flex items-center justify-center shrink-0 transition-colors">
+                            <i class="fas fa-moon text-sm"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <span id="settings-theme-title" class="text-xs font-black block">Dark Mode</span>
+                            <span id="settings-theme-sub" class="text-[10px] text-slate-400 block">OLED obsidian · Easy on the eyes</span>
+                        </div>
+                    </div>
+                    <button type="button" id="settings-theme-sw" onclick="event.stopPropagation(); app.toggleTheme();" class="ab-switch" aria-label="Toggle Dark and Light Mode"></button>
                 </div>
-                <div id="storage-health-stats" class="grid grid-cols-2 gap-1.5 text-[10px] font-mono text-slate-600 dark:text-zinc-300">
-                    <div class="px-2 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-emerald-200/60 dark:border-zinc-800">DB: <b id="sh-idb">--</b></div>
-                    <div class="px-2 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-emerald-200/60 dark:border-zinc-800">Boot Cache: <b id="sh-ls">--</b></div>
-                    <div class="px-2 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-emerald-200/60 dark:border-zinc-800">Records: <b id="sh-rec">--</b></div>
-                    <div class="px-2 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-950/80 border border-emerald-200/60 dark:border-zinc-800">Sync: <b id="sh-sync">--</b></div>
+
+                <!-- 2x2 Quick Hub Tiles -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="app.openWidgetsGuide()" class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-left space-y-1.5 hover:border-emerald-400/60 transition-colors">
+                        <div class="flex items-center justify-between">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center"><i class="fas fa-th-large text-xs"></i></span>
+                            <span class="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">6 Life-OS</span>
+                        </div>
+                        <div>
+                            <div class="text-xs font-black">Widgets</div>
+                            <div class="text-[10px] text-slate-400">Home screen pin</div>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="app.closeModal('settings-modal'); app.openCalendarNotifModal();" class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-left space-y-1.5 hover:border-sky-400/60 transition-colors">
+                        <div class="flex items-center justify-between">
+                            <span class="w-7 h-7 rounded-lg bg-sky-500/15 text-sky-500 flex items-center justify-center"><i class="fas fa-bell text-xs"></i></span>
+                            <span id="settings-calnotif-badge" class="text-[9.5px] font-mono font-bold text-sky-600 dark:text-sky-400">Active</span>
+                        </div>
+                        <div>
+                            <div class="text-xs font-black">Alerts</div>
+                            <div class="text-[10px] text-slate-400">Calendar &amp; Focus</div>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="app.closeModal('settings-modal'); app.openPermissionsModal(true);" class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-left space-y-1.5 hover:border-violet-400/60 transition-colors">
+                        <div class="flex items-center justify-between">
+                            <span class="w-7 h-7 rounded-lg bg-violet-500/15 text-violet-500 flex items-center justify-center"><i class="fas fa-user-shield text-xs"></i></span>
+                            <span id="settings-perm-badge" class="text-[9.5px] font-mono font-bold text-violet-600 dark:text-violet-400">Check</span>
+                        </div>
+                        <div>
+                            <div class="text-xs font-black">Permissions</div>
+                            <div class="text-[10px] text-slate-400">Shield &amp; alarms</div>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-left space-y-1.5 hover:border-indigo-400/60 transition-colors">
+                        <div class="flex items-center justify-between">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-500 flex items-center justify-center"><i class="fas fa-sliders-h text-xs"></i></span>
+                            <span class="text-[9.5px] font-mono font-bold text-slate-400">UI &amp; FX</span>
+                        </div>
+                        <div>
+                            <div class="text-xs font-black">Preferences</div>
+                            <div class="text-[10px] text-slate-400">Nav, motion, layout</div>
+                        </div>
+                    </button>
                 </div>
-                <div class="grid grid-cols-3 gap-1.5">
-                    <button type="button" onclick="app.optimizeStorage(true)" class="py-1.5 px-1.5 rounded-lg bg-white dark:bg-zinc-900 hover:bg-emerald-100/60 dark:hover:bg-zinc-800 border border-emerald-200 dark:border-zinc-700 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold uppercase tracking-tight transition-colors">
-                        <i class="fas fa-broom mr-1"></i>Optimize
+
+                <!-- Compact Utility List -->
+                <div class="rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 divide-y divide-slate-200/70 dark:divide-zinc-800/80 overflow-hidden">
+                    <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full px-3.5 py-3 flex items-center justify-between text-xs font-bold hover:bg-slate-100/70 dark:hover:bg-zinc-900/60 transition-colors">
+                        <span class="flex items-center gap-2.5"><i class="fas fa-cloud-download-alt text-cyan-500 w-4 text-center"></i>Check for App Updates</span>
+                        <span class="text-[10px] font-mono text-cyan-600 dark:text-cyan-400">Auto APK + OTA</span>
                     </button>
-                    <button type="button" onclick="app.cleanupDuplicatesAll()" class="py-1.5 px-1.5 rounded-lg bg-white dark:bg-zinc-900 hover:bg-amber-100/60 dark:hover:bg-zinc-800 border border-amber-200 dark:border-zinc-700 text-amber-700 dark:text-amber-400 text-[10px] font-bold uppercase tracking-tight transition-colors">
-                        <i class="fas fa-clone mr-1"></i>Dedup
+                    <button type="button" onclick="app.closeModal('settings-modal'); app.openRecycleBin();" class="w-full px-3.5 py-3 flex items-center justify-between text-xs font-bold hover:bg-slate-100/70 dark:hover:bg-zinc-900/60 transition-colors">
+                        <span class="flex items-center gap-2.5"><i class="fas fa-trash-restore text-rose-500 w-4 text-center"></i>Recycle Bin</span>
+                        <span class="text-[10px] font-mono text-slate-400"><span id="settings-trash-count">0</span> items</span>
                     </button>
-                    <button type="button" onclick="app.openCloudRecoveryModal()" class="py-1.5 px-1.5 rounded-lg bg-white dark:bg-zinc-900 hover:bg-blue-100/60 dark:hover:bg-zinc-800 border border-blue-200 dark:border-zinc-700 text-blue-700 dark:text-blue-400 text-[10px] font-bold uppercase tracking-tight transition-colors">
-                        <i class="fas fa-history mr-1"></i>Backups
+                </div>
+
+                <button id="install-pwa-btn" onclick="app.installPWA()" class="hidden w-full p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 text-indigo-600 dark:text-indigo-400 items-center justify-between text-xs font-bold">
+                    <span><i class="fas fa-mobile-alt mr-2"></i>Install App on Device</span>
+                    <i class="fas fa-download"></i>
+                </button>
+
+                <!-- Quiet Help Footer -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="app.closeModal('settings-modal'); app.openWelcome(true);" class="py-2.5 px-3 rounded-xl bg-slate-100/80 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-[11px] font-bold text-slate-600 dark:text-zinc-300 flex items-center justify-center gap-1.5">
+                        <i class="fas fa-bolt text-cyan-500 text-[10px]"></i><span>Quick Tour</span>
+                    </button>
+                    <button type="button" onclick="app.closeModal('settings-modal'); app.openTermsGlossary();" class="py-2.5 px-3 rounded-xl bg-slate-100/80 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-[11px] font-bold text-slate-600 dark:text-zinc-300 flex items-center justify-center gap-1.5">
+                        <i class="fas fa-book-open text-amber-500 text-[10px]"></i><span>Terms Guide</span>
                     </button>
                 </div>
             </div>
-            <button id="install-pwa-btn" onclick="app.installPWA()" class="hidden w-full p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 text-indigo-600 dark:text-indigo-400 items-center justify-between text-xs font-bold">
-                <span><i class="fas fa-mobile-alt mr-2"></i>Install App on Device</span>
-                <i class="fas fa-download"></i>
-            </button>
-            <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="app.closeModal('settings-modal'); app.openWelcome(true);" class="p-3 rounded-xl bg-cyan-50/80 dark:bg-cyan-950/25 border border-cyan-200 dark:border-cyan-900/50 text-cyan-700 dark:text-cyan-300 flex flex-col items-start gap-0.5 text-left">
-                    <span class="text-xs font-bold flex items-center gap-1.5"><i class="fas fa-bolt text-cyan-500"></i>Welcome & Tour</span>
-                    <span class="text-[10px] opacity-75">4-step core loop (20s)</span>
-                </button>
-                <button type="button" onclick="app.closeModal('settings-modal'); app.openTermsGlossary();" class="p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-900/50 text-amber-700 dark:text-amber-300 flex flex-col items-start gap-0.5 text-left">
-                    <span class="text-xs font-bold flex items-center gap-1.5"><i class="fas fa-book-open text-amber-500"></i>Terms Guide</span>
-                    <span class="text-[10px] opacity-75">Search all app terms</span>
-                </button>
+
+            <!-- PANEL 2: SYNC & BACKUP -->
+            <div id="set-panel-backup" class="hidden space-y-3">
+                <!-- Cloud & Google Sync Card -->
+                <div class="p-3.5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/50 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-blue-700 dark:text-blue-400"><i class="fas fa-cloud mr-1.5"></i>Cloud &amp; Google Sync</span>
+                        <span id="gcal-status-badge" class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 text-slate-500">Not Set</span>
+                    </div>
+                    <button type="button" onclick="app.syncGCal(false)" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider transition-colors">
+                        <i class="fas fa-sync-alt mr-1.5"></i>Sync Everything Now
+                    </button>
+                    <button type="button" onclick="app.toggleSyncCredsDrawer()" class="w-full pt-1 flex items-center justify-between text-[10.5px] font-bold text-blue-600/80 dark:text-blue-400/80">
+                        <span>Connection URL &amp; Secret Key</span>
+                        <i id="sync-creds-chev" class="fas fa-chevron-down text-[9px] transition-transform"></i>
+                    </button>
+                    <div id="sync-creds-wrap" class="space-y-2 pt-1">
+                        <input type="text" id="sync-url-input" placeholder="Paste Apps Script Web App URL (/exec)..." onchange="app.saveSyncConfig()" class="w-full p-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-blue-200 dark:border-zinc-800 text-[11px] font-mono outline-none">
+                        <input type="password" id="sync-key-input" placeholder="Enter your Secret Sync Key..." onchange="app.saveSyncConfig()" class="w-full p-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-blue-200 dark:border-zinc-800 text-[11px] font-mono outline-none">
+                    </div>
+                </div>
+
+                <!-- Local & Cloud Backups Card -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2">
+                    <div class="text-[10px] font-black uppercase tracking-widest text-slate-400">Backups &amp; Restore</div>
+                    <button type="button" onclick="app.exportFullZipBackup()" class="w-full p-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-between text-xs font-black transition-colors">
+                        <span><i class="fas fa-file-archive mr-2"></i>Export Full Backup (.zip · Photos &amp; Files)</span>
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center justify-center gap-1.5 text-xs font-bold cursor-pointer">
+                            <i class="fas fa-upload text-purple-500 text-[11px]"></i><span>Import (.zip/.json)</span>
+                            <input type="file" accept=".zip,.json,application/zip,application/json" onchange="app.importData(this)" class="hidden">
+                        </label>
+                        <button type="button" onclick="app.exportData()" class="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center justify-center gap-1.5 text-xs font-bold">
+                            <i class="fas fa-file-code text-blue-500 text-[11px]"></i><span>Light JSON</span>
+                        </button>
+                    </div>
+                    <button type="button" onclick="app.openCloudRecoveryModal()" class="w-full p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
+                        <span><i class="fas fa-history mr-2 text-blue-500"></i>Cloud Restore Snapshots</span>
+                        <i class="fas fa-chevron-right text-slate-400 text-[10px]"></i>
+                    </button>
+                </div>
             </div>
-            <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
-                <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.31</span>
-            </button>
-            <button type="button" onclick="app.closeModal('settings-modal'); app.openPermissionsModal(true);" class="w-full p-3.5 rounded-xl bg-violet-50/70 dark:bg-violet-950/25 border border-violet-200 dark:border-violet-900/50 text-violet-700 dark:text-violet-300 flex items-center justify-between text-xs font-bold">
-                <span><i class="fas fa-user-shield mr-2 text-violet-500"></i>App Permissions &amp; Setup</span>
-                <span id="settings-perm-badge" class="text-[10px] font-mono opacity-80">Check</span>
-            </button>
-            <button type="button" onclick="app.openWidgetsGuide()" class="w-full p-3.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-between text-xs font-bold">
-                <span><i class="fas fa-th-large mr-2 text-emerald-500"></i>Home Screen Widgets</span>
-                <span class="text-[10px] font-mono opacity-80">6 Life-OS</span>
-            </button>
-            <button type="button" onclick="app.closeModal('settings-modal'); app.openCalendarNotifModal();" class="w-full p-3.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/25 border border-sky-200 dark:border-sky-900/50 text-sky-700 dark:text-sky-300 flex items-center justify-between text-xs font-bold">
-                <span><i class="fas fa-bell mr-2 text-sky-500"></i>Calendar Alerts &amp; Reminders</span>
-                <span id="settings-calnotif-badge" class="text-[10px] font-mono opacity-80">Active</span>
-            </button>
-            <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
-                <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
-                <i class="fas fa-chevron-right text-slate-400"></i>
-            </button>
-            <button onclick="app.toggleTheme()" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
-                <span><i class="fas fa-adjust mr-2 text-blue-500"></i>Toggle Dark / Light Mode</span>
-                <i class="fas fa-chevron-right text-slate-400"></i>
-            </button>
-            <button onclick="app.closeModal('settings-modal'); app.openRecycleBin();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
-                <span><i class="fas fa-trash-restore mr-2 text-rose-500"></i>Recycle Bin (<span id="settings-trash-count">0</span>)</span>
-                <i class="fas fa-chevron-right text-slate-400"></i>
-            </button>
-            <button type="button" onclick="app.exportFullZipBackup()" class="w-full p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-900/50 text-emerald-800 dark:text-emerald-200 flex items-center justify-between text-xs font-bold">
-                <span><i class="fas fa-file-archive mr-2 text-emerald-500"></i>Export Full Backup (.zip · Photos &amp; Files)</span>
-                <i class="fas fa-download text-emerald-500"></i>
-            </button>
-            <button type="button" onclick="app.exportData()" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
-                <span><i class="fas fa-file-code mr-2 text-blue-500"></i>Export Light JSON Backup</span>
-                <i class="fas fa-chevron-right text-slate-400"></i>
-            </button>
-            <label class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold cursor-pointer">
-                <span><i class="fas fa-upload mr-2 text-purple-500"></i>Import Backup (.zip or .json)</span>
-                <input type="file" accept=".zip,.json,application/zip,application/json" onchange="app.importData(this)" class="hidden">
-                <i class="fas fa-chevron-right text-slate-400"></i>
-            </label>
-            <button onclick="app.factoryReset()" class="w-full p-3.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 flex items-center justify-between text-xs font-bold">
-                <span><i class="fas fa-trash mr-2"></i>Factory Reset All Data</span>
-                <i class="fas fa-exclamation-triangle"></i>
-            </button>
+
+            <!-- PANEL 3: SYSTEM (Storage Health + Danger Zone) -->
+            <div id="set-panel-system" class="hidden space-y-3">
+                <div class="p-3.5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-black text-emerald-700 dark:text-emerald-400"><i class="fas fa-database mr-1.5"></i>Storage &amp; Data Health</span>
+                        <span id="storage-engine-badge" class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold">IndexedDB</span>
+                    </div>
+                    <div id="storage-health-stats" class="grid grid-cols-2 gap-1.5 text-[10px] font-mono text-slate-600 dark:text-zinc-300">
+                        <div class="px-2.5 py-2 rounded-xl bg-white/80 dark:bg-zinc-950/80 border border-emerald-200/60 dark:border-zinc-800">DB: <b id="sh-idb">--</b></div>
+                        <div class="px-2.5 py-2 rounded-xl bg-white/80 dark:bg-zinc-950/80 border border-emerald-200/60 dark:border-zinc-800">Cache: <b id="sh-ls">--</b></div>
+                        <div class="px-2.5 py-2 rounded-xl bg-white/80 dark:bg-zinc-950/80 border border-emerald-200/60 dark:border-zinc-800">Records: <b id="sh-rec">--</b></div>
+                        <div class="px-2.5 py-2 rounded-xl bg-white/80 dark:bg-zinc-950/80 border border-emerald-200/60 dark:border-zinc-800">Sync: <b id="sh-sync">--</b></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="app.optimizeStorage(true)" class="py-2 px-2 rounded-xl bg-white dark:bg-zinc-900 hover:bg-emerald-100/60 dark:hover:bg-zinc-800 border border-emerald-200 dark:border-zinc-700 text-emerald-700 dark:text-emerald-400 text-[10.5px] font-bold uppercase transition-colors">
+                            <i class="fas fa-broom mr-1"></i>Optimize DB
+                        </button>
+                        <button type="button" onclick="app.cleanupDuplicatesAll()" class="py-2 px-2 rounded-xl bg-white dark:bg-zinc-900 hover:bg-amber-100/60 dark:hover:bg-zinc-800 border border-amber-200 dark:border-zinc-700 text-amber-700 dark:text-amber-400 text-[10.5px] font-bold uppercase transition-colors">
+                            <i class="fas fa-clone mr-1"></i>Deduplicate
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-red-50/70 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 space-y-2">
+                    <div class="text-[10px] font-black uppercase tracking-widest text-red-500">Danger Zone</div>
+                    <p class="text-[11px] text-slate-500 dark:text-zinc-400">Wipes all local tasks, logs, notes, and finance data on this device.</p>
+                    <button type="button" onclick="app.factoryReset()" class="w-full py-2.5 px-3 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black flex items-center justify-center gap-2 transition-colors">
+                        <i class="fas fa-exclamation-triangle text-[11px]"></i><span>Factory Reset All Data</span>
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
-
-
 
     <!-- MODAL: GOOGLE CALENDAR-STYLE NOTIFICATIONS & REMINDERS (v1.3.27) -->
     <div id="cal-notif-modal" class="modal-overlay" style="z-index: 114;" onclick="if(event.target===this) app.closeModal('cal-notif-modal')">
@@ -8349,7 +8431,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.31',
+            APP_BUILD_VERSION: '1.3.32',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -9332,10 +9414,10 @@
                     statusEl.innerHTML = '<b>Web Preview:</b> Home screen widgets are available inside the installed Android APK.';
                 } else if (!hasNativeQuery) {
                     statusEl.className = 'p-3 rounded-xl text-xs bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 leading-relaxed';
-                    statusEl.innerHTML = '<b>Old APK Detected (OTA Only):</b> Your web UI updated via OTA, but OTA cannot add new Android widgets. Download &amp; install <b>21-Tracker-v1.3.31.apk</b> from GitHub Actions Artifacts to unlock all 6 widgets.';
+                    statusEl.innerHTML = '<b>Old APK Detected (OTA Only):</b> Your web UI updated via OTA, but OTA cannot add new Android widgets. Download &amp; install <b>21-Tracker-v1.3.32.apk</b> from GitHub Actions Artifacts to unlock all 6 widgets.';
                 } else if (installedCount < 6) {
                     statusEl.className = 'p-3 rounded-xl text-xs bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 leading-relaxed';
-                    statusEl.innerHTML = `<b>Installed APK has ${installedCount}/6 widgets:</b> Update all 4 files inside <code>native-blocker/</code> on GitHub, rebuild, and install <b>21-Tracker-v1.3.31.apk</b>.`;
+                    statusEl.innerHTML = `<b>Installed APK has ${installedCount}/6 widgets:</b> Update all 4 files inside <code>native-blocker/</code> on GitHub, rebuild, and install <b>21-Tracker-v1.3.32.apk</b>.`;
                 } else {
                     statusEl.className = 'p-3 rounded-xl text-xs bg-emerald-500/15 border border-emerald-500/40 text-emerald-800 dark:text-emerald-200 leading-relaxed';
                     statusEl.innerHTML = `<b>All ${installedCount}/6 Widgets Installed${apkVerInfo}!</b> Tap <b>Pin</b> on any widget below to place it straight on your home screen.`;
@@ -9370,7 +9452,7 @@
             pinHomeWidget: async (providerClass, label) => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.pinWidget !== 'function') {
-                    app.showToast('Install the v1.3.31 APK to pin widgets directly');
+                    app.showToast('Install the v1.3.32 APK to pin widgets directly');
                     return;
                 }
                 try {
@@ -26984,7 +27066,51 @@
             },
 
         // --- SETTINGS & DATA ---
-           openSettings: () => {
+            setSettingsTab: (tab = 'general', animate = true) => {
+                const t = ['general', 'backup', 'system'].includes(tab) ? tab : 'general';
+                app.settingsTab = t;
+                ['general', 'backup', 'system'].forEach(k => {
+                    const b = document.getElementById('set-tab-' + k);
+                    const p = document.getElementById('set-panel-' + k);
+                    if (b) b.classList.toggle('is-on', k === t);
+                    if (p) p.classList.toggle('hidden', k !== t);
+                });
+                if (animate) {
+                    const actBtn = document.getElementById('set-tab-' + t);
+                    const actPanel = document.getElementById('set-panel-' + t);
+                    if (actBtn) app.triggerAnim(actBtn, 'anim-pill-pop');
+                    if (actPanel) app.triggerAnim(actPanel, 'anim-panel-fade');
+                }
+                if (t === 'system') app.updateStorageHealthUI();
+            },
+
+            toggleSyncCredsDrawer: (forceOpen = null) => {
+                const wrap = document.getElementById('sync-creds-wrap');
+                const chev = document.getElementById('sync-creds-chev');
+                if (!wrap) return;
+                const open = forceOpen === null ? wrap.classList.contains('hidden') : Boolean(forceOpen);
+                wrap.classList.toggle('hidden', !open);
+                if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+                if (open) app.triggerAnim(wrap, 'anim-panel-fade');
+            },
+
+            syncThemeToggleUI: (animate = false) => {
+                const isDark = document.documentElement.classList.contains('dark');
+                const sw = document.getElementById('settings-theme-sw');
+                const ic = document.getElementById('settings-theme-icon');
+                const tt = document.getElementById('settings-theme-title');
+                const sb = document.getElementById('settings-theme-sub');
+                if (sw) sw.classList.toggle('is-on', isDark);
+                if (tt) tt.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+                if (sb) sb.textContent = isDark ? 'OLED obsidian · Easy on the eyes' : 'Crisp daylight surface';
+                if (ic) {
+                    ic.className = `w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${isDark ? 'bg-indigo-500/20 text-indigo-400' : 'bg-amber-500/15 text-amber-500'}`;
+                    ic.innerHTML = isDark ? '<i class="fas fa-moon text-sm"></i>' : '<i class="fas fa-sun text-sm"></i>';
+                    if (animate) app.triggerAnim(ic, 'anim-check-pop');
+                }
+            },
+
+            openSettings: () => {
                 app.applyLayoutMode(app.layoutMode);
                 app.applyPhoneFrame(app.phoneFrame, app.phoneFrameBg);
 
@@ -26994,7 +27120,10 @@
                 if (k) k.value = app.syncKey;
                 app.updateGCalStatusUI(false);
                 const verEl = document.getElementById('settings-app-ver');
-                if (verEl) verEl.innerText = 'v' + app.getCurrentAppVersion();
+                if (verEl) verEl.textContent = 'v' + app.getCurrentAppVersion();
+                app.syncThemeToggleUI(false);
+                app.toggleSyncCredsDrawer(!app.isGCalConnected());
+                app.setSettingsTab(app.settingsTab || 'general', false);
                 app.updateStorageHealthUI();
                 document.getElementById('settings-modal').classList.add('open');
             },
@@ -27086,6 +27215,7 @@
                 if (tc && !document.body.classList.contains('phone-framed')) {
                     tc.setAttribute('content', isDark ? '#09090b' : '#f8fafc');
                 }
+                if (typeof app.syncThemeToggleUI === 'function') app.syncThemeToggleUI(true);
                 if (typeof app.syncNativeStatusBar === 'function') app.syncNativeStatusBar();
                 if (app.currentTab === 'stats' && app.statsSubTab === 'detailed') app.renderDetailedStats();
                 if (app.currentTab === 'finance') app.renderFinance();
@@ -27155,7 +27285,7 @@
                 if (plugin && typeof plugin.openExactAlarmSettings === 'function') {
                     await plugin.openExactAlarmSettings().catch(() => {});
                 } else {
-                    app.showToast('Install v1.3.31 APK to configure exact alarms');
+                    app.showToast('Install v1.3.32 APK to configure exact alarms');
                 }
             },
 
@@ -27249,7 +27379,7 @@
             sendTestCalendarAlert: async () => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.testCalendarNotification !== 'function') {
-                    app.showToast('Install the v1.3.31 APK to test native Calendar alerts');
+                    app.showToast('Install the v1.3.32 APK to test native Calendar alerts');
                     return;
                 }
                 try {
@@ -27359,7 +27489,7 @@
                                 fireAt,
                                 title: leadPrefix + (t.title || 'Event'),
                                 body: t.eventNotes ? `${timeRange} · ${t.eventNotes}` : `${timeRange} · Tap to view in Agenda`,
-                                subText: '21 Calendar Event',
+                                subText: 'Calendar Event',
                                 kind: 'event',
                                 taskId: t.id || '',
                                 openTab: 'schedule',
@@ -27391,7 +27521,7 @@
                                     fireAt,
                                     title: `${leadPrefix}${typeCap} Block (${durMin}m)`,
                                     body: planTxt ? `${b.start}–${b.end || ''} · ${planTxt}` : `${b.start}–${b.end || ''} · Time to execute your blueprint`,
-                                    subText: '21 Daily Blueprint',
+                                    subText: 'Daily Blueprint',
                                     kind: 'block',
                                     blockFocusAction: `start_focus_${durMin}`,
                                     openTab: 'focus',
@@ -27415,7 +27545,7 @@
                                         fireAt: fireAt + (idx * 2000),
                                         title: `Target Due · ${t.title}`,
                                         body: `${t.priority || 'Medium'} priority · ${t.category || 'Study'} · Tap Mark Done once finished.`,
-                                        subText: '21 Target Reminder',
+                                        subText: 'Target Due',
                                         kind: 'task',
                                         taskId: t.id,
                                         openTab: 'schedule',
@@ -27430,7 +27560,7 @@
                                     title: `${due.length} Targets Due Today`,
                                     body: `Top target: ${top.title} (+${due.length - 1} more). Lock in and clear them.`,
                                     lines: due.slice(0, 5).map(t => `○ ${t.title} (${t.priority || 'Med'})`),
-                                    subText: '21 Daily Targets',
+                                    subText: 'Daily Targets',
                                     kind: 'task',
                                     taskId: top.id,
                                     openTab: 'schedule',
@@ -27459,7 +27589,7 @@
                                     title: 'Streak at Risk · Finish Strong Tonight',
                                     body: rLines.join(' · '),
                                     lines: rLines,
-                                    subText: '21 Streak Rescue',
+                                    subText: 'Streak Rescue',
                                     kind: 'rescue',
                                     openTab: 'stats',
                                     accent: '#F43F5E'
@@ -27478,7 +27608,7 @@
                                 fireAt,
                                 title: 'Evening Audit · Vision vs Reality',
                                 body: 'Log today\'s hours, habits, and mistakes so tomorrow starts sharper.',
-                                subText: '21 Daily Review',
+                                subText: 'Evening Audit',
                                 kind: 'evening',
                                 openTab: 'log',
                                 openAction: 'open_journal',
