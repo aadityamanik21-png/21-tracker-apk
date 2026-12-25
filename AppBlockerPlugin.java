@@ -8,6 +8,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
@@ -36,7 +37,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.24).
+ * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.25).
  * Tracks MainActivity foreground/background lifecycle and excludes system/launcher apps
  * from the installed apps picker, plus home-screen widget snapshot & action sync.
  */
@@ -202,6 +203,7 @@ public class AppBlockerPlugin extends Plugin {
         String configJson = call.getString("configJson", "{}");
         sp().edit().putString(AppBlockerService.KEY_CONFIG, configJson).apply();
         AppBlockerService.onConfigUpdated(configJson);
+        BlockerControlReceiver.updateControlPanel(getContext());
         JSObject ret = new JSObject();
         ret.put("ok", true);
         call.resolve(ret);
@@ -421,9 +423,19 @@ public class AppBlockerPlugin extends Plugin {
                     }
                 }
             }
+            long vCode = 0L;
+            String vName = "";
+            try {
+                PackageInfo pi = ctx.getPackageManager().getPackageInfo(pkg, 0);
+                vName = pi.versionName != null ? pi.versionName : "";
+                vCode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? pi.getLongVersionCode() : pi.versionCode;
+            } catch (Throwable ignored) {}
             JSObject ret = new JSObject();
             ret.put("count", list.length());
             ret.put("pinSupported", pinSupported);
+            ret.put("versionCode", vCode);
+            ret.put("versionName", vName);
+            ret.put("serviceVersion", AppBlockerService.SERVICE_VERSION);
             ret.put("providers", list);
             call.resolve(ret);
         } catch (Throwable e) {
@@ -459,6 +471,82 @@ public class AppBlockerPlugin extends Plugin {
             call.resolve(ret);
         } catch (Throwable e) {
             call.reject("Could not pin widget: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void syncCalendarReminders(PluginCall call) {
+        try {
+            String remindersJson = call.getString("remindersJson", "[]");
+            int scheduled = CalendarReminderManager.syncReminders(getContext(), remindersJson);
+            JSObject ret = new JSObject();
+            ret.put("ok", true);
+            ret.put("scheduled", scheduled);
+            ret.put("exactAlarmsAllowed", CalendarReminderManager.canScheduleExactAlarms(getContext()));
+            ret.put("notificationsEnabled", areNotificationsEnabled());
+            call.resolve(ret);
+        } catch (Throwable e) {
+            call.reject("Could not sync calendar reminders: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void testCalendarNotification(PluginCall call) {
+        try {
+            Context ctx = getContext();
+            CalendarReminderManager.ensureChannel(ctx);
+            JSONObject item = new JSONObject();
+            item.put("id", 39999);
+            item.put("title", call.getString("title", "In 10 min · 21 Calendar Test"));
+            item.put("body", call.getString("body", "Google Calendar-style heads-up alert with Snooze 10m & Mark Done is working!"));
+            item.put("subText", "21 Calendar");
+            item.put("kind", "event");
+            item.put("openTab", "schedule");
+            item.put("accent", "#38BDF8");
+            long delayMs = Math.max(1500L, call.getInt("delayMs", 3000));
+            boolean ok = CalendarReminderManager.scheduleSingle(ctx, item, System.currentTimeMillis() + delayMs);
+            JSObject ret = new JSObject();
+            ret.put("ok", ok);
+            ret.put("exactAlarmsAllowed", CalendarReminderManager.canScheduleExactAlarms(ctx));
+            ret.put("notificationsEnabled", areNotificationsEnabled());
+            call.resolve(ret);
+        } catch (Throwable e) {
+            call.reject("Could not schedule test notification: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void getCalendarNotifStatus(PluginCall call) {
+        Context ctx = getContext();
+        JSObject ret = new JSObject();
+        ret.put("notificationsEnabled", areNotificationsEnabled());
+        ret.put("exactAlarmsAllowed", CalendarReminderManager.canScheduleExactAlarms(ctx));
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void openExactAlarmSettings(PluginCall call) {
+        Context ctx = getContext();
+        String pkg = ctx.getPackageName();
+        try {
+            Intent intent;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + pkg));
+            } else {
+                intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg));
+            }
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(intent);
+            call.resolve();
+        } catch (Throwable e) {
+            try {
+                Intent fallback = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg));
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(fallback);
+                call.resolve();
+            } catch (Throwable e2) {
+                call.reject("Could not open exact alarm settings: " + e2.getMessage());
+            }
         }
     }
 }

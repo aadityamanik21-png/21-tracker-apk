@@ -1,5 +1,5 @@
 {
-  "version": "1.3.24",
-  "title": "Instant 120Hz Tab Switching + Direct 1-Tap Widget Pinning Hub",
-  "notes": "Fixed slow tab switching: fixed the broken Stats render-cache invalidation bug, added full revision caching to all 6 tabs (Stats, Focus, Finance, Plan, Log, Schedule), fixed the scheduleCursor cache key, moved tab rendering to two-phase instant paint with debounced UI-state saves, and removed heavy animated CSS filter drop-shadow transitions on the bottom triangle nav. Added native getInstalledWidgets() diagnostics and 1-tap direct Android widget pinning (requestPinAppWidget) inside Settings → Home Screen Widgets to bypass Realme/ColorOS launcher caching."
+  "version": "1.3.25",
+  "title": "Fixed 6 Widgets Permanently, Full ZIP Export (Photos + Files), Google Calendar Alerts & Blocker Control Panel",
+  "notes": "Fixed the apply-blocker.js bug that broke widget injection and added automatic build.gradle versionCode bumping from version.json plus MY_PACKAGE_REPLACED SystemEventReceiver so all 6 Life-OS widgets register cleanly on Android/Realme UI. Added real local IndexedDB file/video storage and Full ZIP Backup Export/Import bundling all photos, scans, doodles, and attached files (kept local-only so Cloud Sync stays fast). Added a native Google Calendar-style exact AlarmManager notification system (Events, Hourly Blocks, Morning Targets, Evening Review, Snooze 10m, Mark Done, Start Focus) and a persistent Notification Shade Control Panel whenever App Blocker or YT Shorts Shield is active (Pause 10m, Resume, Shorts toggle, Shield OFF)."
 }

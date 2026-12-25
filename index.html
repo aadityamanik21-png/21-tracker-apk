@@ -4750,6 +4750,9 @@
                     <button onclick="app.resetScheduleMonth()" class="px-2 h-7 shrink-0 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-[10px] font-bold uppercase">Today</button>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0 order-2 sm:order-3">
+                    <button type="button" onclick="app.openCalendarNotifModal()" title="Calendar Alerts & Reminders" class="w-7 h-7 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 border border-sky-300/60 dark:border-sky-800/60 flex items-center justify-center shrink-0">
+                        <i class="fas fa-bell text-[10px]"></i>
+                    </button>
                     <button onclick="app.openRecycleBin()" title="Recycle Bin" class="px-2 h-7 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 hover:text-rose-500 border border-slate-200 dark:border-zinc-700 text-[11px] font-bold flex items-center gap-1 shrink-0">
                         <i class="fas fa-trash-restore text-[10px]"></i><span id="sched-trash-count" class="font-mono text-[10px]">0</span>
                     </button>
@@ -5484,6 +5487,20 @@
                     <p class="text-[10px] font-mono text-indigo-500">Syncs directly as a Google Calendar Event.</p>
                 </div>
 
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1"><i class="fas fa-bell mr-1 text-sky-500"></i>Calendar Alert Reminder</label>
+                    <select id="t-reminder" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
+                        <option value="default">Default alert (10 min before)</option>
+                        <option value="0">At start time</option>
+                        <option value="5">5 minutes before</option>
+                        <option value="10">10 minutes before</option>
+                        <option value="15">15 minutes before</option>
+                        <option value="30">30 minutes before</option>
+                        <option value="60">1 hour before</option>
+                        <option value="-1">No reminder</option>
+                    </select>
+                </div>
+
                 <button type="submit" id="t-submit-btn" class="w-full py-3 bg-blue-600 text-white font-bold text-sm rounded-xl">Save Target</button>
             </form>
         </div>
@@ -5799,7 +5816,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.24</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.25</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openPermissionsModal(true);" class="w-full p-3.5 rounded-xl bg-violet-50/70 dark:bg-violet-950/25 border border-violet-200 dark:border-violet-900/50 text-violet-700 dark:text-violet-300 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-user-shield mr-2 text-violet-500"></i>App Permissions &amp; Setup</span>
@@ -5808,6 +5825,10 @@
             <button type="button" onclick="app.openWidgetsGuide()" class="w-full p-3.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-th-large mr-2 text-emerald-500"></i>Home Screen Widgets</span>
                 <span class="text-[10px] font-mono opacity-80">6 Life-OS</span>
+            </button>
+            <button type="button" onclick="app.closeModal('settings-modal'); app.openCalendarNotifModal();" class="w-full p-3.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/25 border border-sky-200 dark:border-sky-900/50 text-sky-700 dark:text-sky-300 flex items-center justify-between text-xs font-bold">
+                <span><i class="fas fa-bell mr-2 text-sky-500"></i>Calendar Alerts &amp; Reminders</span>
+                <span id="settings-calnotif-badge" class="text-[10px] font-mono opacity-80">Active</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
@@ -5821,13 +5842,17 @@
                 <span><i class="fas fa-trash-restore mr-2 text-rose-500"></i>Recycle Bin (<span id="settings-trash-count">0</span>)</span>
                 <i class="fas fa-chevron-right text-slate-400"></i>
             </button>
-            <button onclick="app.exportData()" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
-                <span><i class="fas fa-download mr-2 text-emerald-500"></i>Export JSON Backup</span>
+            <button type="button" onclick="app.exportFullZipBackup()" class="w-full p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-900/50 text-emerald-800 dark:text-emerald-200 flex items-center justify-between text-xs font-bold">
+                <span><i class="fas fa-file-archive mr-2 text-emerald-500"></i>Export Full Backup (.zip · Photos &amp; Files)</span>
+                <i class="fas fa-download text-emerald-500"></i>
+            </button>
+            <button type="button" onclick="app.exportData()" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
+                <span><i class="fas fa-file-code mr-2 text-blue-500"></i>Export Light JSON Backup</span>
                 <i class="fas fa-chevron-right text-slate-400"></i>
             </button>
             <label class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold cursor-pointer">
-                <span><i class="fas fa-upload mr-2 text-purple-500"></i>Import JSON Backup</span>
-                <input type="file" accept=".json" onchange="app.importData(this)" class="hidden">
+                <span><i class="fas fa-upload mr-2 text-purple-500"></i>Import Backup (.zip or .json)</span>
+                <input type="file" accept=".zip,.json,application/zip,application/json" onchange="app.importData(this)" class="hidden">
                 <i class="fas fa-chevron-right text-slate-400"></i>
             </label>
             <button onclick="app.factoryReset()" class="w-full p-3.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 flex items-center justify-between text-xs font-bold">
@@ -5837,6 +5862,116 @@
         </div>
     </div>
 
+
+
+    <!-- MODAL: GOOGLE CALENDAR-STYLE NOTIFICATIONS & REMINDERS (v1.3.25) -->
+    <div id="cal-notif-modal" class="modal-overlay" style="z-index: 114;" onclick="if(event.target===this) app.closeModal('cal-notif-modal')">
+        <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
+                <div>
+                    <h3 class="font-black text-base flex items-center gap-2"><i class="fas fa-bell text-sky-500"></i>Calendar Alerts</h3>
+                    <p id="cn-summary-sub" class="text-[10px] uppercase tracking-widest text-slate-400">Google Calendar-style exact reminders</p>
+                </div>
+                <button type="button" onclick="app.closeModal('cal-notif-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
+            </div>
+
+            <!-- Master Enable Switch -->
+            <div class="p-3 rounded-xl bg-sky-50/70 dark:bg-sky-950/25 border border-sky-200 dark:border-sky-900/50 flex items-center justify-between gap-3">
+                <div>
+                    <span class="text-xs font-black text-sky-800 dark:text-sky-200 block">Enable Calendar Alerts</span>
+                    <span class="text-[10px] text-slate-500 dark:text-zinc-400">Heads-up alerts with Snooze 10m, Mark Done &amp; Start Focus</span>
+                </div>
+                <button type="button" id="cn-sw-enabled" onclick="app.toggleCalNotifField('enabled')" class="ab-switch"></button>
+            </div>
+
+            <!-- Alert Rules -->
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <span class="text-xs font-bold block">Scheduled Events</span>
+                        <span class="text-[10px] text-slate-400">Notify before event start time</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <select id="cn-event-lead" onchange="app.setCalNotifField('eventLeadMin', Number(this.value))" class="p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-bold outline-none">
+                            <option value="0">At start</option>
+                            <option value="5">5m before</option>
+                            <option value="10">10m before</option>
+                            <option value="15">15m before</option>
+                            <option value="30">30m before</option>
+                            <option value="60">1h before</option>
+                        </select>
+                        <button type="button" id="cn-sw-events" onclick="app.toggleCalNotifField('notifyEvents')" class="ab-switch"></button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-zinc-800">
+                    <div class="min-w-0">
+                        <span class="text-xs font-bold block">Hourly Blueprint Blocks</span>
+                        <span class="text-[10px] text-slate-400">Alert before Study / Practice / Gym blocks</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <select id="cn-block-lead" onchange="app.setCalNotifField('blockLeadMin', Number(this.value))" class="p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-bold outline-none">
+                            <option value="0">At start</option>
+                            <option value="5">5m before</option>
+                            <option value="10">10m before</option>
+                            <option value="15">15m before</option>
+                        </select>
+                        <button type="button" id="cn-sw-blocks" onclick="app.toggleCalNotifField('notifyBlocks')" class="ab-switch"></button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-zinc-800">
+                    <div class="min-w-0">
+                        <span class="text-xs font-bold block">Daily Targets Reminder</span>
+                        <span class="text-[10px] text-slate-400">Morning brief for targets due today</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <input type="time" id="cn-task-time" value="09:00" onchange="app.setCalNotifField('taskMorningTime', this.value)" class="w-20 p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-mono font-bold outline-none">
+                        <button type="button" id="cn-sw-tasks" onclick="app.toggleCalNotifField('notifyTasks')" class="ab-switch"></button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-zinc-800">
+                    <div class="min-w-0">
+                        <span class="text-xs font-bold block">Evening Journal Check-In</span>
+                        <span class="text-[10px] text-slate-400">Daily Vision vs Reality &amp; Log reminder</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <input type="time" id="cn-evening-time" value="21:00" onchange="app.setCalNotifField('eveningReviewTime', this.value)" class="w-20 p-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-mono font-bold outline-none">
+                        <button type="button" id="cn-sw-evening" onclick="app.toggleCalNotifField('notifyEvening')" class="ab-switch"></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Permissions Status (Notifications + Exact Alarms) -->
+            <div class="space-y-2">
+                <div id="cn-perm-notif" class="ab-perm-row">
+                    <div class="min-w-0">
+                        <span class="text-xs font-bold block">Notifications Permission</span>
+                        <span class="text-[10px] text-slate-400">Required for alerts &amp; Blocker Control Panel</span>
+                    </div>
+                    <button type="button" id="cn-perm-notif-btn" onclick="app.openBlockerPerm('notifications')" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-[10px] font-black uppercase shrink-0">Enable</button>
+                </div>
+                <div id="cn-perm-exact" class="ab-perm-row">
+                    <div class="min-w-0">
+                        <span class="text-xs font-bold block">Exact Alarms (On-Time Delivery)</span>
+                        <span class="text-[10px] text-slate-400">Fires at the exact minute even in Doze mode</span>
+                    </div>
+                    <button type="button" id="cn-perm-exact-btn" onclick="app.openExactAlarmPerm()" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-[10px] font-black uppercase shrink-0">Allow</button>
+                </div>
+            </div>
+
+            <!-- Test & Sync Actions -->
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="app.sendTestCalendarAlert()" class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5">
+                    <i class="fas fa-paper-plane text-[10px]"></i><span>Test Alert (3s)</span>
+                </button>
+                <button type="button" onclick="app.syncCalendarNotifications(true)" class="py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-zinc-950 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5">
+                    <i class="fas fa-sync-alt text-[10px]"></i><span>Sync Alerts</span>
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL: HOME SCREEN WIDGETS HUB (6 LIFE-OS WIDGETS + 1-TAP DIRECT PINNING) -->
     <div id="widgets-hub-modal" class="modal-overlay" style="z-index: 114;" onclick="if(event.target===this) app.closeModal('widgets-hub-modal')">
@@ -6369,6 +6504,13 @@
                             <span class="text-[10px] text-slate-400">Can't turn off shield while Focus runs</span>
                         </div>
                         <button type="button" id="ab-strict-sw" onclick="app.toggleBlockerSetting('strictLock')" class="ab-switch"></button>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-zinc-800">
+                        <div>
+                            <span class="text-xs font-bold block">Notification Control Panel</span>
+                            <span class="text-[10px] text-slate-400">Quick Pause 10m, Shorts &amp; Shield OFF in shade</span>
+                        </div>
+                        <button type="button" id="ab-ctrlpanel-sw" onclick="app.toggleBlockerSetting('controlPanelEnabled')" class="ab-switch"></button>
                     </div>
                     <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-zinc-800">
                         <div>
@@ -8003,7 +8145,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.24',
+            APP_BUILD_VERSION: '1.3.25',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -8572,6 +8714,7 @@
                 let installedCount = 0;
                 let pinSupported = false;
                 let hasNativeQuery = false;
+                let apkVerInfo = '';
 
                 if (plugin && typeof plugin.getInstalledWidgets === 'function') {
                     try {
@@ -8579,6 +8722,9 @@
                         hasNativeQuery = true;
                         installedCount = Number(res && res.count) || 0;
                         pinSupported = Boolean(res && res.pinSupported);
+                        if (res && (res.versionName || res.versionCode)) {
+                            apkVerInfo = ` (APK v${res.versionName || '?'} · code ${res.versionCode || '?'})`;
+                        }
                         ((res && res.providers) || []).forEach(p => {
                             if (p && p.shortName) installedSet.add(p.shortName);
                             if (p && p.className) {
@@ -8594,13 +8740,13 @@
                     statusEl.innerHTML = '<b>Web Preview:</b> Home screen widgets are available inside the installed Android APK.';
                 } else if (!hasNativeQuery) {
                     statusEl.className = 'p-3 rounded-xl text-xs bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 leading-relaxed';
-                    statusEl.innerHTML = '<b>Old APK Detected (OTA Only):</b> Your web UI updated via OTA, but OTA cannot add new Android widgets. Download &amp; install the new <b>21-Tracker.apk (v1.3.24)</b> from GitHub Actions Artifacts to unlock all 6 widgets.';
+                    statusEl.innerHTML = '<b>Old APK Detected (OTA Only):</b> Your web UI updated via OTA, but OTA cannot add new Android widgets. Download &amp; install the new <b>21-Tracker.apk (v1.3.25)</b> from GitHub Actions Artifacts to unlock all 6 widgets.';
                 } else if (installedCount < 6) {
                     statusEl.className = 'p-3 rounded-xl text-xs bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 leading-relaxed';
                     statusEl.innerHTML = `<b>Installed APK has ${installedCount}/6 widgets:</b> Make sure <code>native-blocker/apply-blocker.js</code> is updated on GitHub, rebuild the APK, and install the new <b>21-Tracker.apk</b>.`;
                 } else {
                     statusEl.className = 'p-3 rounded-xl text-xs bg-emerald-500/15 border border-emerald-500/40 text-emerald-800 dark:text-emerald-200 leading-relaxed';
-                    statusEl.innerHTML = `<b>All ${installedCount}/6 Widgets Installed in APK!</b> Tap <b>Pin</b> on any widget below to add it straight to your home screen (bypasses Realme launcher cache).`;
+                    statusEl.innerHTML = `<b>All ${installedCount}/6 Widgets Installed${apkVerInfo}!</b> Tap <b>Pin</b> on any widget below to add it straight to your home screen (bypasses Realme launcher cache).`;
                 }
 
                 listEl.innerHTML = app.WIDGET_CATALOG.map(w => {
@@ -8758,6 +8904,9 @@
                                     app.openStreakModal();
                                 } else if (oa === 'open_journal') {
                                     app.setLogSubTab('journal');
+                                } else if (oa === 'open_blocker') {
+                                    if (app.currentTab !== 'focus') app.switchTab('focus');
+                                    app.openAppBlockerModal('settings');
                                 }
                             } catch (e) {}
                         }, 160);
@@ -9474,6 +9623,77 @@
                 return id;
             },
 
+            mediaSaveFileBlob: async (file, kind = 'file', preferredId = '') => {
+                if (!file) return '';
+                const mime = file.type || 'application/octet-stream';
+                const name = file.name || (kind === 'video' ? 'video.mp4' : 'attachment.bin');
+                const ab = await file.arrayBuffer();
+                const u8 = new Uint8Array(ab);
+                const id = preferredId || ('f_' + app.mediaHashBytes(u8));
+                const existing = await app.dbMediaGet(id);
+                if (!existing) {
+                    await app.dbMediaPut({
+                        id,
+                        blob: file,
+                        mime,
+                        name,
+                        kind,
+                        localOnly: true,
+                        size: u8.length,
+                        createdAt: Date.now(),
+                        orphanedAt: 0,
+                        synced: true
+                    });
+                } else {
+                    existing.orphanedAt = 0;
+                    existing.localOnly = true;
+                    if (!existing.name) existing.name = name;
+                    if (!existing.kind) existing.kind = kind;
+                    await app.dbMediaPut(existing);
+                }
+                return id;
+            },
+
+            openStoredAttachment: async (id, fallbackName = 'attachment') => {
+                if (!id || !app._idbAvailable) {
+                    app.showToast('File stored only as reference — re-attach to embed file bytes');
+                    return;
+                }
+                try {
+                    const rec = await app.dbMediaGet(id);
+                    if (!rec || !rec.blob) {
+                        app.showToast('Attachment file not found on this device');
+                        return;
+                    }
+                    const fileName = rec.name || fallbackName || 'attachment';
+                    if (app.isNativeApp()) {
+                        const Filesystem = app.getNativePlugin('Filesystem');
+                        const Share = app.getNativePlugin('Share');
+                        if (Filesystem && typeof Filesystem.writeFile === 'function') {
+                            const b64 = await app.mediaBlobToBase64(rec.blob);
+                            const safeName = fileName.replace(/[^a-zA-Z0-9._-]+/g, '_');
+                            const res = await Filesystem.writeFile({
+                                path: safeName,
+                                data: b64,
+                                directory: 'CACHE'
+                            });
+                            if (Share && typeof Share.share === 'function' && res && res.uri) {
+                                await Share.share({ title: fileName, url: res.uri, dialogTitle: 'Open or Save ' + fileName });
+                                return;
+                            }
+                        }
+                    }
+                    const url = URL.createObjectURL(rec.blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = fileName;
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(url), 4000);
+                } catch (e) {
+                    app.showToast('Could not open attachment');
+                }
+            },
+
             mediaTouchUrl: (id, url) => {
                 if (!id || !url) return url;
                 if (app._mediaUrlCache.has(id)) {
@@ -9616,9 +9836,9 @@
 
             collectReferencedMediaIds: () => {
                 const used = new Set();
-                const re = new RegExp('data-rn-media="([^"]+)"', 'g');
+                const re = new RegExp('data-rn-(?:media|file)="([^"]+)"', 'g');
                 const scan = (str) => {
-                    if (!str || !String(str).includes('data-rn-media')) return;
+                    if (!str || (!String(str).includes('data-rn-media') && !String(str).includes('data-rn-file'))) return;
                     re.lastIndex = 0;
                     let m;
                     while ((m = re.exec(str))) used.add(m[1]);
@@ -10140,6 +10360,7 @@
                 await app.dbHydrateAll();
 
                 app.normalizeTasks();
+                if (typeof app.initCalendarNotifications === 'function') app.initCalendarNotifications();
                 app.processRecurring();
                 app.lastActiveDate = app.getTodayISO();
                 app.currentLogDate = app.lastActiveDate;
@@ -10343,6 +10564,7 @@
                 app.updateHeaderMetrics();
                 app.renderGoalBanner();
                 app.syncWidgetSnapshot();
+                if (typeof app.syncCalendarNotifications === 'function') app.syncCalendarNotifications();
                 if (!skipAutoSync) {
                     app.syncVersion++;
                     if (app.isGCalConnected()) {
@@ -11798,6 +12020,8 @@
                 document.getElementById('t-start-time').value = '';
                 document.getElementById('t-end-time').value = '';
                 document.getElementById('t-event-notes').value = '';
+                const remEl0 = document.getElementById('t-reminder');
+                if (remEl0) remEl0.value = 'default';
                 document.querySelectorAll('.day-toggle').forEach(b => b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600'));
 
                 let mode = forceMode;
@@ -11819,6 +12043,8 @@
                         document.getElementById('t-start-time').value = t.startTime || '';
                         document.getElementById('t-end-time').value = t.endTime || '';
                         document.getElementById('t-event-notes').value = t.eventNotes || '';
+                        const remEl1 = document.getElementById('t-reminder');
+                        if (remEl1) remEl1.value = (t.reminderMin === undefined || t.reminderMin === null || t.reminderMin === '') ? 'default' : String(t.reminderMin);
                         app.renderColorPicker(t.colorId || '');
                         if (t.recurringDays) {
                             t.recurringDays.forEach(d => {
@@ -11850,6 +12076,10 @@
                     startTime: isEvent ? document.getElementById('t-start-time').value : '',
                     endTime: isEvent ? document.getElementById('t-end-time').value : '',
                     eventNotes: isEvent ? document.getElementById('t-event-notes').value.trim() : '',
+                    reminderMin: (() => {
+                        const rv = document.getElementById('t-reminder') ? document.getElementById('t-reminder').value : 'default';
+                        return rv === 'default' ? '' : parseInt(rv, 10);
+                    })(),
                     recurring,
                     recurringDays,
                     identity: isEvent ? '' : document.getElementById('t-identity').value.trim(),
@@ -13741,8 +13971,17 @@
                     if (wrap) { wrap.remove(); app.rnOnInput(true); }
                 } else if (act === 'del-file') {
                     e.preventDefault();
+                    e.stopPropagation();
                     const chip = actEl.closest('.rn-file-chip');
                     if (chip) { chip.remove(); app.rnOnInput(true); }
+                } else if (act === 'open-file') {
+                    e.preventDefault();
+                    const chip = actEl.closest('.rn-file-chip');
+                    if (chip) {
+                        const fid = chip.getAttribute('data-rn-file') || '';
+                        const fn = chip.getAttribute('data-rn-fname') || 'attachment';
+                        app.openStoredAttachment(fid, fn);
+                    }
                 }
             },
 
@@ -15085,30 +15324,42 @@
                 reader.readAsDataURL(file);
             },
 
-            rnAttachVideo: (input) => {
+            rnAttachVideo: async (input) => {
                 const file = input && input.files && input.files[0];
                 if (input) input.value = '';
                 if (!file) return;
+                if (file.size > 40 * 1024 * 1024) {
+                    app.showToast('Video over 40 MB is too large to embed locally');
+                    return;
+                }
                 const mb = (file.size / 1048576).toFixed(1);
                 const ed = document.getElementById('rn-editor');
                 if (!ed) return;
+                const fileId = app._idbAvailable ? await app.mediaSaveFileBlob(file, 'video') : '';
                 app.rnFlushUndoBeforeAction();
-                const chip = `<div class="rn-file-chip" contenteditable="false"><i class="fas fa-video text-emerald-500 text-base"></i><div class="min-w-0"><div class="rn-file-name text-xs truncate max-w-[200px]">${escapeHTML(file.name)}</div><div class="text-[10px] text-slate-400">Video · ${mb} MB</div></div><button type="button" class="ml-1 text-slate-400 hover:text-rose-500" data-rn-action="del-file"><i class="fas fa-times text-xs"></i></button></div><div><br></div>`;
+                const chip = `<div class="rn-file-chip cursor-pointer" contenteditable="false" data-rn-file="${escapeHTML(fileId)}" data-rn-fname="${escapeHTML(file.name)}" data-rn-action="open-file"><i class="fas fa-video text-emerald-500 text-base"></i><div class="min-w-0"><div class="rn-file-name text-xs truncate max-w-[190px]">${escapeHTML(file.name)}</div><div class="text-[10px] text-slate-400">Video · ${mb} MB${fileId ? ' · Saved' : ''}</div></div><button type="button" class="ml-1 text-slate-400 hover:text-rose-500" data-rn-action="del-file"><i class="fas fa-times text-xs"></i></button></div><div><br></div>`;
                 ed.insertAdjacentHTML('beforeend', chip);
                 app.rnOnInput(true);
+                if (fileId) app.showToast('Video saved locally (included in Full ZIP Export)');
             },
 
-            rnAttachFile: (input) => {
+            rnAttachFile: async (input) => {
                 const file = input && input.files && input.files[0];
                 if (input) input.value = '';
                 if (!file) return;
+                if (file.size > 40 * 1024 * 1024) {
+                    app.showToast('File over 40 MB is too large to embed locally');
+                    return;
+                }
                 const kb = file.size > 1048576 ? `${(file.size / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(file.size / 1024))} KB`;
                 const ed = document.getElementById('rn-editor');
                 if (!ed) return;
+                const fileId = app._idbAvailable ? await app.mediaSaveFileBlob(file, 'file') : '';
                 app.rnFlushUndoBeforeAction();
-                const chip = `<div class="rn-file-chip" contenteditable="false"><i class="fas fa-file-alt text-amber-500 text-base"></i><div class="min-w-0"><div class="rn-file-name text-xs truncate max-w-[200px]">${escapeHTML(file.name)}</div><div class="text-[10px] text-slate-400">${kb}</div></div><button type="button" class="ml-1 text-slate-400 hover:text-rose-500" data-rn-action="del-file"><i class="fas fa-times text-xs"></i></button></div><div><br></div>`;
+                const chip = `<div class="rn-file-chip cursor-pointer" contenteditable="false" data-rn-file="${escapeHTML(fileId)}" data-rn-fname="${escapeHTML(file.name)}" data-rn-action="open-file"><i class="fas fa-file-alt text-amber-500 text-base"></i><div class="min-w-0"><div class="rn-file-name text-xs truncate max-w-[190px]">${escapeHTML(file.name)}</div><div class="text-[10px] text-slate-400">${kb}${fileId ? ' · Tap to open' : ''}</div></div><button type="button" class="ml-1 text-slate-400 hover:text-rose-500" data-rn-action="del-file"><i class="fas fa-times text-xs"></i></button></div><div><br></div>`;
                 ed.insertAdjacentHTML('beforeend', chip);
                 app.rnOnInput(true);
+                if (fileId) app.showToast('File saved locally (included in Full ZIP Export)');
             },
 
             // --- DOODLE / SKETCH PAD ---
@@ -19006,7 +19257,7 @@
                 app._mediaSyncRunning = true;
                 try {
                     const all = await app.dbMediaGetAll();
-                    const pending = all.filter(r => r && r.blob && !r.synced && !r.orphanedAt);
+                    const pending = all.filter(r => r && r.blob && !r.synced && !r.orphanedAt && !r.localOnly);
                     for (const rec of pending) {
                         if (navigator.onLine === false) break;
                         const b64 = await app.mediaBlobToBase64(rec.blob);
@@ -20391,6 +20642,7 @@
                 alwaysBlock: false,
                 blockDuringFocus: true,
                 strictLock: true,
+                controlPanelEnabled: true,
                 logBlocksAsSlips: true,
                 shortsBlockEnabled: true,
                 shortsAlwaysOn: true,
@@ -20585,6 +20837,8 @@
                     focusSessionActive,
                     sessionActive,
                     sessionEndWallMs,
+                    strictMode: Boolean(app.blockerCfg.strictLock),
+                    controlPanelEnabled: app.blockerCfg.controlPanelEnabled !== false,
                     shortsAlwaysOn: Boolean(app.blockerCfg.shortsBlockEnabled),
                     blockBrowserShorts: Boolean(app.blockerCfg.shortsBlockEnabled),
                     sessionLabel: app.getFocusActiveLabel ? app.getFocusActiveLabel() : 'Focus Session',
@@ -21045,6 +21299,7 @@
                 setSw('ab-yt-master-sw', c.shortsBlockEnabled);
                 setSw('ab-strict-sw', c.strictLock);
                 setSw('ab-sched-sw', c.scheduleEnabled);
+                setSw('ab-ctrlpanel-sw', c.controlPanelEnabled !== false);
 
                 const act = c.blockAction === 'home' ? 'home' : 'overlay';
                 const ao = document.getElementById('ab-act-overlay');
@@ -26043,59 +26298,546 @@
                 if (typeof app.saveUIState === 'function') app.saveUIState(true);
             },
 
-            exportData: async () => {
+            // =========================================================================
+            // GOOGLE CALENDAR-STYLE EXACT NOTIFICATION ENGINE (v1.3.25)
+            // =========================================================================
+            defaultCalNotifConfig: () => ({
+                enabled: true,
+                notifyEvents: true,
+                eventLeadMin: 10,
+                notifyBlocks: true,
+                blockLeadMin: 5,
+                notifyTasks: true,
+                taskMorningTime: '09:00',
+                notifyEvening: true,
+                eveningReviewTime: '21:00'
+            }),
+
+            initCalendarNotifications: () => {
+                try {
+                    const saved = JSON.parse(localStorage.getItem('strict_cal_notif_cfg') || 'null');
+                    app.calNotifCfg = { ...app.defaultCalNotifConfig(), ...(saved && typeof saved === 'object' ? saved : {}) };
+                } catch (e) {
+                    app.calNotifCfg = app.defaultCalNotifConfig();
+                }
+                app.updateCalNotifSettingsBadge();
+                setTimeout(() => app.syncCalendarNotifications(false), 1200);
+            },
+
+            saveCalNotifCfg: () => {
+                try { localStorage.setItem('strict_cal_notif_cfg', JSON.stringify(app.calNotifCfg)); } catch (e) {}
+                app.updateCalNotifSettingsBadge();
+            },
+
+            updateCalNotifSettingsBadge: () => {
+                const el = document.getElementById('settings-calnotif-badge');
+                if (!el) return;
+                const c = app.calNotifCfg || app.defaultCalNotifConfig();
+                el.innerText = c.enabled ? `${c.eventLeadMin}m Lead` : 'Off';
+            },
+
+            toggleCalNotifField: (key) => {
+                if (!app.calNotifCfg) app.initCalendarNotifications();
+                app.calNotifCfg[key] = !app.calNotifCfg[key];
+                app.saveCalNotifCfg();
+                app.renderCalendarNotifModal();
+                app.syncCalendarNotifications(true);
+            },
+
+            setCalNotifField: (key, val) => {
+                if (!app.calNotifCfg) app.initCalendarNotifications();
+                app.calNotifCfg[key] = val;
+                app.saveCalNotifCfg();
+                app.renderCalendarNotifModal();
+                app.syncCalendarNotifications(true);
+            },
+
+            openExactAlarmPerm: async () => {
+                const plugin = app.getBlockerPlugin();
+                if (plugin && typeof plugin.openExactAlarmSettings === 'function') {
+                    await plugin.openExactAlarmSettings().catch(() => {});
+                } else {
+                    app.showToast('Install v1.3.25 APK to configure exact alarms');
+                }
+            },
+
+            openCalendarNotifModal: async () => {
+                if (!app.calNotifCfg) app.initCalendarNotifications();
+                const m = document.getElementById('cal-notif-modal');
+                if (m) m.classList.add('open');
+                await app.renderCalendarNotifModal();
+            },
+
+            renderCalendarNotifModal: async () => {
+                const c = app.calNotifCfg || app.defaultCalNotifConfig();
+                const setSw = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle('is-on', Boolean(on)); };
+                setSw('cn-sw-enabled', c.enabled);
+                setSw('cn-sw-events', c.notifyEvents);
+                setSw('cn-sw-blocks', c.notifyBlocks);
+                setSw('cn-sw-tasks', c.notifyTasks);
+                setSw('cn-sw-evening', c.notifyEvening);
+
+                const elLead = document.getElementById('cn-event-lead');
+                if (elLead) elLead.value = String(c.eventLeadMin ?? 10);
+                const blLead = document.getElementById('cn-block-lead');
+                if (blLead) blLead.value = String(c.blockLeadMin ?? 5);
+                const tTime = document.getElementById('cn-task-time');
+                if (tTime) tTime.value = c.taskMorningTime || '09:00';
+                const eTime = document.getElementById('cn-evening-time');
+                if (eTime) eTime.value = c.eveningReviewTime || '21:00';
+
+                let notifOk = false;
+                let exactOk = false;
+                const plugin = app.getBlockerPlugin();
+                if (plugin && typeof plugin.getCalendarNotifStatus === 'function') {
+                    try {
+                        const st = await plugin.getCalendarNotifStatus();
+                        notifOk = Boolean(st && st.notificationsEnabled);
+                        exactOk = Boolean(st && st.exactAlarmsAllowed);
+                    } catch (e) {}
+                }
+                const setRow = (rowId, btnId, ok, okTxt, badTxt) => {
+                    const row = document.getElementById(rowId);
+                    const btn = document.getElementById(btnId);
+                    if (row) row.classList.toggle('is-ok', Boolean(ok));
+                    if (btn) {
+                        btn.innerText = ok ? okTxt : badTxt;
+                        btn.className = ok
+                            ? 'px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 text-[10px] font-black uppercase shrink-0'
+                            : 'px-3 py-1.5 rounded-xl bg-sky-600 text-white text-[10px] font-black uppercase shrink-0';
+                    }
+                };
+                setRow('cn-perm-notif', 'cn-perm-notif-btn', notifOk, 'Active', 'Enable');
+                setRow('cn-perm-exact', 'cn-perm-exact-btn', exactOk, 'Exact ON', 'Allow');
+
+                const sub = document.getElementById('cn-summary-sub');
+                if (sub) {
+                    const n = app._lastScheduledCalCount || 0;
+                    sub.innerText = c.enabled ? `${n} upcoming alert(s) armed · Exact OS alarms` : 'Calendar alerts paused';
+                }
+            },
+
+            sendTestCalendarAlert: async () => {
+                const plugin = app.getBlockerPlugin();
+                if (!plugin || typeof plugin.testCalendarNotification !== 'function') {
+                    app.showToast('Install the v1.3.25 APK to test native Calendar alerts');
+                    return;
+                }
+                try {
+                    const LN = app.getNativePlugin('LocalNotifications');
+                    if (LN && typeof LN.requestPermissions === 'function') {
+                        await LN.requestPermissions().catch(() => {});
+                    }
+                    await plugin.testCalendarNotification({ delayMs: 3000 });
+                    app.showToast('Heads-up Calendar alert firing in 3 seconds...');
+                } catch (e) {
+                    app.showToast('Could not schedule test alert');
+                }
+            },
+
+            _calSyncTimer: null,
+            _lastScheduledCalCount: 0,
+            syncCalendarNotifications: (immediate = false) => {
+                if (!app.isNativeApp()) return;
+                const runNow = async () => {
+                    app._calSyncTimer = null;
+                    const plugin = app.getBlockerPlugin();
+                    if (!plugin || typeof plugin.syncCalendarReminders !== 'function') return;
+                    const c = app.calNotifCfg || app.defaultCalNotifConfig();
+                    if (!c.enabled) {
+                        try {
+                            await plugin.syncCalendarReminders({ remindersJson: '[]' });
+                            app._lastScheduledCalCount = 0;
+                        } catch (e) {}
+                        return;
+                    }
+
+                    const now = Date.now();
+                    const horizonMs = now + 7 * 24 * 60 * 60 * 1000;
+                    const today = app.getTodayISO();
+                    const parseDateTime = (iso, hhmm) => {
+                        if (!iso || !hhmm || !String(hhmm).includes(':')) return 0;
+                        const [y, m, d] = String(iso).split('-').map(Number);
+                        const [hh, mm] = String(hhmm).split(':').map(Number);
+                        if (!y || !m || !d || isNaN(hh) || isNaN(mm)) return 0;
+                        return new Date(y, m - 1, d, hh, mm, 0, 0).getTime();
+                    };
+                    const hashId = (str, base) => {
+                        let h = 2166136261;
+                        for (let i = 0; i < str.length; i++) {
+                            h ^= str.charCodeAt(i);
+                            h = Math.imul(h, 16777619);
+                        }
+                        return base + (Math.abs(h) % 9000);
+                    };
+
+                    const list = [];
+                    const days = [];
+                    for (let off = 0; off < 7; off++) days.push(app.addDaysISO(today, off));
+                    const daySet = new Set(days);
+
+                    // 1. Google Calendar Events
+                    if (c.notifyEvents) {
+                        (app.tasks || []).forEach(t => {
+                            if (!t || t.itemType !== 'event' || !daySet.has(t.deadline)) return;
+                            const remSetting = (t.reminderMin === undefined || t.reminderMin === null || t.reminderMin === '') ? Number(c.eventLeadMin ?? 10) : Number(t.reminderMin);
+                            if (remSetting < 0) return;
+                            const startAt = t.startTime
+                                ? parseDateTime(t.deadline, t.startTime)
+                                : parseDateTime(t.deadline, c.taskMorningTime || '09:00');
+                            if (!startAt) return;
+                            const fireAt = startAt - (remSetting * 60000);
+                            if (fireAt <= now + 5000 || fireAt > horizonMs) return;
+                            const leadPrefix = remSetting > 0 ? `In ${remSetting}m · ` : 'Starting now · ';
+                            const timeRange = t.startTime ? (t.endTime ? `${t.startTime} – ${t.endTime}` : t.startTime) : 'All day';
+                            list.push({
+                                id: hashId('ev|' + t.id + '|' + t.deadline, 31000),
+                                fireAt,
+                                title: leadPrefix + (t.title || 'Event'),
+                                body: t.eventNotes ? `${timeRange} · ${t.eventNotes}` : `${timeRange} · Tap to view in Agenda`,
+                                subText: '21 Calendar Event',
+                                kind: 'event',
+                                taskId: t.id || '',
+                                openTab: 'schedule',
+                                accent: '#6366F1'
+                            });
+                        });
+                    }
+
+                    // 2. Daily Hourly Vision Blueprint Time Blocks
+                    if (c.notifyBlocks) {
+                        const bLead = Math.max(0, Number(c.blockLeadMin ?? 5));
+                        days.slice(0, 3).forEach(iso => {
+                            const v = app.visions && app.visions[iso];
+                            if (!v) return;
+                            const blocks = app.normalizeVisionBlocks(v) || [];
+                            blocks.forEach((b, idx) => {
+                                if (!b || !b.start || b.type === 'wakeup' || b.type === 'sleep') return;
+                                const startAt = parseDateTime(iso, b.start);
+                                if (!startAt) return;
+                                const fireAt = startAt - (bLead * 60000);
+                                if (fireAt <= now + 5000 || fireAt > horizonMs) return;
+                                const typeCap = String(b.type || 'Focus').replace(/^\w/, ch => ch.toUpperCase());
+                                const planTxt = (b.plan || b.label || '').trim();
+                                const leadPrefix = bLead > 0 ? `In ${bLead}m · ` : 'Now · ';
+                                list.push({
+                                    id: hashId(`blk|${iso}|${b.start}|${idx}`, 41000),
+                                    fireAt,
+                                    title: `${leadPrefix}${typeCap} Block`,
+                                    body: planTxt ? `${b.start}–${b.end || ''} · ${planTxt}` : `${b.start}–${b.end || ''} · Time to execute your blueprint`,
+                                    subText: '21 Daily Blueprint',
+                                    kind: 'block',
+                                    openTab: 'focus',
+                                    accent: '#8B5CF6'
+                                });
+                            });
+                        });
+                    }
+
+                    // 3. Daily Targets Reminders (Morning brief / per-target custom reminder)
+                    if (c.notifyTasks) {
+                        const { targetsByDeadline } = app.getTaskIndexes();
+                        days.forEach(iso => {
+                            const due = (targetsByDeadline.get(iso) || []).filter(t => t && !t.completed && !t.failed && Number(t.reminderMin) !== -1);
+                            if (due.length === 0) return;
+                            const fireAt = parseDateTime(iso, c.taskMorningTime || '09:00');
+                            if (fireAt <= now + 5000 || fireAt > horizonMs) return;
+                            if (due.length <= 2) {
+                                due.forEach((t, idx) => {
+                                    list.push({
+                                        id: hashId('tsk|' + t.id + '|' + iso, 51000),
+                                        fireAt: fireAt + (idx * 2000),
+                                        title: `Target Due · ${t.title}`,
+                                        body: `${t.priority || 'Medium'} priority · ${t.category || 'Study'} · Tap Mark Done once finished.`,
+                                        subText: '21 Target Reminder',
+                                        kind: 'task',
+                                        taskId: t.id,
+                                        openTab: 'schedule',
+                                        accent: '#38BDF8'
+                                    });
+                                });
+                            } else {
+                                const top = due[0];
+                                list.push({
+                                    id: hashId('tsk_sum|' + iso, 51000),
+                                    fireAt,
+                                    title: `${due.length} Targets Due Today`,
+                                    body: `Top target: ${top.title} (+${due.length - 1} more). Lock in and clear them.`,
+                                    subText: '21 Daily Targets',
+                                    kind: 'task',
+                                    taskId: top.id,
+                                    openTab: 'schedule',
+                                    accent: '#38BDF8'
+                                });
+                            }
+                        });
+                    }
+
+                    // 4. Evening Accountability & Journal Check-In
+                    if (c.notifyEvening) {
+                        days.slice(0, 5).forEach(iso => {
+                            const fireAt = parseDateTime(iso, c.eveningReviewTime || '21:00');
+                            if (fireAt <= now + 5000 || fireAt > horizonMs) return;
+                            list.push({
+                                id: hashId('eve|' + iso, 61000),
+                                fireAt,
+                                title: 'Evening Audit · Vision vs Reality',
+                                body: 'Log today\'s hours, habits, and mistakes so tomorrow starts sharper.',
+                                subText: '21 Daily Review',
+                                kind: 'evening',
+                                openTab: 'log',
+                                openAction: 'open_journal',
+                                accent: '#F59E0B'
+                            });
+                        });
+                    }
+
+                    list.sort((a, b) => a.fireAt - b.fireAt);
+                    const trimmed = list.slice(0, 60);
+                    try {
+                        const res = await plugin.syncCalendarReminders({ remindersJson: JSON.stringify(trimmed) });
+                        app._lastScheduledCalCount = Number(res && res.scheduled) || trimmed.length;
+                        if (immediate) app.showToast(`Synced ${app._lastScheduledCalCount} Calendar alert(s)`);
+                        if (document.getElementById('cal-notif-modal')?.classList.contains('open')) {
+                            app.renderCalendarNotifModal();
+                        }
+                    } catch (e) {}
+                };
+                if (app._calSyncTimer) clearTimeout(app._calSyncTimer);
+                if (immediate) runNow();
+                else app._calSyncTimer = setTimeout(runNow, 450);
+            },
+
+            // =========================================================================
+            // ZERO-DEPENDENCY PURE-JS ZIP ENGINE + FULL EXPORT WITH PHOTOS & FILES
+            // =========================================================================
+            _crc32Table: null,
+            _crc32: (bytes) => {
+                if (!app._crc32Table) {
+                    const tbl = new Uint32Array(256);
+                    for (let i = 0; i < 256; i++) {
+                        let c = i;
+                        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+                        tbl[i] = c >>> 0;
+                    }
+                    app._crc32Table = tbl;
+                }
+                let crc = 0xFFFFFFFF;
+                const tbl = app._crc32Table;
+                for (let i = 0; i < bytes.length; i++) {
+                    crc = tbl[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+                }
+                return (crc ^ 0xFFFFFFFF) >>> 0;
+            },
+
+            _u8ToBase64: (u8) => {
+                let out = '';
+                const chunk = 0x8000;
+                for (let i = 0; i < u8.length; i += chunk) {
+                    out += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+                }
+                return btoa(out);
+            },
+
+            _buildZipBytes: (entries) => {
+                const enc = new TextEncoder();
+                const localParts = [];
+                const centralParts = [];
+                let offset = 0;
+                const now = new Date();
+                const dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
+                const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+
+                for (const item of entries) {
+                    const nameBytes = enc.encode(item.name);
+                    const dataBytes = item.data instanceof Uint8Array ? item.data : enc.encode(String(item.data || ''));
+                    const crc = app._crc32(dataBytes);
+
+                    const lh = new Uint8Array(30 + nameBytes.length);
+                    const lhv = new DataView(lh.buffer);
+                    lhv.setUint32(0, 0x04034b50, true);
+                    lhv.setUint16(4, 20, true);
+                    lhv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+                    lhv.setUint16(8, 0, true);      // STORE
+                    lhv.setUint16(10, dosTime, true);
+                    lhv.setUint16(12, dosDate, true);
+                    lhv.setUint32(14, crc, true);
+                    lhv.setUint32(18, dataBytes.length, true);
+                    lhv.setUint32(22, dataBytes.length, true);
+                    lhv.setUint16(26, nameBytes.length, true);
+                    lhv.setUint16(28, 0, true);
+                    lh.set(nameBytes, 30);
+                    localParts.push(lh, dataBytes);
+
+                    const cd = new Uint8Array(46 + nameBytes.length);
+                    const cdv = new DataView(cd.buffer);
+                    cdv.setUint32(0, 0x02014b50, true);
+                    cdv.setUint16(4, 20, true);
+                    cdv.setUint16(6, 20, true);
+                    cdv.setUint16(8, 0x0800, true);
+                    cdv.setUint16(10, 0, true);
+                    cdv.setUint16(12, dosTime, true);
+                    cdv.setUint16(14, dosDate, true);
+                    cdv.setUint32(16, crc, true);
+                    cdv.setUint32(20, dataBytes.length, true);
+                    cdv.setUint32(24, dataBytes.length, true);
+                    cdv.setUint16(28, nameBytes.length, true);
+                    cdv.setUint16(30, 0, true);
+                    cdv.setUint16(32, 0, true);
+                    cdv.setUint16(34, 0, true);
+                    cdv.setUint16(36, 0, true);
+                    cdv.setUint32(38, 0, true);
+                    cdv.setUint32(42, offset, true);
+                    cd.set(nameBytes, 46);
+                    centralParts.push(cd);
+
+                    offset += lh.length + dataBytes.length;
+                }
+
+                let cdSize = 0;
+                centralParts.forEach(p => { cdSize += p.length; });
+                const eocd = new Uint8Array(22);
+                const ev = new DataView(eocd.buffer);
+                ev.setUint32(0, 0x06054b50, true);
+                ev.setUint16(4, 0, true);
+                ev.setUint16(6, 0, true);
+                ev.setUint16(8, entries.length, true);
+                ev.setUint16(10, entries.length, true);
+                ev.setUint32(12, cdSize, true);
+                ev.setUint32(16, offset, true);
+                ev.setUint16(20, 0, true);
+
+                const totalLen = offset + cdSize + eocd.length;
+                const out = new Uint8Array(totalLen);
+                let pos = 0;
+                for (const p of localParts) { out.set(p, pos); pos += p.length; }
+                for (const p of centralParts) { out.set(p, pos); pos += p.length; }
+                out.set(eocd, pos);
+                return out;
+            },
+
+            _parseZipBytes: async (u8) => {
+                const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+                const dec = new TextDecoder('utf-8');
+                let eocdPos = -1;
+                const minPos = Math.max(0, u8.length - 65557);
+                for (let i = u8.length - 22; i >= minPos; i--) {
+                    if (dv.getUint32(i, true) === 0x06054b50) { eocdPos = i; break; }
+                }
+                if (eocdPos < 0) throw new Error('Invalid ZIP archive');
+
+                const totalEntries = dv.getUint16(eocdPos + 10, true);
+                let cdOff = dv.getUint32(eocdPos + 16, true);
+                const files = new Map();
+
+                for (let i = 0; i < totalEntries; i++) {
+                    if (dv.getUint32(cdOff, true) !== 0x02014b50) break;
+                    const method = dv.getUint16(cdOff + 10, true);
+                    const compSize = dv.getUint32(cdOff + 20, true);
+                    const nameLen = dv.getUint16(cdOff + 28, true);
+                    const extraLen = dv.getUint16(cdOff + 30, true);
+                    const cmtLen = dv.getUint16(cdOff + 32, true);
+                    const localOff = dv.getUint32(cdOff + 42, true);
+                    const name = dec.decode(u8.subarray(cdOff + 46, cdOff + 46 + nameLen));
+                    cdOff += 46 + nameLen + extraLen + cmtLen;
+
+                    if (name.endsWith('/')) continue;
+                    const lNameLen = dv.getUint16(localOff + 26, true);
+                    const lExtraLen = dv.getUint16(localOff + 28, true);
+                    const dataStart = localOff + 30 + lNameLen + lExtraLen;
+                    const rawSlice = u8.subarray(dataStart, dataStart + compSize);
+
+                    if (method === 0) {
+                        files.set(name, rawSlice);
+                    } else if (method === 8 && typeof DecompressionStream !== 'undefined') {
+                        const ds = new DecompressionStream('deflate-raw');
+                        const ab = await new Response(new Blob([rawSlice]).stream().pipeThrough(ds)).arrayBuffer();
+                        files.set(name, new Uint8Array(ab));
+                    }
+                }
+                return files;
+            },
+
+            _mimeToExt: (mime, fallbackName = '') => {
+                if (fallbackName && fallbackName.includes('.')) {
+                    const ext = fallbackName.split('.').pop().replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+                    if (ext && ext.length <= 6) return ext;
+                }
+                const m = String(mime || '').toLowerCase();
+                if (m.includes('webp')) return 'webp';
+                if (m.includes('png')) return 'png';
+                if (m.includes('jpeg') || m.includes('jpg')) return 'jpg';
+                if (m.includes('gif')) return 'gif';
+                if (m.includes('pdf')) return 'pdf';
+                if (m.includes('mp4')) return 'mp4';
+                if (m.includes('webm')) return 'webm';
+                if (m.includes('mpeg') || m.includes('mp3')) return 'mp3';
+                if (m.includes('csv')) return 'csv';
+                if (m.includes('plain')) return 'txt';
+                return 'bin';
+            },
+
+            exportFullZipBackup: async () => {
                 await app.flushStorageNow();
-                const mediaOut = {};
+                app.showToast('Packaging full backup with photos & files...', 3000);
+
+                const zipEntries = [];
+                const mediaIndex = {};
+                let photoCount = 0;
+                let fileCount = 0;
                 let missingMedia = 0;
-                let includeMedia = true;
 
                 if (app._idbAvailable) {
-                    const usedIds = Array.from(app.collectReferencedMediaIds());
-                    if (usedIds.length > 0) {
-                        // Estimate local media size first to protect mobile WebView from OOM on GB-scale libraries
-                        let estBytes = 0;
-                        const localRecs = new Map();
-                        for (const id of usedIds) {
-                            const rec = await app.dbMediaGet(id);
-                            if (rec && rec.blob) {
-                                localRecs.set(id, rec);
-                                estBytes += (rec.size || rec.blob.size || 0);
-                            }
+                    const usedIds = app.collectReferencedMediaIds();
+                    const allRecs = await app.dbMediaGetAll();
+                    const recMap = new Map();
+                    allRecs.forEach(r => { if (r && r.id) recMap.set(r.id, r); });
+
+                    // Include every referenced photo/file AND every non-orphaned local media/file in IndexedDB
+                    allRecs.forEach(r => {
+                        if (r && r.id && r.blob && !r.orphanedAt) usedIds.add(r.id);
+                    });
+
+                    for (const id of Array.from(usedIds)) {
+                        let rec = recMap.get(id);
+                        if ((!rec || !rec.blob) && !String(id).startsWith('f_') && app.isGCalConnected() && app.syncProtocolVer >= 2 && navigator.onLine !== false) {
+                            await app.mediaPullRemote(id);
+                            rec = await app.dbMediaGet(id);
                         }
-                        if (estBytes > 25 * 1024 * 1024) {
-                            const mb = (estBytes / 1048576).toFixed(1);
-                            includeMedia = await app.askConfirm(
-                                `Your notes contain ${mb} MB of photos (${usedIds.length} images).\n\nInclude all photos inside this JSON file? (Tap Cancel for a fast text-only backup — photos stay safe in Drive 21_Media.)`,
-                                'Include Photos',
-                                'Large Media Library'
-                            );
-                        }
-                        if (includeMedia) {
-                            let pulledRemote = 0;
-                            for (const id of usedIds) {
-                                let rec = localRecs.get(id) || await app.dbMediaGet(id);
-                                // Auto-pull uncached photos from Drive when exporting from a second device
-                                if ((!rec || !rec.blob) && app.isGCalConnected() && app.syncProtocolVer >= 2 && navigator.onLine !== false) {
-                                    if (pulledRemote === 0) app.showToast('Fetching remote note photos for full backup...', 2600);
-                                    await app.mediaPullRemote(id);
-                                    rec = await app.dbMediaGet(id);
-                                    if (rec && rec.blob) pulledRemote++;
-                                }
-                                if (rec && rec.blob) {
-                                    const b64 = await app.mediaBlobToBase64(rec.blob);
-                                    if (b64) mediaOut[id] = { mime: rec.mime || 'image/webp', b64 };
-                                } else {
-                                    missingMedia++;
-                                }
+                        if (rec && rec.blob) {
+                            const ab = await rec.blob.arrayBuffer();
+                            const u8 = new Uint8Array(ab);
+                            const isFile = Boolean(rec.localOnly || rec.kind === 'file' || rec.kind === 'video' || String(id).startsWith('f_') || (rec.mime && !String(rec.mime).startsWith('image/')));
+                            const safeId = String(id).replace(/[^a-zA-Z0-9_-]/g, '_');
+                            let entryPath;
+                            if (isFile) {
+                                const safeName = String(rec.name || ('file.' + app._mimeToExt(rec.mime))).replace(/[^a-zA-Z0-9._-]+/g, '_');
+                                entryPath = `files/${safeId}_${safeName}`;
+                                fileCount++;
+                            } else {
+                                const ext = app._mimeToExt(rec.mime, rec.name);
+                                entryPath = `photos/${safeId}.${ext}`;
+                                photoCount++;
                             }
+                            zipEntries.push({ name: entryPath, data: u8 });
+                            mediaIndex[id] = {
+                                path: entryPath,
+                                mime: rec.mime || (isFile ? 'application/octet-stream' : 'image/webp'),
+                                name: rec.name || '',
+                                kind: rec.kind || (isFile ? 'file' : 'image'),
+                                localOnly: Boolean(isFile)
+                            };
+                        } else {
+                            missingMedia++;
                         }
                     }
                 }
 
                 const payload = {
-                    backupVersion: 2,
+                    backupVersion: 3,
+                    format: 'strict21-zip-v1',
                     exportedAt: Date.now(),
-                    mediaIncluded: includeMedia,
+                    mediaIncluded: true,
                     tasks: app.tasks,
                     logs: app.logs,
                     markers: app.markers,
@@ -26104,11 +26846,87 @@
                     goals: app.goals,
                     finance: app.finance,
                     prefs: app.prefs,
+                    blockerCfg: app.blockerCfg || null,
+                    calNotifCfg: app.calNotifCfg || null,
                     trash: app.trash,
                     pendingDeletes: app.pendingDeletes,
                     pendingRestores: app.pendingRestores,
                     pendingPurges: app.pendingPurges,
-                    media: mediaOut
+                    mediaIndex
+                };
+
+                zipEntries.unshift({ name: 'backup.json', data: JSON.stringify(payload, null, 2) });
+                const zipBytes = app._buildZipBytes(zipEntries);
+                const fileName = `21_full_backup_${app.getTodayISO()}.zip`;
+                const mbTxt = (zipBytes.length / 1048576).toFixed(2);
+                const summary = `${photoCount} photo(s) & ${fileCount} file(s) bundled (${mbTxt} MB)` + (missingMedia > 0 ? `\n(${missingMedia} uncached remote item(s) skipped)` : '');
+
+                if (app.isNativeApp()) {
+                    const Filesystem = app.getNativePlugin('Filesystem');
+                    const Share = app.getNativePlugin('Share');
+                    if (Filesystem && typeof Filesystem.writeFile === 'function') {
+                        const b64Zip = app._u8ToBase64(zipBytes);
+                        try {
+                            const res = await Filesystem.writeFile({
+                                path: fileName,
+                                data: b64Zip,
+                                directory: 'CACHE'
+                            });
+                            if (Share && typeof Share.share === 'function' && res && res.uri) {
+                                await Share.share({
+                                    title: '21 Full Backup (.zip)',
+                                    text: `21 Full Backup (${app.getTodayISO()}) · ${photoCount} photos, ${fileCount} files`,
+                                    url: res.uri,
+                                    dialogTitle: 'Save or Share 21 Full Backup (.zip)'
+                                });
+                                app.showToast(`Exported: ${photoCount} photos, ${fileCount} files`);
+                                return;
+                            }
+                        } catch (e) {}
+                        try {
+                            await Filesystem.writeFile({
+                                path: fileName,
+                                data: b64Zip,
+                                directory: 'DOCUMENTS'
+                            });
+                            app.showNotice(`Saved to Documents/${fileName}\n\n${summary}`, 'Full Backup Exported');
+                        } catch (err) {
+                            app.showNotice('Could not write backup ZIP to device storage.', 'Export Failed');
+                        }
+                        return;
+                    }
+                }
+
+                const blob = new Blob([zipBytes], { type: 'application/zip' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 2000);
+                app.showNotice(`Downloaded ${fileName}\n\n${summary}`, 'Full Backup Exported');
+            },
+
+            exportData: async () => {
+                await app.flushStorageNow();
+                const payload = {
+                    backupVersion: 2,
+                    exportedAt: Date.now(),
+                    mediaIncluded: false,
+                    tasks: app.tasks,
+                    logs: app.logs,
+                    markers: app.markers,
+                    markersUpdatedAt: app.markersUpdatedAt,
+                    visions: app.visions,
+                    goals: app.goals,
+                    finance: app.finance,
+                    prefs: app.prefs,
+                    blockerCfg: app.blockerCfg || null,
+                    calNotifCfg: app.calNotifCfg || null,
+                    trash: app.trash,
+                    pendingDeletes: app.pendingDeletes,
+                    pendingRestores: app.pendingRestores,
+                    pendingPurges: app.pendingPurges
                 };
                 const jsonStr = JSON.stringify(payload);
                 const fileName = `strict_tracker_backup_${app.getTodayISO()}.json`;
@@ -26126,12 +26944,11 @@
                             });
                             if (Share && typeof Share.share === 'function' && res && res.uri) {
                                 await Share.share({
-                                    title: '21 Backup JSON',
+                                    title: '21 Light JSON Backup',
                                     text: `Backup (${app.getTodayISO()})`,
                                     url: res.uri,
                                     dialogTitle: 'Save or Share 21 Backup'
                                 });
-                                if (missingMedia > 0) app.showNotice(`Backup exported, but ${missingMedia} offline photo(s) were not cached on this device. Connect to Wi-Fi and re-export to bundle them.`, 'Partial Media Export');
                                 return;
                             }
                         } catch (e) {}
@@ -26142,8 +26959,7 @@
                                 directory: 'DOCUMENTS',
                                 encoding: 'utf8'
                             });
-                            const noteMsg = missingMedia > 0 ? `\n(${missingMedia} uncached offline photo(s) skipped)` : '';
-                            app.showNotice(`Backup saved to Documents/${fileName}${noteMsg}`, 'Backup Exported');
+                            app.showNotice(`Backup saved to Documents/${fileName}`, 'Backup Exported');
                         } catch (err) {
                             app.showNotice('Could not write backup file to device storage.', 'Export Failed');
                         }
@@ -26158,20 +26974,32 @@
                 a.download = fileName;
                 a.click();
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
-                if (missingMedia > 0) {
-                    app.showNotice(`Backup downloaded, but ${missingMedia} uncached photo(s) could not be fetched while offline.`, 'Partial Media Export');
-                }
             },
 
             importData: (input) => {
                 if (!input.files || !input.files[0]) return;
+                const file = input.files[0];
                 const reader = new FileReader();
                 reader.onload = async (e) => {
                     try {
-                        const rawParsed = JSON.parse(e.target.result);
+                        const ab = e.target.result;
+                        const u8 = new Uint8Array(ab);
+                        const isZip = u8.length >= 4 && u8[0] === 0x50 && u8[1] === 0x4B && u8[2] === 0x03 && u8[3] === 0x04;
+
+                        let rawParsed = null;
+                        let zipFiles = null;
+                        if (isZip) {
+                            zipFiles = await app._parseZipBytes(u8);
+                            const jsonBytes = zipFiles.get('backup.json');
+                            if (!jsonBytes) throw new Error('backup.json missing in ZIP');
+                            rawParsed = JSON.parse(new TextDecoder('utf-8').decode(jsonBytes));
+                        } else {
+                            rawParsed = JSON.parse(new TextDecoder('utf-8').decode(u8));
+                        }
+
                         // Also accept raw Drive shard snapshot format (`rawParsed.core`) seamlessly!
                         const parsed = (rawParsed && rawParsed.core && !Array.isArray(rawParsed.tasks))
-                            ? { ...rawParsed.core, logs: rawParsed.logs, visions: rawParsed.visions, finance: rawParsed.finance, media: rawParsed.media }
+                            ? { ...rawParsed.core, logs: rawParsed.logs, visions: rawParsed.visions, finance: rawParsed.finance, media: rawParsed.media, mediaIndex: rawParsed.mediaIndex }
                             : rawParsed;
 
                         let replaceCloud = false;
@@ -26184,15 +27012,52 @@
                         }
 
                         const nowMs = Date.now();
+                        let restoredPhotos = 0;
+                        let restoredFiles = 0;
+
+                        // Restore binary photos & files from ZIP archive
+                        if (zipFiles && parsed.mediaIndex && typeof parsed.mediaIndex === 'object' && app._idbAvailable) {
+                            for (const id of Object.keys(parsed.mediaIndex)) {
+                                const meta = parsed.mediaIndex[id];
+                                if (!meta || !meta.path) continue;
+                                const bytes = zipFiles.get(meta.path);
+                                if (!bytes) continue;
+                                const blob = new Blob([bytes], { type: meta.mime || 'application/octet-stream' });
+                                const isLocalFile = Boolean(meta.localOnly || meta.kind === 'file' || meta.kind === 'video' || String(meta.path).startsWith('files/'));
+                                await app.dbMediaPut({
+                                    id,
+                                    blob,
+                                    mime: meta.mime || 'application/octet-stream',
+                                    name: meta.name || '',
+                                    kind: meta.kind || (isLocalFile ? 'file' : 'image'),
+                                    localOnly: isLocalFile,
+                                    size: bytes.length,
+                                    createdAt: nowMs,
+                                    orphanedAt: 0,
+                                    synced: isLocalFile
+                                });
+                                if (isLocalFile) restoredFiles++;
+                                else {
+                                    restoredPhotos++;
+                                    try { app.mediaTouchUrl(id, URL.createObjectURL(blob)); } catch (errUrl) {}
+                                }
+                            }
+                        }
+
+                        // Also support legacy JSON-embedded base64 media
                         if (parsed.media && typeof parsed.media === 'object' && app._idbAvailable) {
                             for (const id of Object.keys(parsed.media)) {
                                 const m = parsed.media[id];
                                 if (m && m.b64) {
                                     const conv = app.mediaDataUrlToBlob(`data:${m.mime || 'image/webp'};base64,${m.b64}`);
-                                    if (conv && conv.blob) await app.mediaSaveBlob(conv.blob, id, false);
+                                    if (conv && conv.blob) {
+                                        await app.mediaSaveBlob(conv.blob, id, false);
+                                        restoredPhotos++;
+                                    }
                                 }
                             }
                         }
+
                         if (Array.isArray(parsed.tasks)) {
                             app.tasks = parsed.tasks.map(t => ({ ...t, dirty: !replaceCloud, updatedAt: nowMs }));
                         }
@@ -26230,8 +27095,17 @@
                         }
                         if (parsed.prefs && typeof parsed.prefs === 'object') {
                             app.prefs = { ...app.defaultPrefs(), ...parsed.prefs };
-                            try { localStorage.setItem('strict_prefs', JSON.stringify(app.prefs)); } catch (e) {}
+                            try { localStorage.setItem('strict_prefs', JSON.stringify(app.prefs)); } catch (errP) {}
                             app.applyPrefs();
+                        }
+                        if (parsed.blockerCfg && typeof parsed.blockerCfg === 'object') {
+                            app.blockerCfg = { ...app.defaultBlockerConfig(), ...parsed.blockerCfg };
+                            try { localStorage.setItem('strict_blocker_cfg', JSON.stringify(app.blockerCfg)); } catch (errB) {}
+                            app.syncNativeBlockerState();
+                        }
+                        if (parsed.calNotifCfg && typeof parsed.calNotifCfg === 'object') {
+                            app.calNotifCfg = { ...app.defaultCalNotifConfig(), ...parsed.calNotifCfg };
+                            app.saveCalNotifCfg();
                         }
                         if (Array.isArray(parsed.trash)) app.trash = parsed.trash;
                         app.pendingDeletes = replaceCloud ? [] : (Array.isArray(parsed.pendingDeletes) ? parsed.pendingDeletes : []);
@@ -26241,6 +27115,10 @@
                         app.pendingFinanceDeletes = [];
                         app.pendingFocusDeletes = [];
                         app.normalizeTasks();
+
+                        const mediaNote = (restoredPhotos || restoredFiles)
+                            ? ` (${restoredPhotos} photo(s) & ${restoredFiles} attached file(s) restored)`
+                            : '';
 
                         if (replaceCloud) {
                             app.showToast('Replacing Cloud data (saving pre-restore backup)...', 3200);
@@ -26270,10 +27148,10 @@
                                 if (app._idbAvailable) setTimeout(() => app.syncUnsyncedMedia().catch(() => {}), 350);
                                 app.closeModal('settings-modal');
                                 app.switchTab(app.currentTab);
-                                alert('Backup restored & Cloud cleanly replaced! Your prior Cloud state was archived in 21_Backups.');
+                                app.showNotice(`Backup restored & Cloud cleanly replaced!${mediaNote}\n\nYour prior Cloud state was archived in 21_Backups.`, 'Restore Complete');
                                 return;
                             } catch (cloudErr) {
-                                alert('Cloud replace failed (' + (cloudErr.message || 'offline') + '). Restored locally — run Sync when online.');
+                                app.showNotice('Cloud replace failed (' + (cloudErr.message || 'offline') + '). Restored locally' + mediaNote + ' — run Sync when online.', 'Restored Locally');
                             }
                         }
 
@@ -26282,17 +27160,17 @@
                         try {
                             localStorage.removeItem('strict_last_synced_at');
                             localStorage.removeItem('strict_last_local_sync_at');
-                        } catch (e) {}
+                        } catch (err3) {}
                         app.save();
                         await app.flushStorageNow();
                         app.closeModal('settings-modal');
                         app.switchTab(app.currentTab);
-                        alert('Backup restored (including note media & all transaction timestamps).');
+                        app.showNotice(`Backup restored cleanly!${mediaNote}`, 'Restore Complete');
                     } catch (err) {
-                        alert('Invalid JSON backup file.');
+                        app.showNotice('Invalid backup file. Please choose a 21 .zip or .json backup.', 'Import Failed');
                     }
                 };
-                reader.readAsText(input.files[0]);
+                reader.readAsArrayBuffer(file);
                 input.value = '';
             },
 
