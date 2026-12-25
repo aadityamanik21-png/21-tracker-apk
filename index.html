@@ -3362,20 +3362,23 @@
             background: rgba(225, 29, 72, 0.14);
         }
         .ab-switch {
-            position: relative; width: 40px; height: 22px; border-radius: 9999px;
-            background: rgba(148, 163, 184, 0.35); flex-shrink: 0;
-            transition: background-color 0.18s ease;
+            position: relative; width: 42px; height: 24px; border-radius: 9999px;
+            background: rgba(148, 163, 184, 0.36); flex-shrink: 0;
+            transition: background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.14s ease, box-shadow 0.24s ease;
             border: 0; cursor: pointer;
         }
+        .ab-switch:active { transform: scale(0.92); }
         .ab-switch::after {
             content: ''; position: absolute; top: 3px; left: 3px;
-            width: 16px; height: 16px; border-radius: 9999px;
-            background: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.28);
-            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+            width: 18px; height: 18px; border-radius: 9999px;
+            background: #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .ab-switch.is-on { background: #10b981; }
-        .ab-switch.is-on.ab-sw-rose { background: #e11d48; }
+        .ab-switch:active::after { transform: scale(1.08, 0.92); }
+        .ab-switch.is-on { background: #10b981; box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22); }
+        .ab-switch.is-on.ab-sw-rose { background: #e11d48; box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.25); }
         .ab-switch.is-on::after { transform: translateX(18px); }
+        .ab-switch.is-on:active::after { transform: translateX(18px) scale(1.08, 0.92); }
         .ab-switch:disabled { opacity: 0.45; cursor: not-allowed; }
         .ab-perm-row {
             display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -3781,6 +3784,83 @@
         }
         button, [role="button"], label.cursor-pointer {
             touch-action: manipulation;
+        }
+
+        /* === v1.3.31 TACTILE MICRO-ANIMATIONS (100% GPU transform+opacity · 120Hz crisp) === */
+        @keyframes uiCheckPop {
+            0% { transform: scale(0.76); }
+            55% { transform: scale(1.18); }
+            100% { transform: scale(1); }
+        }
+        @keyframes uiPillPop {
+            0% { transform: scale(0.91); }
+            55% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        @keyframes uiNumPop {
+            0% { transform: scale(0.86); opacity: 0.72; }
+            55% { transform: scale(1.12); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes uiItemIn {
+            0% { opacity: 0; transform: translate3d(0, 7px, 0) scale(0.97); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes uiPanelFade {
+            0% { opacity: 0; transform: translate3d(0, 5px, 0); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        @keyframes uiRowBlockedPulse {
+            0% { transform: scale(0.985); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); }
+            45% { transform: scale(1.012); box-shadow: 0 0 0 5px rgba(225, 29, 72, 0.16); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+        }
+        @keyframes uiRowAllowedPulse {
+            0% { transform: scale(0.985); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.42); }
+            45% { transform: scale(1.01); box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.14); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        @keyframes uiBadgePop {
+            0% { opacity: 0; transform: scale(0.75) translate3d(-4px, 0, 0); }
+            60% { opacity: 1; transform: scale(1.08) translate3d(0, 0, 0); }
+            100% { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+        }
+        .ab-app-row {
+            transition: background-color 0.24s ease, border-color 0.24s ease, transform 0.18s ease;
+        }
+        .ab-app-icon {
+            transition: background-color 0.24s ease, color 0.24s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .ab-state-chip {
+            display: inline-flex; align-items: center; gap: 3px;
+            font-size: 9px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+            padding: 1px 6px; border-radius: 9999px; line-height: 1.4;
+        }
+        .ab-state-chip.is-blk { background: rgba(225, 29, 72, 0.16); color: #f43f5e; }
+        .ab-state-chip.is-ok { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .anim-check-pop { animation: uiCheckPop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+        .anim-pill-pop { animation: uiPillPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+        .anim-num-pop { animation: uiNumPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+        .anim-item-in { animation: uiItemIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .anim-panel-fade { animation: uiPanelFade 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .anim-row-blocked { animation: uiRowBlockedPulse 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .anim-row-allowed { animation: uiRowAllowedPulse 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .anim-badge-pop { animation: uiBadgePop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+        .jm-card {
+            transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.16s ease;
+        }
+        .ab-mode-btn:active, .ab-tab-btn:active, .jm-seg-btn:active, .jm-scale-btn:active, .jm-choice-btn:active, .jm-step-btn:active {
+            transform: scale(0.93);
+        }
+        html.reduce-motion .anim-check-pop,
+        html.reduce-motion .anim-pill-pop,
+        html.reduce-motion .anim-num-pop,
+        html.reduce-motion .anim-item-in,
+        html.reduce-motion .anim-panel-fade,
+        html.reduce-motion .anim-row-blocked,
+        html.reduce-motion .anim-row-allowed,
+        html.reduce-motion .anim-badge-pop {
+            animation: none !important;
         }
     </style>
 </head>
@@ -5838,7 +5918,7 @@
             </div>
             <button type="button" onclick="app.checkSelfUpdate(true)" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-cloud-download-alt mr-2 text-cyan-500"></i>Check for App Updates</span>
-                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.30</span>
+                <span id="settings-app-ver" class="text-[10px] font-mono text-slate-400">v1.3.31</span>
             </button>
             <button type="button" onclick="app.closeModal('settings-modal'); app.openPermissionsModal(true);" class="w-full p-3.5 rounded-xl bg-violet-50/70 dark:bg-violet-950/25 border border-violet-200 dark:border-violet-900/50 text-violet-700 dark:text-violet-300 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-user-shield mr-2 text-violet-500"></i>App Permissions &amp; Setup</span>
@@ -7769,6 +7849,14 @@
             _MONTHS_SHORT: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
             _todayIsoCache: '',
             _todayIsoTs: 0,
+            triggerAnim: (el, cls) => {
+                if (!el || !cls || (app.prefs && app.prefs.reducedMotion)) return;
+                el.classList.remove(cls);
+                void el.offsetWidth;
+                el.classList.add(cls);
+                clearTimeout(el._animT);
+                el._animT = setTimeout(() => el.classList.remove(cls), 420);
+            },
             formatISO: (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
             getTodayISO: () => {
                 const now = Date.now();
@@ -8261,7 +8349,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.30',
+            APP_BUILD_VERSION: '1.3.31',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -8406,6 +8494,7 @@
                     apkUrl: raw.apkUrl || app.OTA_DIRECT_APK_URL,
                     apkFallbackUrl: raw.apkFallbackUrl || app.OTA_DIRECT_APK_URL,
                     apkSha256: String(raw.apkSha256 || '').trim().toLowerCase(),
+                    apkCertSha256: String(raw.apkCertSha256 || '').trim().toLowerCase(),
                     apkSize: parseInt(raw.apkSize, 10) || 0
                 };
             },
@@ -8517,6 +8606,38 @@
                     actEl.classList.toggle('hidden', !actionsHtml);
                 }
                 ov.classList.remove('hidden');
+            },
+
+            showApkSignatureSwitchGuide: (remote, savedPath = '') => {
+                const verLbl = (remote && (remote.nativeVersion || remote.version)) || 'latest';
+                const pathLine = savedPath
+                    ? `Saved 21-Tracker-v${verLbl}.apk to ${savedPath}. `
+                    : 'Your installed 21 uses an older temporary signing key. ';
+                app._setUpdateOverlayState({
+                    open: true,
+                    isApk: true,
+                    kicker: '1-Time Signing Key Switch',
+                    title: `Upgrade to v${verLbl}`,
+                    notes: `${pathLine}Save a Full ZIP backup first, uninstall old 21 once, then install the new APK from Downloads (every update after this installs in 1 tap).`,
+                    showProg: false,
+                    actionsHtml: `
+                        <div class="w-full space-y-2">
+                            <button type="button" onclick="app.exportFullZipBackup()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">1. Export Full Backup (.zip)</button>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="app.dismissApkUpdatePrompt()" class="flex-1 py-2.5 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-bold">Later</button>
+                                <button type="button" onclick="app.requestSelfUninstallForUpgrade()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black">2. Uninstall Old 21</button>
+                            </div>
+                        </div>`
+                });
+            },
+
+            requestSelfUninstallForUpgrade: async () => {
+                const plugin = app.getBlockerPlugin();
+                if (plugin && typeof plugin.requestSelfUninstall === 'function') {
+                    await plugin.requestSelfUninstall().catch(() => {});
+                } else {
+                    app.showToast('Uninstall old 21 from Phone Settings, then install the new APK from Downloads', 3600);
+                }
             },
 
             dismissApkUpdatePrompt: () => {
@@ -8633,6 +8754,11 @@
                         expectedVersionCode: Number(remote.nativeCode) || 0,
                         versionName: verLbl
                     });
+
+                    if (res && res.signatureMismatch) {
+                        app.showApkSignatureSwitchGuide(remote, res.savedPath || '');
+                        return;
+                    }
 
                     if (res && res.needsPermission) {
                         app._setUpdateOverlayState({
@@ -9206,10 +9332,10 @@
                     statusEl.innerHTML = '<b>Web Preview:</b> Home screen widgets are available inside the installed Android APK.';
                 } else if (!hasNativeQuery) {
                     statusEl.className = 'p-3 rounded-xl text-xs bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 leading-relaxed';
-                    statusEl.innerHTML = '<b>Old APK Detected (OTA Only):</b> Your web UI updated via OTA, but OTA cannot add new Android widgets. Download &amp; install <b>21-Tracker-v1.3.30.apk</b> from GitHub Actions Artifacts to unlock all 6 widgets.';
+                    statusEl.innerHTML = '<b>Old APK Detected (OTA Only):</b> Your web UI updated via OTA, but OTA cannot add new Android widgets. Download &amp; install <b>21-Tracker-v1.3.31.apk</b> from GitHub Actions Artifacts to unlock all 6 widgets.';
                 } else if (installedCount < 6) {
                     statusEl.className = 'p-3 rounded-xl text-xs bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 leading-relaxed';
-                    statusEl.innerHTML = `<b>Installed APK has ${installedCount}/6 widgets:</b> Update all 4 files inside <code>native-blocker/</code> on GitHub, rebuild, and install <b>21-Tracker-v1.3.30.apk</b>.`;
+                    statusEl.innerHTML = `<b>Installed APK has ${installedCount}/6 widgets:</b> Update all 4 files inside <code>native-blocker/</code> on GitHub, rebuild, and install <b>21-Tracker-v1.3.31.apk</b>.`;
                 } else {
                     statusEl.className = 'p-3 rounded-xl text-xs bg-emerald-500/15 border border-emerald-500/40 text-emerald-800 dark:text-emerald-200 leading-relaxed';
                     statusEl.innerHTML = `<b>All ${installedCount}/6 Widgets Installed${apkVerInfo}!</b> Tap <b>Pin</b> on any widget below to place it straight on your home screen.`;
@@ -9244,7 +9370,7 @@
             pinHomeWidget: async (providerClass, label) => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.pinWidget !== 'function') {
-                    app.showToast('Install the v1.3.30 APK to pin widgets directly');
+                    app.showToast('Install the v1.3.31 APK to pin widgets directly');
                     return;
                 }
                 try {
@@ -12671,6 +12797,8 @@
                 if (app.currentTab === 'plan') app.renderPlan();
                 if (app.currentTab === 'schedule') app.renderSchedule();
                 if (app.currentTab === 'stats') app.renderStats();
+                const streakEl = document.getElementById('hdr-streak-task');
+                if (streakEl && t.completed) app.triggerAnim(streakEl, 'anim-pill-pop');
             },
 
             toggleTask: (id) => {
@@ -13018,6 +13146,14 @@
                         btn.classList.toggle('is-on', btn.dataset.mval === val && val !== '');
                     });
                 }
+                if (markDirty) {
+                    const hitCls = card.classList.contains('jm-hit') ? 'anim-row-allowed'
+                        : card.classList.contains('jm-fail') ? 'anim-row-blocked' : 'anim-pill-pop';
+                    app.triggerAnim(card, hitCls);
+                    const activeBtn = card.querySelector('.is-hit, .is-fail, .is-neu, .is-on');
+                    if (activeBtn) app.triggerAnim(activeBtn, 'anim-check-pop');
+                    else if (m.type === 'number') app.triggerAnim(inp, 'anim-num-pop');
+                }
                 app.updateMarkerCountBadges();
             },
 
@@ -13109,6 +13245,8 @@
                 app.selectedMealType = '';
                 app.journalDirty = true;
                 app.renderDietDetailsUI();
+                const mList = document.getElementById('diet-meals-list');
+                if (mList && mList.lastElementChild) app.triggerAnim(mList.lastElementChild, 'anim-item-in');
             },
 
             removeDietMeal: (idx) => {
@@ -17206,18 +17344,26 @@
                 if (dateStr < app.getTodayISO()) return;
                 const v = app.visions[dateStr];
                 if (!v || !v.priorities || !v.priorities[idx]) return;
-                v.priorities[idx].done = !v.priorities[idx].done;
+                const nowDone = !v.priorities[idx].done;
+                v.priorities[idx].done = nowDone;
                 app.markVisionDirty(dateStr, v);
                 app.save();
                 app.skipVRAnim = true;
                 app.renderVisionVsReality();
+                const el = document.querySelector(`#vr-content [data-vr-prio="${idx}"]`);
+                if (el) {
+                    app.triggerAnim(el, nowDone ? 'anim-row-allowed' : 'anim-pill-pop');
+                    const badge = el.querySelector('span');
+                    if (badge) app.triggerAnim(badge, 'anim-check-pop');
+                }
             },
 
             toggleVRTask: (taskId) => {
                 if ((app.vrDate || app.getTodayISO()) < app.getTodayISO()) return;
                 const t = app.tasks.find(x => x.id === taskId);
                 if (!t || t.itemType === 'event') return;
-                t.completed = !t.completed;
+                const nowDone = !t.completed;
+                t.completed = nowDone;
                 t.completedAt = t.completed ? app.vrDate : null;
                 if (t.completed) { t.failed = false; t.failReason = ''; }
                 t.dirty = true;
@@ -17225,6 +17371,12 @@
                 app.save();
                 app.skipVRAnim = true;
                 app.renderVisionVsReality();
+                const row = document.querySelector(`#vr-content [data-vr-task="${taskId}"]`);
+                if (row) {
+                    app.triggerAnim(row, nowDone ? 'anim-row-allowed' : 'anim-pill-pop');
+                    const dot = row.querySelector('button span');
+                    if (dot) app.triggerAnim(dot, 'anim-check-pop');
+                }
             },
 
             setVRBlockStatus: (dateStr, blockId, status) => {
@@ -17234,11 +17386,18 @@
                 if (!Array.isArray(v.blocks)) v.blocks = app.normalizeVisionBlocks(v);
                 const blk = v.blocks.find(b => b.id === blockId);
                 if (!blk) return;
-                blk.status = blk.status === status ? 'pending' : status;
+                const nextStatus = blk.status === status ? 'pending' : status;
+                blk.status = nextStatus;
                 app.markVisionDirty(dateStr, v);
                 app.save();
                 app.skipVRAnim = true;
                 app.renderVisionVsReality();
+                const btn = document.querySelector(`#vr-content [data-vr-blk="${blockId}:${status}"]`);
+                if (btn) {
+                    app.triggerAnim(btn, 'anim-check-pop');
+                    const card = btn.closest('.rounded-xl');
+                    if (card) app.triggerAnim(card, nextStatus === 'done' ? 'anim-row-allowed' : nextStatus === 'missed' ? 'anim-row-blocked' : 'anim-pill-pop');
+                }
             },
 
             setVRBlockActual: (dateStr, blockId, val) => {
@@ -17901,7 +18060,7 @@
                             ${v.priorities.map((p, idx) => {
                                 if (!p.text || !p.text.trim()) return '';
                                 return `
-                                <button onclick="app.toggleVRPriority('${dateStr}', ${idx})" class="w-full text-left px-3 py-2 rounded-xl border-l-4 border transition-all flex items-center justify-between gap-2.5 ${p.done ? 'border-l-emerald-500 border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30' : 'border-l-amber-500 border-amber-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-amber-400 dark:hover:border-amber-600'}">
+                                <button data-vr-prio="${idx}" onclick="app.toggleVRPriority('${dateStr}', ${idx})" class="w-full text-left px-3 py-2 rounded-xl border-l-4 border transition-all flex items-center justify-between gap-2.5 ${p.done ? 'border-l-emerald-500 border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30' : 'border-l-amber-500 border-amber-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-amber-400 dark:hover:border-amber-600'}">
                                     <div class="flex items-center gap-2.5 min-w-0 flex-1">
                                         <span class="w-5 h-5 rounded-md shrink-0 flex items-center justify-center text-[9px] font-mono font-black ${p.done ? 'bg-emerald-500 text-white' : 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30'}">
                                             ${p.done ? '<i class="fas fa-check text-[9px]"></i>' : `P${idx + 1}`}
@@ -17924,7 +18083,7 @@
                     </div>
                     <div class="space-y-2">
                         ${dayTasks.map(t => `
-                            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border transition-colors ${t.completed ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/40' : t.failed ? 'bg-rose-50/60 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40' : 'bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800'}">
+                            <div data-vr-task="${t.id}" class="flex items-center justify-between gap-2 p-2.5 rounded-xl border transition-colors ${t.completed ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/40' : t.failed ? 'bg-rose-50/60 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40' : 'bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800'}">
                                 <button type="button" onclick="app.toggleVRTask('${t.id}')" class="flex items-center gap-2.5 flex-1 min-w-0 text-left">
                                     <span class="w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center transition-colors ${t.completed ? 'bg-emerald-500 border-emerald-500 text-white' : t.failed ? 'bg-rose-500 border-rose-500 text-white' : 'border-slate-300 dark:border-zinc-700'}">
                                         ${t.completed ? '<i class="fas fa-check text-[8px]"></i>' : t.failed ? '<i class="fas fa-times text-[8px]"></i>' : ''}
@@ -17999,8 +18158,8 @@
                                         <input type="text" enterkeyhint="done" autocomplete="off" value="${escapeHTML(slot.actual || '')}" onchange="app.setVRBlockActual('${dateStr}', '${slot.id}', this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault(); app.setVRBlockActual('${dateStr}', '${slot.id}', this.value); this.blur();}" placeholder="What actually happened?" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] outline-none">
                                     </form>
                                     <div class="sm:col-span-2 flex justify-end gap-1.5">
-                                        <button onclick="app.setVRBlockStatus('${dateStr}', '${slot.id}', 'done')" title="Executed" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs transition-colors ${isDone ? 'bg-emerald-500 text-white' : 'bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-400 hover:text-emerald-500'}"><i class="fas fa-check"></i></button>
-                                        <button onclick="app.setVRBlockStatus('${dateStr}', '${slot.id}', 'missed')" title="Missed" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs transition-colors ${isMissed ? 'bg-rose-500 text-white' : 'bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-400 hover:text-rose-500'}"><i class="fas fa-times"></i></button>
+                                        <button data-vr-blk="${slot.id}:done" onclick="app.setVRBlockStatus('${dateStr}', '${slot.id}', 'done')" title="Executed" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs transition-colors ${isDone ? 'bg-emerald-500 text-white' : 'bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-400 hover:text-emerald-500'}"><i class="fas fa-check"></i></button>
+                                        <button data-vr-blk="${slot.id}:missed" onclick="app.setVRBlockStatus('${dateStr}', '${slot.id}', 'missed')" title="Missed" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs transition-colors ${isMissed ? 'bg-rose-500 text-white' : 'bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-400 hover:text-rose-500'}"><i class="fas fa-times"></i></button>
                                     </div>
                                 </div>`;
                             }
@@ -21294,6 +21453,10 @@
                 }
                 app.saveBlockerConfig();
                 if (document.getElementById('app-blocker-modal')?.classList.contains('open')) app.renderAppBlockerModal();
+                const mBtn = document.getElementById('ab-mode-' + mode);
+                if (mBtn) app.triggerAnim(mBtn, 'anim-pill-pop');
+                const mHint = document.getElementById('ab-mode-hint');
+                if (mHint) app.triggerAnim(mHint, 'anim-num-pop');
                 const msg = mode === 'always'
                     ? 'App Shield: Blocking selected apps Always'
                     : mode === 'focus'
@@ -21641,6 +21804,7 @@
             openAppBlockerModal: (tab = 'apps') => {
                 if (!app.blockerCfg) app.initAppBlocker();
                 app.blockerTab = tab === 'apps' ? 'apps' : 'settings';
+                app._abSessionOrder = null;
                 app.refreshBlockerNativeStatus(false);
                 if (app.getBlockerPlugin() && app.blockerInstalledApps.length === 0) {
                     app.refreshInstalledApps(false);
@@ -21652,6 +21816,10 @@
             setAppBlockerTab: (tab) => {
                 app.blockerTab = tab === 'apps' ? 'apps' : 'settings';
                 app.renderAppBlockerModal();
+                const panel = document.getElementById('ab-panel-' + app.blockerTab);
+                const btn = document.getElementById('ab-tab-' + app.blockerTab);
+                if (panel) app.triggerAnim(panel, 'anim-panel-fade');
+                if (btn) app.triggerAnim(btn, 'anim-pill-pop');
             },
 
             renderAppBlockerModal: () => {
@@ -21718,6 +21886,18 @@
                     return;
                 }
 
+                // Keep a stable display order during this modal session so toggled rows NEVER teleport!
+                if (!Array.isArray(app._abSessionOrder) || app._abSessionOrder.length === 0) {
+                    app._abSessionOrder = apps.map(a => a.packageName);
+                } else {
+                    const posMap = new Map(app._abSessionOrder.map((p, i) => [p, i]));
+                    apps.sort((a, b) => {
+                        const pa = posMap.has(a.packageName) ? posMap.get(a.packageName) : 99999;
+                        const pb = posMap.has(b.packageName) ? posMap.get(b.packageName) : 99999;
+                        return pa - pb;
+                    });
+                }
+
                 list.innerHTML = apps.map(a => {
                     const isBlk = blockedSet.has(a.packageName);
                     const limMin = parseInt(limits[a.packageName], 10) || 0;
@@ -21728,14 +21908,18 @@
                         : usedMin > 0
                             ? `${usedMin}m used today`
                             : (a.source === 'custom' ? a.packageName : '');
+                    const isFreshCustom = app._abJustAddedPkg && app._abJustAddedPkg === a.packageName;
                     return `
-                    <div class="ab-app-row ${isBlk ? 'ab-blocked' : ''}">
+                    <div class="ab-app-row ${isBlk ? 'ab-blocked' : ''} ${isFreshCustom ? 'anim-item-in' : ''}" data-ab-row="${escapeHTML(a.packageName)}">
                         <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                            <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${isBlk ? 'bg-rose-500/20 text-rose-500' : 'bg-slate-200/70 dark:bg-zinc-800 text-slate-500 dark:text-zinc-300'}">
+                            <span class="ab-app-icon w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${isBlk ? 'bg-rose-500/20 text-rose-500' : 'bg-slate-200/70 dark:bg-zinc-800 text-slate-500 dark:text-zinc-300'}">
                                 <i class="${a.icon || 'fas fa-cube'} text-xs"></i>
                             </span>
                             <div class="min-w-0 flex-1">
-                                <div class="text-xs font-bold truncate">${escapeHTML(a.label)}</div>
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="text-xs font-bold truncate">${escapeHTML(a.label)}</span>
+                                    <span class="ab-state-chip ${isBlk ? 'is-blk' : 'hidden'}">${isBlk ? 'Blocked' : ''}</span>
+                                </div>
                                 ${subText ? `<div class="text-[9.5px] text-slate-400 truncate">${escapeHTML(subText)}</div>` : ''}
                             </div>
                         </div>
@@ -21743,24 +21927,74 @@
                             <button type="button" data-pkg="${escapeHTML(a.packageName)}" data-lbl="${escapeHTML(a.label)}" onclick="app.setAppDailyLimitPrompt(this.dataset.pkg, this.dataset.lbl)" title="Set daily time limit" class="h-7 px-2 rounded-lg text-[9.5px] font-mono font-bold border ${limMin > 0 ? 'bg-amber-500/15 border-amber-500/40 text-amber-600 dark:text-amber-300' : 'bg-transparent border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200'}">
                                 ${limMin > 0 ? `${limMin}m` : '<i class="far fa-clock text-[11px]"></i>'}
                             </button>
-                            <button type="button" data-pkg="${escapeHTML(a.packageName)}" onclick="app.toggleBlockedApp(this.dataset.pkg)" class="ab-switch ab-sw-rose ${isBlk ? 'is-on' : ''}" aria-label="Block ${escapeHTML(a.label)}"></button>
+                            <button type="button" data-pkg="${escapeHTML(a.packageName)}" onclick="app.toggleBlockedApp(this.dataset.pkg, this)" class="ab-switch ab-sw-rose ${isBlk ? 'is-on' : ''}" aria-label="Block ${escapeHTML(a.label)}"></button>
                         </div>
                     </div>`;
                 }).join('');
+                app._abJustAddedPkg = '';
             },
 
-            toggleBlockedApp: (pkg) => {
+            toggleBlockedApp: (pkg, switchBtn = null) => {
                 if (!pkg || !app.blockerCfg) return;
                 const list = app.blockerCfg.blockedPackages;
                 const idx = list.indexOf(pkg);
+                let nowBlocked = false;
                 if (idx > -1) {
                     if (!app.guardStrictUnlock('unblocking an app')) return;
                     list.splice(idx, 1);
+                    nowBlocked = false;
                 } else {
                     list.push(pkg);
+                    nowBlocked = true;
                 }
                 app.saveBlockerConfig();
-                app.renderAppBlockerModal();
+
+                // In-place animated DOM update — ZERO innerHTML rebuild, ZERO row teleporting!
+                const row = (switchBtn && switchBtn.closest('.ab-app-row'))
+                    || document.querySelector(`#ab-apps-list .ab-app-row[data-ab-row="${CSS.escape ? CSS.escape(pkg) : pkg.replace(/"/g, '\"')}"]`);
+                if (row) {
+                    row.classList.toggle('ab-blocked', nowBlocked);
+                    app.triggerAnim(row, nowBlocked ? 'anim-row-blocked' : 'anim-row-allowed');
+
+                    const sw = switchBtn || row.querySelector('.ab-switch');
+                    if (sw) sw.classList.toggle('is-on', nowBlocked);
+
+                    const ic = row.querySelector('.ab-app-icon');
+                    if (ic) {
+                        ic.className = `ab-app-icon w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${nowBlocked ? 'bg-rose-500/20 text-rose-500' : 'bg-slate-200/70 dark:bg-zinc-800 text-slate-500 dark:text-zinc-300'}`;
+                        app.triggerAnim(ic, 'anim-check-pop');
+                    }
+
+                    const chip = row.querySelector('.ab-state-chip');
+                    if (chip) {
+                        clearTimeout(chip._hideT);
+                        if (nowBlocked) {
+                            chip.className = 'ab-state-chip is-blk';
+                            chip.textContent = 'Blocked';
+                            app.triggerAnim(chip, 'anim-badge-pop');
+                        } else {
+                            chip.className = 'ab-state-chip is-ok';
+                            chip.textContent = 'Allowed';
+                            app.triggerAnim(chip, 'anim-badge-pop');
+                            chip._hideT = setTimeout(() => {
+                                if (!row.classList.contains('ab-blocked')) chip.className = 'ab-state-chip hidden';
+                            }, 1200);
+                        }
+                    }
+                } else {
+                    app.renderAppBlockerModal();
+                    return;
+                }
+
+                // Smoothly bump hero counter without touching the apps list!
+                const st = app.blockerNativeStatus || {};
+                const hSub = document.getElementById('ab-hero-sub');
+                if (hSub) {
+                    const n = app.getEffectiveBlockedPackages().length;
+                    const tot = (st.blockedToday || 0) + (st.shortsBlockedToday || 0);
+                    hSub.textContent = `${n} blocked · ${tot} saved today`;
+                    app.triggerAnim(hSub, 'anim-num-pop');
+                }
             },
 
             addCustomBlockedApp: (e) => {
@@ -21778,6 +22012,8 @@
                     return;
                 }
                 app.blockerCfg.customApps[pkg] = { label, cat: 'Custom' };
+                app._abJustAddedPkg = pkg;
+                app._abSessionOrder = null;
                 if (!app.blockerCfg.blockedPackages.includes(pkg)) app.blockerCfg.blockedPackages.push(pkg);
                 if (lEl) lEl.value = '';
                 if (pEl) pEl.value = '';
@@ -22246,6 +22482,8 @@
                 f.targetMs = app.getFocusTargetMs();
                 app.saveFocusState();
                 app.renderFocus();
+                const disp = document.getElementById('fc-time-display');
+                if (disp) app.triggerAnim(disp, 'anim-num-pop');
             },
 
             startFocusBreak: (mins = null, resumeAfter = null) => {
@@ -26917,7 +27155,7 @@
                 if (plugin && typeof plugin.openExactAlarmSettings === 'function') {
                     await plugin.openExactAlarmSettings().catch(() => {});
                 } else {
-                    app.showToast('Install v1.3.30 APK to configure exact alarms');
+                    app.showToast('Install v1.3.31 APK to configure exact alarms');
                 }
             },
 
@@ -27011,7 +27249,7 @@
             sendTestCalendarAlert: async () => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.testCalendarNotification !== 'function') {
-                    app.showToast('Install the v1.3.30 APK to test native Calendar alerts');
+                    app.showToast('Install the v1.3.31 APK to test native Calendar alerts');
                     return;
                 }
                 try {
