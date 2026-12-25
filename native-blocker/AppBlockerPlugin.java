@@ -11,6 +11,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import androidx.core.content.FileProvider;
 import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
@@ -28,7 +29,17 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.BufferedInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.security.MessageDigest;
 import java.text.SimpleDateFormat;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -37,7 +48,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.26).
+ * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.29).
  * Tracks MainActivity foreground/background lifecycle and excludes system/launcher apps
  * from the installed apps picker, plus home-screen widget snapshot & action sync.
  */
@@ -46,6 +57,9 @@ public class AppBlockerPlugin extends Plugin {
 
     private static volatile String pendingOpenTab = "";
     private static volatile String pendingOpenAction = "";
+    private static final ExecutorService apkDownloadExec = Executors.newSingleThreadExecutor();
+    private final AtomicBoolean apkDownloadCancelled = new AtomicBoolean(false);
+    private final AtomicBoolean apkDownloadRunning = new AtomicBoolean(false);
 
     private void captureIntentTab(Intent intent) {
         if (intent == null) return;
@@ -66,6 +80,7 @@ public class AppBlockerPlugin extends Plugin {
         super.load();
         AppBlockerService.setHostAppInForeground(true);
         if (getActivity() != null) captureIntentTab(getActivity().getIntent());
+        cleanupObsoleteCachedApk();
     }
 
     @Override
@@ -201,6 +216,18 @@ public class AppBlockerPlugin extends Plugin {
     @PluginMethod
     public void updateConfig(PluginCall call) {
         String configJson = call.getString("configJson", "{}");
+        try {
+            JSONObject incoming = new JSONObject(configJson == null || configJson.isEmpty() ? "{}" : configJson);
+            if (!incoming.has("pausedUntilMs") && !incoming.optBoolean("clearPause", false)) {
+                String prevRaw = sp().getString(AppBlockerService.KEY_CONFIG, "{}");
+                JSONObject prev = new JSONObject(prevRaw == null || prevRaw.isEmpty() ? "{}" : prevRaw);
+                long prevPause = prev.optLong("pausedUntilMs", 0L);
+                if (prevPause > System.currentTimeMillis()) {
+                    incoming.put("pausedUntilMs", prevPause);
+                    configJson = incoming.toString();
+                }
+            }
+        } catch (Throwable ignored) {}
         sp().edit().putString(AppBlockerService.KEY_CONFIG, configJson).apply();
         AppBlockerService.onConfigUpdated(configJson);
         BlockerControlReceiver.updateControlPanel(getContext());
@@ -516,11 +543,33 @@ public class AppBlockerPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void updateLiveFocusNotification(PluginCall call) {
+        try {
+            String raw = call.getString("stateJson", "{}");
+            JSONObject obj = new JSONObject(raw == null || raw.isEmpty() ? "{}" : raw);
+            BlockerControlReceiver.updateLiveFocusNotification(getContext(), obj);
+            JSObject ret = new JSObject();
+            ret.put("ok", true);
+            call.resolve(ret);
+        } catch (Throwable e) {
+            call.reject("Could not update live focus notification: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
     public void getCalendarNotifStatus(PluginCall call) {
         Context ctx = getContext();
+        JSArray upArr = new JSArray();
+        try {
+            JSONArray rawUp = CalendarReminderManager.getUpcomingList(ctx);
+            for (int i = 0; i < rawUp.length(); i++) {
+                upArr.put(JSObject.fromJSONObject(rawUp.getJSONObject(i)));
+            }
+        } catch (Throwable ignored) {}
         JSObject ret = new JSObject();
         ret.put("notificationsEnabled", areNotificationsEnabled());
         ret.put("exactAlarmsAllowed", CalendarReminderManager.canScheduleExactAlarms(ctx));
+        ret.put("upcoming", upArr);
         call.resolve(ret);
     }
 
@@ -548,5 +597,418 @@ public class AppBlockerPlugin extends Plugin {
                 call.reject("Could not open exact alarm settings: " + e2.getMessage());
             }
         }
+    }
+
+    private File getApkUpdatesDir() {
+        File dir = new File(getContext().getCacheDir(), "apk-updates");
+        if (!dir.exists()) dir.mkdirs();
+        return dir;
+    }
+
+    private File getCachedApkFile() {
+        return new File(getApkUpdatesDir(), "21-update.apk");
+    }
+
+    private long getInstalledVersionCode(Context ctx) {
+        try {
+            PackageInfo pi = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0);
+            return Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? pi.getLongVersionCode() : pi.versionCode;
+        } catch (Throwable ignored) {
+            return 0L;
+        }
+    }
+
+    private String getInstalledVersionName(Context ctx) {
+        try {
+            PackageInfo pi = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0);
+            return pi.versionName != null ? pi.versionName : "1.0";
+        } catch (Throwable ignored) {
+            return "1.0";
+        }
+    }
+
+    private boolean canInstallPackages(Context ctx) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true;
+        try {
+            return ctx.getPackageManager().canRequestPackageInstalls();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private PackageInfo getArchiveInfo(Context ctx, File apkFile) {
+        if (apkFile == null || !apkFile.exists() || apkFile.length() < 10000L) return null;
+        try {
+            return ctx.getPackageManager().getPackageArchiveInfo(apkFile.getAbsolutePath(), 0);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private long getArchiveVersionCode(PackageInfo info) {
+        if (info == null) return 0L;
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? info.getLongVersionCode() : info.versionCode;
+    }
+
+    private void cleanupObsoleteCachedApk() {
+        try {
+            Context ctx = getContext();
+            long installedCode = getInstalledVersionCode(ctx);
+            File dir = getApkUpdatesDir();
+            File[] files = dir.listFiles();
+            if (files == null) return;
+            for (File f : files) {
+                if (f == null || !f.isFile()) continue;
+                if (f.getName().endsWith(".part")) {
+                    f.delete();
+                    continue;
+                }
+                if (f.getName().endsWith(".apk")) {
+                    PackageInfo pi = getArchiveInfo(ctx, f);
+                    long archCode = getArchiveVersionCode(pi);
+                    if (pi == null || archCode <= installedCode) {
+                        f.delete();
+                    }
+                }
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private void emitApkProgress(String phase, int percent, long downloadedBytes, long totalBytes) {
+        try {
+            JSObject ev = new JSObject();
+            ev.put("phase", phase);
+            ev.put("percent", percent);
+            ev.put("downloadedBytes", downloadedBytes);
+            ev.put("totalBytes", totalBytes);
+            notifyListeners("apkUpdateProgress", ev);
+        } catch (Throwable ignored) {}
+    }
+
+    private boolean launchApkInstallerIntent(Context ctx, File apkFile) {
+        try {
+            String authority = ctx.getPackageName() + ".fileprovider";
+            android.net.Uri contentUri = FileProvider.getUriForFile(ctx, authority, apkFile);
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(contentUri, "application/vnd.android.package-archive");
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            ctx.startActivity(intent);
+            return true;
+        } catch (Throwable e1) {
+            try {
+                String authority = ctx.getPackageName() + ".fileprovider";
+                android.net.Uri contentUri = FileProvider.getUriForFile(ctx, authority, apkFile);
+                Intent fallback = new Intent(Intent.ACTION_INSTALL_PACKAGE);
+                fallback.setData(contentUri);
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                ctx.startActivity(fallback);
+                return true;
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+    }
+
+    private String downloadUrlToFile(String urlStr, File destFile) throws Exception {
+        String currentUrl = urlStr;
+        HttpURLConnection conn = null;
+        try {
+            for (int hop = 0; hop < 8; hop++) {
+                if (apkDownloadCancelled.get()) throw new Exception("Download cancelled");
+                URL u = new URL(currentUrl);
+                conn = (HttpURLConnection) u.openConnection();
+                conn.setInstanceFollowRedirects(false);
+                conn.setConnectTimeout(18000);
+                conn.setReadTimeout(30000);
+                conn.setRequestProperty("User-Agent", "Strict21-Android-Updater/1.3.29");
+                conn.setRequestProperty("Accept", "application/octet-stream, application/vnd.android.package-archive, */*");
+                int code = conn.getResponseCode();
+                if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                    String loc = conn.getHeaderField("Location");
+                    conn.disconnect();
+                    conn = null;
+                    if (loc == null || loc.trim().isEmpty()) {
+                        throw new Exception("Redirect without Location header (HTTP " + code + ")");
+                    }
+                    URL resolved = new URL(u, loc.trim());
+                    currentUrl = resolved.toString();
+                    continue;
+                }
+                if (code < 200 || code >= 300) {
+                    throw new Exception("HTTP " + code + " while downloading APK");
+                }
+                break;
+            }
+            if (conn == null) throw new Exception("Too many redirects while downloading APK");
+
+            long totalBytes = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+                    ? conn.getContentLengthLong()
+                    : conn.getContentLength();
+
+            MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[16384];
+            long downloaded = 0L;
+            long lastEmitMs = 0L;
+
+            emitApkProgress("downloading", 2, 0L, totalBytes);
+
+            try (InputStream in = new BufferedInputStream(conn.getInputStream());
+                 FileOutputStream out = new FileOutputStream(destFile)) {
+                int n;
+                while ((n = in.read(buf)) != -1) {
+                    if (apkDownloadCancelled.get()) {
+                        throw new Exception("Download cancelled");
+                    }
+                    out.write(buf, 0, n);
+                    sha256.update(buf, 0, n);
+                    downloaded += n;
+                    long now = System.currentTimeMillis();
+                    if (now - lastEmitMs >= 120L) {
+                        lastEmitMs = now;
+                        int pct = totalBytes > 0
+                                ? Math.min(96, Math.max(3, (int) ((downloaded * 96L) / totalBytes)))
+                                : Math.min(90, 5 + (int) ((downloaded / 131072L) % 85));
+                        emitApkProgress("downloading", pct, downloaded, totalBytes);
+                    }
+                }
+                out.flush();
+            }
+
+            emitApkProgress("verifying", 98, downloaded, totalBytes > 0 ? totalBytes : downloaded);
+
+            byte[] digest = sha256.digest();
+            StringBuilder hex = new StringBuilder(digest.length * 2);
+            for (byte b : digest) {
+                hex.append(String.format(Locale.US, "%02x", b & 0xff));
+            }
+            return hex.toString();
+        } finally {
+            if (conn != null) {
+                try { conn.disconnect(); } catch (Throwable ignored) {}
+            }
+        }
+    }
+
+    @PluginMethod
+    public void getAppVersionInfo(PluginCall call) {
+        Context ctx = getContext();
+        long installedCode = getInstalledVersionCode(ctx);
+        String installedName = getInstalledVersionName(ctx);
+        File cached = getCachedApkFile();
+        PackageInfo arch = getArchiveInfo(ctx, cached);
+        long cachedCode = getArchiveVersionCode(arch);
+        boolean validCached = arch != null
+                && ctx.getPackageName().equals(arch.packageName)
+                && cachedCode > installedCode;
+
+        JSObject ret = new JSObject();
+        ret.put("versionCode", installedCode);
+        ret.put("versionName", installedName);
+        ret.put("serviceVersion", AppBlockerService.SERVICE_VERSION);
+        ret.put("packageName", ctx.getPackageName());
+        ret.put("canRequestPackageInstalls", canInstallPackages(ctx));
+        ret.put("hasCachedApk", validCached);
+        ret.put("cachedApkVersionCode", validCached ? cachedCode : 0L);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void openInstallUnknownAppsSettings(PluginCall call) {
+        Context ctx = getContext();
+        String pkg = ctx.getPackageName();
+        try {
+            Intent intent = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    ? new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + pkg))
+                    : new Intent(Settings.ACTION_SECURITY_SETTINGS);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(intent);
+            call.resolve();
+        } catch (Throwable e) {
+            try {
+                Intent fallback = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg));
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(fallback);
+                call.resolve();
+            } catch (Throwable e2) {
+                call.reject("Could not open Install Unknown Apps settings: " + e2.getMessage());
+            }
+        }
+    }
+
+    @PluginMethod
+    public void cancelApkDownload(PluginCall call) {
+        apkDownloadCancelled.set(true);
+        JSObject ret = new JSObject();
+        ret.put("ok", true);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void installCachedApk(PluginCall call) {
+        Context ctx = getContext();
+        File apkFile = getCachedApkFile();
+        if (!apkFile.exists()) {
+            call.reject("No downloaded APK update found in cache.");
+            return;
+        }
+        PackageInfo arch = getArchiveInfo(ctx, apkFile);
+        if (arch == null || !ctx.getPackageName().equals(arch.packageName)) {
+            apkFile.delete();
+            call.reject("Cached APK is invalid or corrupted. Please download again.");
+            return;
+        }
+        if (!canInstallPackages(ctx)) {
+            JSObject ret = new JSObject();
+            ret.put("ok", true);
+            ret.put("needsPermission", true);
+            ret.put("launchedInstaller", false);
+            call.resolve(ret);
+            return;
+        }
+        boolean launched = launchApkInstallerIntent(ctx, apkFile);
+        if (!launched) {
+            call.reject("Could not open Android Package Installer.");
+            return;
+        }
+        JSObject ret = new JSObject();
+        ret.put("ok", true);
+        ret.put("needsPermission", false);
+        ret.put("launchedInstaller", true);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void downloadAndInstallApk(PluginCall call) {
+        final String primaryUrl = call.getString("url", "");
+        final String fallbackUrl = call.getString("fallbackUrl", "");
+        final String expectedSha = call.getString("sha256", "").trim().toLowerCase(Locale.US);
+        final long expectedCode = call.getInt("expectedVersionCode", 0);
+
+        if (primaryUrl == null || primaryUrl.trim().isEmpty()) {
+            call.reject("Missing APK download URL.");
+            return;
+        }
+        if (!apkDownloadRunning.compareAndSet(false, true)) {
+            call.reject("An APK update download is already in progress.");
+            return;
+        }
+
+        apkDownloadCancelled.set(false);
+        final Context ctx = getContext().getApplicationContext();
+
+        apkDownloadExec.execute(() -> {
+            File partFile = new File(getApkUpdatesDir(), "21-update.apk.part");
+            File finalFile = getCachedApkFile();
+            try {
+                long installedCode = getInstalledVersionCode(ctx);
+
+                // Reuse already-verified cached APK if it matches the requested versionCode!
+                if (finalFile.exists() && expectedCode > 0) {
+                    PackageInfo existingArch = getArchiveInfo(ctx, finalFile);
+                    if (existingArch != null
+                            && ctx.getPackageName().equals(existingArch.packageName)
+                            && getArchiveVersionCode(existingArch) >= expectedCode) {
+                        emitApkProgress("ready", 100, finalFile.length(), finalFile.length());
+                        if (!canInstallPackages(ctx)) {
+                            JSObject ret = new JSObject();
+                            ret.put("ok", true);
+                            ret.put("downloaded", true);
+                            ret.put("needsPermission", true);
+                            ret.put("launchedInstaller", false);
+                            call.resolve(ret);
+                            return;
+                        }
+                        boolean launched = launchApkInstallerIntent(ctx, finalFile);
+                        if (!launched) {
+                            call.reject("Could not launch Android Package Installer.");
+                            return;
+                        }
+                        JSObject ret = new JSObject();
+                        ret.put("ok", true);
+                        ret.put("downloaded", true);
+                        ret.put("needsPermission", false);
+                        ret.put("launchedInstaller", true);
+                        call.resolve(ret);
+                        return;
+                    }
+                }
+
+                if (partFile.exists()) partFile.delete();
+                String actualSha;
+                try {
+                    actualSha = downloadUrlToFile(primaryUrl.trim(), partFile);
+                } catch (Exception firstErr) {
+                    if (apkDownloadCancelled.get() || fallbackUrl == null || fallbackUrl.trim().isEmpty() || fallbackUrl.trim().equals(primaryUrl.trim())) {
+                        throw firstErr;
+                    }
+                    if (partFile.exists()) partFile.delete();
+                    actualSha = downloadUrlToFile(fallbackUrl.trim(), partFile);
+                }
+
+                if (!expectedSha.isEmpty() && !expectedSha.equalsIgnoreCase(actualSha)) {
+                    partFile.delete();
+                    call.reject("APK checksum verification failed (file corrupted in transit).");
+                    return;
+                }
+
+                PackageInfo arch = getArchiveInfo(ctx, partFile);
+                if (arch == null) {
+                    partFile.delete();
+                    call.reject("Downloaded file is not a valid Android APK.");
+                    return;
+                }
+                if (!ctx.getPackageName().equals(arch.packageName)) {
+                    partFile.delete();
+                    call.reject("Downloaded APK package mismatch: " + arch.packageName);
+                    return;
+                }
+                long archCode = getArchiveVersionCode(arch);
+                if (archCode > 0 && installedCode > 0 && archCode < installedCode) {
+                    partFile.delete();
+                    call.reject("Downloaded APK is older than the installed version.");
+                    return;
+                }
+
+                if (finalFile.exists()) finalFile.delete();
+                if (!partFile.renameTo(finalFile)) {
+                    partFile.delete();
+                    call.reject("Could not finalize downloaded APK in cache.");
+                    return;
+                }
+
+                emitApkProgress("ready", 100, finalFile.length(), finalFile.length());
+
+                if (!canInstallPackages(ctx)) {
+                    JSObject ret = new JSObject();
+                    ret.put("ok", true);
+                    ret.put("downloaded", true);
+                    ret.put("needsPermission", true);
+                    ret.put("launchedInstaller", false);
+                    ret.put("versionCode", archCode);
+                    call.resolve(ret);
+                    return;
+                }
+
+                boolean launched = launchApkInstallerIntent(ctx, finalFile);
+                if (!launched) {
+                    call.reject("APK verified, but Android Package Installer could not open.");
+                    return;
+                }
+
+                JSObject ret = new JSObject();
+                ret.put("ok", true);
+                ret.put("downloaded", true);
+                ret.put("needsPermission", false);
+                ret.put("launchedInstaller", true);
+                ret.put("versionCode", archCode);
+                call.resolve(ret);
+            } catch (Throwable err) {
+                if (partFile.exists()) partFile.delete();
+                String msg = err.getMessage() != null ? err.getMessage() : "APK download failed";
+                call.reject(msg);
+            } finally {
+                apkDownloadRunning.set(false);
+            }
+        });
     }
 }
