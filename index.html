@@ -3661,134 +3661,64 @@
         }
         html.dark .fc-stepper-input { color: #ffffff; }
 
-        /* BADASS MISSION-LOCK SCHEDULED FOCUS POPUP (v1.3.50) */
+        /* ULTRA-MINIMAL SCHEDULED FOCUS POPUP (Portrait + Landscape · v1.3.55) */
         #focus-sched-launch-overlay {
             position: fixed;
             inset: 0;
             z-index: 192;
-            background: radial-gradient(circle at 50% 24%, #221142 0%, #090612 52%, #030306 100%);
+            background: radial-gradient(circle at 50% 18%, rgba(139, 92, 246, 0.14), transparent 52%), #000000;
             display: none;
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
-            padding: calc(24px + env(safe-area-inset-top)) 20px calc(26px + env(safe-area-inset-bottom));
+            padding: calc(24px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));
             color: #f8fafc;
             overflow: hidden;
         }
-        #focus-sched-launch-overlay::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            background-image:
-                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-            background-size: 32px 32px;
-            mask-image: radial-gradient(circle at 50% 34%, black 20%, transparent 78%);
-            -webkit-mask-image: radial-gradient(circle at 50% 34%, black 20%, transparent 78%);
-        }
         #focus-sched-launch-overlay.open {
             display: flex;
-            animation: panelFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: panelFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-        @keyframes fslSonarWave {
-            0% { transform: scale(0.86); opacity: 0.75; }
-            100% { transform: scale(1.62); opacity: 0; }
-        }
-        @keyframes fslOrbSpin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        @keyframes fslCtaSheen {
-            0% { transform: translateX(-140%) skewX(-24deg); }
-            100% { transform: translateX(260%) skewX(-24deg); }
-        }
-        @keyframes fslBeaconBlink {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.35; transform: scale(0.75); }
-        }
-        .fsl-reactor {
-            position: relative;
-            width: 176px; height: 176px;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .fsl-sonar {
-            position: absolute;
-            inset: 14px;
-            border-radius: 9999px;
-            border: 1.5px solid var(--fsl-acc, #8b5cf6);
-            pointer-events: none;
-            animation: fslSonarWave 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-        }
-        .fsl-sonar-2 { animation-delay: 1.2s; }
-        .fsl-spin-arc {
-            position: absolute;
-            inset: 12px;
-            border-radius: 9999px;
-            border: 2px solid transparent;
-            border-top-color: var(--fsl-acc, #8b5cf6);
-            border-right-color: var(--fsl-soft, #ddd6fe);
-            animation: fslOrbSpin 4.2s linear infinite;
-            pointer-events: none;
-        }
-        .fsl-core {
-            position: relative;
-            z-index: 2;
-            width: 124px; height: 124px;
-            border-radius: 9999px;
-            background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.16), rgba(10,10,16,0.92) 70%);
-            border: 2px solid var(--fsl-acc, #8b5cf6);
-            box-shadow: 0 0 42px var(--fsl-glow, rgba(139, 92, 246, 0.55)), inset 0 0 26px var(--fsl-glow, rgba(139, 92, 246, 0.25));
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-        }
-        .fsl-beacon-dot {
+        .fsl-dot {
             width: 7px; height: 7px; border-radius: 9999px;
             background: var(--fsl-acc, #8b5cf6);
             box-shadow: 0 0 10px var(--fsl-acc, #8b5cf6);
-            animation: fslBeaconBlink 1.1s ease-in-out infinite;
         }
-        .fsl-ignite-btn {
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 14px 36px -6px var(--fsl-glow, rgba(139, 92, 246, 0.65));
+        .fsl-clock-num {
+            font-size: clamp(3.6rem, 15vw, 4.8rem);
+            line-height: 1;
+            font-weight: 900;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            letter-spacing: -0.04em;
+            color: #ffffff;
+            text-shadow: 0 0 28px var(--fsl-glow, rgba(139, 92, 246, 0.45));
         }
-        .fsl-ignite-btn::after {
-            content: '';
-            position: absolute;
-            top: -10%; bottom: -10%; left: 0; width: 34%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.34), transparent);
-            animation: fslCtaSheen 2.2s ease-in-out infinite;
-            pointer-events: none;
-        }
-        @keyframes fslEqBar {
-            0%, 100% { transform: scaleY(0.35); }
-            50% { transform: scaleY(1); }
-        }
-        .fsl-eq { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 12px; }
-        .fsl-eq i { width: 2.5px; height: 100%; border-radius: 99px; background: var(--fsl-acc, #a78bfa); transform-origin: bottom; animation: fslEqBar 0.85s ease-in-out infinite; }
-        .fsl-eq i:nth-child(2) { animation-delay: 0.2s; background: #34d399; }
-        .fsl-eq i:nth-child(3) { animation-delay: 0.4s; }
+        .fsl-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+        .fsl-eq i { display: block; width: 2px; border-radius: 99px; background: var(--fsl-acc, #a78bfa); animation: fslEqBar 0.9s ease-in-out infinite alternate; }
+        .fsl-eq i:nth-child(2) { animation-delay: 0.22s; }
+        .fsl-eq i:nth-child(3) { animation-delay: 0.44s; }
         .fsl-eq.is-muted i { animation: none; transform: scaleY(0.25); opacity: 0.45; }
+        @keyframes fslEqBar { from { height: 3px; } to { height: 11px; } }
         @media (orientation: landscape) and (max-height: 600px) {
             #focus-sched-launch-overlay {
-                padding: 12px max(22px, env(safe-area-inset-right)) 14px max(22px, env(safe-area-inset-left));
+                padding: 14px max(26px, env(safe-area-inset-right)) 16px max(26px, env(safe-area-inset-left));
                 justify-content: space-between;
                 gap: 8px;
             }
-            #focus-sched-launch-overlay .fsl-top { max-width: 780px; }
+            #focus-sched-launch-overlay .fsl-top { max-width: 720px; }
             #focus-sched-launch-overlay .fsl-body {
-                max-width: 780px;
+                max-width: 720px;
                 flex-direction: row !important;
                 align-items: center !important;
                 justify-content: center !important;
                 text-align: left !important;
-                gap: 24px !important;
+                gap: 28px !important;
                 margin: auto 0 !important;
             }
             #focus-sched-launch-overlay .fsl-body > * { margin-top: 0 !important; }
             #focus-sched-launch-overlay .fsl-visual {
                 flex-shrink: 0;
-                width: 40%;
+                width: 42%;
                 align-items: center;
                 text-align: center;
             }
@@ -3797,105 +3727,37 @@
                 min-width: 0;
                 text-align: left !important;
             }
-            #focus-sched-launch-overlay #fsl-live-clock { font-size: 2rem !important; }
-            #focus-sched-launch-overlay .fsl-reactor { width: 118px !important; height: 118px !important; }
-            #focus-sched-launch-overlay .fsl-core { width: 88px !important; height: 88px !important; }
-            #focus-sched-launch-overlay #fsl-dur-big { font-size: 1.2rem !important; }
-            #focus-sched-launch-overlay #fsl-title { font-size: 1.35rem !important; }
-            #focus-sched-launch-overlay #fsl-quote-card { padding: 8px 12px !important; margin-top: 6px !important; }
+            #focus-sched-launch-overlay .fsl-clock-num { font-size: clamp(2.6rem, 13vh, 3.6rem) !important; }
+            #focus-sched-launch-overlay #fsl-title { font-size: 1.45rem !important; }
             #focus-sched-launch-overlay .fsl-dock {
-                max-width: 780px;
+                max-width: 720px;
                 display: flex;
                 flex-direction: row;
                 align-items: center;
                 gap: 10px;
             }
             #focus-sched-launch-overlay .fsl-dock > * { margin-top: 0 !important; }
-            #focus-sched-launch-overlay #fsl-start-btn { flex: 1.4; padding-top: 11px; padding-bottom: 11px; }
+            #focus-sched-launch-overlay #fsl-start-btn { flex: 1.35; padding-top: 12px; padding-bottom: 12px; }
             #focus-sched-launch-overlay #fsl-sub-row { flex: 1; }
-            #focus-sched-launch-overlay #fsl-sub-row button { padding-top: 11px; padding-bottom: 11px; }
+            #focus-sched-launch-overlay #fsl-sub-row button { padding-top: 12px; padding-bottom: 12px; }
         }
-        .fs-day-btn {
-            width: 32px; height: 32px; border-radius: 9999px;
-            font-size: 11px; font-weight: 800;
-            border: 1px solid rgba(148, 163, 184, 0.3);
-            color: #64748b; background: transparent;
-            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-        }
-        html.dark .fs-day-btn { border-color: rgba(255, 255, 255, 0.12); color: #a1a1aa; }
-        .fs-day-btn.is-on {
-            background: #7c3aed; border-color: #8b5cf6; color: #ffffff;
-        }
-        /* Regain Schedule Planner & Creator Chips (v1.3.42) */
-        .rg-chip {
-            padding: 6px 11px;
-            border-radius: 9999px;
-            font-size: 11px;
-            font-weight: 700;
-            border: 1px solid rgba(148, 163, 184, 0.25);
-            background: rgba(148, 163, 184, 0.08);
-            color: #64748b;
-            white-space: nowrap;
-            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-        }
-        html.dark .rg-chip {
-            border-color: rgba(255, 255, 255, 0.1);
-            background: rgba(255, 255, 255, 0.04);
-            color: #a1a1aa;
-        }
-        .rg-chip.is-on {
-            background: #7c3aed !important;
-            border-color: #8b5cf6 !important;
-            color: #ffffff !important;
-        }
-        .rg-week-pill {
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            gap: 3px; padding: 6px 2px; border-radius: 12px;
-            font-size: 10.5px; font-weight: 800; color: #64748b;
-            transition: background-color 0.15s ease, color 0.15s ease;
-        }
-        html.dark .rg-week-pill { color: #71717a; }
-        .rg-week-pill.is-on {
-            background: rgba(124, 58, 237, 0.16);
-            color: #7c3aed;
-        }
-        html.dark .rg-week-pill.is-on {
-            background: rgba(139, 92, 246, 0.22);
-            color: #ddd6fe;
-        }
-        .rg-week-dot {
-            width: 4px; height: 4px; border-radius: 9999px; background: transparent;
-        }
-        .rg-week-pill.has-item .rg-week-dot { background: #34d399; }
-        .fs-theme-swatch {
-            width: 28px; height: 28px; border-radius: 9999px;
-            border: 2px solid transparent;
-            display: inline-flex; align-items: center; justify-content: center;
-            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-        }
-        .fs-theme-swatch.is-on {
-            border-color: #ffffff;
-            transform: scale(1.12);
-            box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.75);
-        }
-
-        /* Cinematic Long-Form Focus Victory Celebration Overlay (v1.3.44) */
+        /* Refined Minimal Cinematic Focus Victory Overlay (Auto-Animations Only · Portrait + Landscape · v1.3.55) */
         #focus-victory-overlay {
             position: fixed;
             inset: 0;
             z-index: 194;
-            background: #06050b;
+            background: radial-gradient(circle at 50% 28%, rgba(139, 92, 246, 0.16), rgba(16, 185, 129, 0.06) 44%, #020205 78%);
             display: none;
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
-            padding: calc(22px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+            padding: calc(22px + env(safe-area-inset-top)) 22px calc(26px + env(safe-area-inset-bottom));
             color: #f8fafc;
             overflow: hidden;
         }
         #focus-victory-overlay.open {
             display: flex;
-            animation: fvFadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: fvFadeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         #fv-canvas {
             position: absolute;
@@ -3909,47 +3771,72 @@
             from { opacity: 0; }
             to { opacity: 1; }
         }
-        @keyframes fvCrestBloom {
-            0% { transform: scale(0.35) rotate(-14deg); opacity: 0; }
-            55% { transform: scale(1.1) rotate(3deg); opacity: 1; }
-            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        @keyframes fvNumBloom {
+            0% { transform: scale(0.72); opacity: 0; }
+            65% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
         }
         @keyframes fvSlideUp {
-            0% { transform: translate3d(0, 22px, 0); opacity: 0; }
+            0% { transform: translate3d(0, 18px, 0); opacity: 0; }
             100% { transform: translate3d(0, 0, 0); opacity: 1; }
         }
-        @keyframes fvSheen {
-            0% { transform: translateX(-140%) skewX(-22deg); }
-            100% { transform: translateX(240%) skewX(-22deg); }
+        .fv-hero-num {
+            font-size: clamp(3.5rem, 15vw, 5rem);
+            line-height: 1;
+            font-weight: 900;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            letter-spacing: -0.045em;
+            background: linear-gradient(135deg, #ffffff 10%, #c4b5fd 55%, #6ee7b7 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 28px rgba(139, 92, 246, 0.45));
+            animation: fvNumBloom 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
         }
-        .fv-crest-wrap {
-            position: relative;
-            width: 122px; height: 122px;
-            border-radius: 9999px;
-            display: flex; align-items: center; justify-content: center;
-            background: radial-gradient(circle, rgba(139, 92, 246, 0.35) 0%, rgba(16, 185, 129, 0.14) 60%, transparent 74%);
-            border: 1.5px solid rgba(216, 180, 254, 0.45);
-            box-shadow: 0 0 46px rgba(139, 92, 246, 0.45), inset 0 0 24px rgba(52, 211, 153, 0.2);
-            animation: fvCrestBloom 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
-            overflow: hidden;
-        }
-        .fv-crest-wrap::after {
-            content: '';
-            position: absolute;
-            top: -10%; bottom: -10%; left: 0; width: 42%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.34), transparent);
-            animation: fvSheen 2.4s ease-in-out 1s infinite;
-        }
-        .fv-stagger-1 { animation: fvSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both; }
-        .fv-stagger-2 { animation: fvSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.85s both; }
-        .fv-stagger-3 { animation: fvSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.25s both; }
-        .fv-stagger-4 { animation: fvSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.65s both; }
-        .fv-anim-chip {
-            padding: 4px 9px; border-radius: 9999px;
-            font-size: 9.5px; font-weight: 800; font-family: 'JetBrains Mono', ui-monospace, monospace;
-            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
-            color: #cbd5e1; white-space: nowrap;
-            transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+        .fv-stagger-1 { animation: fvSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both; }
+        .fv-stagger-2 { animation: fvSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both; }
+        .fv-stagger-3 { animation: fvSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.65s both; }
+        .fv-stagger-4 { animation: fvSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.85s both; }
+        @media (orientation: landscape) and (max-height: 600px) {
+            #focus-victory-overlay {
+                padding: 12px max(24px, env(safe-area-inset-right)) 14px max(24px, env(safe-area-inset-left));
+                justify-content: space-between;
+                gap: 8px;
+            }
+            #focus-victory-overlay .fv-top { max-width: 760px; }
+            #focus-victory-overlay .fv-stage {
+                max-width: 760px;
+                flex-direction: row !important;
+                align-items: center !important;
+                text-align: left !important;
+                gap: 24px !important;
+                margin: auto 0 !important;
+            }
+            #focus-victory-overlay .fv-stage > * { margin-top: 0 !important; }
+            #focus-victory-overlay .fv-left {
+                width: 42%;
+                flex-shrink: 0;
+                align-items: center;
+                text-align: center;
+            }
+            #focus-victory-overlay .fv-right {
+                flex: 1;
+                min-width: 0;
+                text-align: left !important;
+            }
+            #focus-victory-overlay .fv-hero-num { font-size: clamp(2.6rem, 12vh, 3.6rem) !important; }
+            #focus-victory-overlay #fv-headline { font-size: 1.35rem !important; }
+            #focus-victory-overlay .fv-dock {
+                max-width: 760px;
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                gap: 10px;
+            }
+            #focus-victory-overlay .fv-dock > * { margin-top: 0 !important; }
+            #focus-victory-overlay .fv-cta-main { flex: 1.35; padding-top: 11px; padding-bottom: 11px; }
+            #focus-victory-overlay .fv-cta-sub { flex: 1; }
+            #focus-victory-overlay .fv-cta-sub button { padding-top: 11px; padding-bottom: 11px; }
         }
         /* Regain Schedules Tab (Left Vertical Date Rail + Ring Dashboard · v1.3.45) */
         .fc-rg-split {
@@ -6714,7 +6601,7 @@
                 <div class="flex items-center gap-2">
                     <h3 class="font-black text-base tracking-tight">Settings</h3>
                     <button type="button" onclick="app.checkSelfUpdate(true)" title="Check for updates" class="px-2 py-0.5 rounded-full bg-cyan-500/12 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 text-[10px] font-mono font-bold">
-                        <span id="settings-app-ver">v1.3.54</span>
+                        <span id="settings-app-ver">v1.3.55</span>
                     </button>
                 </div>
                 <button type="button" onclick="app.closeModal('settings-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
@@ -7707,144 +7594,117 @@
         </div>
     </div>
 
-    <!-- FULLSCREEN BADASS MISSION-LOCK SCHEDULED FOCUS POPUP (Portrait + Landscape · v1.3.54) -->
+    <!-- ULTRA-MINIMAL SCHEDULED FOCUS POPUP (Portrait + Landscape · v1.3.55) -->
     <div id="focus-sched-launch-overlay" role="dialog" aria-modal="true" aria-label="Scheduled Focus">
-        <!-- Top Tactical HUD Bar -->
+        <!-- Minimal Top Bar: Time Range | Sound | Close -->
         <div class="fsl-top relative z-[2] w-full max-w-sm flex items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.07] border border-white/15 text-[10px] font-mono font-black uppercase tracking-[0.2em] text-white">
-                <span class="fsl-beacon-dot"></span>
-                <span id="fsl-hud-tag">MISSION LOCK</span>
+            <span class="inline-flex items-center gap-2 text-[11px] font-mono font-bold tracking-[0.14em] text-zinc-400">
+                <span class="fsl-dot"></span>
+                <span id="fsl-time-badge">06:00 – 06:45</span>
             </span>
             <div class="flex items-center gap-2">
-                <button type="button" id="fsl-mute-btn" onclick="app.toggleFocusSchedMusicMute()" class="px-3 py-1.5 rounded-full bg-white/[0.08] border border-white/15 text-xs font-bold flex items-center gap-2 backdrop-blur-md">
+                <button type="button" id="fsl-mute-btn" onclick="app.toggleFocusSchedMusicMute()" class="px-2.5 py-1 rounded-full bg-white/[0.08] text-xs font-bold flex items-center gap-1.5">
                     <span id="fsl-eq" class="fsl-eq"><i></i><i></i><i></i></span>
-                    <span id="fsl-music-lbl" class="text-[10px] font-mono text-white">Focus Siren</span>
+                    <span id="fsl-music-lbl" class="text-[10px] font-mono text-zinc-200">Siren</span>
                 </button>
-                <button type="button" id="fsl-close-btn" onclick="app.skipFocusScheduleLaunch()" title="Dismiss" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 flex items-center justify-center text-xs"><i class="fas fa-times"></i></button>
+                <button type="button" id="fsl-close-btn" onclick="app.skipFocusScheduleLaunch()" title="Dismiss" class="w-8 h-8 rounded-full bg-white/[0.08] hover:bg-white/15 text-zinc-400 hover:text-white flex items-center justify-center text-xs"><i class="fas fa-times"></i></button>
             </div>
         </div>
 
-        <!-- Center Reactor & Mission Dossier (Splits Left/Right in Landscape!) -->
-        <div class="fsl-body relative z-[2] flex flex-col items-center text-center space-y-4 my-auto w-full max-w-sm">
-            <div class="fsl-visual flex flex-col items-center space-y-3">
-                <!-- Live Ticking Clock + Window Pill -->
-                <div class="space-y-1">
-                    <div id="fsl-live-clock" class="text-4xl sm:text-5xl font-mono font-black tracking-tight text-white tabular-nums leading-none">06:00</div>
-                    <span id="fsl-time-badge" class="inline-block px-3 py-0.5 rounded-full bg-white/[0.07] border border-white/12 text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-slate-300">06:00 – 06:45</span>
-                </div>
-
-                <!-- Dual Sonar Reactor Orb -->
-                <div id="fsl-halo" class="fsl-reactor">
-                    <span class="fsl-sonar"></span>
-                    <span class="fsl-sonar fsl-sonar-2"></span>
-                    <span class="fsl-spin-arc"></span>
-                    <div id="fsl-core" class="fsl-core">
-                        <i class="fas fa-bolt text-amber-300 text-lg mb-0.5"></i>
-                        <span id="fsl-dur-big" class="text-2xl font-mono font-black text-white leading-none">45m</span>
-                        <span id="fsl-core-sub" class="text-[8.5px] font-mono font-black uppercase tracking-[0.22em] text-slate-300 mt-1">LOCK IN</span>
-                    </div>
-                </div>
+        <!-- Minimal Center Stage -->
+        <div class="fsl-body relative z-[2] flex flex-col items-center text-center space-y-6 my-auto w-full max-w-sm">
+            <div class="fsl-visual flex flex-col items-center space-y-2.5">
+                <div id="fsl-live-clock" class="fsl-clock-num tabular-nums">06:00</div>
+                <div id="fsl-meta" class="text-[11px] font-mono font-bold tracking-[0.14em] uppercase" style="color: var(--fsl-acc, #8b5cf6);">45 min · Study</div>
             </div>
 
-            <!-- Mission Title & Telemetry -->
             <div class="fsl-info space-y-2 w-full">
-                <div id="fsl-kicker" class="text-[10.5px] font-mono font-black uppercase tracking-[0.28em]">⚡ TIME TO EXECUTE</div>
-                <h2 id="fsl-title" class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">Morning Deep Work</h2>
-                <div id="fsl-meta" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.08] border border-white/12 text-[10.5px] font-mono font-bold text-slate-200 uppercase tracking-wider">Timer · Study · Strict</div>
-                <div id="fsl-quote-card" class="mt-2 px-4 py-3 rounded-2xl bg-black/45 border border-white/12 border-l-4 text-left backdrop-blur-md">
-                    <p id="fsl-quote" class="text-xs font-semibold text-slate-100 leading-relaxed"></p>
-                </div>
+                <h2 id="fsl-title" class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">Morning Study</h2>
+                <p id="fsl-quote" class="text-xs sm:text-[13px] text-zinc-400 leading-relaxed"></p>
             </div>
         </div>
 
-        <!-- Electric Bottom Action Dock -->
+        <!-- Minimal Bottom Action Dock -->
         <div class="fsl-dock relative z-[2] w-full max-w-sm space-y-2.5">
-            <button type="button" id="fsl-start-btn" onclick="app.acceptFocusScheduleLaunch()" class="fsl-ignite-btn w-full py-4 rounded-2xl text-white font-black text-sm uppercase tracking-[0.16em] flex items-center justify-center gap-2.5 active:scale-[0.98] transition-transform">
-                <i class="fas fa-bolt text-sm"></i><span id="fsl-start-lbl">Ignite Focus</span>
+            <button type="button" id="fsl-start-btn" onclick="app.acceptFocusScheduleLaunch()" class="w-full py-3.5 rounded-2xl text-white font-black text-sm tracking-wide flex items-center justify-center gap-2 active:scale-[0.98] transition-transform">
+                <span id="fsl-start-lbl">Start Focus</span>
             </button>
             <div id="fsl-sub-row" class="grid grid-cols-2 gap-2">
-                <button type="button" id="fsl-snooze-btn" onclick="app.snoozeFocusScheduleLaunch()" class="py-3 rounded-2xl bg-amber-500/12 hover:bg-amber-500/20 border border-amber-400/35 text-amber-200 text-xs font-bold flex items-center justify-center gap-1.5">
-                    <i class="fas fa-clock text-[11px]"></i><span id="fsl-snooze-lbl">Snooze 5m</span>
+                <button type="button" id="fsl-snooze-btn" onclick="app.snoozeFocusScheduleLaunch()" class="py-3 rounded-2xl bg-white/[0.08] hover:bg-white/[0.13] text-zinc-200 text-xs font-bold">
+                    <span id="fsl-snooze-lbl">Snooze 5m</span>
                 </button>
-                <button type="button" onclick="app.skipFocusScheduleLaunch()" class="py-3 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-slate-300 text-xs font-bold">
-                    Skip Today
+                <button type="button" onclick="app.skipFocusScheduleLaunch()" class="py-3 rounded-2xl bg-white/[0.05] hover:bg-white/[0.1] text-zinc-400 text-xs font-bold">
+                    Skip
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- FULLSCREEN CINEMATIC FOCUS VICTORY CELEBRATION (6 LONG ANIMATIONS + 48 REWARD MESSAGES · v1.3.44) -->
+    <!-- REFINED MINIMAL FOCUS VICTORY CELEBRATION (Auto-Cycling FX · No Picker · Portrait + Landscape · v1.3.55) -->
     <div id="focus-victory-overlay" role="dialog" aria-modal="true" aria-label="Focus Session Complete">
         <canvas id="fv-canvas"></canvas>
 
-        <!-- Top Bar: Animation Switcher Strip + Close -->
-        <div class="relative z-[2] w-full max-w-md flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1 overflow-x-auto scroller">
-                <button type="button" data-fv-fx="supernova" onclick="app.switchFocusVictoryFx('supernova')" class="fv-anim-chip">Supernova</button>
-                <button type="button" data-fv-fx="fireworks" onclick="app.switchFocusVictoryFx('fireworks')" class="fv-anim-chip">Fireworks</button>
-                <button type="button" data-fv-fx="warp" onclick="app.switchFocusVictoryFx('warp')" class="fv-anim-chip">Warp</button>
-                <button type="button" data-fv-fx="aurora" onclick="app.switchFocusVictoryFx('aurora')" class="fv-anim-chip">Aurora</button>
-                <button type="button" data-fv-fx="orbital" onclick="app.switchFocusVictoryFx('orbital')" class="fv-anim-chip">Orbital</button>
-                <button type="button" data-fv-fx="embers" onclick="app.switchFocusVictoryFx('embers')" class="fv-anim-chip">Embers</button>
-            </div>
-            <button type="button" onclick="app.closeFocusVictory()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center shrink-0">
+        <!-- Minimal Top Bar (Zero Animation Picker Chips!) -->
+        <div class="fv-top relative z-[2] w-full max-w-sm flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-[0.22em] text-emerald-300/90">
+                <i id="fv-crest-icon" class="fas fa-check-circle text-emerald-400 text-xs"></i>
+                <span id="fv-rank-pill">SESSION COMPLETE</span>
+            </span>
+            <button type="button" onclick="app.closeFocusVictory()" aria-label="Close" class="w-8 h-8 rounded-full bg-white/[0.08] hover:bg-white/15 text-zinc-400 hover:text-white flex items-center justify-center shrink-0 transition-colors">
                 <i class="fas fa-times text-xs"></i>
             </button>
         </div>
 
-        <!-- Center Celebration Stage -->
-        <div class="relative z-[2] w-full max-w-md flex flex-col items-center text-center space-y-4 my-auto">
-            <div class="fv-crest-wrap">
-                <div class="flex flex-col items-center justify-center">
-                    <i id="fv-crest-icon" class="fas fa-trophy text-amber-300 text-3xl mb-1"></i>
-                    <span id="fv-mins-rollup" class="text-xl font-mono font-black text-white tabular-nums">+45m</span>
+        <!-- Clean Monumental Hero & Telemetry Stage -->
+        <div class="fv-stage relative z-[2] w-full max-w-sm flex flex-col items-center text-center space-y-5 my-auto">
+            <div class="fv-left flex flex-col items-center space-y-2">
+                <div id="fv-mins-rollup" class="fv-hero-num tabular-nums">+45m</div>
+                <div class="fv-stagger-1 space-y-1">
+                    <h2 id="fv-headline" class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">Mission Crushed.</h2>
+                    <p id="fv-subline" class="text-[11px] font-mono text-zinc-400">Logged 45m (0.75h) to STUDY</p>
                 </div>
             </div>
 
-            <div class="fv-stagger-1 space-y-1.5">
-                <span id="fv-rank-pill" class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-mono font-black uppercase tracking-[0.22em]">FLAWLESS LOCK-IN</span>
-                <h2 id="fv-headline" class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">Mission Crushed.</h2>
-                <p id="fv-subline" class="text-xs font-mono text-violet-200/85">Auto-logged 45m (0.75h) to STUDY</p>
-            </div>
+            <div class="fv-right w-full space-y-4">
+                <!-- Clean Frosted Reward Quote (Tap to Refresh) -->
+                <button type="button" onclick="app.cycleFocusVictoryMessage()" class="fv-stagger-2 w-full px-4 py-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/[0.08] backdrop-blur-md text-center space-y-1 transition-colors">
+                    <p id="fv-quote-main" class="text-[13.5px] font-bold text-white/95 leading-snug"></p>
+                    <p id="fv-quote-sub" class="text-[11px] text-zinc-400 leading-relaxed"></p>
+                </button>
 
-            <!-- Tap-to-Cycle Reward Message Card -->
-            <button type="button" onclick="app.cycleFocusVictoryMessage()" class="fv-stagger-2 w-full p-4 rounded-2xl bg-white/[0.07] hover:bg-white/[0.11] border border-white/15 backdrop-blur-md text-center space-y-1.5 transition-colors">
-                <p id="fv-quote-main" class="text-sm font-bold text-white leading-snug"></p>
-                <p id="fv-quote-sub" class="text-[11px] text-slate-300 leading-relaxed"></p>
-            </button>
-
-            <!-- Live Victory Stats + Study Goal Surge -->
-            <div class="fv-stagger-3 w-full space-y-2">
-                <div class="grid grid-cols-3 gap-2">
-                    <div class="p-2.5 rounded-2xl bg-white/[0.06] border border-white/10">
-                        <div class="text-[9px] font-mono uppercase tracking-wider text-slate-400">Today Focus</div>
-                        <div id="fv-stat-today" class="text-sm font-mono font-black text-emerald-300 mt-0.5">0m</div>
+                <!-- Unified Minimal 3-Metric Hairline Bar + Thin Goal Progress Line -->
+                <div class="fv-stagger-3 w-full rounded-2xl bg-white/[0.04] border border-white/[0.08] px-3 py-3 space-y-2.5 backdrop-blur-md">
+                    <div class="grid grid-cols-3 divide-x divide-white/[0.08] text-center">
+                        <div class="px-1">
+                            <div class="text-[9px] font-mono uppercase tracking-wider text-zinc-500">Today</div>
+                            <div id="fv-stat-today" class="text-sm font-mono font-black text-emerald-300 mt-0.5 tabular-nums">0m</div>
+                        </div>
+                        <div class="px-1">
+                            <div class="text-[9px] font-mono uppercase tracking-wider text-zinc-500">Goal</div>
+                            <div id="fv-stat-goal" class="text-sm font-mono font-black text-sky-300 mt-0.5 tabular-nums">0%</div>
+                        </div>
+                        <div class="px-1">
+                            <div class="text-[9px] font-mono uppercase tracking-wider text-zinc-500">Discipline</div>
+                            <div id="fv-stat-slips" class="text-sm font-mono font-black text-violet-300 mt-0.5 truncate">0 slips</div>
+                        </div>
                     </div>
-                    <div class="p-2.5 rounded-2xl bg-white/[0.06] border border-white/10">
-                        <div class="text-[9px] font-mono uppercase tracking-wider text-slate-400">Focus Goal</div>
-                        <div id="fv-stat-goal" class="text-sm font-mono font-black text-sky-300 mt-0.5">0%</div>
+                    <div class="h-1 w-full rounded-full bg-white/[0.08] overflow-hidden">
+                        <div id="fv-goal-bar" class="h-full rounded-full bg-gradient-to-r from-violet-500 via-sky-400 to-emerald-400 transition-all duration-1000" style="width: 0%"></div>
                     </div>
-                    <div class="p-2.5 rounded-2xl bg-white/[0.06] border border-white/10">
-                        <div class="text-[9px] font-mono uppercase tracking-wider text-slate-400">Discipline</div>
-                        <div id="fv-stat-slips" class="text-sm font-mono font-black text-violet-300 mt-0.5">0 slips</div>
-                    </div>
-                </div>
-                <div class="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-                    <div id="fv-goal-bar" class="h-full rounded-full bg-gradient-to-r from-violet-500 via-sky-400 to-emerald-400 transition-all duration-1000" style="width: 0%"></div>
                 </div>
             </div>
         </div>
 
-        <!-- Bottom Action Dock -->
-        <div class="fv-stagger-4 relative z-[2] w-full max-w-md space-y-2">
-            <button type="button" onclick="app.closeFocusVictory()" class="fc-now-cta w-full py-3.5 rounded-2xl text-white font-black text-sm tracking-wide shadow-xl shadow-violet-600/35 active:scale-[0.98] transition-transform">
-                Claim Win &amp; Continue
+        <!-- Sleek Minimal Bottom Action Dock -->
+        <div class="fv-dock fv-stagger-4 relative z-[2] w-full max-w-sm space-y-2">
+            <button type="button" onclick="app.closeFocusVictory()" class="fv-cta-main fc-now-cta w-full py-3.5 rounded-2xl text-white font-black text-sm tracking-wide shadow-xl shadow-violet-600/30 active:scale-[0.98] transition-transform">
+                Continue
             </button>
-            <div class="grid grid-cols-2 gap-2">
-                <button type="button" id="fv-btn-break" onclick="app.victoryStartBreak()" class="py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-300 text-xs font-bold">
-                    <i class="fas fa-mug-hot mr-1.5 text-[10px]"></i>Take Break
+            <div class="fv-cta-sub grid grid-cols-2 gap-2">
+                <button type="button" id="fv-btn-break" onclick="app.victoryStartBreak()" class="py-2.5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] text-emerald-300 text-xs font-bold transition-colors">
+                    <i class="fas fa-mug-hot mr-1.5 text-[10px]"></i>Break
                 </button>
-                <button type="button" onclick="app.victoryStartAnother()" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-bold">
+                <button type="button" onclick="app.victoryStartAnother()" class="py-2.5 rounded-2xl bg-white/[0.05] hover:bg-white/[0.1] text-zinc-200 text-xs font-bold transition-colors">
                     <i class="fas fa-redo mr-1.5 text-[10px]"></i>Go Again
                 </button>
             </div>
@@ -9681,7 +9541,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.54',
+            APP_BUILD_VERSION: '1.3.55',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -10737,7 +10597,7 @@
             pinHomeWidget: async (providerClass, label) => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.pinWidget !== 'function') {
-                    app.showToast('Install the v1.3.54 APK to pin widgets directly');
+                    app.showToast('Install the v1.3.55 APK to pin widgets directly');
                     return;
                 }
                 try {
@@ -25499,10 +25359,10 @@
                 const th = app.SCHED_THEMES[sched.theme] || app.SCHED_THEMES.violet;
                 const ov = document.getElementById('focus-sched-launch-overlay');
                 if (ov) {
-                    ov.style.background = th.bg;
+                    ov.style.background = `radial-gradient(circle at 50% 18%, ${th.acc}24, transparent 52%), #000000`;
                     ov.style.setProperty('--fsl-acc', th.acc);
                     ov.style.setProperty('--fsl-soft', th.soft);
-                    ov.style.setProperty('--fsl-glow', th.acc + '88');
+                    ov.style.setProperty('--fsl-glow', th.acc + '77');
                 }
                 const qCard = document.getElementById('fsl-quote-card');
                 if (qCard) qCard.style.borderLeftColor = th.acc;
@@ -25540,14 +25400,15 @@
                 if (durBig) durBig.textContent = sched.mode === 'stopwatch' ? '∞' : app._fmtDurShort(sched.mins);
                 const modeCap = (sched.mode || 'timer').replace(/^\w/, c => c.toUpperCase());
                 const catCap = (sched.category || 'study').replace(/^\w/, c => c.toUpperCase());
-                if (meta) meta.textContent = `${modeCap} · ${catCap}${sched.strictMode ? ' · Strict' : ''}`;
+                const durStr = sched.mode === 'stopwatch' ? 'Stopwatch' : `${parseInt(sched.mins, 10) || 45} min`;
+                if (meta) meta.textContent = `${durStr} · ${catCap}${sched.hardcore ? ' · No Skip' : ''}`;
                 if (kicker) kicker.style.color = th.acc;
                 if (startBtn) startBtn.style.background = `linear-gradient(135deg, ${th.acc}, ${th.acc2})`;
 
                 const qTxt = (sched.message && sched.message.trim())
                     ? sched.message.trim()
                     : app.SCHED_QUOTES[Math.floor(Math.random() * app.SCHED_QUOTES.length)];
-                if (quote) quote.textContent = `“${qTxt}”`;
+                if (quote) quote.textContent = qTxt;
 
                 const musicChoice = sched.music || 'siren';
                 const primeTitle = (app.prime && app.prime.source && app.prime.title) ? app.prime.title : '';
@@ -25572,7 +25433,7 @@
                 if (snzLbl) snzLbl.textContent = `Snooze ${sched.snoozeMin || 5}m`;
 
                 let remAuto = parseInt(sched.autoStartSec, 10) || 0;
-                if (startLbl) startLbl.textContent = remAuto > 0 ? `Ignite Focus (${remAuto}s)` : 'Ignite Focus';
+                if (startLbl) startLbl.textContent = remAuto > 0 ? `Start Focus (${remAuto}s)` : 'Start Focus';
 
                 if (ov) ov.classList.add('open');
 
@@ -25588,7 +25449,7 @@
                             clearInterval(app._schedAutoTimer); app._schedAutoTimer = null;
                             app.acceptFocusScheduleLaunch();
                         } else if (startLbl) {
-                            startLbl.textContent = `Ignite Focus (${remAuto}s)`;
+                            startLbl.textContent = `Start Focus (${remAuto}s)`;
                         }
                     }, 1000);
                 }
@@ -26015,7 +25876,7 @@
                 const msg = app._pickVictoryMsg(mins);
                 const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
                 const icEl = document.getElementById('fv-crest-icon');
-                if (icEl) icEl.className = `fas ${iconCls} text-3xl mb-1`;
+                if (icEl) icEl.className = `fas ${iconCls} text-xs`;
 
                 setTxt('fv-rank-pill', rank);
                 setTxt('fv-headline', msg[0]);
@@ -31973,7 +31834,7 @@
                 if (plugin && typeof plugin.openExactAlarmSettings === 'function') {
                     await plugin.openExactAlarmSettings().catch(() => {});
                 } else {
-                    app.showToast('Install v1.3.54 APK to configure exact alarms');
+                    app.showToast('Install v1.3.55 APK to configure exact alarms');
                 }
             },
 
@@ -32109,7 +31970,7 @@
             sendTestCalendarAlert: async (priority = 'normal') => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.testCalendarNotification !== 'function') {
-                    app.showToast('Install the v1.3.54 APK to test native Calendar alerts');
+                    app.showToast('Install the v1.3.55 APK to test native Calendar alerts');
                     return;
                 }
                 try {
@@ -32520,8 +32381,10 @@
                         });
                     });
 
-                    list.sort((a, b) => a.fireAt - b.fireAt);
-                    const trimmed = list.slice(0, 75);
+                    const focusSchedItems = list.filter(x => x && x.kind === 'focus_schedule').sort((a, b) => a.fireAt - b.fireAt);
+                    const otherCalItems = list.filter(x => x && x.kind !== 'focus_schedule').sort((a, b) => a.fireAt - b.fireAt);
+                    const trimmed = [...focusSchedItems, ...otherCalItems.slice(0, Math.max(0, 75 - focusSchedItems.length))]
+                        .sort((a, b) => a.fireAt - b.fireAt);
                     app._lastArmedCalList = trimmed;
                     try {
                         const res = await plugin.syncCalendarReminders({ remindersJson: JSON.stringify(trimmed) });
