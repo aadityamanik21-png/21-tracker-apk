@@ -5540,30 +5540,32 @@
             </div>
             </div>
 
-            <!-- SUB-TAB B: REGAIN-STYLE FOCUS GOAL & SCHEDULES TAB (DATES ON LEFT RAIL! · v1.3.45) -->
+            <!-- SUB-TAB B: REGAIN-STYLE FOCUS GOAL & SCHEDULES TAB (DATES INSIDE RINGS · DISTINCT DAY/WEEK/MONTH · FULL-WIDTH SCHEDULES · v1.3.47) -->
             <div id="fc-panel-schedules" class="hidden space-y-3">
-                <!-- Header Bar: Active Date + Today Jump + New Schedule CTA -->
+                <!-- Header Bar: Active Date/Range + Prev/Next Period + Today + New Schedule -->
                 <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <h3 id="fc-rg-date-title" class="text-base font-black tracking-tight truncate">Today</h3>
-                        <button type="button" id="fc-rg-today-btn" onclick="app.selectFocusRegainDate(app.getTodayISO())" class="hidden px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">Today</button>
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <button type="button" onclick="app.shiftFocusRegainPeriod(-1)" title="Previous" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-500 dark:text-zinc-300 flex items-center justify-center text-[10px] shrink-0"><i class="fas fa-chevron-left"></i></button>
+                        <h3 id="fc-rg-date-title" class="text-sm sm:text-base font-black tracking-tight truncate px-1">Today</h3>
+                        <button type="button" onclick="app.shiftFocusRegainPeriod(1)" title="Next" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-500 dark:text-zinc-300 flex items-center justify-center text-[10px] shrink-0"><i class="fas fa-chevron-right"></i></button>
+                        <button type="button" id="fc-rg-today-btn" onclick="app.selectFocusRegainDate(app.getTodayISO())" class="hidden px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold shrink-0">Today</button>
                     </div>
-                    <button type="button" onclick="app.openFocusSchedModal(null)" class="px-3.5 py-1.5 rounded-full bg-violet-600 hover:bg-violet-500 text-white text-xs font-black tracking-wide flex items-center gap-1.5 shrink-0 shadow-sm">
-                        <i class="fas fa-plus text-[10px]"></i><span>Schedule</span>
+                    <button type="button" onclick="app.openFocusSchedModal(null)" class="px-3 py-1.5 rounded-full bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-black tracking-wide flex items-center gap-1.5 shrink-0 shadow-sm">
+                        <i class="fas fa-plus text-[9.5px]"></i><span>Schedule</span>
                     </button>
                 </div>
 
-                <!-- Day | Week | Month Segmented Scope Bar (Exact Regain Style) -->
+                <!-- Day | Week | Month Segmented Scope Bar -->
                 <div class="fc-rg-scope-seg" role="tablist">
                     <button type="button" id="fc-rg-scope-day" onclick="app.setFocusRegainScope('day')" class="fc-rg-scope-btn is-on">Day</button>
                     <button type="button" id="fc-rg-scope-week" onclick="app.setFocusRegainScope('week')" class="fc-rg-scope-btn">Week</button>
                     <button type="button" id="fc-rg-scope-month" onclick="app.setFocusRegainScope('month')" class="fc-rg-scope-btn">Month</button>
                 </div>
 
-                <!-- Split Stage: LEFT Vertical Date Rail (with Focus Goal % Rings) + RIGHT Regain Dashboard -->
+                <!-- Split Stage: LEFT Vertical Date Rail (Dates INSIDE Circular Rings!) + RIGHT Dashboard -->
                 <div class="fc-rg-split">
-                    <!-- LEFT VERTICAL DATE RAIL (Dates on LEFT, NOT top!) -->
-                    <div class="fc-rg-rail">
+                    <!-- LEFT VERTICAL DATE RAIL (Weekday letter on top, DATE NUMBER inside circular progress ring!) -->
+                    <div id="fc-rg-rail-wrap" class="fc-rg-rail">
                         <button type="button" onclick="app.shiftFocusRegainWeek(-7)" title="Previous week" class="w-8 h-6 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white flex items-center justify-center text-[10px]">
                             <i class="fas fa-chevron-up"></i>
                         </button>
@@ -5573,22 +5575,21 @@
                         </button>
                     </div>
 
-                    <!-- RIGHT REGAIN DASHBOARD STAGE -->
+                    <!-- RIGHT REGAIN DASHBOARD STAGE (Dynamically adapts to Day / Week / Month!) -->
                     <div class="flex-1 min-w-0 space-y-3">
-                        <!-- 1. Big Focus Goal Circular Progress Ring + Edit Goal Button -->
+                        <!-- 1. Big Focus Goal Circular Progress Ring + Edit Goal -->
                         <div class="fc-rg-card flex flex-col items-center space-y-3">
                             <div class="relative w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center">
                                 <svg viewBox="0 0 200 200" class="w-full h-full -rotate-90">
                                     <circle cx="100" cy="100" r="78" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="18"/>
                                     <circle id="fc-rg-ring-arc" cx="100" cy="100" r="78" fill="none" stroke="#84cc16" stroke-width="18" stroke-linecap="round" stroke-dasharray="490.09" stroke-dashoffset="490.09" style="transition: stroke-dashoffset 0.55s cubic-bezier(0.22,1,0.36,1);"/>
                                 </svg>
-                                <!-- Regain Signature Lime-Green Start Arrow Pill at 12 O'Clock -->
                                 <span class="absolute top-[7px] left-1/2 -translate-x-1/2 w-8 h-5 rounded-full bg-lime-400 text-zinc-950 flex items-center justify-center text-[10px] font-black shadow-sm">
                                     <i class="fas fa-arrow-right"></i>
                                 </span>
                                 <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-3">
                                     <span id="fc-rg-total-val" class="text-2xl sm:text-3xl font-black tracking-tight tabular-nums">0m</span>
-                                    <span id="fc-rg-goal-pill" class="mt-1 px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-[10.5px] font-bold text-slate-500 dark:text-zinc-300">Focus goal 6h</span>
+                                    <span id="fc-rg-goal-pill" class="mt-1 px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-[10px] font-bold text-slate-500 dark:text-zinc-300 max-w-[130px] truncate">Focus goal 6h</span>
                                     <span id="fc-rg-pct-badge" class="mt-1 text-[10px] font-mono font-black text-lime-600 dark:text-lime-400">0%</span>
                                 </div>
                             </div>
@@ -5597,49 +5598,51 @@
                             </button>
                         </div>
 
-                        <!-- 2. Today's Summary 24-Hour Timeline Bar (Exact Regain Design) -->
+                        <!-- 2. Scope-Adaptive Summary Card (Day: 24h Bar | Week: 7-Day Columns | Month: Ring Calendar + Weekly Totals) -->
                         <div class="fc-rg-card space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
                                 <h4 id="fc-rg-summary-title" class="text-xs font-bold tracking-tight">Today's summary</h4>
                                 <span id="fc-rg-summary-count" class="text-[10px] font-mono text-slate-400">0 sessions</span>
                             </div>
-                            <div id="fc-rg-timeline-bar" class="relative h-5 rounded-full bg-slate-100 dark:bg-zinc-900/90 border border-slate-200/70 dark:border-zinc-800 overflow-hidden"></div>
-                            <div class="flex items-center justify-between text-[9.5px] font-mono text-slate-400 px-0.5">
-                                <span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span>
+                            <div id="fc-rg-summary-body" class="space-y-2">
+                                <div id="fc-rg-timeline-bar" class="relative h-5 rounded-full bg-slate-100 dark:bg-zinc-900/90 border border-slate-200/70 dark:border-zinc-800 overflow-hidden"></div>
+                                <div class="flex items-center justify-between text-[9.5px] font-mono text-slate-400 px-0.5">
+                                    <span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- 3. Tags Breakdown Card (Exact Regain Design) -->
+                        <!-- 3. Tags Breakdown Card -->
                         <div class="fc-rg-card space-y-2.5">
                             <h4 class="text-xs font-bold tracking-tight">Tags</h4>
                             <div id="fc-rg-tags-list" class="space-y-2.5"></div>
                         </div>
+                    </div>
+                </div>
 
-                        <!-- 4. Scheduled Focus Blocks for Selected Day -->
-                        <div id="fc-schedules-card" class="fc-rg-card space-y-3">
-                            <div class="flex items-center justify-between gap-2">
-                                <h4 id="fc-rg-sched-hdr" class="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-zinc-400">Scheduled Blocks</h4>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <button type="button" id="fs-filter-all" onclick="app.setFocusSchedFilterDay(-1)" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-[10px] font-bold text-slate-500 dark:text-zinc-300">All Days</button>
-                                    <button type="button" onclick="app.openFocusSchedModal(null)" class="px-2.5 py-1 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-[10px] font-black flex items-center gap-1">
-                                        <i class="fas fa-plus text-[8.5px]"></i><span>New</span>
-                                    </button>
-                                </div>
-                            </div>
-                            <!-- Conditional Android 14+ Lock-Screen / Exact Alarm Fix Bar (hidden when Ready) -->
-                            <div id="fc-sched-perm-bar" class="hidden flex-wrap items-center gap-1.5">
-                                <button type="button" id="fc-sched-fix-exact" onclick="app.openExactAlarmPerm()" class="hidden flex-1 py-1.5 px-2.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-[10px] font-bold items-center justify-between gap-1.5">
-                                    <span class="truncate"><i class="fas fa-clock mr-1"></i>Allow Exact Alarms</span>
-                                    <span class="font-mono font-black uppercase text-[9px] shrink-0">Fix →</span>
-                                </button>
-                                <button type="button" id="fc-sched-fix-fsi" onclick="app.openFullScreenIntentPerm()" class="hidden flex-1 py-1.5 px-2.5 rounded-xl bg-violet-500/15 border border-violet-500/35 text-violet-700 dark:text-violet-300 text-[10px] font-bold items-center justify-between gap-1.5">
-                                    <span class="truncate"><i class="fas fa-mobile-alt mr-1"></i>Allow Lock-Screen Popup</span>
-                                    <span class="font-mono font-black uppercase text-[9px] shrink-0">Fix →</span>
-                                </button>
-                            </div>
-                            <div id="fc-schedules-list" class="space-y-2"></div>
+                <!-- 4. FULL-WIDTH SCHEDULED BLOCKS CARD BELOW SPLIT (ZERO HORIZONTAL CLUTTER!) -->
+                <div id="fc-schedules-card" class="fc-rg-card space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 id="fc-rg-sched-hdr" class="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-zinc-400 truncate">Scheduled Blocks</h4>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" id="fs-filter-all" onclick="app.setFocusSchedFilterDay(-1)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-[10px] font-bold text-slate-500 dark:text-zinc-300">All Days</button>
+                            <button type="button" onclick="app.openFocusSchedModal(null)" class="px-3 py-1 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-[10px] font-black flex items-center gap-1">
+                                <i class="fas fa-plus text-[8.5px]"></i><span>New</span>
+                            </button>
                         </div>
                     </div>
+                    <!-- Conditional Android 14+ Lock-Screen / Exact Alarm Fix Bar (hidden when Ready) -->
+                    <div id="fc-sched-perm-bar" class="hidden flex-wrap items-center gap-1.5">
+                        <button type="button" id="fc-sched-fix-exact" onclick="app.openExactAlarmPerm()" class="hidden flex-1 py-1.5 px-2.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-[10px] font-bold items-center justify-between gap-1.5">
+                            <span class="truncate"><i class="fas fa-clock mr-1"></i>Allow Exact Alarms</span>
+                            <span class="font-mono font-black uppercase text-[9px] shrink-0">Fix →</span>
+                        </button>
+                        <button type="button" id="fc-sched-fix-fsi" onclick="app.openFullScreenIntentPerm()" class="hidden flex-1 py-1.5 px-2.5 rounded-xl bg-violet-500/15 border border-violet-500/35 text-violet-700 dark:text-violet-300 text-[10px] font-bold items-center justify-between gap-1.5">
+                            <span class="truncate"><i class="fas fa-mobile-alt mr-1"></i>Allow Lock-Screen Popup</span>
+                            <span class="font-mono font-black uppercase text-[9px] shrink-0">Fix →</span>
+                        </button>
+                    </div>
+                    <div id="fc-schedules-list" class="space-y-2.5"></div>
                 </div>
             </div>
         </section>
@@ -5657,30 +5660,8 @@
             <!-- Separated Named Ledgers Bar (Normal · Trips · Events · Custom Books) -->
             <div id="fn-ledger-bar" class="fn-ledger-bar scroller"></div>
 
-            <!-- Active Trip / Event Ledger Controls Bar (With 1-Tap Close / Reopen Ledger Button!) -->
-            <div id="fn-active-ledger-bar" class="hidden items-center justify-between gap-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-2.5">
-                <div class="flex items-center gap-2 min-w-0 flex-1">
-                    <button type="button" onclick="app.setActiveFinanceLedger('')" title="Back to Normal Ledger" class="w-8 h-8 shrink-0 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 flex items-center justify-center text-xs"><i class="fas fa-arrow-left"></i></button>
-                    <span id="fn-active-ldg-icon" class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-white text-xs"></span>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-1.5">
-                            <span id="fn-active-ldg-name" class="text-xs font-black truncate">--</span>
-                            <span id="fn-active-ldg-mode" class="text-[8.5px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shrink-0">Wallet</span>
-                        </div>
-                        <div id="fn-active-ldg-sub" class="text-[10px] font-mono text-slate-400 truncate">Separate transaction history</div>
-                    </div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" id="fn-active-ldg-close-btn" onclick="app.toggleCloseFinanceLedger()" title="Close or Reopen this Ledger" class="px-2.5 h-8 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-[10.5px] font-black flex items-center gap-1 shrink-0 transition-colors">
-                        <i class="fas fa-lock text-[9.5px]"></i><span>Close</span>
-                    </button>
-                    <button type="button" onclick="app.copyFinanceLedgerSummary()" title="Copy Summary" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:text-emerald-500 flex items-center justify-center"><i class="far fa-copy text-xs"></i></button>
-                    <button type="button" onclick="app.openFinanceLedgerModal(app.activeFinanceLedger)" title="Edit Ledger" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:text-blue-500 flex items-center justify-center"><i class="fas fa-pen text-[11px]"></i></button>
-                </div>
-            </div>
-
-            <!-- Finance Sub-Tab Switcher: Overview | History (v1.3.46) -->
-            <div class="subtab-switcher flex bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-2xl border border-slate-200 dark:border-zinc-800">
+            <!-- Finance Sub-Tab Switcher (Shown ONLY for Normal Ledger; Custom Ledgers show History at bottom!) -->
+            <div id="fn-subtab-bar" class="subtab-switcher flex bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-2xl border border-slate-200 dark:border-zinc-800">
                 <button type="button" onclick="app.setFinanceSubTab('overview')" id="fn-subtab-overview" class="flex-1 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 tab-pill-active">
                     <i class="fas fa-wallet text-[11px]"></i><span>Overview</span>
                 </button>
@@ -5690,17 +5671,39 @@
                 </button>
             </div>
 
-            <!-- SUB-TAB A: OVERVIEW (VAULT CARD, WALLETS, IOUS & ANALYTICS) -->
+            <!-- OVERVIEW (VAULT CARD + WALLETS + IOUS + ANALYTICS) -->
             <div id="fn-panel-overview">
                 <div id="finance-grid">
                     <!-- Left Column: Balance Hero, Wallets & IOUs -->
                     <div class="fn-left space-y-3 sm:space-y-4">
-                        <!-- Net Worth & Cashflow HUD (Morphs into Gold Sealed Statement when Custom Ledger is Closed!) -->
-                        <div id="fn-vault-card" class="relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-slate-900 via-zinc-900 to-slate-950 text-white border border-slate-800/90 shadow-xl space-y-4">
+                        <!-- Net Worth & Cashflow HUD (Houses Custom Ledger Controls cleanly inside!) -->
+                        <div id="fn-vault-card" class="relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-slate-900 via-zinc-900 to-slate-950 text-white border border-slate-800/90 shadow-xl space-y-3.5">
                             <div class="pointer-events-none absolute -top-16 -right-12 w-44 h-44 rounded-full bg-blue-500/15 blur-3xl"></div>
 
+                            <!-- Custom Ledger Controls Row INSIDE Dashboard Box (Replaces cramped external bar!) -->
+                            <div id="fn-vault-ldg-row" class="hidden relative items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+                                <div class="flex items-center gap-2 min-w-0 flex-1">
+                                    <button type="button" onclick="app.setActiveFinanceLedger('')" title="Back to Normal" class="w-7 h-7 shrink-0 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center text-[10px]"><i class="fas fa-arrow-left"></i></button>
+                                    <span id="fn-active-ldg-icon" class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-white text-[11px]"></span>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center gap-1.5">
+                                            <span id="fn-active-ldg-name" class="text-xs font-black text-white truncate">--</span>
+                                            <span id="fn-active-ldg-mode" class="text-[8px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 shrink-0">Wallet</span>
+                                        </div>
+                                        <div id="fn-active-ldg-sub" class="text-[9.5px] font-mono text-slate-400 truncate"></div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" id="fn-active-ldg-close-btn" onclick="app.toggleCloseFinanceLedger()" title="Close or Reopen this Ledger" class="px-2.5 h-7 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-[10px] font-black flex items-center gap-1 shrink-0 transition-colors">
+                                        <i class="fas fa-lock text-[9px]"></i><span>Close</span>
+                                    </button>
+                                    <button type="button" onclick="app.copyFinanceLedgerSummary()" title="Copy Summary" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center"><i class="far fa-copy text-[11px]"></i></button>
+                                    <button type="button" onclick="app.openFinanceLedgerModal(app.activeFinanceLedger)" title="Edit Ledger" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center"><i class="fas fa-pen text-[10px]"></i></button>
+                                </div>
+                            </div>
+
                             <!-- Closed Ledger Sealed Stamp Ribbon (Shown ONLY when Custom Ledger is Closed!) -->
-                            <div id="fn-closed-ribbon" class="hidden relative items-center justify-between gap-2 pb-2.5 border-b border-amber-400/25">
+                            <div id="fn-closed-ribbon" class="hidden relative items-center justify-between gap-2 pb-2 border-b border-amber-400/25">
                                 <span id="fn-closed-stamp" class="fn-seal-stamp"><i class="fas fa-lock text-[9px]"></i><span>CLOSED LEDGER</span></span>
                                 <span id="fn-closed-date" class="text-[10px] font-mono font-bold text-amber-200/80 truncate">Settled</span>
                             </div>
@@ -5807,7 +5810,7 @@
                             <div id="fn-cat-bars" class="space-y-2 pt-2 border-t border-slate-100 dark:border-zinc-800"></div>
                         </div>
 
-                        <button type="button" onclick="app.setFinanceSubTab('history')" class="w-full py-3 px-4 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-emerald-500/50 flex items-center justify-between gap-2 transition-colors">
+                        <button type="button" id="fn-ov-open-hist-btn" onclick="app.setFinanceSubTab('history')" class="w-full py-3 px-4 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-emerald-500/50 flex items-center justify-between gap-2 transition-colors">
                             <span class="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-zinc-300 flex items-center gap-2"><i class="fas fa-receipt text-emerald-500"></i><span>Open Full Transaction History</span></span>
                             <i class="fas fa-chevron-right text-xs text-slate-400"></i>
                         </button>
@@ -5815,7 +5818,7 @@
                 </div>
             </div>
 
-            <!-- SUB-TAB B: DEDICATED HISTORY TAB (NATURAL FULL-PAGE SCROLL — ZERO TOP-SCROLL TRAP!) -->
+            <!-- FULL TRANSACTION HISTORY (Separate Tab in Normal · Inline at Bottom in Custom Ledgers! · v1.3.47) -->
             <div id="fn-panel-history" class="hidden space-y-3">
                 <!-- Closed Ledger Banner inside History -->
                 <div id="fn-closed-history-banner" class="hidden items-center justify-between gap-2 p-3 rounded-2xl bg-amber-500/12 border border-amber-500/40">
@@ -5829,31 +5832,46 @@
                     <button type="button" onclick="app.toggleCloseFinanceLedger()" class="px-3 py-1.5 rounded-xl bg-amber-500 text-zinc-950 text-[10.5px] font-black shrink-0">Reopen</button>
                 </div>
 
-                <!-- Transaction Ledger Card (No nested overflow-y-auto cap -> scrolls seamlessly to top!) -->
+                <!-- Transaction Ledger Card (No Month Bar · Small Filter Button · Infinite Scroll Older History!) -->
                 <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
-                            <h3 id="fn-tx-heading" class="text-xs font-black uppercase tracking-widest text-slate-500 truncate">Transactions</h3>
-                            <button type="button" id="fn-tx-reorder-btn" onclick="app.toggleFinanceReorderMode()" title="Rearrange transactions up & down" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-[10px] font-bold text-slate-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400 flex items-center gap-1 shrink-0 transition-colors">
+                            <h3 id="fn-tx-heading" class="text-xs font-black uppercase tracking-widest text-slate-500 truncate">Full History</h3>
+                            <span id="fn-tx-total-pill" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 shrink-0">0</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" id="fn-tx-reorder-btn" onclick="app.toggleFinanceReorderMode()" title="Rearrange transactions" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-[10px] font-bold text-slate-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400 flex items-center gap-1 shrink-0 transition-colors">
                                 <i class="fas fa-arrows-alt-v text-[9px]"></i><span>Reorder</span>
                             </button>
-                        </div>
-                        <div class="flex bg-slate-100 dark:bg-zinc-950 p-0.5 rounded-lg text-[10px] font-bold">
-                            <button type="button" onclick="app.setFinanceTypeFilter('all')" id="fn-tf-all" class="px-2 py-1 rounded-md">All</button>
-                            <button type="button" onclick="app.setFinanceTypeFilter('expense')" id="fn-tf-expense" class="px-2 py-1 rounded-md">Expense</button>
-                            <button type="button" onclick="app.setFinanceTypeFilter('income')" id="fn-tf-income" class="px-2 py-1 rounded-md">Income</button>
-                            <button type="button" onclick="app.setFinanceTypeFilter('transfer')" id="fn-tf-transfer" class="px-2 py-1 rounded-md">Transfer</button>
+                            <button type="button" id="fn-hist-filter-btn" onclick="app.toggleFinanceFilterDrawer()" title="Filter transactions" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-[10px] font-bold text-slate-600 dark:text-zinc-300 flex items-center gap-1.5 shrink-0 transition-colors">
+                                <i class="fas fa-sliders-h text-[9.5px]"></i><span>Filter</span>
+                                <span id="fn-hist-filter-dot" class="hidden w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            </button>
                         </div>
                     </div>
 
-                    <!-- Integrated Month Changer (Normal Ledger) -->
-                    <div id="fn-tx-month-bar" class="flex items-center justify-between gap-2 p-1.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800">
-                        <div class="flex items-center gap-1 min-w-0">
-                            <button type="button" onclick="app.shiftFinanceMonth(-1)" class="w-7 h-7 shrink-0 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-200/80 dark:border-zinc-800 flex items-center justify-center text-[10px]"><i class="fas fa-chevron-left"></i></button>
-                            <span id="fn-month-label" class="text-xs font-mono font-black min-w-[92px] text-center truncate px-1">--</span>
-                            <button type="button" onclick="app.shiftFinanceMonth(1)" class="w-7 h-7 shrink-0 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-200/80 dark:border-zinc-800 flex items-center justify-center text-[10px]"><i class="fas fa-chevron-right"></i></button>
+                    <!-- Collapsible Compact Filter Drawer (Opens from Small Filter Button) -->
+                    <div id="fn-hist-filter-drawer" class="hidden p-3 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800 space-y-2.5">
+                        <div class="relative">
+                            <i class="fas fa-search text-[10px] text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            <input type="text" id="fn-search" oninput="app.setFinanceSearch(this.value)" placeholder="Search note, category, wallet..." class="w-full pl-8 pr-7 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
+                            <button type="button" id="fn-search-clear" onclick="app.clearFinanceSearch()" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 dark:bg-zinc-800 text-slate-500 flex items-center justify-center text-[9px]"><i class="fas fa-times"></i></button>
                         </div>
-                        <button type="button" id="fn-month-now-btn" onclick="app.resetFinanceMonth()" class="px-2.5 h-7 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-bold uppercase shrink-0">Now</button>
+                        <div class="grid grid-cols-4 gap-1 bg-slate-200/70 dark:bg-zinc-900 p-0.5 rounded-lg text-[10px] font-bold">
+                            <button type="button" onclick="app.setFinanceTypeFilter('all')" id="fn-tf-all" class="py-1 rounded-md">All</button>
+                            <button type="button" onclick="app.setFinanceTypeFilter('expense')" id="fn-tf-expense" class="py-1 rounded-md">Expense</button>
+                            <button type="button" onclick="app.setFinanceTypeFilter('income')" id="fn-tf-income" class="py-1 rounded-md">Income</button>
+                            <button type="button" onclick="app.setFinanceTypeFilter('transfer')" id="fn-tf-transfer" class="py-1 rounded-md">Transfer</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="fn-cat-filter" onchange="app.setFinanceCatFilter(this.value)" class="p-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none"></select>
+                            <select id="fn-hist-month-filter" onchange="app.setFinanceHistMonthFilter(this.value)" class="p-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
+                                <option value="all">All Time</option>
+                            </select>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="app.resetAllFinanceFilters()" class="text-[10px] font-bold text-rose-500 hover:underline">Reset Filters</button>
+                        </div>
                     </div>
 
                     <!-- Reorder Helper Strip -->
@@ -5865,16 +5883,10 @@
                         </div>
                     </div>
 
-                    <!-- Active Wallet Filter Chip -->
+                    <!-- Active Filter Chips (Visible even when Filter Drawer is collapsed) -->
                     <div id="fn-active-filters" class="hidden flex-wrap items-center gap-1.5"></div>
 
-                    <div class="flex items-center gap-2">
-                        <div class="relative flex-1 min-w-0">
-                            <input type="text" id="fn-search" oninput="app.setFinanceSearch(this.value)" placeholder="Search note, category, money type..." class="w-full p-2 pr-7 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
-                            <button type="button" id="fn-search-clear" onclick="app.clearFinanceSearch()" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 dark:bg-zinc-800 text-slate-500 flex items-center justify-center text-[9px]"><i class="fas fa-times"></i></button>
-                        </div>
-                        <select id="fn-cat-filter" onchange="app.setFinanceCatFilter(this.value)" class="p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none max-w-[125px]"></select>
-                    </div>
+                    <!-- Full Infinite-Scroll Transaction List -->
                     <div id="fn-tx-list" class="space-y-3 pb-2"></div>
                 </div>
             </div>
@@ -6555,7 +6567,7 @@
                 <div class="flex items-center gap-2">
                     <h3 class="font-black text-base tracking-tight">Settings</h3>
                     <button type="button" onclick="app.checkSelfUpdate(true)" title="Check for updates" class="px-2 py-0.5 rounded-full bg-cyan-500/12 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 text-[10px] font-mono font-bold">
-                        <span id="settings-app-ver">v1.3.46</span>
+                        <span id="settings-app-ver">v1.3.47</span>
                     </button>
                 </div>
                 <button type="button" onclick="app.closeModal('settings-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
@@ -7406,9 +7418,9 @@
     </div>
 
 
-    <!-- MODAL: REGAIN-BEATING FOCUS SCHEDULE CREATOR (v1.3.44 · 11 ALARM SOUNDS + FULL CUSTOMIZATION) -->
+    <!-- MODAL: CLEAN, SIMPLE FOCUS SCHEDULE CREATOR (+ COLLAPSIBLE CUSTOMIZATION · v1.3.47) -->
     <div id="focus-sched-modal" class="modal-overlay" style="z-index: 115;" onclick="if(event.target===this){ app.stopFocusSchedPreviewSound(); app.closeModal('focus-sched-modal'); }">
-        <div class="modal-box max-w-sm bg-white dark:bg-zinc-900 p-4 sm:p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3 max-h-[88vh] overflow-y-auto">
+        <div class="modal-box max-w-sm bg-white dark:bg-zinc-900 p-4 sm:p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3 max-h-[86vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-2.5">
                 <h3 id="fs-modal-title" class="font-black text-base tracking-tight">New Schedule</h3>
                 <button type="button" onclick="app.stopFocusSchedPreviewSound(); app.closeModal('focus-sched-modal');" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
@@ -7417,13 +7429,12 @@
                 <input type="hidden" id="fs-id">
                 <input type="hidden" id="fs-mode" value="timer">
                 <input type="hidden" id="fs-cat" value="study">
-                <input type="hidden" id="fs-music" value="siren">
                 <input type="hidden" id="fs-mins" value="45">
                 <input type="hidden" id="fs-theme" value="violet">
 
-                <!-- 1. Name & Tag Chips -->
+                <!-- 1. Name & Tag -->
                 <div class="space-y-2">
-                    <input type="text" id="fs-title" required maxlength="40" placeholder="Session name (e.g., Morning Deep Work)" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm font-bold outline-none">
+                    <input type="text" id="fs-title" required maxlength="40" placeholder="Session name (e.g., Morning Study)" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm font-bold outline-none">
                     <div class="flex items-center gap-1.5 overflow-x-auto scroller pb-0.5">
                         <button type="button" data-fs-cat="study" onclick="app.setFocusSchedCat('study')" class="rg-chip is-on">Study</button>
                         <button type="button" data-fs-cat="practice" onclick="app.setFocusSchedCat('practice')" class="rg-chip">Practice</button>
@@ -7433,21 +7444,17 @@
                     </div>
                 </div>
 
-                <!-- 2. Start -> End Time Window + Quick Duration Chips -->
-                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Time Window</span>
-                        <span id="fs-dur-pill" class="px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 text-[10px] font-mono font-black">45m</span>
-                    </div>
+                <!-- 2. Time & Duration -->
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2">
                     <div class="grid grid-cols-11 items-center gap-1.5">
                         <div class="col-span-5">
                             <span class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5 pl-1">Start</span>
-                            <input type="time" id="fs-time" required value="06:00" onchange="app.onFocusSchedTimeChange('start')" class="w-full py-2 px-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-sm font-mono font-black text-center outline-none">
+                            <input type="time" id="fs-time" required value="06:00" onchange="app.onFocusSchedTimeChange('start')" class="w-full py-2 px-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-sm font-mono font-black text-center outline-none">
                         </div>
                         <div class="col-span-1 text-center text-slate-400 pt-3"><i class="fas fa-arrow-right text-[10px]"></i></div>
                         <div class="col-span-5">
-                            <span class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5 pl-1">End</span>
-                            <input type="time" id="fs-end-time" required value="06:45" onchange="app.onFocusSchedTimeChange('end')" class="w-full py-2 px-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-sm font-mono font-black text-center outline-none">
+                            <span class="flex items-center justify-between text-[9px] font-bold uppercase text-slate-400 mb-0.5 px-1"><span>End</span><span id="fs-dur-pill" class="text-violet-500 font-mono">45m</span></span>
+                            <input type="time" id="fs-end-time" required value="06:45" onchange="app.onFocusSchedTimeChange('end')" class="w-full py-2 px-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-sm font-mono font-black text-center outline-none">
                         </div>
                     </div>
                     <div class="grid grid-cols-5 gap-1">
@@ -7459,8 +7466,8 @@
                     </div>
                 </div>
 
-                <!-- 3. Repeat Presets + Circular M–S Days -->
-                <div class="space-y-2">
+                <!-- 3. Repeat Days -->
+                <div class="space-y-1.5">
                     <div class="flex items-center justify-between gap-1.5">
                         <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Repeat</span>
                         <div class="flex items-center gap-1">
@@ -7480,98 +7487,100 @@
                     </div>
                 </div>
 
-                <!-- 4. Focus Mode -->
-                <div class="ab-mode-seg">
-                    <button type="button" data-fs-mode="timer" onclick="app.setFocusSchedMode('timer')" class="ab-tab-btn is-on">Timer</button>
-                    <button type="button" data-fs-mode="pomodoro" onclick="app.setFocusSchedMode('pomodoro')" class="ab-tab-btn">Pomodoro</button>
-                    <button type="button" data-fs-mode="stopwatch" onclick="app.setFocusSchedMode('stopwatch')" class="ab-tab-btn">Stopwatch</button>
+                <!-- 4. Single-Row Alarm Sound Picker + Hear Button -->
+                <div class="flex items-center gap-2">
+                    <select id="fs-music" onchange="app.stopFocusSchedPreviewSound()" class="flex-1 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
+                        <option value="siren">Alarm · Focus Siren</option>
+                        <option value="alarm_beep">Alarm · Digital Beep</option>
+                        <option value="radar">Alarm · Radar Pulse</option>
+                        <option value="gong">Alarm · Temple Gong</option>
+                        <option value="warhorn">Alarm · War Horn</option>
+                        <option value="ringtone">Alarm · Phone System Alarm</option>
+                        <option value="ambient">Calm · Ambient Focus</option>
+                        <option value="rain">Calm · Rain Focus</option>
+                        <option value="lofi">Calm · Lo-Fi Pulse</option>
+                        <option value="prime">Calm · Prime Music</option>
+                        <option value="chime">Calm · Soft Chime</option>
+                        <option value="silent">Muted</option>
+                    </select>
+                    <button type="button" id="fs-sound-preview-btn" onclick="app.toggleFocusSchedPreviewSound()" class="px-3 py-2.5 rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-300 text-xs font-bold flex items-center gap-1.5 shrink-0">
+                        <i class="fas fa-volume-up text-[10px]"></i><span>Hear</span>
+                    </button>
                 </div>
 
-                <!-- 5. Alarming & Ambient Sound Selector + Live Preview -->
-                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Alarm Sound</span>
-                        <button type="button" id="fs-sound-preview-btn" onclick="app.toggleFocusSchedPreviewSound()" class="px-2.5 py-0.5 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 text-[10px] font-bold flex items-center gap-1">
-                            <i class="fas fa-volume-up text-[9px]"></i><span>Hear</span>
-                        </button>
-                    </div>
-                    <div class="flex items-center gap-1.5 overflow-x-auto scroller pb-0.5">
-                        <button type="button" data-fs-music="siren" onclick="app.setFocusSchedMusic('siren', true)" class="rg-chip is-on">Siren</button>
-                        <button type="button" data-fs-music="alarm_beep" onclick="app.setFocusSchedMusic('alarm_beep', true)" class="rg-chip">Digital Alarm</button>
-                        <button type="button" data-fs-music="radar" onclick="app.setFocusSchedMusic('radar', true)" class="rg-chip">Radar</button>
-                        <button type="button" data-fs-music="gong" onclick="app.setFocusSchedMusic('gong', true)" class="rg-chip">Temple Gong</button>
-                        <button type="button" data-fs-music="warhorn" onclick="app.setFocusSchedMusic('warhorn', true)" class="rg-chip">War Horn</button>
-                        <button type="button" data-fs-music="ringtone" onclick="app.setFocusSchedMusic('ringtone', false)" class="rg-chip">System Alarm</button>
-                        <button type="button" data-fs-music="ambient" onclick="app.setFocusSchedMusic('ambient', true)" class="rg-chip">Ambient</button>
-                        <button type="button" data-fs-music="rain" onclick="app.setFocusSchedMusic('rain', true)" class="rg-chip">Rain</button>
-                        <button type="button" data-fs-music="lofi" onclick="app.setFocusSchedMusic('lofi', true)" class="rg-chip">Lo-Fi</button>
-                        <button type="button" data-fs-music="prime" onclick="app.setFocusSchedMusic('prime', false)" class="rg-chip">Prime</button>
-                        <button type="button" data-fs-music="chime" onclick="app.setFocusSchedMusic('chime', true)" class="rg-chip">Chime</button>
-                        <button type="button" data-fs-music="silent" onclick="app.setFocusSchedMusic('silent', false)" class="rg-chip">Muted</button>
+                <!-- 5. Collapsible Advanced Customization (Collapsed by Default!) -->
+                <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 overflow-hidden">
+                    <button type="button" onclick="app.toggleFocusSchedAdvanced()" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-zinc-950 flex items-center justify-between gap-2 text-left">
+                        <span class="text-[11px] font-bold text-slate-600 dark:text-zinc-300 flex items-center gap-2"><i class="fas fa-sliders-h text-[10px] text-violet-500"></i><span>More Options</span><span class="text-[10px] font-normal text-slate-400">(Theme, Mode, Hardcore)</span></span>
+                        <i id="fs-adv-chev" class="fas fa-chevron-down text-[10px] text-slate-400 transition-transform"></i>
+                    </button>
+                    <div id="fs-adv-panel" class="hidden p-3 bg-slate-50/50 dark:bg-zinc-950/60 border-t border-slate-200/80 dark:border-zinc-800 space-y-2.5">
+                        <div class="ab-mode-seg">
+                            <button type="button" data-fs-mode="timer" onclick="app.setFocusSchedMode('timer')" class="ab-tab-btn is-on">Timer</button>
+                            <button type="button" data-fs-mode="pomodoro" onclick="app.setFocusSchedMode('pomodoro')" class="ab-tab-btn">Pomodoro</button>
+                            <button type="button" data-fs-mode="stopwatch" onclick="app.setFocusSchedMode('stopwatch')" class="ab-tab-btn">Stopwatch</button>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-bold uppercase text-slate-400">Theme</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" data-fs-theme="violet" onclick="app.setFocusSchedTheme('violet')" title="Violet" class="fs-theme-swatch is-on" style="background:linear-gradient(135deg,#8b5cf6,#4c1d95);"></button>
+                                <button type="button" data-fs-theme="crimson" onclick="app.setFocusSchedTheme('crimson')" title="Crimson" class="fs-theme-swatch" style="background:linear-gradient(135deg,#f43f5e,#881337);"></button>
+                                <button type="button" data-fs-theme="emerald" onclick="app.setFocusSchedTheme('emerald')" title="Emerald" class="fs-theme-swatch" style="background:linear-gradient(135deg,#10b981,#064e3b);"></button>
+                                <button type="button" data-fs-theme="amber" onclick="app.setFocusSchedTheme('amber')" title="Amber" class="fs-theme-swatch" style="background:linear-gradient(135deg,#f59e0b,#78350f);"></button>
+                                <button type="button" data-fs-theme="cyan" onclick="app.setFocusSchedTheme('cyan')" title="Cyan" class="fs-theme-swatch" style="background:linear-gradient(135deg,#0ea5e9,#0c4a6e);"></button>
+                                <button type="button" data-fs-theme="oled" onclick="app.setFocusSchedTheme('oled')" title="OLED" class="fs-theme-swatch" style="background:#09090b;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.28);"></button>
+                            </div>
+                        </div>
+
+                        <input type="text" id="fs-custom-msg" maxlength="110" placeholder="Custom popup quote (optional)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
+
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <div>
+                                <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Vibrate</label>
+                                <select id="fs-vibrate" class="w-full p-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-bold outline-none">
+                                    <option value="urgent">Urgent</option>
+                                    <option value="pulse">Pulse</option>
+                                    <option value="off">Off</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Snooze</label>
+                                <select id="fs-snooze" class="w-full p-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-bold outline-none">
+                                    <option value="3">3 min</option>
+                                    <option value="5" selected>5 min</option>
+                                    <option value="10">10 min</option>
+                                    <option value="15">15 min</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Auto-Start</label>
+                                <select id="fs-autostart" class="w-full p-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-bold outline-none">
+                                    <option value="0">Manual</option>
+                                    <option value="15">15s</option>
+                                    <option value="30">30s</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <label class="flex items-center justify-between gap-1 px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 cursor-pointer">
+                                <span class="text-[10.5px] font-bold truncate">Strict</span>
+                                <input type="checkbox" id="fs-strict" checked class="w-3.5 h-3.5 accent-violet-600 shrink-0">
+                            </label>
+                            <label class="flex items-center justify-between gap-1 px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 cursor-pointer">
+                                <span class="text-[10.5px] font-bold truncate">Ramp Vol</span>
+                                <input type="checkbox" id="fs-escalate" checked class="w-3.5 h-3.5 accent-amber-500 shrink-0">
+                            </label>
+                            <label class="flex items-center justify-between gap-1 px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 cursor-pointer">
+                                <span class="text-[10.5px] font-bold truncate">No Skip</span>
+                                <input type="checkbox" id="fs-hardcore" class="w-3.5 h-3.5 accent-rose-600 shrink-0">
+                            </label>
+                        </div>
                     </div>
                 </div>
 
-                <!-- 6. Popup Style, Custom Message & Behavior Customization -->
-                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Popup Theme</span>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" data-fs-theme="violet" onclick="app.setFocusSchedTheme('violet')" title="Obsidian Violet" class="fs-theme-swatch is-on" style="background:linear-gradient(135deg,#8b5cf6,#4c1d95);"></button>
-                            <button type="button" data-fs-theme="crimson" onclick="app.setFocusSchedTheme('crimson')" title="Crimson Urgent" class="fs-theme-swatch" style="background:linear-gradient(135deg,#f43f5e,#881337);"></button>
-                            <button type="button" data-fs-theme="emerald" onclick="app.setFocusSchedTheme('emerald')" title="Emerald Zen" class="fs-theme-swatch" style="background:linear-gradient(135deg,#10b981,#064e3b);"></button>
-                            <button type="button" data-fs-theme="amber" onclick="app.setFocusSchedTheme('amber')" title="Solar Amber" class="fs-theme-swatch" style="background:linear-gradient(135deg,#f59e0b,#78350f);"></button>
-                            <button type="button" data-fs-theme="cyan" onclick="app.setFocusSchedTheme('cyan')" title="Cyber Cyan" class="fs-theme-swatch" style="background:linear-gradient(135deg,#0ea5e9,#0c4a6e);"></button>
-                            <button type="button" data-fs-theme="oled" onclick="app.setFocusSchedTheme('oled')" title="OLED Black" class="fs-theme-swatch" style="background:#09090b;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.28);"></button>
-                        </div>
-                    </div>
-
-                    <input type="text" id="fs-custom-msg" maxlength="110" placeholder="Custom popup message (blank = rotating quotes)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
-
-                    <div class="grid grid-cols-3 gap-1.5">
-                        <div>
-                            <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Vibration</label>
-                            <select id="fs-vibrate" class="w-full p-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-bold outline-none">
-                                <option value="urgent">Urgent</option>
-                                <option value="pulse">Pulse</option>
-                                <option value="off">Off</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Snooze</label>
-                            <select id="fs-snooze" class="w-full p-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-bold outline-none">
-                                <option value="3">3 min</option>
-                                <option value="5" selected>5 min</option>
-                                <option value="10">10 min</option>
-                                <option value="15">15 min</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Auto-Start</label>
-                            <select id="fs-autostart" class="w-full p-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] font-bold outline-none">
-                                <option value="0">Manual</option>
-                                <option value="15">15s</option>
-                                <option value="30">30s</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-3 gap-1.5 pt-0.5">
-                        <label class="flex items-center justify-between gap-1 px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 cursor-pointer">
-                            <span class="text-[10.5px] font-bold truncate">Strict</span>
-                            <input type="checkbox" id="fs-strict" checked class="w-3.5 h-3.5 accent-violet-600 shrink-0">
-                        </label>
-                        <label class="flex items-center justify-between gap-1 px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 cursor-pointer">
-                            <span class="text-[10.5px] font-bold truncate">Ramp Vol</span>
-                            <input type="checkbox" id="fs-escalate" checked class="w-3.5 h-3.5 accent-amber-500 shrink-0">
-                        </label>
-                        <label class="flex items-center justify-between gap-1 px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 cursor-pointer">
-                            <span class="text-[10.5px] font-bold truncate">No Skip</span>
-                            <input type="checkbox" id="fs-hardcore" class="w-3.5 h-3.5 accent-rose-600 shrink-0">
-                        </label>
-                    </div>
-                </div>
-
-                <!-- 7. Action Dock -->
+                <!-- 6. Action Dock -->
                 <div class="flex items-center gap-2 pt-0.5">
                     <button type="button" id="fs-del-btn" onclick="app.deleteEditingFocusSchedule()" class="hidden px-3 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-bold shrink-0">Delete</button>
                     <button type="button" onclick="app.testFocusScheduleLockScreen()" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-xs font-bold shrink-0">Test 10s</button>
@@ -9522,7 +9531,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.46',
+            APP_BUILD_VERSION: '1.3.47',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -10578,7 +10587,7 @@
             pinHomeWidget: async (providerClass, label) => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.pinWidget !== 'function') {
-                    app.showToast('Install the v1.3.46 APK to pin widgets directly');
+                    app.showToast('Install the v1.3.47 APK to pin widgets directly');
                     return;
                 }
                 try {
@@ -12201,6 +12210,7 @@
                 (f.ledgers || []).forEach(l => {
                     if (l && l.id) ledgerMap.set(l.id, l);
                 });
+                const normalAll = []; // ALL Normal transactions across all months
                 const byMonth = new Map(); // Normal transactions ONLY (unmixed with custom ledgers)
                 const byLedger = new Map(); // Custom ledgerId -> transactions[]
                 const ledgerTotals = new Map(); // Custom ledgerId -> { expense, income, count }
@@ -12235,6 +12245,7 @@
                         else if (tx.type === 'income') tot.income += amt;
                         tot.count++;
                     } else {
+                        normalAll.push(tx);
                         const ym = String(tx.date || '').slice(0, 7);
                         if (ym.length === 7) {
                             let mArr = byMonth.get(ym);
@@ -12244,7 +12255,7 @@
                     }
                 }
                 balances.forEach((v, k) => balances.set(k, parseFloat(v.toFixed(2))));
-                app._finIdxCache = { rev: app._dataRev, balances, accNames, ledgerMap, byMonth, byLedger, ledgerTotals };
+                app._finIdxCache = { rev: app._dataRev, balances, accNames, ledgerMap, normalAll, byMonth, byLedger, ledgerTotals };
                 return app._finIdxCache;
             },
 
@@ -24663,25 +24674,29 @@
                     const barCol = themeCol[s.theme] || '#8b5cf6';
                     const mName = app.SCHED_MUSIC_NAMES[s.music] || 'Focus Siren';
                     return `
-                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800 flex items-center justify-between gap-2.5">
-                        <button type="button" onclick="app.openFocusSchedModal('${s.id}')" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
-                            <span class="w-1 h-10 rounded-full shrink-0" style="background:${barCol}; opacity:${s.enabled === false ? 0.35 : 1};"></span>
-                            <div class="min-w-0 flex-1">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="text-[11px] font-mono font-black text-violet-600 dark:text-violet-300">${escapeHTML(startT)}–${escapeHTML(endT)}</span>
-                                    <span class="text-[9.5px] font-mono font-bold px-1.5 py-0.2 rounded bg-slate-200/80 dark:bg-zinc-800 text-slate-500 dark:text-zinc-300">${app._fmtDurShort(s.mins)}</span>
-                                    ${s.hardcore ? '<span class="text-[8.5px] font-mono font-black px-1.5 rounded bg-rose-500/15 text-rose-500">NO SKIP</span>' : ''}
-                                </div>
-                                <div class="text-xs font-bold truncate mt-0.5 ${s.enabled === false ? 'opacity-45 line-through' : ''}">${escapeHTML(s.title || 'Focus Session')}</div>
-                                <div class="text-[9.5px] font-mono text-slate-400 truncate">${app._fmtSchedDays(s.days)} · ♪ ${escapeHTML(mName)}${s.autoStartSec ? ` · Auto ${s.autoStartSec}s` : ''}</div>
-                            </div>
-                        </button>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="app.triggerFocusScheduleById('${s.id}', true)" title="Launch Now" class="w-7 h-7 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-600 dark:text-violet-300 flex items-center justify-center text-[10px]">
-                                <i class="fas fa-play"></i>
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800 space-y-2">
+                        <!-- Row 1: Title + Play & Toggle Controls (ZERO collision!) -->
+                        <div class="flex items-center justify-between gap-2.5">
+                            <button type="button" onclick="app.openFocusSchedModal('${s.id}')" class="flex items-center gap-2 min-w-0 flex-1 text-left">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${barCol}; opacity:${s.enabled === false ? 0.35 : 1};"></span>
+                                <span class="text-xs font-extrabold truncate ${s.enabled === false ? 'opacity-45 line-through' : ''}">${escapeHTML(s.title || 'Focus Session')}</span>
                             </button>
-                            <button type="button" onclick="app.toggleFocusScheduleEnabled('${s.id}')" class="ab-switch ${s.enabled !== false ? 'is-on' : ''}" aria-label="Toggle Schedule"></button>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" onclick="app.triggerFocusScheduleById('${s.id}', true)" title="Launch Now" class="w-7 h-7 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-600 dark:text-violet-300 flex items-center justify-center text-[10px]">
+                                    <i class="fas fa-play"></i>
+                                </button>
+                                <button type="button" onclick="app.toggleFocusScheduleEnabled('${s.id}')" class="ab-switch ${s.enabled !== false ? 'is-on' : ''}" aria-label="Toggle Schedule"></button>
+                            </div>
                         </div>
+                        <!-- Row 2: Clean Single-Line Time Window + Meta Badges -->
+                        <button type="button" onclick="app.openFocusSchedModal('${s.id}')" class="w-full flex items-center justify-between gap-2 pl-4 text-left">
+                            <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                                <span class="text-[11px] font-mono font-black text-violet-600 dark:text-violet-300 whitespace-nowrap">${escapeHTML(startT)} – ${escapeHTML(endT)}</span>
+                                <span class="text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 whitespace-nowrap">${app._fmtDurShort(s.mins)}</span>
+                                ${s.hardcore ? '<span class="text-[8.5px] font-mono font-black px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-500 whitespace-nowrap">NO SKIP</span>' : ''}
+                            </div>
+                            <span class="text-[10px] font-mono text-slate-400 truncate shrink-0 max-w-[44%]">${app._fmtSchedDays(s.days)} · ${escapeHTML(mName)}</span>
+                        </button>
                     </div>`;
                 }).join('');
             },
@@ -24729,8 +24744,18 @@
 
                 const delBtn = document.getElementById('fs-del-btn');
                 if (delBtn) delBtn.classList.toggle('hidden', !existing);
+                app.toggleFocusSchedAdvanced(false);
                 const m = document.getElementById('focus-sched-modal');
                 if (m) m.classList.add('open');
+            },
+
+            toggleFocusSchedAdvanced: (force = null) => {
+                const panel = document.getElementById('fs-adv-panel');
+                const chev = document.getElementById('fs-adv-chev');
+                if (!panel) return;
+                const open = force === null ? panel.classList.contains('hidden') : Boolean(force);
+                panel.classList.toggle('hidden', !open);
+                if (chev) chev.style.transform = open ? 'rotate(180deg)' : '';
             },
 
             setFocusSchedCat: (cat, autofillTitle = true) => {
@@ -25819,6 +25844,21 @@
                 app.selectFocusRegainDate(app.addDaysISO(base, deltaDays));
             },
 
+            shiftFocusRegainPeriod: (dir) => {
+                const base = app.focusRegainDate || app.getTodayISO();
+                const scope = app.focusRegainScope || 'day';
+                if (scope === 'day') {
+                    app.selectFocusRegainDate(app.addDaysISO(base, dir));
+                } else if (scope === 'week') {
+                    app.selectFocusRegainDate(app.addDaysISO(base, dir * 7));
+                } else {
+                    const [y, m, d] = base.split('-').map(Number);
+                    const dt = new Date(y, (m - 1) + dir, Math.min(d || 1, 28));
+                    const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+                    app.selectFocusRegainDate(iso);
+                }
+            },
+
             _fmtFocusDurClean: (totalMins) => {
                 const m = Math.max(0, Math.round(totalMins || 0));
                 if (m === 0) return '0m';
@@ -25848,38 +25888,45 @@
 
                 const [sy, sm, sd] = selIso.split('-').map(Number);
                 const selDateObj = new Date(sy, (sm || 1) - 1, sd || 1);
+                const dowMon0 = (selDateObj.getDay() + 6) % 7;
+                const weekStartIso = app.addDaysISO(selIso, -dowMon0);
+                const weekEndIso = app.addDaysISO(weekStartIso, 6);
+                const weekIsos = [];
+                for (let i = 0; i < 7; i++) weekIsos.push(app.addDaysISO(weekStartIso, i));
+
+                // 1. Header & Scope Pills
                 const titleEl = document.getElementById('fc-rg-date-title');
                 const todayBtn = document.getElementById('fc-rg-today-btn');
                 if (titleEl) {
                     if (scope === 'day') {
                         titleEl.textContent = selIso === today ? 'Today' : selDateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
                     } else if (scope === 'week') {
-                        titleEl.textContent = 'This Week';
+                        const [wsy, wsm, wsd] = weekStartIso.split('-').map(Number);
+                        const [wey, wem, wed] = weekEndIso.split('-').map(Number);
+                        const sLbl = new Date(wsy, wsm - 1, wsd).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                        const eLbl = new Date(wey, wem - 1, wed).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                        titleEl.textContent = `${sLbl} – ${eLbl}`;
                     } else {
                         titleEl.textContent = selDateObj.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
                     }
                 }
-                if (todayBtn) todayBtn.classList.toggle('hidden', selIso === today);
+                if (todayBtn) todayBtn.classList.toggle('hidden', selIso === today && scope === 'day');
 
                 ['day', 'week', 'month'].forEach(sc => {
                     const b = document.getElementById('fc-rg-scope-' + sc);
                     if (b) b.classList.toggle('is-on', sc === scope);
                 });
 
-                // 2. Render LEFT VERTICAL DATE RAIL (Monday -> Sunday of selected week!)
+                // 2. Render LEFT VERTICAL DATE RAIL — Weekday letter on top, DATE NUMBER INSIDE circular progress ring!
                 const railEl = document.getElementById('fc-rg-date-rail');
-                const dowMon0 = (selDateObj.getDay() + 6) % 7;
-                const weekStartIso = app.addDaysISO(selIso, -dowMon0);
-                const weekIsos = [];
                 const dayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
                 const scheds = Array.isArray(app.focusSchedules) ? app.focusSchedules : [];
 
                 if (railEl) {
-                    const r = 13;
+                    const r = 13.5;
                     const circ = 2 * Math.PI * r;
                     railEl.innerHTML = dayLetters.map((ltr, idx) => {
-                        const iso = app.addDaysISO(weekStartIso, idx);
-                        weekIsos.push(iso);
+                        const iso = weekIsos[idx];
                         const st = app.getFocusStatsForDate(iso);
                         const dayNum = parseInt(iso.slice(8, 10), 10);
                         const [yy, mm, dd] = iso.split('-').map(Number);
@@ -25890,20 +25937,18 @@
                         const dashOff = (circ * (1 - (st.pct / 100))).toFixed(2);
                         const ringCol = st.pct >= 100 ? '#4ade80' : st.pct > 0 ? '#84cc16' : 'transparent';
                         return `
-                        <button type="button" onclick="app.selectFocusRegainDate('${iso}')" class="fc-rg-day-btn ${isSel ? 'is-on' : ''}">
-                            <span class="text-[9.5px] font-bold leading-none ${isSel ? 'text-lime-600 dark:text-lime-300' : isToday ? 'text-emerald-500' : 'text-slate-400'}">${ltr} ${dayNum}</span>
+                        <button type="button" onclick="app.selectFocusRegainDate('${iso}')" title="${iso} · ${st.pct}% of Focus Goal" class="fc-rg-day-btn ${isSel ? 'is-on' : ''}">
+                            <span class="text-[9.5px] font-extrabold leading-none ${isSel ? 'text-lime-600 dark:text-lime-300' : isToday ? 'text-emerald-500' : 'text-slate-400'}">${ltr}</span>
                             <div class="relative w-8 h-8 flex items-center justify-center">
                                 <svg viewBox="0 0 34 34" class="w-8 h-8 -rotate-90">
                                     <circle cx="17" cy="17" r="${r}" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="3.2"/>
                                     ${st.pct > 0 ? `<circle cx="17" cy="17" r="${r}" fill="none" stroke="${ringCol}" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${dashOff}"/>` : ''}
                                 </svg>
-                                <span class="absolute text-[8px] font-mono font-black leading-none ${st.pct > 0 ? 'text-slate-800 dark:text-white' : 'text-slate-400'}">${st.pct}%</span>
+                                <span class="absolute text-[10.5px] font-mono font-black leading-none ${isSel ? 'text-lime-600 dark:text-lime-300' : isToday ? 'text-emerald-500' : 'text-slate-700 dark:text-zinc-200'}">${dayNum}</span>
                                 ${hasSched ? '<span class="absolute -top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-violet-400"></span>' : ''}
                             </div>
                         </button>`;
                     }).join('');
-                } else {
-                    for (let idx = 0; idx < 7; idx++) weekIsos.push(app.addDaysISO(weekStartIso, idx));
                 }
 
                 // 3. Aggregate Stats for Active Scope (Day / Week / Month)
@@ -25918,20 +25963,30 @@
                     }
                 }
 
-                let aggMins = 0, aggGoalHrs = 0;
+                let aggMins = 0, aggGoalHrs = 0, aggSessions = 0, activeDays = 0, goalHitDays = 0, bestDayMins = 0, bestDayLbl = '--';
                 const aggTags = { study: 0, practice: 0, revision: 0, exercise: 0, other: 0 };
-                scopeDates.forEach(iso => {
+                const perDayStats = scopeDates.map(iso => {
                     const st = app.getFocusStatsForDate(iso);
                     aggMins += st.totalMins;
                     aggGoalHrs += st.goalHrs;
+                    aggSessions += st.sessions.length;
+                    if (st.totalMins > 0) activeDays++;
+                    if (st.pct >= 100) goalHitDays++;
+                    if (st.totalMins > bestDayMins) {
+                        bestDayMins = st.totalMins;
+                        const [by, bm, bd] = iso.split('-').map(Number);
+                        bestDayLbl = new Date(by, bm - 1, bd).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' });
+                    }
                     Object.keys(aggTags).forEach(k => { aggTags[k] += (st.byTagMins[k] || 0); });
+                    return st;
                 });
+
                 const aggHrs = aggMins / 60;
                 const aggPct = aggGoalHrs > 0 ? Math.min(100, Math.round((aggHrs / aggGoalHrs) * 100)) : 0;
 
                 // Update Big Circular Ring
                 const ringArc = document.getElementById('fc-rg-ring-arc');
-                const ringCirc = 2 * Math.PI * 78; // 490.09
+                const ringCirc = 2 * Math.PI * 78;
                 if (ringArc) {
                     const off = ringCirc * (1 - (aggPct / 100));
                     ringArc.style.strokeDashoffset = off.toFixed(2);
@@ -25940,46 +25995,113 @@
                 const setT = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
                 setT('fc-rg-total-val', app._fmtFocusDurClean(aggMins));
                 const gDisp = Number.isInteger(aggGoalHrs) ? `${aggGoalHrs}h` : `${parseFloat(aggGoalHrs.toFixed(1))}h`;
-                setT('fc-rg-goal-pill', `Focus goal ${gDisp}`);
-                setT('fc-rg-pct-badge', `${aggPct}%`);
+                const scopePrefix = scope === 'week' ? 'Week goal' : scope === 'month' ? 'Month goal' : 'Focus goal';
+                setT('fc-rg-goal-pill', `${scopePrefix} ${gDisp}`);
+                const avgMins = scopeDates.length > 0 ? Math.round(aggMins / scopeDates.length) : 0;
+                setT('fc-rg-pct-badge', scope === 'day' ? `${aggPct}%` : `${aggPct}% · Avg ${app._fmtFocusDurClean(avgMins)}/d`);
 
-                // 4. Render 24-Hour Timeline Bar for Selected Day
-                const dayStats = app.getFocusStatsForDate(selIso);
-                setT('fc-rg-summary-title', selIso === today ? "Today's summary" : `${selDateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} summary`);
-                setT('fc-rg-summary-count', `${dayStats.sessions.length} ${dayStats.sessions.length === 1 ? 'session' : 'sessions'}`);
-                const tlEl = document.getElementById('fc-rg-timeline-bar');
-                if (tlEl) {
-                    const segHtml = [];
-                    const selDow = selDateObj.getDay();
-                    scheds.forEach(s => {
-                        if (!s || s.enabled === false || !s.time) return;
-                        if (Array.isArray(s.days) && s.days.length > 0 && !s.days.includes(selDow)) return;
-                        const smn = app._parseMin(s.time);
-                        const dur = Math.max(10, parseInt(s.mins, 10) || 45);
-                        const left = Math.max(0, Math.min(99, (smn / 1440) * 100));
-                        const w = Math.max(1.2, Math.min(100 - left, (dur / 1440) * 100));
-                        segHtml.push(`<span title="Scheduled: ${escapeHTML(s.title)} (${s.time})" style="position:absolute;top:0;bottom:0;left:${left.toFixed(2)}%;width:${w.toFixed(2)}%;background:rgba(139,92,246,0.28);border-radius:3px;"></span>`);
-                    });
-                    const tagCol = { study: '#84cc16', practice: '#a855f7', revision: '#f59e0b', exercise: '#10b981', other: '#38bdf8' };
-                    dayStats.sessions.forEach(s => {
-                        let startM = -1;
-                        if (Array.isArray(s.timeline) && s.timeline[0] && s.timeline[0].startAt) {
-                            const dt = new Date(s.timeline[0].startAt);
-                            startM = dt.getHours() * 60 + dt.getMinutes();
-                        } else {
-                            startM = app._parseClockToMins(s.startedAt);
-                        }
-                        if (startM < 0) startM = 540;
-                        const dur = Math.max(8, parseInt(s.mins, 10) || 15);
-                        const left = Math.max(0, Math.min(98.5, (startM / 1440) * 100));
-                        const w = Math.max(1.4, Math.min(100 - left, (dur / 1440) * 100));
-                        const col = tagCol[String(s.category || 'study').toLowerCase()] || '#84cc16';
-                        segHtml.push(`<span title="${escapeHTML(s.label || s.category || 'Focus')} (${s.mins}m)" style="position:absolute;top:2px;bottom:2px;left:${left.toFixed(2)}%;width:${w.toFixed(2)}%;background:${col};border-radius:4px;box-shadow:0 0 8px ${col}66;"></span>`);
-                    });
-                    tlEl.innerHTML = segHtml.join('');
+                // 4. Render DISTINCT Summary Card for Day vs Week vs Month!
+                const sumBody = document.getElementById('fc-rg-summary-body');
+                if (sumBody) {
+                    if (scope === 'day') {
+                        const dayStats = perDayStats[0];
+                        setT('fc-rg-summary-title', selIso === today ? "Today's summary" : `${selDateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} summary`);
+                        setT('fc-rg-summary-count', `${dayStats.sessions.length} ${dayStats.sessions.length === 1 ? 'session' : 'sessions'}`);
+                        const segHtml = [];
+                        const selDow = selDateObj.getDay();
+                        scheds.forEach(s => {
+                            if (!s || s.enabled === false || !s.time) return;
+                            if (Array.isArray(s.days) && s.days.length > 0 && !s.days.includes(selDow)) return;
+                            const smn = app._parseMin(s.time);
+                            const dur = Math.max(10, parseInt(s.mins, 10) || 45);
+                            const left = Math.max(0, Math.min(99, (smn / 1440) * 100));
+                            const w = Math.max(1.2, Math.min(100 - left, (dur / 1440) * 100));
+                            segHtml.push(`<span title="Scheduled: ${escapeHTML(s.title)} (${s.time})" style="position:absolute;top:0;bottom:0;left:${left.toFixed(2)}%;width:${w.toFixed(2)}%;background:rgba(139,92,246,0.28);border-radius:3px;"></span>`);
+                        });
+                        const tagCol = { study: '#84cc16', practice: '#a855f7', revision: '#f59e0b', exercise: '#10b981', other: '#38bdf8' };
+                        dayStats.sessions.forEach(s => {
+                            let startM = -1;
+                            if (Array.isArray(s.timeline) && s.timeline[0] && s.timeline[0].startAt) {
+                                const dt = new Date(s.timeline[0].startAt);
+                                startM = dt.getHours() * 60 + dt.getMinutes();
+                            } else {
+                                startM = app._parseClockToMins(s.startedAt);
+                            }
+                            if (startM < 0) startM = 540;
+                            const dur = Math.max(8, parseInt(s.mins, 10) || 15);
+                            const left = Math.max(0, Math.min(98.5, (startM / 1440) * 100));
+                            const w = Math.max(1.4, Math.min(100 - left, (dur / 1440) * 100));
+                            const col = tagCol[String(s.category || 'study').toLowerCase()] || '#84cc16';
+                            segHtml.push(`<span title="${escapeHTML(s.label || s.category || 'Focus')} (${s.mins}m)" style="position:absolute;top:2px;bottom:2px;left:${left.toFixed(2)}%;width:${w.toFixed(2)}%;background:${col};border-radius:4px;box-shadow:0 0 8px ${col}66;"></span>`);
+                        });
+                        sumBody.innerHTML = `
+                            <div id="fc-rg-timeline-bar" class="relative h-5 rounded-full bg-slate-100 dark:bg-zinc-900/90 border border-slate-200/70 dark:border-zinc-800 overflow-hidden">${segHtml.join('')}</div>
+                            <div class="flex items-center justify-between text-[9.5px] font-mono text-slate-400 px-0.5">
+                                <span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span>
+                            </div>`;
+                    } else if (scope === 'week') {
+                        setT('fc-rg-summary-title', 'Weekly Breakdown');
+                        setT('fc-rg-summary-count', `${activeDays}/7 days · ${aggSessions} ${aggSessions === 1 ? 'session' : 'sessions'}`);
+                        const maxM = Math.max(60, ...perDayStats.map(st => Math.max(st.totalMins, st.goalHrs * 60 * 0.5)));
+                        const barsHtml = perDayStats.map((st, idx) => {
+                            const hPct = st.totalMins > 0 ? Math.max(10, Math.min(100, Math.round((st.totalMins / maxM) * 100))) : 4;
+                            const isSel = st.date === selIso;
+                            const barCol = st.pct >= 100 ? '#4ade80' : st.totalMins > 0 ? '#84cc16' : 'rgba(148,163,184,0.22)';
+                            const dNum = parseInt(st.date.slice(8, 10), 10);
+                            return `
+                            <button type="button" onclick="app.focusRegainScope='day'; app.selectFocusRegainDate('${st.date}');" class="flex flex-col items-center gap-1 min-w-0">
+                                <span class="text-[8.5px] font-mono font-bold ${st.totalMins > 0 ? 'text-lime-600 dark:text-lime-400' : 'text-transparent'}">${st.totalMins > 0 ? app._fmtFocusDurClean(st.totalMins) : '0'}</span>
+                                <div class="w-full h-24 rounded-xl bg-slate-100 dark:bg-zinc-900/80 flex items-end justify-center p-1 overflow-hidden ${isSel ? 'ring-1 ring-lime-500/60' : ''}">
+                                    <div class="w-full rounded-lg transition-all duration-500" style="height:${hPct}%;background:${barCol};"></div>
+                                </div>
+                                <span class="text-[9.5px] font-mono font-bold ${isSel ? 'text-lime-500' : 'text-slate-400'}">${dayLetters[idx]}</span>
+                                <span class="text-[8.5px] font-mono text-slate-400/80 leading-none">${dNum}</span>
+                            </button>`;
+                        }).join('');
+                        sumBody.innerHTML = `
+                            <div class="grid grid-cols-7 gap-1.5 pt-1">${barsHtml}</div>
+                            <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-200/70 dark:border-zinc-800 text-center">
+                                <div class="p-1.5 rounded-xl bg-slate-50 dark:bg-zinc-900/80"><div class="text-[8.5px] font-mono uppercase text-slate-400">Daily Avg</div><div class="text-xs font-mono font-black mt-0.5">${app._fmtFocusDurClean(avgMins)}</div></div>
+                                <div class="p-1.5 rounded-xl bg-slate-50 dark:bg-zinc-900/80"><div class="text-[8.5px] font-mono uppercase text-slate-400">Goal Hit</div><div class="text-xs font-mono font-black text-emerald-500 mt-0.5">${goalHitDays}/7d</div></div>
+                                <div class="p-1.5 rounded-xl bg-slate-50 dark:bg-zinc-900/80"><div class="text-[8.5px] font-mono uppercase text-slate-400">Best Day</div><div class="text-xs font-mono font-black text-lime-500 mt-0.5 truncate">${bestDayMins > 0 ? app._fmtFocusDurClean(bestDayMins) : '--'}</div></div>
+                            </div>`;
+                    } else {
+                        // MONTH VIEW: Full Monthly Focus Ring Calendar Grid (dates inside rings!) + Weekly Totals!
+                        setT('fc-rg-summary-title', 'Monthly Calendar');
+                        setT('fc-rg-summary-count', `${activeDays}/${scopeDates.length} active days`);
+                        const firstDowMon0 = (new Date(sy, sm - 1, 1).getDay() + 6) % 7;
+                        const cells = [];
+                        for (let b = 0; b < firstDowMon0; b++) cells.push('<div></div>');
+                        const r = 11.5, c = 2 * Math.PI * r;
+                        perDayStats.forEach(st => {
+                            const dNum = parseInt(st.date.slice(8, 10), 10);
+                            const isToday = st.date === today;
+                            const isSel = st.date === selIso;
+                            const off = (c * (1 - (st.pct / 100))).toFixed(2);
+                            const col = st.pct >= 100 ? '#4ade80' : st.pct > 0 ? '#84cc16' : 'transparent';
+                            cells.push(`
+                            <button type="button" onclick="app.focusRegainScope='day'; app.selectFocusRegainDate('${st.date}');" class="relative w-full aspect-square flex items-center justify-center rounded-full ${isSel ? 'bg-lime-500/20' : isToday ? 'bg-emerald-500/15' : ''}">
+                                <svg viewBox="0 0 28 28" class="w-full h-full -rotate-90">
+                                    <circle cx="14" cy="14" r="${r}" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="2.6"/>
+                                    ${st.pct > 0 ? `<circle cx="14" cy="14" r="${r}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off}"/>` : ''}
+                                </svg>
+                                <span class="absolute text-[9.5px] font-mono font-bold ${st.pct > 0 ? 'text-slate-900 dark:text-white' : 'text-slate-400'}">${dNum}</span>
+                            </button>`);
+                        });
+                        sumBody.innerHTML = `
+                            <div class="grid grid-cols-7 gap-1 text-center text-[9px] font-mono font-bold text-slate-400 pb-0.5">
+                                ${dayLetters.map(l => `<span>${l}</span>`).join('')}
+                            </div>
+                            <div class="grid grid-cols-7 gap-1">${cells.join('')}</div>
+                            <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-200/70 dark:border-zinc-800 text-center">
+                                <div class="p-1.5 rounded-xl bg-slate-50 dark:bg-zinc-900/80"><div class="text-[8.5px] font-mono uppercase text-slate-400">Daily Avg</div><div class="text-xs font-mono font-black mt-0.5">${app._fmtFocusDurClean(avgMins)}</div></div>
+                                <div class="p-1.5 rounded-xl bg-slate-50 dark:bg-zinc-900/80"><div class="text-[8.5px] font-mono uppercase text-slate-400">Goal Hit</div><div class="text-xs font-mono font-black text-emerald-500 mt-0.5">${goalHitDays}d</div></div>
+                                <div class="p-1.5 rounded-xl bg-slate-50 dark:bg-zinc-900/80"><div class="text-[8.5px] font-mono uppercase text-slate-400">Best Day</div><div class="text-xs font-mono font-black text-lime-500 mt-0.5 truncate">${bestDayMins > 0 ? `${bestDayLbl}` : '--'}</div></div>
+                            </div>`;
+                    }
                 }
 
-                // 5. Render Tags Breakdown Card (Exact Regain Style)
+                // 5. Render Tags Breakdown Card
                 const tagsEl = document.getElementById('fc-rg-tags-list');
                 if (tagsEl) {
                     const tagMeta = [
@@ -25992,7 +26114,7 @@
                     const activeTags = tagMeta.filter(t => (aggTags[t.k] || 0) > 0);
                     const maxM = Math.max(1, ...activeTags.map(t => aggTags[t.k] || 0));
                     if (activeTags.length === 0) {
-                        tagsEl.innerHTML = `<div class="text-[11px] text-slate-400 font-mono">No focus sessions logged yet.</div>`;
+                        tagsEl.innerHTML = `<div class="text-[11px] text-slate-400 font-mono">No focus sessions logged in this ${scope}.</div>`;
                     } else {
                         tagsEl.innerHTML = activeTags.map(t => {
                             const m = aggTags[t.k] || 0;
@@ -26011,7 +26133,7 @@
                     }
                 }
 
-                // 6. Refresh Scheduled Focus Cards list for the selected day
+                // 6. Refresh Scheduled Focus Cards list
                 const hdr = document.getElementById('fc-rg-sched-hdr');
                 if (hdr) {
                     const filterDay = typeof app._fsFilterDay === 'number' ? app._fsFilterDay : -1;
@@ -28522,22 +28644,93 @@
             financeSubTab: 'overview',
             _fnVaultAnimState: '',
 
-            setFinanceSubTab: (sub = 'overview') => {
-                app.financeSubTab = sub === 'history' ? 'history' : 'overview';
+            financeHistMonthFilter: 'all',
+            _fnFilterDrawerOpen: false,
+            _fnInfObserver: null,
+
+            syncFinancePanelLayout: () => {
+                const isCustom = Boolean(app.activeFinanceLedger);
+                const subBar = document.getElementById('fn-subtab-bar');
                 const pOv = document.getElementById('fn-panel-overview');
                 const pHi = document.getElementById('fn-panel-history');
                 const bOv = document.getElementById('fn-subtab-overview');
                 const bHi = document.getElementById('fn-subtab-history');
-                if (pOv) pOv.classList.toggle('hidden', app.financeSubTab !== 'overview');
-                if (pHi) pHi.classList.toggle('hidden', app.financeSubTab !== 'history');
-                if (bOv) bOv.className = `flex-1 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 ${app.financeSubTab === 'overview' ? 'tab-pill-active' : 'text-slate-500 dark:text-zinc-400'}`;
-                if (bHi) bHi.className = `flex-1 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 ${app.financeSubTab === 'history' ? 'tab-pill-active' : 'text-slate-500 dark:text-zinc-400'}`;
+                const ovHistBtn = document.getElementById('fn-ov-open-hist-btn');
+
+                if (isCustom) {
+                    // Custom Ledgers ("Other Transactions"): NO separate tab — History sits right at the bottom!
+                    if (subBar) subBar.classList.add('hidden');
+                    if (pOv) pOv.classList.remove('hidden');
+                    if (pHi) pHi.classList.remove('hidden');
+                    if (ovHistBtn) ovHistBtn.classList.add('hidden');
+                } else {
+                    if (subBar) subBar.classList.remove('hidden');
+                    if (pOv) pOv.classList.toggle('hidden', app.financeSubTab !== 'overview');
+                    if (pHi) pHi.classList.toggle('hidden', app.financeSubTab !== 'history');
+                    if (ovHistBtn) ovHistBtn.classList.remove('hidden');
+                    if (bOv) bOv.className = `flex-1 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 ${app.financeSubTab === 'overview' ? 'tab-pill-active' : 'text-slate-500 dark:text-zinc-400'}`;
+                    if (bHi) bHi.className = `flex-1 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 ${app.financeSubTab === 'history' ? 'tab-pill-active' : 'text-slate-500 dark:text-zinc-400'}`;
+                }
+            },
+
+            setFinanceSubTab: (sub = 'overview') => {
+                app.financeSubTab = sub === 'history' ? 'history' : 'overview';
+                app.syncFinancePanelLayout();
                 if (app.financeSubTab === 'history') {
+                    app.financeLedgerLimit = 40;
                     app.renderFinanceLedger();
                 } else {
                     if (typeof app.renderFinance === 'function') app.renderFinance();
                 }
                 window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
+            toggleFinanceFilterDrawer: (force = null) => {
+                app._fnFilterDrawerOpen = force === null ? !app._fnFilterDrawerOpen : Boolean(force);
+                const dr = document.getElementById('fn-hist-filter-drawer');
+                if (dr) dr.classList.toggle('hidden', !app._fnFilterDrawerOpen);
+            },
+
+            setFinanceHistMonthFilter: (ym) => {
+                app.financeHistMonthFilter = ym || 'all';
+                app.financeLedgerLimit = 40;
+                app.renderFinanceLedger();
+            },
+
+            resetAllFinanceFilters: () => {
+                app.financeTypeFilter = 'all';
+                app.financeCatFilter = 'all';
+                app.financeAccFilter = '';
+                app.financeSearch = '';
+                app.financeHistMonthFilter = 'all';
+                app.financeLedgerLimit = 40;
+                const inp = document.getElementById('fn-search');
+                if (inp) inp.value = '';
+                const clr = document.getElementById('fn-search-clear');
+                if (clr) clr.classList.add('hidden');
+                const catSel = document.getElementById('fn-cat-filter');
+                if (catSel) catSel.value = 'all';
+                const mSel = document.getElementById('fn-hist-month-filter');
+                if (mSel) mSel.value = 'all';
+                app.renderFinance();
+            },
+
+            bindFinanceInfiniteScroll: (hasMore) => {
+                if (app._fnInfObserver) {
+                    try { app._fnInfObserver.disconnect(); } catch (e) {}
+                    app._fnInfObserver = null;
+                }
+                if (!hasMore) return;
+                const sent = document.getElementById('fn-tx-sentinel');
+                if (!sent || typeof IntersectionObserver === 'undefined') return;
+                app._fnInfObserver = new IntersectionObserver((entries) => {
+                    if (entries.some(en => en.isIntersecting)) {
+                        if (app._fnInfObserver) app._fnInfObserver.disconnect();
+                        app.financeLedgerLimit = (app.financeLedgerLimit || 40) + 40;
+                        app.renderFinanceLedger();
+                    }
+                }, { rootMargin: '260px 0px' });
+                app._fnInfObserver.observe(sent);
             },
 
             toggleCloseFinanceLedger: (targetId = null) => {
@@ -28561,7 +28754,7 @@
             toggleFinanceAccFilter: (accId) => {
                 app.financeAccFilter = (app.financeAccFilter === accId) ? '' : (accId || '');
                 app.financeLedgerLimit = 60;
-                if (app.financeAccFilter && app.financeSubTab !== 'history') {
+                if (app.financeAccFilter && !app.activeFinanceLedger && app.financeSubTab !== 'history') {
                     app.setFinanceSubTab('history');
                     return;
                 }
@@ -28573,7 +28766,7 @@
                 app.financeLedgerLimit = 60;
                 const catSel = document.getElementById('fn-cat-filter');
                 if (catSel) catSel.value = app.financeCatFilter;
-                if (app.financeCatFilter !== 'all' && app.financeSubTab !== 'history') {
+                if (app.financeCatFilter !== 'all' && !app.activeFinanceLedger && app.financeSubTab !== 'history') {
                     app.setFinanceSubTab('history');
                     return;
                 }
@@ -29067,17 +29260,13 @@
                     ldgBar.innerHTML = pills.join('');
                 }
 
-                // Toggle Active Trip/Event Ledger Header & Integrated Month Changer
-                const txMonthBar = document.getElementById('fn-tx-month-bar');
-                const ldgHdr = document.getElementById('fn-active-ledger-bar');
-                if (txMonthBar) {
-                    txMonthBar.classList.toggle('hidden', isCustomLdg);
-                    txMonthBar.classList.toggle('flex', !isCustomLdg);
+                // Toggle Custom Ledger Controls INSIDE Dashboard Box + Sync Overview/History Panel Layout!
+                const vaultLdgRow = document.getElementById('fn-vault-ldg-row');
+                if (vaultLdgRow) {
+                    vaultLdgRow.classList.toggle('hidden', !isCustomLdg);
+                    vaultLdgRow.classList.toggle('flex', isCustomLdg);
                 }
-                if (ldgHdr) {
-                    ldgHdr.classList.toggle('hidden', !isCustomLdg);
-                    ldgHdr.classList.toggle('flex', isCustomLdg);
-                }
+                if (typeof app.syncFinancePanelLayout === 'function') app.syncFinancePanelLayout();
 
                 const cur = new Date(app.financeCursor);
                 const y = cur.getFullYear(), mo = cur.getMonth();
@@ -29117,11 +29306,11 @@
                     const clBtn = document.getElementById('fn-active-ldg-close-btn');
                     if (clBtn) {
                         if (activeLdg.closed) {
-                            clBtn.className = 'px-2.5 h-8 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300 text-[10.5px] font-black flex items-center gap-1 shrink-0 transition-colors';
-                            clBtn.innerHTML = '<i class="fas fa-lock-open text-[9.5px]"></i><span>Reopen</span>';
+                            clBtn.className = 'px-2.5 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-[10px] font-black flex items-center gap-1 shrink-0 transition-colors';
+                            clBtn.innerHTML = '<i class="fas fa-lock-open text-[9px]"></i><span>Reopen</span>';
                         } else {
-                            clBtn.className = 'px-2.5 h-8 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-[10.5px] font-black flex items-center gap-1 shrink-0 transition-colors';
-                            clBtn.innerHTML = '<i class="fas fa-lock text-[9.5px]"></i><span>Close</span>';
+                            clBtn.className = 'px-2.5 h-7 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-[10px] font-black flex items-center gap-1 shrink-0 transition-colors';
+                            clBtn.innerHTML = '<i class="fas fa-lock text-[9px]"></i><span>Close</span>';
                         }
                     }
                 }
@@ -29202,8 +29391,9 @@
 
                 // 2. Scoped Transactions & Hero Cashflow / Budget
                 const scopeTxs = isCustomLdg ? (finIdx.byLedger.get(activeLdg.id) || []) : (finIdx.byMonth.get(ym) || []);
+                const fullNormalCount = (finIdx.normalAll || []).length;
                 const histCntEl = document.getElementById('fn-history-count-badge');
-                if (histCntEl) histCntEl.innerText = String(scopeTxs.length);
+                if (histCntEl) histCntEl.innerText = String(isCustomLdg ? scopeTxs.length : fullNormalCount);
                 const mIncome = scopeTxs.filter(t => t.type === 'income').reduce((a, t) => a + (parseFloat(t.amount) || 0), 0);
                 const mExpense = scopeTxs.filter(t => t.type === 'expense').reduce((a, t) => a + (parseFloat(t.amount) || 0), 0);
                 const mNet = mIncome - mExpense;
@@ -29254,7 +29444,7 @@
                         spEl.innerText = mIncome > 0 ? `${savePct}% Saved` : 'No Income';
                         spEl.className = `px-2.5 py-1 rounded-full border text-[10px] font-mono font-black uppercase shrink-0 ${savePct >= 20 ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300' : savePct < 0 ? 'bg-rose-500/15 border-rose-500/30 text-rose-300' : 'bg-white/10 border-white/15 text-slate-300'}`;
                     }
-                    if (txHeading) txHeading.innerText = 'Normal Transactions';
+                    if (txHeading) txHeading.innerText = 'Full History';
                 }
 
                 const bBox = document.getElementById('fn-budget-box');
@@ -29551,7 +29741,34 @@
 
                 const finIdx = app.getFinanceIndexes();
                 const accName = (id) => finIdx.accNames.get(id) || 'Money Type';
-                const baseList = activeLdg ? (finIdx.byLedger.get(activeLdg.id) || []) : (finIdx.byMonth.get(ym) || []);
+                const mFilter = (!activeLdg && app.financeHistMonthFilter && app.financeHistMonthFilter !== 'all') ? app.financeHistMonthFilter : 'all';
+                const baseList = activeLdg
+                    ? (finIdx.byLedger.get(activeLdg.id) || [])
+                    : (mFilter !== 'all' ? (finIdx.byMonth.get(mFilter) || []) : (finIdx.normalAll || []));
+
+                // Populate compact Month filter dropdown inside Filter Drawer (Normal Ledger)
+                const hmSel = document.getElementById('fn-hist-month-filter');
+                if (hmSel) {
+                    hmSel.classList.toggle('hidden', Boolean(activeLdg));
+                    if (!activeLdg) {
+                        const months = Array.from(finIdx.byMonth.keys()).sort((a, b) => b.localeCompare(a));
+                        const fmtYm = (s) => {
+                            const [yy, mm] = s.split('-').map(Number);
+                            return yy && mm ? new Date(yy, mm - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : s;
+                        };
+                        hmSel.innerHTML = `<option value="all">All Time (${(finIdx.normalAll || []).length})</option>`
+                            + months.map(m => `<option value="${m}">${fmtYm(m)} (${(finIdx.byMonth.get(m) || []).length})</option>`).join('');
+                        hmSel.value = months.includes(mFilter) ? mFilter : 'all';
+                    }
+                }
+
+                const hasAnyFilter = Boolean(app.financeTypeFilter !== 'all' || app.financeCatFilter !== 'all' || app.financeAccFilter || app.financeSearch || mFilter !== 'all');
+                const fDot = document.getElementById('fn-hist-filter-dot');
+                const fBtn = document.getElementById('fn-hist-filter-btn');
+                if (fDot) fDot.classList.toggle('hidden', !hasAnyFilter);
+                if (fBtn) {
+                    fBtn.className = `px-2.5 py-1 rounded-lg border text-[10px] font-bold flex items-center gap-1.5 shrink-0 transition-colors ${hasAnyFilter ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300' : 'bg-slate-100 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300'}`;
+                }
                 const hasCustomOrder = baseList.some(t => t && typeof t.sortOrder === 'number' && Number.isFinite(t.sortOrder));
                 const isReordering = Boolean(app.financeReorderMode);
 
@@ -29590,6 +29807,12 @@
                     if (app.financeCatFilter !== 'all') {
                         chips.push(`<button type="button" onclick="app.toggleFinanceCatFilter('all')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-500/35 text-sky-700 dark:text-sky-300 text-[10px] font-bold"><i class="fas fa-tag text-[9px]"></i><span>${escapeHTML(app.financeCatFilter)}</span><i class="fas fa-times text-[9px] opacity-75"></i></button>`);
                     }
+                    if (app.financeTypeFilter !== 'all') {
+                        chips.push(`<button type="button" onclick="app.setFinanceTypeFilter('all')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-violet-500/15 border border-violet-500/35 text-violet-700 dark:text-violet-300 text-[10px] font-bold uppercase"><span>${escapeHTML(app.financeTypeFilter)}</span><i class="fas fa-times text-[9px] opacity-75"></i></button>`);
+                    }
+                    if (mFilter !== 'all') {
+                        chips.push(`<button type="button" onclick="app.setFinanceHistMonthFilter('all')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-[10px] font-mono font-bold"><i class="fas fa-calendar text-[9px]"></i><span>${escapeHTML(mFilter)}</span><i class="fas fa-times text-[9px] opacity-75"></i></button>`);
+                    }
                     afWrap.classList.toggle('hidden', chips.length === 0);
                     afWrap.classList.toggle('flex', chips.length > 0);
                     afWrap.innerHTML = chips.join('');
@@ -29607,17 +29830,23 @@
                         })
                 );
 
+                const totPill = document.getElementById('fn-tx-total-pill');
+                if (totPill) totPill.innerText = String(filtered.length);
+
                 const list = document.getElementById('fn-tx-list');
                 if (!list) return;
                 if (filtered.length === 0) {
-                    list.innerHTML = `<div class="text-center py-8 text-xs font-mono text-slate-400">${activeLdg ? `No transactions in "${escapeHTML(activeLdg.name)}" yet.` : 'No matching transactions for this month.'}</div>`;
+                    list.innerHTML = `<div class="text-center py-8 text-xs font-mono text-slate-400">${activeLdg ? `No transactions in "${escapeHTML(activeLdg.name)}" yet.` : 'No matching transactions found.'}</div>`;
+                    app.bindFinanceInfiniteScroll(false);
                     return;
                 }
 
-                const visTxs = isReordering ? filtered : filtered.slice(0, app.financeLedgerLimit || 60);
-                const moreTxBtn = (!isReordering && filtered.length > visTxs.length)
-                    ? `<button type="button" onclick="app.financeLedgerLimit = (app.financeLedgerLimit || 60) + 60; app.renderFinanceLedger();" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-[11px] font-mono font-bold text-slate-500 hover:text-emerald-500">Load more transactions (${filtered.length - visTxs.length} remaining)</button>`
-                    : '';
+                const limit = app.financeLedgerLimit || 40;
+                const visTxs = isReordering ? filtered : filtered.slice(0, limit);
+                const hasMore = !isReordering && filtered.length > visTxs.length;
+                const moreTxBtn = hasMore
+                    ? `<div id="fn-tx-sentinel" onclick="app.financeLedgerLimit = (app.financeLedgerLimit || 40) + 40; app.renderFinanceLedger();" class="w-full py-3 rounded-xl bg-slate-100/80 dark:bg-zinc-800/70 text-center text-[10.5px] font-mono font-bold text-slate-500 dark:text-zinc-400 cursor-pointer"><i class="fas fa-circle-notch fa-spin mr-1.5 text-emerald-500"></i>Loading older transactions (${filtered.length - visTxs.length} more)...</div>`
+                    : (filtered.length > 40 ? `<div class="py-2 text-center text-[10px] font-mono text-slate-400">All ${filtered.length} transactions loaded</div>` : '');
 
                 // Determine if custom order breaks strict descending date grouping
                 let useFlatCustom = isReordering;
@@ -29693,6 +29922,7 @@
                 }
 
                 if (isReordering) app.bindFinanceTxDrag();
+                app.bindFinanceInfiniteScroll(hasMore);
             },
 
             setFinanceTxMode: (mode, presetCat = null) => {
@@ -31228,7 +31458,7 @@
                 if (plugin && typeof plugin.openExactAlarmSettings === 'function') {
                     await plugin.openExactAlarmSettings().catch(() => {});
                 } else {
-                    app.showToast('Install v1.3.46 APK to configure exact alarms');
+                    app.showToast('Install v1.3.47 APK to configure exact alarms');
                 }
             },
 
@@ -31364,7 +31594,7 @@
             sendTestCalendarAlert: async (priority = 'normal') => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.testCalendarNotification !== 'function') {
-                    app.showToast('Install the v1.3.46 APK to test native Calendar alerts');
+                    app.showToast('Install the v1.3.47 APK to test native Calendar alerts');
                     return;
                 }
                 try {

@@ -1,5 +1,5 @@
 {
-  "version": "1.3.46",
-  "title": "Separate Finance History Tab (Scroll Fix), Close/Reopen Custom Ledgers With Sealed Animation & Full Emoji Support in Notes",
-  "notes": "Split Finance into dedicated Overview and History sub-tabs with live transaction counts and removed the nested 480px scroll container on History so scrolling up past the top never gets stuck. Added a 1-tap Close/Reopen button inside custom ledgers that morphs the ledger into a gold-accented Closed Statement UI with a drop-in CLOSED seal stamp animation, metallic sweep, final summary report, and 1-tap Reopen animation. Added full color emoji font rendering, Gboard/Android emoji safety, and a built-in categorized Emoji Picker sheet right in the Notes toolbar, + Add menu, and /emoji slash menu."
+  "version": "1.3.47",
+  "title": "Inline Custom-Ledger History & Vault Controls, Infinite-Scroll Full History with Filter, Distinct Focus Week/Month Views & Simplified Schedule Creator",
+  "notes": "Removed the cramped external custom-ledger bar in Finance and moved Close/Reopen, Copy, and Edit cleanly inside the main Vault Dashboard box. Custom ledgers now display History directly at the bottom instead of a separate tab, while Normal ledger keeps History as a separate tab with the month bar removed, a compact Filter drawer button, and full infinite-scroll history that automatically loads older transactions as you scroll. Fixed Focus Schedules Week and Month views to show real 7-day bar charts and monthly circular-ring calendars instead of duplicating the Day bar. Moved dates inside the circular progress rings on the left rail, made Scheduled Blocks full-width with clean 2-row cards (zero overlap), and simplified the Schedule Creator popup with a collapsible More Options drawer."
 }
