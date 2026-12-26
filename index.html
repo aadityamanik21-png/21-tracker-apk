@@ -5577,8 +5577,23 @@
 
                     <!-- RIGHT REGAIN DASHBOARD STAGE (Dynamically adapts to Day / Week / Month!) -->
                     <div class="flex-1 min-w-0 space-y-3">
-                        <!-- 1. Big Focus Goal Circular Progress Ring + Edit Goal -->
-                        <div class="fc-rg-card flex flex-col items-center space-y-3">
+                        <!-- 1A. Compact Period Summary Banner (Shown ONLY in Week & Month — NO giant ring!) -->
+                        <div id="fc-rg-period-banner" class="hidden fc-rg-card items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div id="fc-rg-pb-kicker" class="text-[9.5px] font-mono font-bold uppercase tracking-widest text-slate-400">Week Focus</div>
+                                <div class="flex items-baseline gap-2 mt-0.5">
+                                    <span id="fc-rg-pb-total" class="text-2xl font-black tracking-tight tabular-nums">0m</span>
+                                    <span id="fc-rg-pb-pct" class="text-xs font-mono font-black text-lime-600 dark:text-lime-400">0%</span>
+                                </div>
+                                <div id="fc-rg-pb-sub" class="text-[10px] font-mono text-slate-400 mt-0.5 truncate">Goal 42h · Avg 0m/day</div>
+                            </div>
+                            <button type="button" onclick="app.promptQuickStudyGoal(app.focusRegainDate || app.getTodayISO())" class="px-3.5 py-2 rounded-full bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-xs font-bold flex items-center gap-1.5 shrink-0 transition-colors">
+                                <i class="fas fa-pen text-[10px]"></i><span>Edit Goal</span>
+                            </button>
+                        </div>
+
+                        <!-- 1B. Big Focus Goal Circular Progress Ring (Shown ONLY in Day view!) -->
+                        <div id="fc-rg-ring-card" class="fc-rg-card flex flex-col items-center space-y-3">
                             <div class="relative w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center">
                                 <svg viewBox="0 0 200 200" class="w-full h-full -rotate-90">
                                     <circle cx="100" cy="100" r="78" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="18"/>
@@ -6567,7 +6582,7 @@
                 <div class="flex items-center gap-2">
                     <h3 class="font-black text-base tracking-tight">Settings</h3>
                     <button type="button" onclick="app.checkSelfUpdate(true)" title="Check for updates" class="px-2 py-0.5 rounded-full bg-cyan-500/12 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 text-[10px] font-mono font-bold">
-                        <span id="settings-app-ver">v1.3.47</span>
+                        <span id="settings-app-ver">v1.3.48</span>
                     </button>
                 </div>
                 <button type="button" onclick="app.closeModal('settings-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
@@ -7594,10 +7609,13 @@
     <div id="focus-sched-launch-overlay" role="dialog" aria-modal="true" aria-label="Scheduled Focus">
         <div class="w-full max-w-sm flex items-center justify-between">
             <span id="fsl-time-badge" class="px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/35 text-violet-200 text-[10px] font-mono font-black uppercase tracking-[0.18em]">06:00 – 06:45</span>
-            <button type="button" id="fsl-mute-btn" onclick="app.toggleFocusSchedMusicMute()" class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold flex items-center gap-2">
-                <span id="fsl-eq" class="fsl-eq"><i></i><i></i><i></i></span>
-                <span id="fsl-music-lbl" class="text-[10.5px] text-violet-100">Focus Siren</span>
-            </button>
+            <div class="flex items-center gap-2">
+                <button type="button" id="fsl-mute-btn" onclick="app.toggleFocusSchedMusicMute()" class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold flex items-center gap-2">
+                    <span id="fsl-eq" class="fsl-eq"><i></i><i></i><i></i></span>
+                    <span id="fsl-music-lbl" class="text-[10.5px] text-violet-100">Focus Siren</span>
+                </button>
+                <button type="button" id="fsl-close-btn" onclick="app.skipFocusScheduleLaunch()" title="Dismiss" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 flex items-center justify-center text-xs"><i class="fas fa-times"></i></button>
+            </div>
         </div>
 
         <div class="flex flex-col items-center text-center space-y-4 my-auto w-full max-w-sm">
@@ -9531,7 +9549,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.47',
+            APP_BUILD_VERSION: '1.3.48',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -10587,7 +10605,7 @@
             pinHomeWidget: async (providerClass, label) => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.pinWidget !== 'function') {
-                    app.showToast('Install the v1.3.47 APK to pin widgets directly');
+                    app.showToast('Install the v1.3.48 APK to pin widgets directly');
                     return;
                 }
                 try {
@@ -10729,6 +10747,8 @@
                                 const ssm = oa.match(/^start_sched_(.+)$/);
                                 if (ssm) {
                                     if (app.currentTab !== 'focus') app.switchTab('focus');
+                if (typeof app.setFocusSubTab === 'function') app.setFocusSubTab('timer');
+                                    if (typeof app.setFocusSubTab === 'function') app.setFocusSubTab('timer');
                                     if (typeof app.startFocusScheduleDirectly === 'function') {
                                         app.startFocusScheduleDirectly(ssm[1]);
                                     }
@@ -10746,9 +10766,10 @@
                                 if (fm) {
                                     const mins = Math.max(5, Math.min(240, parseInt(fm[1], 10) || 25));
                                     if (app.currentTab !== 'focus') app.switchTab('focus');
+                                    if (typeof app.setFocusSubTab === 'function') app.setFocusSubTab('timer');
                                     if (!app.focus.running && !app.focus.onBreak && !app.focus.onPrime) {
                                         app.applyQuickFocusMins(mins);
-                                        app.toggleFocusRun(true);
+                                        app.toggleFocusRun(true, true);
                                     }
                                 } else if (sm) {
                                     app.openStreakModal(sm[1]);
@@ -11157,9 +11178,32 @@
                     if (bp && typeof bp.addListener === 'function' && !app._widgetDeepLinkBound) {
                         app._widgetDeepLinkBound = true;
                         bp.addListener('focusScheduleFired', (ev) => {
-                            const sid = ev && ev.schedId ? String(ev.schedId) : '';
-                            if (sid && typeof app.triggerFocusScheduleById === 'function') {
+                            if (!ev) return;
+                            const sid = ev.schedId ? String(ev.schedId) : '';
+                            const saved = sid ? (app.focusSchedules || []).find(s => s && s.id === sid) : null;
+                            if (saved && typeof app.triggerFocusScheduleById === 'function') {
                                 app.triggerFocusScheduleById(sid, false);
+                            } else if (typeof app.openFocusScheduleLaunch === 'function') {
+                                const tr = String(ev.timeRange || '');
+                                const parts = tr.split(/[–-]/).map(s => s.trim());
+                                app.openFocusScheduleLaunch({
+                                    id: sid || ('fs_live_' + Date.now()),
+                                    title: ev.title || 'Focus Session',
+                                    time: parts[0] || 'NOW',
+                                    endTime: parts[1] || '',
+                                    mins: parseInt(ev.mins, 10) || 45,
+                                    mode: ev.mode || 'timer',
+                                    category: ev.category || 'study',
+                                    music: ev.music || 'siren',
+                                    strictMode: ev.strictMode !== false,
+                                    theme: ev.theme || 'violet',
+                                    message: ev.message || '',
+                                    vibrate: ev.vibrate || 'urgent',
+                                    escalate: ev.escalate !== false,
+                                    snoozeMin: parseInt(ev.snoozeMin, 10) || 5,
+                                    hardcore: Boolean(ev.hardcore),
+                                    autoStartSec: parseInt(ev.autoStartSec, 10) || 0
+                                });
                             }
                         });
                         bp.addListener('widgetDeepLink', () => {
@@ -19996,7 +20040,7 @@
                     app.renderPastVRAudit(container, dateStr, m);
                     return;
                 }
-                const { v, log, dayTasks, priorities, plannedHrs, loggedHrs, evalBlocks, prioTotal, prioDone, taskTotal, taskDone, blockTotal, blockDone, studyGoalHrs, studyGoalPct, totalPlanned, totalExecutedDisplay, alignment, gap } = m;
+                const { v, log, dayTasks, priorities, plannedHrs, loggedHrs, evalBlocks, prioTotal, prioDone, taskTotal, taskDone, blockTotal, blockDone, studyGoalHrs, studyGoalPct, totalFocusHrs, totalPlanned, totalExecutedDisplay, alignment, gap } = m;
 
                 const hasPlan = totalPlanned > 0;
                 const verdictText = !hasPlan ? 'NO PLAN' : alignment >= 80 ? 'LOCKED IN' : alignment >= 50 ? 'DRIFTING' : 'REALITY GAP';
@@ -20033,8 +20077,8 @@
                         return `
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 sm:mt-4 pt-3 border-t border-white/10">
                         <div class="vr-pillar-tile">
-                            <div class="text-[8.5px] font-mono uppercase tracking-wider text-slate-400">Study Goal</div>
-                            <div class="text-sm font-black font-mono mt-0.5">${loggedHrs.study}<span class="text-[10px] text-slate-500">/${studyGoalHrs}h</span></div>
+                            <div class="text-[8.5px] font-mono uppercase tracking-wider text-slate-400">Focus Goal</div>
+                            <div class="text-sm font-black font-mono mt-0.5">${totalFocusHrs}<span class="text-[10px] text-slate-500">/${studyGoalHrs}h</span></div>
                             <div class="vr-pillar-track"><div class="vr-pillar-fill" style="width:${studyGoalPct}%;background:${colFor(studyGoalPct, studyGoalHrs)};"></div></div>
                         </div>
                         <div class="vr-pillar-tile">
@@ -24672,31 +24716,28 @@
                     const startT = s.time || '06:00';
                     const endT = s.endTime || app._fmtMinToHHMM(app._parseMin(startT) + (parseInt(s.mins, 10) || 45));
                     const barCol = themeCol[s.theme] || '#8b5cf6';
-                    const mName = app.SCHED_MUSIC_NAMES[s.music] || 'Focus Siren';
+                    const isOff = s.enabled === false;
                     return `
-                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800 space-y-2">
-                        <!-- Row 1: Title + Play & Toggle Controls (ZERO collision!) -->
-                        <div class="flex items-center justify-between gap-2.5">
-                            <button type="button" onclick="app.openFocusSchedModal('${s.id}')" class="flex items-center gap-2 min-w-0 flex-1 text-left">
-                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${barCol}; opacity:${s.enabled === false ? 0.35 : 1};"></span>
-                                <span class="text-xs font-extrabold truncate ${s.enabled === false ? 'opacity-45 line-through' : ''}">${escapeHTML(s.title || 'Focus Session')}</span>
-                            </button>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <button type="button" onclick="app.triggerFocusScheduleById('${s.id}', true)" title="Launch Now" class="w-7 h-7 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-600 dark:text-violet-300 flex items-center justify-center text-[10px]">
-                                    <i class="fas fa-play"></i>
-                                </button>
-                                <button type="button" onclick="app.toggleFocusScheduleEnabled('${s.id}')" class="ab-switch ${s.enabled !== false ? 'is-on' : ''}" aria-label="Toggle Schedule"></button>
+                    <div class="px-3.5 py-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800 flex items-center justify-between gap-3 ${isOff ? 'opacity-55' : ''}">
+                        <button type="button" onclick="app.openFocusSchedModal('${s.id}')" class="flex items-center gap-3 min-w-0 flex-1 text-left">
+                            <span class="w-1 h-9 rounded-full shrink-0" style="background:${barCol};"></span>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-baseline gap-1.5">
+                                    <span class="text-[15px] font-mono font-black tracking-tight text-slate-900 dark:text-white whitespace-nowrap">${escapeHTML(startT)}</span>
+                                    <span class="text-[11px] font-mono text-slate-400 whitespace-nowrap">– ${escapeHTML(endT)}</span>
+                                    ${s.hardcore ? '<i class="fas fa-lock text-[9.5px] text-rose-500 ml-0.5" title="Hardcore (No Skip)"></i>' : ''}
+                                </div>
+                                <div class="text-[11px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">
+                                    <span class="font-bold text-slate-700 dark:text-zinc-200">${escapeHTML(s.title || 'Focus Session')}</span> · ${app._fmtDurShort(s.mins)} · ${app._fmtSchedDays(s.days)}
+                                </div>
                             </div>
-                        </div>
-                        <!-- Row 2: Clean Single-Line Time Window + Meta Badges -->
-                        <button type="button" onclick="app.openFocusSchedModal('${s.id}')" class="w-full flex items-center justify-between gap-2 pl-4 text-left">
-                            <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
-                                <span class="text-[11px] font-mono font-black text-violet-600 dark:text-violet-300 whitespace-nowrap">${escapeHTML(startT)} – ${escapeHTML(endT)}</span>
-                                <span class="text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 whitespace-nowrap">${app._fmtDurShort(s.mins)}</span>
-                                ${s.hardcore ? '<span class="text-[8.5px] font-mono font-black px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-500 whitespace-nowrap">NO SKIP</span>' : ''}
-                            </div>
-                            <span class="text-[10px] font-mono text-slate-400 truncate shrink-0 max-w-[44%]">${app._fmtSchedDays(s.days)} · ${escapeHTML(mName)}</span>
                         </button>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="app.triggerFocusScheduleById('${s.id}', true)" title="Start Now" class="w-8 h-8 rounded-full bg-violet-500/15 hover:bg-violet-500/25 text-violet-600 dark:text-violet-300 flex items-center justify-center text-[10px]">
+                                <i class="fas fa-play"></i>
+                            </button>
+                            <button type="button" onclick="app.toggleFocusScheduleEnabled('${s.id}')" class="ab-switch ${!isOff ? 'is-on' : ''}" aria-label="Toggle Schedule"></button>
+                        </div>
                     </div>`;
                 }).join('');
             },
@@ -25093,6 +25134,13 @@
                 }
                 if (eq) eq.classList.toggle('is-muted', musicChoice === 'silent');
                 if (subRow) subRow.classList.toggle('hidden', Boolean(sched.hardcore));
+                const closeX = document.getElementById('fsl-close-btn');
+                if (closeX) closeX.classList.toggle('hidden', Boolean(sched.hardcore));
+                try {
+                    if (navigator.vibrate && sched.vibrate !== 'off') {
+                        navigator.vibrate(sched.vibrate === 'pulse' ? [260, 480, 260] : [420, 160, 420, 160, 520]);
+                    }
+                } catch (e) {}
                 if (snzLbl) snzLbl.textContent = `Snooze ${sched.snoozeMin || 5}m`;
 
                 let remAuto = parseInt(sched.autoStartSec, 10) || 0;
@@ -25283,6 +25331,7 @@
             },
 
             stopFocusSchedMusic: (stopPrimeToo = false) => {
+                try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
                 if (app._schedMusicTimer) { clearInterval(app._schedMusicTimer); app._schedMusicTimer = null; }
                 if (Array.isArray(app._schedMusicNodes)) {
                     app._schedMusicNodes.forEach(n => { try { if (n.stop) n.stop(); if (n.disconnect) n.disconnect(); } catch (e) {} });
@@ -25984,7 +26033,18 @@
                 const aggHrs = aggMins / 60;
                 const aggPct = aggGoalHrs > 0 ? Math.min(100, Math.round((aggHrs / aggGoalHrs) * 100)) : 0;
 
-                // Update Big Circular Ring
+                // Hide Big Round Focus Ring in Week & Month! Hide Left Date Rail in Month (gives Calendar full width!)
+                const ringCardEl = document.getElementById('fc-rg-ring-card');
+                const periodBanEl = document.getElementById('fc-rg-period-banner');
+                const railWrapEl = document.getElementById('fc-rg-rail-wrap');
+                if (ringCardEl) ringCardEl.classList.toggle('hidden', scope !== 'day');
+                if (periodBanEl) {
+                    periodBanEl.classList.toggle('hidden', scope === 'day');
+                    periodBanEl.classList.toggle('flex', scope !== 'day');
+                }
+                if (railWrapEl) railWrapEl.classList.toggle('hidden', scope === 'month');
+
+                // Update Big Circular Ring (Day) + Compact Period Banner (Week / Month)
                 const ringArc = document.getElementById('fc-rg-ring-arc');
                 const ringCirc = 2 * Math.PI * 78;
                 if (ringArc) {
@@ -25998,7 +26058,11 @@
                 const scopePrefix = scope === 'week' ? 'Week goal' : scope === 'month' ? 'Month goal' : 'Focus goal';
                 setT('fc-rg-goal-pill', `${scopePrefix} ${gDisp}`);
                 const avgMins = scopeDates.length > 0 ? Math.round(aggMins / scopeDates.length) : 0;
-                setT('fc-rg-pct-badge', scope === 'day' ? `${aggPct}%` : `${aggPct}% · Avg ${app._fmtFocusDurClean(avgMins)}/d`);
+                setT('fc-rg-pct-badge', `${aggPct}%`);
+                setT('fc-rg-pb-kicker', scope === 'week' ? 'Weekly Focus' : 'Monthly Focus');
+                setT('fc-rg-pb-total', app._fmtFocusDurClean(aggMins));
+                setT('fc-rg-pb-pct', `${aggPct}%`);
+                setT('fc-rg-pb-sub', `${scopePrefix} ${gDisp} · Avg ${app._fmtFocusDurClean(avgMins)}/day`);
 
                 // 4. Render DISTINCT Summary Card for Day vs Week vs Month!
                 const sumBody = document.getElementById('fc-rg-summary-body');
@@ -31458,7 +31522,7 @@
                 if (plugin && typeof plugin.openExactAlarmSettings === 'function') {
                     await plugin.openExactAlarmSettings().catch(() => {});
                 } else {
-                    app.showToast('Install v1.3.47 APK to configure exact alarms');
+                    app.showToast('Install v1.3.48 APK to configure exact alarms');
                 }
             },
 
@@ -31594,7 +31658,7 @@
             sendTestCalendarAlert: async (priority = 'normal') => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.testCalendarNotification !== 'function') {
-                    app.showToast('Install the v1.3.47 APK to test native Calendar alerts');
+                    app.showToast('Install the v1.3.48 APK to test native Calendar alerts');
                     return;
                 }
                 try {
@@ -31983,7 +32047,6 @@
                                 subText: 'Scheduled Focus',
                                 kind: 'focus_schedule',
                                 priority: 'urgent',
-                                snoozeMin: 5,
                                 openTab: 'focus',
                                 openAction: `launch_sched_${fs.id}`,
                                 schedId: fs.id || '',

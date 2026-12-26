@@ -56,7 +56,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.47).
+ * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.48).
  * Tracks MainActivity foreground/background lifecycle and excludes system/launcher apps
  * from the installed apps picker, plus home-screen widget snapshot & action sync.
  */
@@ -84,12 +84,31 @@ public class AppBlockerPlugin extends Plugin {
         }
     }
 
-    public static boolean emitFocusScheduleFired(String schedId) {
+    public static boolean emitFocusScheduleFired(
+            String schedId, String title, String timeRange, int mins,
+            String mode, String category, String music, boolean strictMode,
+            String theme, String message, String vibrate, boolean escalate,
+            int snoozeMin, boolean hardcore, int autoStartSec) {
         AppBlockerPlugin inst = activeInstance;
         if (inst == null) return false;
         try {
             JSObject ev = new JSObject();
+            ev.put("id", schedId != null ? schedId : "");
             ev.put("schedId", schedId != null ? schedId : "");
+            ev.put("title", title != null ? title : "Focus Session");
+            ev.put("timeRange", timeRange != null ? timeRange : "NOW");
+            ev.put("mins", mins > 0 ? mins : 45);
+            ev.put("mode", mode != null ? mode : "timer");
+            ev.put("category", category != null ? category : "study");
+            ev.put("music", music != null ? music : "siren");
+            ev.put("strictMode", strictMode);
+            ev.put("theme", theme != null ? theme : "violet");
+            ev.put("message", message != null ? message : "");
+            ev.put("vibrate", vibrate != null ? vibrate : "urgent");
+            ev.put("escalate", escalate);
+            ev.put("snoozeMin", snoozeMin > 0 ? snoozeMin : 5);
+            ev.put("hardcore", hardcore);
+            ev.put("autoStartSec", Math.max(0, autoStartSec));
             inst.notifyListeners("focusScheduleFired", ev);
             return true;
         } catch (Throwable ignored) {
@@ -948,7 +967,7 @@ public class AppBlockerPlugin extends Plugin {
                 conn.setInstanceFollowRedirects(false);
                 conn.setConnectTimeout(18000);
                 conn.setReadTimeout(30000);
-                conn.setRequestProperty("User-Agent", "Strict21-Android-Updater/1.3.47");
+                conn.setRequestProperty("User-Agent", "Strict21-Android-Updater/1.3.48");
                 conn.setRequestProperty("Accept", "application/octet-stream, application/vnd.android.package-archive, */*");
                 int code = conn.getResponseCode();
                 if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
