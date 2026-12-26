@@ -57,7 +57,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.53).
+ * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.54).
  * Tracks MainActivity foreground/background lifecycle and excludes system/launcher apps
  * from the installed apps picker, plus home-screen widget snapshot & action sync.
  */
@@ -991,7 +991,7 @@ public class AppBlockerPlugin extends Plugin {
                 conn.setInstanceFollowRedirects(false);
                 conn.setConnectTimeout(18000);
                 conn.setReadTimeout(30000);
-                conn.setRequestProperty("User-Agent", "Strict21-Android-Updater/1.3.53");
+                conn.setRequestProperty("User-Agent", "Strict21-Android-Updater/1.3.54");
                 conn.setRequestProperty("Accept", "application/octet-stream, application/vnd.android.package-archive, */*");
                 int code = conn.getResponseCode();
                 if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
@@ -1356,5 +1356,26 @@ public class AppBlockerPlugin extends Plugin {
                 call.reject("Auto-backup save failed: " + (e.getMessage() != null ? e.getMessage() : "IO error"));
             }
         });
+    }
+
+    @PluginMethod
+    public void startAlarmVibration(PluginCall call) {
+        String mode = call.getString("mode", "urgent");
+        try {
+            FocusScheduleOverlay.startVibrationPublic(getContext(), mode);
+        } catch (Throwable ignored) {}
+        JSObject ret = new JSObject();
+        ret.put("ok", true);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void stopAlarmVibration(PluginCall call) {
+        try {
+            FocusScheduleOverlay.stopVibrationPublic();
+        } catch (Throwable ignored) {}
+        JSObject ret = new JSObject();
+        ret.put("ok", true);
+        call.resolve(ret);
     }
 }

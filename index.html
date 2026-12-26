@@ -691,6 +691,67 @@
         #focus-strict-overlay.on-prime {
             background: radial-gradient(circle at 50% 42%, rgba(139, 92, 246, 0.22), transparent 56%), #09090b;
         }
+        /* Horizontal Stand Layout for Maximized Active Focus Popup (v1.3.54) */
+        @media (orientation: landscape) and (max-height: 600px) {
+            #focus-strict-overlay {
+                display: grid;
+                grid-template-columns: minmax(200px, 46%) minmax(240px, 54%);
+                grid-template-rows: auto 1fr;
+                column-gap: 24px;
+                row-gap: 12px;
+                align-items: center;
+                justify-items: center;
+                padding: 14px max(24px, env(safe-area-inset-right)) 14px max(24px, env(safe-area-inset-left));
+                background: radial-gradient(circle at 26% 50%, rgba(59, 130, 246, 0.16), transparent 54%), #09090b;
+            }
+            #focus-strict-overlay.on-break {
+                background: radial-gradient(circle at 26% 50%, rgba(16, 185, 129, 0.2), transparent 54%), #09090b;
+            }
+            #focus-strict-overlay.on-prime {
+                background: radial-gradient(circle at 26% 50%, rgba(139, 92, 246, 0.22), transparent 54%), #09090b;
+            }
+            #focus-strict-overlay .fso-stage {
+                grid-column: 1;
+                grid-row: 1 / span 2;
+                margin: 0 !important;
+                padding: 0 !important;
+                justify-content: center;
+            }
+            #focus-strict-overlay .fso-ring-wrap {
+                width: min(68vh, 224px) !important;
+                height: min(68vh, 224px) !important;
+            }
+            #focus-strict-overlay #fso-time {
+                font-size: clamp(2rem, 10.5vh, 3.1rem) !important;
+                line-height: 1;
+            }
+            #focus-strict-overlay #fso-task {
+                margin-top: 6px !important;
+                max-width: 150px !important;
+            }
+            #focus-strict-overlay #fso-break-pills,
+            #focus-strict-overlay #fso-prime-bar {
+                margin-top: 8px !important;
+                max-width: 100% !important;
+            }
+            #focus-strict-overlay .fso-top {
+                grid-column: 2;
+                grid-row: 1;
+                width: 100%;
+                max-width: 340px;
+                align-self: end;
+                padding-bottom: 6px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            }
+            #focus-strict-overlay .fso-dock {
+                grid-column: 2;
+                grid-row: 2;
+                width: 100%;
+                max-width: 340px;
+                align-self: start;
+                padding-top: 4px;
+            }
+        }
         #prime-yt-pip {
             position: fixed; left: 50%; top: 50%;
             transform: translate(-50%, -50%);
@@ -3708,6 +3769,52 @@
         .fsl-eq i:nth-child(2) { animation-delay: 0.2s; background: #34d399; }
         .fsl-eq i:nth-child(3) { animation-delay: 0.4s; }
         .fsl-eq.is-muted i { animation: none; transform: scaleY(0.25); opacity: 0.45; }
+        @media (orientation: landscape) and (max-height: 600px) {
+            #focus-sched-launch-overlay {
+                padding: 12px max(22px, env(safe-area-inset-right)) 14px max(22px, env(safe-area-inset-left));
+                justify-content: space-between;
+                gap: 8px;
+            }
+            #focus-sched-launch-overlay .fsl-top { max-width: 780px; }
+            #focus-sched-launch-overlay .fsl-body {
+                max-width: 780px;
+                flex-direction: row !important;
+                align-items: center !important;
+                justify-content: center !important;
+                text-align: left !important;
+                gap: 24px !important;
+                margin: auto 0 !important;
+            }
+            #focus-sched-launch-overlay .fsl-body > * { margin-top: 0 !important; }
+            #focus-sched-launch-overlay .fsl-visual {
+                flex-shrink: 0;
+                width: 40%;
+                align-items: center;
+                text-align: center;
+            }
+            #focus-sched-launch-overlay .fsl-info {
+                flex: 1;
+                min-width: 0;
+                text-align: left !important;
+            }
+            #focus-sched-launch-overlay #fsl-live-clock { font-size: 2rem !important; }
+            #focus-sched-launch-overlay .fsl-reactor { width: 118px !important; height: 118px !important; }
+            #focus-sched-launch-overlay .fsl-core { width: 88px !important; height: 88px !important; }
+            #focus-sched-launch-overlay #fsl-dur-big { font-size: 1.2rem !important; }
+            #focus-sched-launch-overlay #fsl-title { font-size: 1.35rem !important; }
+            #focus-sched-launch-overlay #fsl-quote-card { padding: 8px 12px !important; margin-top: 6px !important; }
+            #focus-sched-launch-overlay .fsl-dock {
+                max-width: 780px;
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                gap: 10px;
+            }
+            #focus-sched-launch-overlay .fsl-dock > * { margin-top: 0 !important; }
+            #focus-sched-launch-overlay #fsl-start-btn { flex: 1.4; padding-top: 11px; padding-bottom: 11px; }
+            #focus-sched-launch-overlay #fsl-sub-row { flex: 1; }
+            #focus-sched-launch-overlay #fsl-sub-row button { padding-top: 11px; padding-bottom: 11px; }
+        }
         .fs-day-btn {
             width: 32px; height: 32px; border-radius: 9999px;
             font-size: 11px; font-weight: 800;
@@ -6607,7 +6714,7 @@
                 <div class="flex items-center gap-2">
                     <h3 class="font-black text-base tracking-tight">Settings</h3>
                     <button type="button" onclick="app.checkSelfUpdate(true)" title="Check for updates" class="px-2 py-0.5 rounded-full bg-cyan-500/12 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 text-[10px] font-mono font-bold">
-                        <span id="settings-app-ver">v1.3.53</span>
+                        <span id="settings-app-ver">v1.3.54</span>
                     </button>
                 </div>
                 <button type="button" onclick="app.closeModal('settings-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
@@ -7256,9 +7363,9 @@
         </div>
     </div>
 
-    <!-- FULLSCREEN STRICT LOCK-IN OVERLAY -->
+    <!-- FULLSCREEN STRICT LOCK-IN OVERLAY (Portrait + Horizontal Landscape Stand · v1.3.54) -->
     <div id="focus-strict-overlay">
-        <div class="w-full max-w-md flex items-center justify-between">
+        <div class="fso-top w-full max-w-md flex items-center justify-between">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-black uppercase tracking-widest text-emerald-400">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 goal-beacon"></span>
                 <span id="fso-phase">LOCKED IN</span>
@@ -7269,8 +7376,8 @@
             </div>
         </div>
 
-        <div class="flex flex-col items-center text-center my-auto py-6">
-            <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
+        <div class="fso-stage flex flex-col items-center text-center my-auto py-6">
+            <div class="fso-ring-wrap relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
                 <svg viewBox="0 0 240 240" class="w-full h-full -rotate-90">
                     <circle cx="120" cy="120" r="102" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7"/>
                     <circle id="fso-ring" cx="120" cy="120" r="102" fill="none" stroke="#3b82f6" stroke-width="7" stroke-linecap="round" stroke-dasharray="640.88" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.5s linear, stroke 0.25s ease;"/>
@@ -7294,7 +7401,7 @@
             </div>
         </div>
 
-        <div class="w-full max-w-xs space-y-2">
+        <div class="fso-dock w-full max-w-xs space-y-2">
             <div class="flex items-center justify-center gap-2">
                 <button type="button" id="fso-toggle-btn" onclick="app.toggleFocusRun()" class="flex-1 min-w-0 h-12 px-4 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2">
                     <i class="fas fa-pause text-xs"></i><span>Pause</span>
@@ -7600,10 +7707,10 @@
         </div>
     </div>
 
-    <!-- FULLSCREEN BADASS MISSION-LOCK SCHEDULED FOCUS POPUP (v1.3.50) -->
+    <!-- FULLSCREEN BADASS MISSION-LOCK SCHEDULED FOCUS POPUP (Portrait + Landscape · v1.3.54) -->
     <div id="focus-sched-launch-overlay" role="dialog" aria-modal="true" aria-label="Scheduled Focus">
         <!-- Top Tactical HUD Bar -->
-        <div class="relative z-[2] w-full max-w-sm flex items-center justify-between gap-2">
+        <div class="fsl-top relative z-[2] w-full max-w-sm flex items-center justify-between gap-2">
             <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.07] border border-white/15 text-[10px] font-mono font-black uppercase tracking-[0.2em] text-white">
                 <span class="fsl-beacon-dot"></span>
                 <span id="fsl-hud-tag">MISSION LOCK</span>
@@ -7617,28 +7724,30 @@
             </div>
         </div>
 
-        <!-- Center Reactor & Mission Dossier -->
-        <div class="relative z-[2] flex flex-col items-center text-center space-y-4 my-auto w-full max-w-sm">
-            <!-- Live Ticking Clock + Window Pill -->
-            <div class="space-y-1">
-                <div id="fsl-live-clock" class="text-4xl sm:text-5xl font-mono font-black tracking-tight text-white tabular-nums leading-none">06:00</div>
-                <span id="fsl-time-badge" class="inline-block px-3 py-0.5 rounded-full bg-white/[0.07] border border-white/12 text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-slate-300">06:00 – 06:45</span>
-            </div>
+        <!-- Center Reactor & Mission Dossier (Splits Left/Right in Landscape!) -->
+        <div class="fsl-body relative z-[2] flex flex-col items-center text-center space-y-4 my-auto w-full max-w-sm">
+            <div class="fsl-visual flex flex-col items-center space-y-3">
+                <!-- Live Ticking Clock + Window Pill -->
+                <div class="space-y-1">
+                    <div id="fsl-live-clock" class="text-4xl sm:text-5xl font-mono font-black tracking-tight text-white tabular-nums leading-none">06:00</div>
+                    <span id="fsl-time-badge" class="inline-block px-3 py-0.5 rounded-full bg-white/[0.07] border border-white/12 text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-slate-300">06:00 – 06:45</span>
+                </div>
 
-            <!-- Dual Sonar Reactor Orb -->
-            <div id="fsl-halo" class="fsl-reactor">
-                <span class="fsl-sonar"></span>
-                <span class="fsl-sonar fsl-sonar-2"></span>
-                <span class="fsl-spin-arc"></span>
-                <div id="fsl-core" class="fsl-core">
-                    <i class="fas fa-bolt text-amber-300 text-lg mb-0.5"></i>
-                    <span id="fsl-dur-big" class="text-2xl font-mono font-black text-white leading-none">45m</span>
-                    <span id="fsl-core-sub" class="text-[8.5px] font-mono font-black uppercase tracking-[0.22em] text-slate-300 mt-1">LOCK IN</span>
+                <!-- Dual Sonar Reactor Orb -->
+                <div id="fsl-halo" class="fsl-reactor">
+                    <span class="fsl-sonar"></span>
+                    <span class="fsl-sonar fsl-sonar-2"></span>
+                    <span class="fsl-spin-arc"></span>
+                    <div id="fsl-core" class="fsl-core">
+                        <i class="fas fa-bolt text-amber-300 text-lg mb-0.5"></i>
+                        <span id="fsl-dur-big" class="text-2xl font-mono font-black text-white leading-none">45m</span>
+                        <span id="fsl-core-sub" class="text-[8.5px] font-mono font-black uppercase tracking-[0.22em] text-slate-300 mt-1">LOCK IN</span>
+                    </div>
                 </div>
             </div>
 
             <!-- Mission Title & Telemetry -->
-            <div class="space-y-2 w-full">
+            <div class="fsl-info space-y-2 w-full">
                 <div id="fsl-kicker" class="text-[10.5px] font-mono font-black uppercase tracking-[0.28em]">⚡ TIME TO EXECUTE</div>
                 <h2 id="fsl-title" class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">Morning Deep Work</h2>
                 <div id="fsl-meta" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.08] border border-white/12 text-[10.5px] font-mono font-bold text-slate-200 uppercase tracking-wider">Timer · Study · Strict</div>
@@ -7649,7 +7758,7 @@
         </div>
 
         <!-- Electric Bottom Action Dock -->
-        <div class="relative z-[2] w-full max-w-sm space-y-2.5">
+        <div class="fsl-dock relative z-[2] w-full max-w-sm space-y-2.5">
             <button type="button" id="fsl-start-btn" onclick="app.acceptFocusScheduleLaunch()" class="fsl-ignite-btn w-full py-4 rounded-2xl text-white font-black text-sm uppercase tracking-[0.16em] flex items-center justify-center gap-2.5 active:scale-[0.98] transition-transform">
                 <i class="fas fa-bolt text-sm"></i><span id="fsl-start-lbl">Ignite Focus</span>
             </button>
@@ -9572,7 +9681,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.53',
+            APP_BUILD_VERSION: '1.3.54',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -10628,7 +10737,7 @@
             pinHomeWidget: async (providerClass, label) => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.pinWidget !== 'function') {
-                    app.showToast('Install the v1.3.53 APK to pin widgets directly');
+                    app.showToast('Install the v1.3.54 APK to pin widgets directly');
                     return;
                 }
                 try {
@@ -25450,8 +25559,14 @@
                 const closeX = document.getElementById('fsl-close-btn');
                 if (closeX) closeX.classList.toggle('hidden', Boolean(sched.hardcore));
                 try {
-                    if (navigator.vibrate && sched.vibrate !== 'off') {
-                        navigator.vibrate(sched.vibrate === 'pulse' ? [260, 480, 260] : [420, 160, 420, 160, 520]);
+                    const vibMode = sched.vibrate || 'urgent';
+                    if (vibMode !== 'off') {
+                        const bp = app.getBlockerPlugin ? app.getBlockerPlugin() : null;
+                        if (bp && typeof bp.startAlarmVibration === 'function') {
+                            bp.startAlarmVibration({ mode: vibMode }).catch(() => {});
+                        } else if (navigator.vibrate) {
+                            navigator.vibrate(vibMode === 'pulse' ? [300, 460, 300, 460, 300] : [480, 180, 480, 180, 620]);
+                        }
                     }
                 } catch (e) {}
                 if (snzLbl) snzLbl.textContent = `Snooze ${sched.snoozeMin || 5}m`;
@@ -25533,32 +25648,37 @@
                         const now = ctx.currentTime;
                         if (kind === 'siren') {
                             const osc = ctx.createOscillator();
+                            const flt = ctx.createBiquadFilter();
                             const g = ctx.createGain();
-                            osc.type = 'sawtooth';
+                            osc.type = 'triangle';
+                            flt.type = 'lowpass'; flt.frequency.setValueAtTime(1850, now);
                             osc.frequency.setValueAtTime(520, now);
-                            osc.frequency.linearRampToValueAtTime(1020, now + 0.85);
+                            osc.frequency.linearRampToValueAtTime(980, now + 0.85);
                             osc.frequency.linearRampToValueAtTime(520, now + 1.7);
-                            const v = getVol(0.16);
-                            g.gain.setValueAtTime(0.001, now);
-                            g.gain.linearRampToValueAtTime(v, now + 0.08);
-                            g.gain.setValueAtTime(v, now + 1.55);
-                            g.gain.exponentialRampToValueAtTime(0.001, now + 1.75);
-                            osc.connect(g).connect(ctx.destination);
+                            const v = getVol(0.24);
+                            g.gain.setValueAtTime(0.0001, now);
+                            g.gain.linearRampToValueAtTime(v, now + 0.09);
+                            g.gain.setValueAtTime(v, now + 1.56);
+                            g.gain.linearRampToValueAtTime(0.0001, now + 1.74);
+                            osc.connect(flt).connect(g).connect(ctx.destination);
                             osc.start(now); osc.stop(now + 1.78);
-                            app._schedMusicNodes.push(osc, g);
+                            app._schedMusicNodes.push(osc, flt, g);
                         } else if (kind === 'alarm_beep') {
-                            [0, 0.22, 0.44].forEach((off, idx) => {
+                            [0, 0.24, 0.48].forEach((off, idx) => {
                                 const osc = ctx.createOscillator();
+                                const flt = ctx.createBiquadFilter();
                                 const g = ctx.createGain();
-                                osc.type = 'square';
+                                osc.type = 'triangle';
+                                flt.type = 'lowpass'; flt.frequency.setValueAtTime(2200, now + off);
                                 osc.frequency.setValueAtTime(idx === 2 ? 1046.5 : 880, now + off);
-                                const v = getVol(0.14);
-                                g.gain.setValueAtTime(0.001, now + off);
-                                g.gain.linearRampToValueAtTime(v, now + off + 0.015);
-                                g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.14);
-                                osc.connect(g).connect(ctx.destination);
+                                const v = getVol(0.22);
+                                g.gain.setValueAtTime(0.0001, now + off);
+                                g.gain.linearRampToValueAtTime(v, now + off + 0.018);
+                                g.gain.setValueAtTime(v, now + off + 0.11);
+                                g.gain.linearRampToValueAtTime(0.0001, now + off + 0.145);
+                                osc.connect(flt).connect(g).connect(ctx.destination);
                                 osc.start(now + off); osc.stop(now + off + 0.16);
-                                app._schedMusicNodes.push(osc, g);
+                                app._schedMusicNodes.push(osc, flt, g);
                             });
                         } else if (kind === 'radar') {
                             const osc = ctx.createOscillator();
@@ -25644,7 +25764,11 @@
             },
 
             stopFocusSchedMusic: (stopPrimeToo = false) => {
-                try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+                try {
+                    const bp = app.getBlockerPlugin ? app.getBlockerPlugin() : null;
+                    if (bp && typeof bp.stopAlarmVibration === 'function') bp.stopAlarmVibration().catch(() => {});
+                    if (navigator.vibrate) navigator.vibrate(0);
+                } catch (e) {}
                 if (app._schedMusicTimer) { clearInterval(app._schedMusicTimer); app._schedMusicTimer = null; }
                 if (Array.isArray(app._schedMusicNodes)) {
                     app._schedMusicNodes.forEach(n => { try { if (n.stop) n.stop(); if (n.disconnect) n.disconnect(); } catch (e) {} });
@@ -31849,7 +31973,7 @@
                 if (plugin && typeof plugin.openExactAlarmSettings === 'function') {
                     await plugin.openExactAlarmSettings().catch(() => {});
                 } else {
-                    app.showToast('Install v1.3.53 APK to configure exact alarms');
+                    app.showToast('Install v1.3.54 APK to configure exact alarms');
                 }
             },
 
@@ -31985,7 +32109,7 @@
             sendTestCalendarAlert: async (priority = 'normal') => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.testCalendarNotification !== 'function') {
-                    app.showToast('Install the v1.3.53 APK to test native Calendar alerts');
+                    app.showToast('Install the v1.3.54 APK to test native Calendar alerts');
                     return;
                 }
                 try {

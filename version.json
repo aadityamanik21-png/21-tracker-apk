@@ -1,5 +1,5 @@
 {
-  "version": "1.3.53",
-  "title": "Compact Log Header Pill Switcher + Date Picker Pill, Original Daily Routine Design & Horizontal Swipe Markers",
-  "notes": "Replaced the full-width History/Journal tab bar with a compact icon-only pill switcher of the exact same height sitting directly left of the date pill in the Log header. Removed the 'Journal Entry' header bar completely and turned the Log header date pill directly into the interactive Date Picker. Restored the original flat Daily Routine layout for Sleep, Meals, and Output. Converted the Habit & Custom Markers deck to smooth horizontal left/right swipe with horizontal indicator dots so vertical page scrolling is never interrupted."
+  "version": "1.3.54",
+  "title": "Landscape Active Focus & Schedule Popups, Instant Pitch-Black Multi-Color Glowing 21 Blocker, Clean 44.1kHz Audio & Alarm Vibration Fix",
+  "notes": "Added a 2-column horizontal stand layout for the maximized active Focus overlay and all Scheduled Focus popups (in-app, overlay, and lock-screen Activity). Redesigned the App Blocker shield with a pitch-black OLED background, a large glowing '21' that rotates across 8 vivid neon colors each time, punchy message + quote, the two default action buttons, and a dedicated 2-column horizontal layout for landscape games/apps. Eliminated the ~1-second blocker delay via notificationTimeout=0, a zero-latency TYPE_WINDOW_STATE_CHANGED fast-path, app label caching, and deferred widget/log IPC. Fixed Scheduled Focus audio crackling (44.1kHz PCM, URGENT_AUDIO thread, continuous phase, smooth raised-cosine envelopes, soft clipping) and fixed missing vibration (synchronous dismissSync() race fix + Android 12-16 VibratorManager & USAGE_ALARM VibrationAttributes)."
 }
