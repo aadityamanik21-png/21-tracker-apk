@@ -1,5 +1,5 @@
 /**
- * 21 — Automatic Native Injector (v1.3.46 · Focus Goal All-Sessions + Regain Schedules Tab + Stacked Journal Decks)
+ * 21 — Automatic Native Injector (v1.3.47 · Focus Goal All-Sessions + Regain Schedules Tab + Stacked Journal Decks)
  */
 const fs = require('fs');
 const path = require('path');
@@ -112,7 +112,7 @@ if (!fs.existsSync(verJsonPath)) {
 }
 {
   const vObj = JSON.parse(fs.readFileSync(verJsonPath, 'utf8'));
-  const verStr = String((vObj && vObj.version) || '1.3.46').trim();
+  const verStr = String((vObj && vObj.version) || '1.3.47').trim();
   const parts = verStr.split('.').map(n => parseInt(n, 10) || 0);
   const vCode = (parts[0] || 1) * 10000 + (parts[1] || 0) * 100 + (parts[2] || 0);
   const isKts = appGradlePath.endsWith('.kts');
@@ -548,4 +548,4 @@ if (patchedGradleCount > 0) {
   console.log('[AppBlocker] Added Google Maven Central mirror to', patchedGradleCount, 'Gradle file(s)');
 }
 
-console.log('[AppBlocker] Done — 4 Minimal Widgets, Blocker Control Panel & Google Calendar Alerts v1.3.46 injected!');
+console.log('[AppBlocker] Done — 4 Minimal Widgets, Blocker Control Panel & Google Calendar Alerts v1.3.47 injected!');
