@@ -3592,49 +3592,111 @@
         }
         html.dark .fc-stepper-input { color: #ffffff; }
 
-        /* Regain-Style Fullscreen Scheduled Focus Launch Screen (v1.3.41) */
+        /* BADASS MISSION-LOCK SCHEDULED FOCUS POPUP (v1.3.50) */
         #focus-sched-launch-overlay {
             position: fixed;
             inset: 0;
             z-index: 192;
-            background: radial-gradient(circle at 50% 28%, #221142 0%, #0d0917 52%, #060609 100%);
+            background: radial-gradient(circle at 50% 24%, #221142 0%, #090612 52%, #030306 100%);
             display: none;
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
-            padding: calc(28px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));
+            padding: calc(24px + env(safe-area-inset-top)) 20px calc(26px + env(safe-area-inset-bottom));
             color: #f8fafc;
+            overflow: hidden;
+        }
+        #focus-sched-launch-overlay::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 32px 32px;
+            mask-image: radial-gradient(circle at 50% 34%, black 20%, transparent 78%);
+            -webkit-mask-image: radial-gradient(circle at 50% 34%, black 20%, transparent 78%);
         }
         #focus-sched-launch-overlay.open {
             display: flex;
             animation: panelFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-        @keyframes fslPulseRing {
-            0%, 100% { transform: scale(1); opacity: 0.55; }
-            50% { transform: scale(1.1); opacity: 0.92; }
+        @keyframes fslSonarWave {
+            0% { transform: scale(0.86); opacity: 0.75; }
+            100% { transform: scale(1.62); opacity: 0; }
         }
-        .fsl-halo {
-            width: 146px; height: 146px;
-            border-radius: 9999px;
-            background: radial-gradient(circle, rgba(139, 92, 246, 0.28) 0%, rgba(16, 185, 129, 0.08) 60%, transparent 72%);
-            border: 1px solid rgba(167, 139, 250, 0.32);
+        @keyframes fslOrbSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes fslCtaSheen {
+            0% { transform: translateX(-140%) skewX(-24deg); }
+            100% { transform: translateX(260%) skewX(-24deg); }
+        }
+        @keyframes fslBeaconBlink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.75); }
+        }
+        .fsl-reactor {
+            position: relative;
+            width: 176px; height: 176px;
             display: flex; align-items: center; justify-content: center;
-            animation: fslPulseRing 2.8s ease-in-out infinite;
+        }
+        .fsl-sonar {
+            position: absolute;
+            inset: 14px;
+            border-radius: 9999px;
+            border: 1.5px solid var(--fsl-acc, #8b5cf6);
+            pointer-events: none;
+            animation: fslSonarWave 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+        }
+        .fsl-sonar-2 { animation-delay: 1.2s; }
+        .fsl-spin-arc {
+            position: absolute;
+            inset: 12px;
+            border-radius: 9999px;
+            border: 2px solid transparent;
+            border-top-color: var(--fsl-acc, #8b5cf6);
+            border-right-color: var(--fsl-soft, #ddd6fe);
+            animation: fslOrbSpin 4.2s linear infinite;
+            pointer-events: none;
         }
         .fsl-core {
-            width: 102px; height: 102px;
+            position: relative;
+            z-index: 2;
+            width: 124px; height: 124px;
             border-radius: 9999px;
-            background: linear-gradient(145deg, rgba(139, 92, 246, 0.35), rgba(16, 185, 129, 0.22));
-            border: 1.5px solid rgba(216, 180, 254, 0.55);
-            box-shadow: 0 0 34px rgba(139, 92, 246, 0.42);
+            background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.16), rgba(10,10,16,0.92) 70%);
+            border: 2px solid var(--fsl-acc, #8b5cf6);
+            box-shadow: 0 0 42px var(--fsl-glow, rgba(139, 92, 246, 0.55)), inset 0 0 26px var(--fsl-glow, rgba(139, 92, 246, 0.25));
             display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .fsl-beacon-dot {
+            width: 7px; height: 7px; border-radius: 9999px;
+            background: var(--fsl-acc, #8b5cf6);
+            box-shadow: 0 0 10px var(--fsl-acc, #8b5cf6);
+            animation: fslBeaconBlink 1.1s ease-in-out infinite;
+        }
+        .fsl-ignite-btn {
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 14px 36px -6px var(--fsl-glow, rgba(139, 92, 246, 0.65));
+        }
+        .fsl-ignite-btn::after {
+            content: '';
+            position: absolute;
+            top: -10%; bottom: -10%; left: 0; width: 34%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.34), transparent);
+            animation: fslCtaSheen 2.2s ease-in-out infinite;
+            pointer-events: none;
         }
         @keyframes fslEqBar {
             0%, 100% { transform: scaleY(0.35); }
             50% { transform: scaleY(1); }
         }
         .fsl-eq { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 12px; }
-        .fsl-eq i { width: 2.5px; height: 100%; border-radius: 99px; background: #a78bfa; transform-origin: bottom; animation: fslEqBar 0.9s ease-in-out infinite; }
+        .fsl-eq i { width: 2.5px; height: 100%; border-radius: 99px; background: var(--fsl-acc, #a78bfa); transform-origin: bottom; animation: fslEqBar 0.85s ease-in-out infinite; }
         .fsl-eq i:nth-child(2) { animation-delay: 0.2s; background: #34d399; }
         .fsl-eq i:nth-child(3) { animation-delay: 0.4s; }
         .fsl-eq.is-muted i { animation: none; transform: scaleY(0.25); opacity: 0.45; }
@@ -5638,13 +5700,13 @@
                 <!-- 4. FULL-WIDTH SCHEDULED BLOCKS CARD BELOW SPLIT (ZERO HORIZONTAL CLUTTER!) -->
                 <div id="fc-schedules-card" class="fc-rg-card space-y-3">
                     <div class="flex items-center justify-between gap-2">
-                        <h4 id="fc-rg-sched-hdr" class="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-zinc-400 truncate">Scheduled Blocks</h4>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" id="fs-filter-all" onclick="app.setFocusSchedFilterDay(-1)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-[10px] font-bold text-slate-500 dark:text-zinc-300">All Days</button>
-                            <button type="button" onclick="app.openFocusSchedModal(null)" class="px-3 py-1 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-[10px] font-black flex items-center gap-1">
-                                <i class="fas fa-plus text-[8.5px]"></i><span>New</span>
-                            </button>
+                        <div class="flex items-center gap-2 min-w-0">
+                            <h4 id="fc-rg-sched-hdr" class="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-zinc-300 truncate">Focus Schedules</h4>
+                            <span id="fc-rg-sched-cnt" class="px-1.5 py-0.5 rounded-md bg-violet-500/15 text-violet-600 dark:text-violet-300 text-[9.5px] font-mono font-black shrink-0">0</span>
                         </div>
+                        <button type="button" onclick="app.openFocusSchedModal(null)" class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-[10.5px] font-black flex items-center gap-1 shrink-0 shadow-sm">
+                            <i class="fas fa-plus text-[9px]"></i><span>New</span>
+                        </button>
                     </div>
                     <!-- Conditional Android 14+ Lock-Screen / Exact Alarm Fix Bar (hidden when Ready) -->
                     <div id="fc-sched-perm-bar" class="hidden flex-wrap items-center gap-1.5">
@@ -5695,28 +5757,6 @@
                         <div id="fn-vault-card" class="relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-slate-900 via-zinc-900 to-slate-950 text-white border border-slate-800/90 shadow-xl space-y-3.5">
                             <div class="pointer-events-none absolute -top-16 -right-12 w-44 h-44 rounded-full bg-blue-500/15 blur-3xl"></div>
 
-                            <!-- Custom Ledger Controls Row INSIDE Dashboard Box (Replaces cramped external bar!) -->
-                            <div id="fn-vault-ldg-row" class="hidden relative items-center justify-between gap-2 pb-2.5 border-b border-white/10">
-                                <div class="flex items-center gap-2 min-w-0 flex-1">
-                                    <button type="button" onclick="app.setActiveFinanceLedger('')" title="Back to Normal" class="w-7 h-7 shrink-0 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center text-[10px]"><i class="fas fa-arrow-left"></i></button>
-                                    <span id="fn-active-ldg-icon" class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-white text-[11px]"></span>
-                                    <div class="min-w-0 flex-1">
-                                        <div class="flex items-center gap-1.5">
-                                            <span id="fn-active-ldg-name" class="text-xs font-black text-white truncate">--</span>
-                                            <span id="fn-active-ldg-mode" class="text-[8px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 shrink-0">Wallet</span>
-                                        </div>
-                                        <div id="fn-active-ldg-sub" class="text-[9.5px] font-mono text-slate-400 truncate"></div>
-                                    </div>
-                                </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <button type="button" id="fn-active-ldg-close-btn" onclick="app.toggleCloseFinanceLedger()" title="Close or Reopen this Ledger" class="px-2.5 h-7 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-[10px] font-black flex items-center gap-1 shrink-0 transition-colors">
-                                        <i class="fas fa-lock text-[9px]"></i><span>Close</span>
-                                    </button>
-                                    <button type="button" onclick="app.copyFinanceLedgerSummary()" title="Copy Summary" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center"><i class="far fa-copy text-[11px]"></i></button>
-                                    <button type="button" onclick="app.openFinanceLedgerModal(app.activeFinanceLedger)" title="Edit Ledger" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center"><i class="fas fa-pen text-[10px]"></i></button>
-                                </div>
-                            </div>
-
                             <!-- Closed Ledger Sealed Stamp Ribbon (Shown ONLY when Custom Ledger is Closed!) -->
                             <div id="fn-closed-ribbon" class="hidden relative items-center justify-between gap-2 pb-2 border-b border-amber-400/25">
                                 <span id="fn-closed-stamp" class="fn-seal-stamp"><i class="fas fa-lock text-[9px]"></i><span>CLOSED LEDGER</span></span>
@@ -5728,11 +5768,22 @@
                                     <p id="fn-hero-kicker" class="text-[9.5px] font-mono font-bold uppercase tracking-[0.2em] text-slate-400">Total Balance</p>
                                     <h2 id="fn-total-balance" class="text-3xl sm:text-4xl font-black font-mono tracking-tight mt-1 tabular-nums">₹0</h2>
                                 </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <span id="fn-savings-pill" class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-black uppercase shrink-0">0% Saved</span>
-                                    <button type="button" onclick="app.openFinanceSetupModal()" title="Money Types & Currency" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-amber-300 flex items-center justify-center shrink-0 transition-colors">
-                                        <i class="fas fa-wallet text-xs"></i>
-                                    </button>
+                                <div class="flex flex-col items-end gap-1.5 shrink-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span id="fn-savings-pill" class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-black uppercase shrink-0">0% Saved</span>
+                                        <button type="button" onclick="app.openFinanceSetupModal()" title="Money Types & Currency" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-amber-300 flex items-center justify-center shrink-0 transition-colors">
+                                            <i class="fas fa-wallet text-xs"></i>
+                                        </button>
+                                    </div>
+                                    <!-- Compact Close & Edit Buttons BELOW Wallet Button (Custom Ledgers Only!) -->
+                                    <div id="fn-vault-ldg-mini" class="hidden items-center gap-1">
+                                        <button type="button" id="fn-active-ldg-close-btn" onclick="app.toggleCloseFinanceLedger()" title="Close Ledger" class="px-2 h-6 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-[9.5px] font-black flex items-center gap-1 transition-colors">
+                                            <i class="fas fa-lock text-[8.5px]"></i><span>Close</span>
+                                        </button>
+                                        <button type="button" onclick="app.openFinanceLedgerModal(app.activeFinanceLedger)" title="Edit Ledger" class="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 flex items-center justify-center transition-colors">
+                                            <i class="fas fa-pen text-[9px]"></i>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 
@@ -5835,18 +5886,6 @@
 
             <!-- FULL TRANSACTION HISTORY (Separate Tab in Normal · Inline at Bottom in Custom Ledgers! · v1.3.47) -->
             <div id="fn-panel-history" class="hidden space-y-3">
-                <!-- Closed Ledger Banner inside History -->
-                <div id="fn-closed-history-banner" class="hidden items-center justify-between gap-2 p-3 rounded-2xl bg-amber-500/12 border border-amber-500/40">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-7 h-7 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0"><i class="fas fa-lock text-xs"></i></span>
-                        <div class="min-w-0">
-                            <div class="text-xs font-black text-amber-800 dark:text-amber-200 truncate">This ledger is closed</div>
-                            <div class="text-[10px] font-mono text-amber-700/80 dark:text-amber-300/75 truncate">Read-only archive · Reopen to add transactions</div>
-                        </div>
-                    </div>
-                    <button type="button" onclick="app.toggleCloseFinanceLedger()" class="px-3 py-1.5 rounded-xl bg-amber-500 text-zinc-950 text-[10.5px] font-black shrink-0">Reopen</button>
-                </div>
-
                 <!-- Transaction Ledger Card (No Month Bar · Small Filter Button · Infinite Scroll Older History!) -->
                 <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
                     <div class="flex items-center justify-between gap-2">
@@ -6582,7 +6621,7 @@
                 <div class="flex items-center gap-2">
                     <h3 class="font-black text-base tracking-tight">Settings</h3>
                     <button type="button" onclick="app.checkSelfUpdate(true)" title="Check for updates" class="px-2 py-0.5 rounded-full bg-cyan-500/12 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 text-[10px] font-mono font-bold">
-                        <span id="settings-app-ver">v1.3.48</span>
+                        <span id="settings-app-ver">v1.3.50</span>
                     </button>
                 </div>
                 <button type="button" onclick="app.closeModal('settings-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
@@ -7383,46 +7422,16 @@
                 </div>
             </div>
 
-            <!-- Category & Task -->
-            <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                    <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-1">Auto-Log To</label>
-                    <select id="fc-cat-select" onchange="app.setFocusConfig('category', this.value)" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
-                        <option value="study">Study</option>
-                        <option value="practice">Practice</option>
-                        <option value="revision">Revision</option>
-                        <option value="exercise">Exercise</option>
-                        <option value="other">Other (No Hours)</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-1">Link Task</label>
-                    <select id="fc-task-select" onchange="app.setFocusConfig('taskId', this.value)" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-semibold outline-none truncate"></select>
-                </div>
-            </div>
-
-            <!-- Toggles -->
-            <div class="space-y-2">
-                <div class="grid grid-cols-2 gap-2">
-                    <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 cursor-pointer">
-                        <div>
-                            <span class="text-[11px] font-bold block leading-tight">Strict Lock-In</span>
-                        </div>
-                        <input type="checkbox" id="fc-strict-toggle" onchange="app.setFocusConfig('strictMode', this.checked)" class="w-4 h-4 accent-violet-600">
-                    </label>
-                    <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 cursor-pointer">
-                        <div>
-                            <span class="text-[11px] font-bold block leading-tight">Auto-Log</span>
-                        </div>
-                        <input type="checkbox" id="fc-autolog-toggle" onchange="app.setFocusConfig('autoLog', this.checked)" class="w-4 h-4 accent-emerald-600">
-                    </label>
-                </div>
-                <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-violet-50/60 dark:bg-violet-950/20 border border-violet-200/80 dark:border-violet-900/40 cursor-pointer">
-                    <div>
-                        <span class="text-[11px] font-bold block leading-tight text-violet-700 dark:text-violet-300">Pre-Work Music Prompt</span>
-                    </div>
-                    <input type="checkbox" id="fc-prime-toggle" onchange="app.setFocusConfig('primePrompt', this.checked)" class="w-4 h-4 accent-violet-600">
-                </label>
+            <!-- Tags (Direct Setup) -->
+            <div>
+                <label class="block text-[9.5px] font-bold uppercase tracking-wider text-slate-400 mb-1">Tags</label>
+                <select id="fc-cat-select" onchange="app.setFocusConfig('category', this.value)" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
+                    <option value="study">Study</option>
+                    <option value="practice">Practice</option>
+                    <option value="revision">Revision</option>
+                    <option value="exercise">Exercise</option>
+                    <option value="other">Work / Other</option>
+                </select>
             </div>
 
             <div class="flex items-center gap-2 pt-1">
@@ -7605,43 +7614,64 @@
         </div>
     </div>
 
-    <!-- FULLSCREEN REGAIN-STYLE "TIME TO FOCUS" LAUNCH PAGE WITH ALARMING SOUNDS & THEMES -->
+    <!-- FULLSCREEN BADASS MISSION-LOCK SCHEDULED FOCUS POPUP (v1.3.50) -->
     <div id="focus-sched-launch-overlay" role="dialog" aria-modal="true" aria-label="Scheduled Focus">
-        <div class="w-full max-w-sm flex items-center justify-between">
-            <span id="fsl-time-badge" class="px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/35 text-violet-200 text-[10px] font-mono font-black uppercase tracking-[0.18em]">06:00 – 06:45</span>
+        <!-- Top Tactical HUD Bar -->
+        <div class="relative z-[2] w-full max-w-sm flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.07] border border-white/15 text-[10px] font-mono font-black uppercase tracking-[0.2em] text-white">
+                <span class="fsl-beacon-dot"></span>
+                <span id="fsl-hud-tag">MISSION LOCK</span>
+            </span>
             <div class="flex items-center gap-2">
-                <button type="button" id="fsl-mute-btn" onclick="app.toggleFocusSchedMusicMute()" class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold flex items-center gap-2">
+                <button type="button" id="fsl-mute-btn" onclick="app.toggleFocusSchedMusicMute()" class="px-3 py-1.5 rounded-full bg-white/[0.08] border border-white/15 text-xs font-bold flex items-center gap-2 backdrop-blur-md">
                     <span id="fsl-eq" class="fsl-eq"><i></i><i></i><i></i></span>
-                    <span id="fsl-music-lbl" class="text-[10.5px] text-violet-100">Focus Siren</span>
+                    <span id="fsl-music-lbl" class="text-[10px] font-mono text-white">Focus Siren</span>
                 </button>
                 <button type="button" id="fsl-close-btn" onclick="app.skipFocusScheduleLaunch()" title="Dismiss" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 flex items-center justify-center text-xs"><i class="fas fa-times"></i></button>
             </div>
         </div>
 
-        <div class="flex flex-col items-center text-center space-y-4 my-auto w-full max-w-sm">
-            <div id="fsl-halo" class="fsl-halo">
+        <!-- Center Reactor & Mission Dossier -->
+        <div class="relative z-[2] flex flex-col items-center text-center space-y-4 my-auto w-full max-w-sm">
+            <!-- Live Ticking Clock + Window Pill -->
+            <div class="space-y-1">
+                <div id="fsl-live-clock" class="text-4xl sm:text-5xl font-mono font-black tracking-tight text-white tabular-nums leading-none">06:00</div>
+                <span id="fsl-time-badge" class="inline-block px-3 py-0.5 rounded-full bg-white/[0.07] border border-white/12 text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-slate-300">06:00 – 06:45</span>
+            </div>
+
+            <!-- Dual Sonar Reactor Orb -->
+            <div id="fsl-halo" class="fsl-reactor">
+                <span class="fsl-sonar"></span>
+                <span class="fsl-sonar fsl-sonar-2"></span>
+                <span class="fsl-spin-arc"></span>
                 <div id="fsl-core" class="fsl-core">
-                    <i class="fas fa-bolt text-emerald-400 text-2xl mb-1"></i>
-                    <span id="fsl-dur-big" class="text-lg font-mono font-black text-white">45m</span>
+                    <i class="fas fa-bolt text-amber-300 text-lg mb-0.5"></i>
+                    <span id="fsl-dur-big" class="text-2xl font-mono font-black text-white leading-none">45m</span>
+                    <span id="fsl-core-sub" class="text-[8.5px] font-mono font-black uppercase tracking-[0.22em] text-slate-300 mt-1">LOCK IN</span>
                 </div>
             </div>
+
+            <!-- Mission Title & Telemetry -->
             <div class="space-y-2 w-full">
-                <div id="fsl-kicker" class="text-[10px] font-mono font-black uppercase tracking-[0.26em] text-emerald-400">Time to Focus</div>
+                <div id="fsl-kicker" class="text-[10.5px] font-mono font-black uppercase tracking-[0.28em]">⚡ TIME TO EXECUTE</div>
                 <h2 id="fsl-title" class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">Morning Deep Work</h2>
-                <div id="fsl-meta" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.07] border border-white/10 text-[11px] font-mono font-bold text-violet-200">Timer · Study · Strict</div>
-                <p id="fsl-quote" class="mt-2 px-4 py-3 rounded-2xl bg-white/[0.06] border border-white/10 text-xs text-slate-200 leading-relaxed"></p>
+                <div id="fsl-meta" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.08] border border-white/12 text-[10.5px] font-mono font-bold text-slate-200 uppercase tracking-wider">Timer · Study · Strict</div>
+                <div id="fsl-quote-card" class="mt-2 px-4 py-3 rounded-2xl bg-black/45 border border-white/12 border-l-4 text-left backdrop-blur-md">
+                    <p id="fsl-quote" class="text-xs font-semibold text-slate-100 leading-relaxed"></p>
+                </div>
             </div>
         </div>
 
-        <div class="w-full max-w-sm space-y-2.5">
-            <button type="button" id="fsl-start-btn" onclick="app.acceptFocusScheduleLaunch()" class="fc-now-cta w-full py-4 rounded-2xl text-white font-black text-base tracking-wide flex items-center justify-center gap-2.5 shadow-xl shadow-violet-600/35 active:scale-[0.98] transition-transform">
-                <i class="fas fa-play text-sm"></i><span id="fsl-start-lbl">Start Focus Now</span>
+        <!-- Electric Bottom Action Dock -->
+        <div class="relative z-[2] w-full max-w-sm space-y-2.5">
+            <button type="button" id="fsl-start-btn" onclick="app.acceptFocusScheduleLaunch()" class="fsl-ignite-btn w-full py-4 rounded-2xl text-white font-black text-sm uppercase tracking-[0.16em] flex items-center justify-center gap-2.5 active:scale-[0.98] transition-transform">
+                <i class="fas fa-bolt text-sm"></i><span id="fsl-start-lbl">Ignite Focus</span>
             </button>
             <div id="fsl-sub-row" class="grid grid-cols-2 gap-2">
-                <button type="button" id="fsl-snooze-btn" onclick="app.snoozeFocusScheduleLaunch()" class="py-3 rounded-2xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/12 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5">
-                    <i class="fas fa-clock text-[11px] text-amber-300"></i><span id="fsl-snooze-lbl">Snooze 5m</span>
+                <button type="button" id="fsl-snooze-btn" onclick="app.snoozeFocusScheduleLaunch()" class="py-3 rounded-2xl bg-amber-500/12 hover:bg-amber-500/20 border border-amber-400/35 text-amber-200 text-xs font-bold flex items-center justify-center gap-1.5">
+                    <i class="fas fa-clock text-[11px]"></i><span id="fsl-snooze-lbl">Snooze 5m</span>
                 </button>
-                <button type="button" onclick="app.skipFocusScheduleLaunch()" class="py-3 rounded-2xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-400 text-xs font-bold">
+                <button type="button" onclick="app.skipFocusScheduleLaunch()" class="py-3 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-slate-300 text-xs font-bold">
                     Skip Today
                 </button>
             </div>
@@ -9549,7 +9579,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.48',
+            APP_BUILD_VERSION: '1.3.50',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -10605,7 +10635,7 @@
             pinHomeWidget: async (providerClass, label) => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.pinWidget !== 'function') {
-                    app.showToast('Install the v1.3.48 APK to pin widgets directly');
+                    app.showToast('Install the v1.3.50 APK to pin widgets directly');
                     return;
                 }
                 try {
@@ -24678,65 +24708,61 @@
             renderFocusSchedules: () => {
                 if (typeof app.syncFocusSchedPermBar === 'function') app.syncFocusSchedPermBar();
                 const items = Array.isArray(app.focusSchedules) ? app.focusSchedules : [];
-                const todayDow = new Date().getDay();
-                const filterDay = typeof app._fsFilterDay === 'number' ? app._fsFilterDay : -1;
-
-                const wkBar = document.getElementById('fc-sched-weekbar');
-                const allBtn = document.getElementById('fs-filter-all');
-                if (allBtn) {
-                    allBtn.className = `px-2 py-0.5 rounded-lg text-[10px] font-bold transition-colors ${filterDay === -1 ? 'bg-violet-500/15 text-violet-600 dark:text-violet-300' : 'bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-300'}`;
-                }
-                if (wkBar) {
-                    const order = [{ d: 1, l: 'M' }, { d: 2, l: 'T' }, { d: 3, l: 'W' }, { d: 4, l: 'T' }, { d: 5, l: 'F' }, { d: 6, l: 'S' }, { d: 0, l: 'S' }];
-                    wkBar.innerHTML = order.map(o => {
-                        const hasItem = items.some(s => s && s.enabled !== false && (!Array.isArray(s.days) || s.days.length === 0 || s.days.includes(o.d)));
-                        const isOn = filterDay === o.d;
-                        const isToday = o.d === todayDow;
-                        return `<button type="button" onclick="app.setFocusSchedFilterDay(${o.d})" class="rg-week-pill ${isOn ? 'is-on' : ''} ${hasItem ? 'has-item' : ''}">
-                            <span class="${isToday && !isOn ? 'text-emerald-500 font-black' : ''}">${o.l}</span>
-                            <span class="rg-week-dot"></span>
-                        </button>`;
-                    }).join('');
-                }
+                const cntEl = document.getElementById('fc-rg-sched-cnt');
+                if (cntEl) cntEl.textContent = String(items.length);
 
                 const list = document.getElementById('fc-schedules-list');
                 if (!list) return;
-                const filtered = items
-                    .filter(s => filterDay === -1 || !Array.isArray(s.days) || s.days.length === 0 || s.days.includes(filterDay))
+
+                // Show ALL days' schedules directly sorted by start time!
+                const sorted = items
+                    .filter(Boolean)
                     .slice()
                     .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
 
-                if (filtered.length === 0) {
-                    list.innerHTML = `<button type="button" onclick="app.openFocusSchedModal(null)" class="w-full py-3 px-3 rounded-xl border border-dashed border-slate-300 dark:border-zinc-700 text-xs font-bold text-slate-400 hover:text-violet-500 hover:border-violet-400/60 transition-colors flex items-center justify-center gap-1.5"><i class="fas fa-plus text-[10px]"></i><span>Create Focus Schedule</span></button>`;
+                if (sorted.length === 0) {
+                    list.innerHTML = `<button type="button" onclick="app.openFocusSchedModal(null)" class="w-full py-4 px-3 rounded-2xl border border-dashed border-slate-300 dark:border-zinc-700 text-xs font-bold text-slate-400 hover:text-violet-500 hover:border-violet-400/60 transition-colors flex items-center justify-center gap-2"><i class="fas fa-plus text-[10px]"></i><span>Create Focus Schedule</span></button>`;
                     return;
                 }
 
                 const themeCol = { violet: '#8b5cf6', crimson: '#f43f5e', emerald: '#10b981', amber: '#f59e0b', cyan: '#0ea5e9', oled: '#22c55e' };
-                list.innerHTML = filtered.map(s => {
+                const dayOrder = [{ d: 1, l: 'M' }, { d: 2, l: 'T' }, { d: 3, l: 'W' }, { d: 4, l: 'T' }, { d: 5, l: 'F' }, { d: 6, l: 'S' }, { d: 0, l: 'S' }];
+
+                list.innerHTML = sorted.map(s => {
                     const startT = s.time || '06:00';
                     const endT = s.endTime || app._fmtMinToHHMM(app._parseMin(startT) + (parseInt(s.mins, 10) || 45));
                     const barCol = themeCol[s.theme] || '#8b5cf6';
+                    const mName = app.SCHED_MUSIC_NAMES[s.music] || 'Focus Siren';
                     const isOff = s.enabled === false;
+                    const daysArr = Array.isArray(s.days) ? s.days : [];
+                    const isOnce = daysArr.length === 0;
+                    const daysHtml = isOnce
+                        ? `<span class="px-2 py-0.5 rounded-md text-[9.5px] font-mono font-bold bg-slate-200/70 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400">One-time</span>`
+                        : `<div class="flex items-center gap-1">${dayOrder.map(o => {
+                            const on = daysArr.includes(o.d);
+                            return `<span class="w-5 h-5 rounded-full text-[9px] font-mono font-black flex items-center justify-center ${on ? 'text-white' : 'bg-slate-200/70 dark:bg-zinc-800/80 text-slate-400 dark:text-zinc-500'}" style="${on ? `background:${barCol};` : ''}">${o.l}</span>`;
+                        }).join('')}</div>`;
+
                     return `
-                    <div class="px-3.5 py-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800 flex items-center justify-between gap-3 ${isOff ? 'opacity-55' : ''}">
-                        <button type="button" onclick="app.openFocusSchedModal('${s.id}')" class="flex items-center gap-3 min-w-0 flex-1 text-left">
-                            <span class="w-1 h-9 rounded-full shrink-0" style="background:${barCol};"></span>
-                            <div class="min-w-0 flex-1">
-                                <div class="flex items-baseline gap-1.5">
-                                    <span class="text-[15px] font-mono font-black tracking-tight text-slate-900 dark:text-white whitespace-nowrap">${escapeHTML(startT)}</span>
-                                    <span class="text-[11px] font-mono text-slate-400 whitespace-nowrap">– ${escapeHTML(endT)}</span>
-                                    ${s.hardcore ? '<i class="fas fa-lock text-[9.5px] text-rose-500 ml-0.5" title="Hardcore (No Skip)"></i>' : ''}
+                    <div class="relative overflow-hidden rounded-2xl bg-slate-50 dark:bg-zinc-950/90 border border-slate-200/80 dark:border-zinc-800/90 p-3.5 pl-4 transition-opacity ${isOff ? 'opacity-50' : ''}">
+                        <span class="absolute left-0 top-0 bottom-0 w-1" style="background:${barCol}; box-shadow:0 0 12px ${barCol}80;"></span>
+                        <div class="flex items-start justify-between gap-3">
+                            <button type="button" onclick="app.openFocusSchedModal('${s.id}')" class="min-w-0 flex-1 text-left space-y-2">
+                                <!-- Row 1: Prominent Time Range + Duration Pill + Hardcore Lock -->
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-base font-mono font-black tracking-tight text-slate-900 dark:text-white leading-none">${escapeHTML(startT)}<span class="text-slate-400 font-semibold text-xs"> – ${escapeHTML(endT)}</span></span>
+                                    <span class="px-2 py-0.5 rounded-full text-[9.5px] font-mono font-black" style="background:${barCol}22; color:${barCol};">${app._fmtDurShort(s.mins)}</span>
+                                    ${s.hardcore ? '<span class="px-1.5 py-0.5 rounded-full bg-rose-500/15 text-rose-500 text-[8.5px] font-mono font-black uppercase flex items-center gap-1"><i class="fas fa-lock text-[7.5px]"></i>Lock</span>' : ''}
                                 </div>
-                                <div class="text-[11px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">
-                                    <span class="font-bold text-slate-700 dark:text-zinc-200">${escapeHTML(s.title || 'Focus Session')}</span> · ${app._fmtDurShort(s.mins)} · ${app._fmtSchedDays(s.days)}
+                                <!-- Row 2: Title + Alarm Sound -->
+                                <div class="flex items-center gap-2 text-xs min-w-0">
+                                    <span class="font-extrabold text-slate-800 dark:text-zinc-100 truncate">${escapeHTML(s.title || 'Focus Session')}</span>
+                                    <span class="text-[10px] font-mono text-slate-400 shrink-0 truncate">· ♪ ${escapeHTML(mName)}</span>
                                 </div>
-                            </div>
-                        </button>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <button type="button" onclick="app.triggerFocusScheduleById('${s.id}', true)" title="Start Now" class="w-8 h-8 rounded-full bg-violet-500/15 hover:bg-violet-500/25 text-violet-600 dark:text-violet-300 flex items-center justify-center text-[10px]">
-                                <i class="fas fa-play"></i>
+                                <!-- Row 3: Sleek 7-Day M–S Active Pills -->
+                                <div class="pt-0.5">${daysHtml}</div>
                             </button>
-                            <button type="button" onclick="app.toggleFocusScheduleEnabled('${s.id}')" class="ab-switch ${!isOff ? 'is-on' : ''}" aria-label="Toggle Schedule"></button>
+                            <button type="button" onclick="app.toggleFocusScheduleEnabled('${s.id}')" class="ab-switch shrink-0 mt-0.5 ${!isOff ? 'is-on' : ''}" aria-label="Toggle Schedule"></button>
                         </div>
                     </div>`;
                 }).join('');
@@ -25092,12 +25118,34 @@
                 if (!sched) return;
                 app.stopFocusSchedPreviewSound();
                 if (app._schedAutoTimer) { clearInterval(app._schedAutoTimer); app._schedAutoTimer = null; }
+                if (app._fslClockTimer) { clearInterval(app._fslClockTimer); app._fslClockTimer = null; }
                 app._activeSchedLaunch = sched;
                 app._schedMusicMuted = false;
 
                 const th = app.SCHED_THEMES[sched.theme] || app.SCHED_THEMES.violet;
                 const ov = document.getElementById('focus-sched-launch-overlay');
-                if (ov) ov.style.background = th.bg;
+                if (ov) {
+                    ov.style.background = th.bg;
+                    ov.style.setProperty('--fsl-acc', th.acc);
+                    ov.style.setProperty('--fsl-soft', th.soft);
+                    ov.style.setProperty('--fsl-glow', th.acc + '88');
+                }
+                const qCard = document.getElementById('fsl-quote-card');
+                if (qCard) qCard.style.borderLeftColor = th.acc;
+                const hudTag = document.getElementById('fsl-hud-tag');
+                if (hudTag) hudTag.textContent = sched.hardcore ? 'HARDCORE LOCK' : 'MISSION LOCK';
+                const coreSub = document.getElementById('fsl-core-sub');
+                if (coreSub) coreSub.textContent = sched.hardcore ? 'NO SKIP' : 'LOCK IN';
+                const updateLiveClock = () => {
+                    const cEl = document.getElementById('fsl-live-clock');
+                    if (cEl) {
+                        const dNow = new Date();
+                        cEl.textContent = `${String(dNow.getHours()).padStart(2, '0')}:${String(dNow.getMinutes()).padStart(2, '0')}`;
+                    }
+                };
+                updateLiveClock();
+                if (app._fslClockTimer) clearInterval(app._fslClockTimer);
+                app._fslClockTimer = setInterval(updateLiveClock, 5000);
 
                 const badge = document.getElementById('fsl-time-badge');
                 const title = document.getElementById('fsl-title');
@@ -25144,7 +25192,7 @@
                 if (snzLbl) snzLbl.textContent = `Snooze ${sched.snoozeMin || 5}m`;
 
                 let remAuto = parseInt(sched.autoStartSec, 10) || 0;
-                if (startLbl) startLbl.textContent = remAuto > 0 ? `Start Focus Now (${remAuto}s)` : 'Start Focus Now';
+                if (startLbl) startLbl.textContent = remAuto > 0 ? `Ignite Focus (${remAuto}s)` : 'Ignite Focus';
 
                 if (ov) ov.classList.add('open');
 
@@ -25160,7 +25208,7 @@
                             clearInterval(app._schedAutoTimer); app._schedAutoTimer = null;
                             app.acceptFocusScheduleLaunch();
                         } else if (startLbl) {
-                            startLbl.textContent = `Start Focus Now (${remAuto}s)`;
+                            startLbl.textContent = `Ignite Focus (${remAuto}s)`;
                         }
                     }, 1000);
                 }
@@ -25361,6 +25409,7 @@
                 const sched = app._activeSchedLaunch;
                 app._activeSchedLaunch = null;
                 if (app._schedAutoTimer) { clearInterval(app._schedAutoTimer); app._schedAutoTimer = null; }
+                if (app._fslClockTimer) { clearInterval(app._fslClockTimer); app._fslClockTimer = null; }
                 const ov = document.getElementById('focus-sched-launch-overlay');
                 if (ov) ov.classList.remove('open');
                 app.stopFocusSchedMusic(false);
@@ -25394,6 +25443,7 @@
                 const sched = app._activeSchedLaunch;
                 app._activeSchedLaunch = null;
                 if (app._schedAutoTimer) { clearInterval(app._schedAutoTimer); app._schedAutoTimer = null; }
+                if (app._fslClockTimer) { clearInterval(app._fslClockTimer); app._fslClockTimer = null; }
                 const ov = document.getElementById('focus-sched-launch-overlay');
                 if (ov) ov.classList.remove('open');
                 app.stopFocusSchedMusic(true);
@@ -25406,6 +25456,7 @@
             skipFocusScheduleLaunch: () => {
                 app._activeSchedLaunch = null;
                 if (app._schedAutoTimer) { clearInterval(app._schedAutoTimer); app._schedAutoTimer = null; }
+                if (app._fslClockTimer) { clearInterval(app._fslClockTimer); app._fslClockTimer = null; }
                 const ov = document.getElementById('focus-sched-launch-overlay');
                 if (ov) ov.classList.remove('open');
                 app.stopFocusSchedMusic(true);
@@ -25881,10 +25932,7 @@
             selectFocusRegainDate: (iso) => {
                 if (!iso) return;
                 app.focusRegainDate = iso;
-                const [y, m, d] = iso.split('-').map(Number);
-                if (y && m && d) {
-                    app._fsFilterDay = new Date(y, m - 1, d).getDay();
-                }
+                app._fsFilterDay = -1;
                 app.renderFocusSchedulesTab();
             },
 
@@ -26197,13 +26245,9 @@
                     }
                 }
 
-                // 6. Refresh Scheduled Focus Cards list
+                // 6. Refresh Scheduled Focus Cards list (ALL days always visible directly!)
                 const hdr = document.getElementById('fc-rg-sched-hdr');
-                if (hdr) {
-                    const filterDay = typeof app._fsFilterDay === 'number' ? app._fsFilterDay : -1;
-                    const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-                    hdr.textContent = filterDay === -1 ? 'All Focus Schedules' : `${dayNames[filterDay]} Schedules`;
-                }
+                if (hdr) hdr.textContent = 'Focus Schedules';
                 if (typeof app.renderFocusSchedules === 'function') app.renderFocusSchedules();
             },
 
@@ -26319,19 +26363,19 @@
 
             confirmPreFocusBlockAndStart: (enableBlock = true) => {
                 app.closeModal('focus-preblock-modal');
-                if (!app.blockerCfg) app.initAppBlocker();
-                const count = (app.blockerCfg.blockedPackages || []).length;
-                if (enableBlock && count > 0) {
-                    if (!app.blockerCfg.alwaysBlock && !app.blockerCfg.blockDuringFocus) {
-                        app.setBlockerAppMode('focus');
-                    } else {
-                        app.pushBlockerConfigToNative();
+                try {
+                    if (!app.blockerCfg) app.initAppBlocker();
+                    const count = (app.blockerCfg.blockedPackages || []).length;
+                    if (enableBlock && count > 0) {
+                        app.blockerCfg.enabled = true;
+                        app.blockerCfg.blockDuringFocus = true;
+                        app.saveBlockerConfig();
+                    } else if (!enableBlock && !app.blockerCfg.alwaysBlock) {
+                        app.blockerCfg.blockDuringFocus = false;
+                        app.saveBlockerConfig();
                     }
-                } else if (!enableBlock && !app.blockerCfg.alwaysBlock) {
-                    app.blockerCfg.blockDuringFocus = false;
-                    app.saveBlockerConfig();
-                }
-                app.toggleFocusRun(Boolean(app._preBlockSkipPrime), true);
+                } catch (e) {}
+                app.toggleFocusRun(true, true);
             },
 
             // =========================================================================
@@ -26872,11 +26916,7 @@
                     return;
                 }
 
-                // 2. Ask next: Prime or Start Directly
-                if (!skipPrime && !f.paused && f.accumulatedMs === 0 && f.primePrompt) {
-                    app.openPrimeAskModal();
-                    return;
-                }
+                // Direct Focus start (no extra Pre-Work Music prompt interruption)
 
                 // Start or Resume
                 const now = Date.now();
@@ -29324,11 +29364,11 @@
                     ldgBar.innerHTML = pills.join('');
                 }
 
-                // Toggle Custom Ledger Controls INSIDE Dashboard Box + Sync Overview/History Panel Layout!
-                const vaultLdgRow = document.getElementById('fn-vault-ldg-row');
-                if (vaultLdgRow) {
-                    vaultLdgRow.classList.toggle('hidden', !isCustomLdg);
-                    vaultLdgRow.classList.toggle('flex', isCustomLdg);
+                // Toggle Compact Close + Edit Buttons BELOW Wallet Button + Sync Overview/History Panel Layout!
+                const vaultLdgMini = document.getElementById('fn-vault-ldg-mini');
+                if (vaultLdgMini) {
+                    vaultLdgMini.classList.toggle('hidden', !isCustomLdg);
+                    vaultLdgMini.classList.toggle('flex', isCustomLdg);
                 }
                 if (typeof app.syncFinancePanelLayout === 'function') app.syncFinancePanelLayout();
 
@@ -29349,33 +29389,11 @@
                 if (nowBtn) nowBtn.classList.toggle('hidden', ym === curRealYm);
 
                 if (isCustomLdg) {
-                    const icEl = document.getElementById('fn-active-ldg-icon');
-                    if (icEl) {
-                        icEl.style.background = activeLdg.color || '#0ea5e9';
-                        icEl.innerHTML = `<i class="fas ${escapeHTML(activeLdg.icon || 'fa-suitcase-rolling')}"></i>`;
-                    }
-                    const nmEl = document.getElementById('fn-active-ldg-name');
-                    if (nmEl) nmEl.innerText = activeLdg.name;
-                    const mdEl = document.getElementById('fn-active-ldg-mode');
-                    if (mdEl) {
-                        mdEl.innerText = activeLdg.affectWallets !== false ? 'Wallet-Linked' : 'Standalone';
-                        mdEl.className = `text-[8.5px] font-mono font-bold uppercase px-1.5 py-0.5 rounded shrink-0 ${activeLdg.affectWallets !== false ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'}`;
-                    }
-                    const sbEl = document.getElementById('fn-active-ldg-sub');
-                    if (sbEl) {
-                        const dateTxt = (activeLdg.startDate || activeLdg.endDate) ? `${activeLdg.startDate || '...'} → ${activeLdg.endDate || '...'}` : '';
-                        const subParts = [activeLdg.closed ? 'Closed Ledger' : '', dateTxt, activeLdg.note || ''].filter(Boolean);
-                        sbEl.innerText = subParts.length ? subParts.join(' · ') : 'Isolated transaction history (not mixed with Normal)';
-                    }
+                    // When ledger is CLOSED, hide the small Close button so ONLY ONE "Reopen Ledger" button appears!
                     const clBtn = document.getElementById('fn-active-ldg-close-btn');
                     if (clBtn) {
-                        if (activeLdg.closed) {
-                            clBtn.className = 'px-2.5 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-[10px] font-black flex items-center gap-1 shrink-0 transition-colors';
-                            clBtn.innerHTML = '<i class="fas fa-lock-open text-[9px]"></i><span>Reopen</span>';
-                        } else {
-                            clBtn.className = 'px-2.5 h-7 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-[10px] font-black flex items-center gap-1 shrink-0 transition-colors';
-                            clBtn.innerHTML = '<i class="fas fa-lock text-[9px]"></i><span>Close</span>';
-                        }
+                        clBtn.classList.toggle('hidden', Boolean(activeLdg.closed));
+                        clBtn.classList.toggle('flex', !activeLdg.closed);
                     }
                 }
 
@@ -31522,7 +31540,7 @@
                 if (plugin && typeof plugin.openExactAlarmSettings === 'function') {
                     await plugin.openExactAlarmSettings().catch(() => {});
                 } else {
-                    app.showToast('Install v1.3.48 APK to configure exact alarms');
+                    app.showToast('Install v1.3.50 APK to configure exact alarms');
                 }
             },
 
@@ -31658,7 +31676,7 @@
             sendTestCalendarAlert: async (priority = 'normal') => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.testCalendarNotification !== 'function') {
-                    app.showToast('Install the v1.3.48 APK to test native Calendar alerts');
+                    app.showToast('Install the v1.3.50 APK to test native Calendar alerts');
                     return;
                 }
                 try {
