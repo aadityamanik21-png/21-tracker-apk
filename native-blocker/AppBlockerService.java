@@ -256,8 +256,8 @@ public class AppBlockerService extends AccessibilityService {
     };
 
     private int pickNextGlowIdx() {
-        int next = msgRandom.nextInt(GLOW_PALETTES.length);
-        if (next == lastGlowIdx) next = (next + 1 + msgRandom.nextInt(GLOW_PALETTES.length - 1)) % GLOW_PALETTES.length;
+        int next = random.nextInt(GLOW_PALETTES.length);
+        if (next == lastGlowIdx) next = (next + 1 + random.nextInt(GLOW_PALETTES.length - 1)) % GLOW_PALETTES.length;
         lastGlowIdx = next;
         return next;
     }
