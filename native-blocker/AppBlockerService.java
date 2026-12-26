@@ -73,7 +73,7 @@ import java.util.Set;
  *    empty space while keeping all pinned buttons responsive outside `ScrollView`.
  */
 public class AppBlockerService extends AccessibilityService {
-    public static final String SERVICE_VERSION = "1.3.42";
+    public static final String SERVICE_VERSION = "1.3.46";
     public static final String PREFS_NAME = "strict_21_blocker";
     public static final String KEY_CONFIG = "config_json";
     public static final String KEY_EVENTS = "blocked_events_json";
@@ -101,7 +101,7 @@ public class AppBlockerService extends AccessibilityService {
     };
 
     private static final String[][] APP_BLOCK_MESSAGES = new String[][]{
-            {"App block is ON", "Work on yourself.", "Every moment of focus compounds into your future."},
+            {"App Block is ON", "Work on yourself.", "Every moment of focus compounds into your future."},
             {"Stay Locked In", "Don't trade your future for cheap dopamine.", "Close the distraction and keep your promise to yourself."},
             {"Not Right Now", "Your goals don't care about excuses.", "Win the hour first — everything else can wait."},
             {"Hold the Line", "Every urge you beat makes you stronger.", "Self-control is a muscle. You just did a rep."},
@@ -116,7 +116,45 @@ public class AppBlockerService extends AccessibilityService {
             {"Don't Break the Chain", "Show up for yourself today.", "Protect the streak you worked hard to build."},
             {"Pause & Breathe", "Was this a habit tap?", "Notice the impulse, let it pass, and get back on track."},
             {"Build Your Standard", "Average habits create average outcomes.", "Stay locked in and raise your bar today."},
-            {"Stay Unbreakable", "Finish what you started.", "The reward feels ten times better after the work is done."}
+            {"Stay Unbreakable", "Finish what you started.", "The reward feels ten times better after the work is done."},
+            {"Impulse Intercepted", "Your thumb moved before your brain did.", "Good catch. Close it and reclaim your momentum."},
+            {"Zero Cheap Escapes", "Boredom is the doorway to deep focus.", "Sit with the work for 2 minutes and watch flow kick in."},
+            {"Remember Your Why", "You didn't come this far to only come this far.", "One focused hour today saves ten regrets next month."},
+            {"Outwork Yesterday", "Someone with the same goal is working right now.", "Don't hand away your edge to an algorithm."},
+            {"Time Is Non-Refundable", "You can't earn back a wasted afternoon.", "Spend the next 30 minutes on something that lasts."},
+            {"Silent Execution", "Talk less. Scroll less. Execute more.", "Let your daily alignment score do the talking."},
+            {"Own Your Attention", "Billion-dollar algorithms want your focus.", "Keep it for yourself — you need it more than they do."},
+            {"High-Stakes Mode", "This hour decides your trajectory.", "Treat your schedule like a contract with yourself."},
+            {"Beat the Drift", "A 2-minute check always turns into 40.", "Cut it off at second zero and stay in control."},
+            {"Earn Your Rest", "Rest hits different when the mission is done.", "Finish your targets first, then enjoy guilt-free downtime."},
+            {"Locked On", "Hard choices now, easy life later.", "Easy scrolling now, hard regrets later. Choose wisely."},
+            {"Mental Clarity", "Your brain is already loaded for work.", "One scroll resets 23 minutes of deep concentration."},
+            {"Keep Your Word", "Self-trust is built in quiet moments like this.", "Walk away now and prove you mean what you say."},
+            {"No Half Measures", "Either you run your phone or it runs you.", "Put the screen to work for your future, not against it."},
+            {"Compound Effect", "1% sharper every day beats 0% every time.", "Stack another clean win right now."},
+            {"Protect the Streak", "Don't trade a proud night for a numb 10 minutes.", "Head back and close out today's priority."},
+            {"Deep Work Only", "Shallow taps destroy deep thinking.", "Give your toughest problem 25 uninterrupted minutes."},
+            {"Stay Dangerous", "Discipline is doing it even when you don't feel like it.", "Mood follows action — take the first step now."},
+            {"Zero Regrets Tonight", "Imagine 10 PM tonight looking at your log.", "Make sure you like the numbers you see."},
+            {"Check Your Alignment", "Vision vs Reality is decided right here.", "Close the gap between who you are and who you want to be."},
+            {"Brain Fog Blocked", "Endless feeds drain energy without resting you.", "Drink water, breathe, and step back into focus."},
+            {"Champion's Reflex", "Saying no to distractions IS the training.", "Every blocked tap rewires your brain for mastery."},
+            {"No Detours", "The shortcut to finishing is not stopping.", "Stay in the lane until the timer hits zero."},
+            {"Focus Is Superpower", "Rare focus creates rare results.", "Protect yours like your future depends on it."},
+            {"Step Away From Noise", "Nothing urgent is hiding in that feed.", "Your real priorities are waiting right inside 21."},
+            {"Iron Discipline", "Urges peak in 90 seconds and fade.", "Outlast this wave and stay undefeated."},
+            {"Master Yourself", "Conquer the small impulses and big goals follow.", "Turn back to the desk and dominate the block."},
+            {"Real Progress Only", "Likes and feeds fade in seconds.", "Skills and results stay with you forever."},
+            {"Refuse Average", "Most people give in on the first tap.", "You are not most people. Back to work."},
+            {"Reset & Refocus", "Drop the guilt, keep the standard.", "Open your study block and win the next 25 minutes."},
+            {"Stay Cold. Stay Focused.", "Emotion says scroll. Logic says build.", "Follow the plan you wrote when your head was clear."},
+            {"Next Level Requires This", "You can't keep old habits and reach new heights.", "Leave the distraction behind right now."},
+            {"Guard the Morning", "Win the block, win the day.", "Protect your peak hours from mindless noise."},
+            {"Unbothered. Unstoppable.", "Every distraction you ignore makes you sharper.", "Return to 21 and finish your mission."},
+            {"No Free Dopamine", "Make your brain earn its reward through work.", "Finish one hard task first."},
+            {"Be Harder to Distract", "Your attention is your most valuable asset.", "Stop spending it where it pays zero return."},
+            {"Eyes Up", "Big goals demand strict boundaries.", "This boundary is working for you — respect it."},
+            {"Back in Command", "You built this shield to protect your best self.", "Step back into flow and finish strong."}
     };
 
     private static final String[][] SHORTS_BLOCK_MESSAGES = new String[][]{
@@ -127,7 +165,25 @@ public class AppBlockerService extends AccessibilityService {
             {"Stay Intentional", "Watch what you came for.", "Endless vertical feeds are paused so you stay sharp."},
             {"Guard Your Focus", "Your time is worth more than a feed.", "Head back to long-form learning or return to 21."},
             {"Impulse Caught", "Nice catch — stay locked in.", "You're one tap away from getting back to real progress."},
-            {"Deep Focus Only", "Short clips drain long focus.", "Step away from Shorts and keep your momentum."}
+            {"Deep Focus Only", "Short clips drain long focus.", "Step away from Shorts and keep your momentum."},
+            {"Dopamine Trap Dodged", "Vertical feeds are built to hijack your brain.", "Search what you actually need — skip the slot machine."},
+            {"Attention Span Saved", "You won't remember a single Short tomorrow.", "Keep your memory clean for real study and work."},
+            {"No Endless Scroll", "There is no bottom to the Shorts feed.", "Exit now and keep your mental energy intact."},
+            {"Lectures Stay Open", "Learning is welcome. Brain-rot is blocked.", "Go back to full-length videos or return to 21."},
+            {"Break the Swipe", "Every swipe costs focus you need later.", "You just saved yourself 25 minutes."},
+            {"Stay Above the Feed", "Consumers swipe. Builders create.", "Close the loop and get back on target."},
+            {"30 Seconds? Never.", "Nobody ever watches just one Short.", "Shut it down before the hour disappears."},
+            {"Keep Your Edge", "Deep reading & problem solving need a calm brain.", "Don't fry your dopamine receptors mid-day."},
+            {"Shield Held", "YouTube Shorts blocked cleanly.", "Your focus streak stays untouched."},
+            {"Not Today, Algorithm", "You decide what enters your mind.", "Back to intentional watching or deep work."},
+            {"Mental Noise Blocked", "Fast clips create restless focus.", "Stay calm, stay deep, stay dangerous."},
+            {"Win This Minute", "Small victories build unstoppable discipline.", "Step back to your main mission."},
+            {"Zero Brain Fog", "Your focus is too sharp to waste on random clips.", "Return to what moves the needle."},
+            {"Reel Loop Broken", "Another 20 minutes saved for your real goals.", "Keep moving forward."},
+            {"Stay Locked", "Your future self just thanked you.", "Back to lectures or back to 21."},
+            {"Intentional Only", "Use YouTube as a tool, not a trap.", "Search with purpose — never swipe blindly."},
+            {"Focus Preserved", "Quick clips shatter flow state.", "Stay in control of your next hour."},
+            {"Clean Exit", "Impulse intercepted before it took root.", "Return to 21 and log a real win."}
     };
 
     private static volatile AppBlockerService instance = null;
@@ -147,8 +203,8 @@ public class AppBlockerService extends AccessibilityService {
     private boolean overlayActiveOnHome = false;
     private long overlayShownAtMs = 0L;
     private long overlayGeneration = 0L;
-    private int lastAppMsgIdx = -1;
-    private int lastShortsMsgIdx = -1;
+    private final List<Integer> appMsgDeck = new ArrayList<>();
+    private final List<Integer> shortsMsgDeck = new ArrayList<>();
 
     // Deterministic dismiss & relaunch state machine
     private volatile String dismissGracePkg = "";
@@ -476,14 +532,18 @@ public class AppBlockerService extends AccessibilityService {
 
     private String[] nextShieldMessage(boolean isShortsMode) {
         String[][] pool = isShortsMode ? SHORTS_BLOCK_MESSAGES : APP_BLOCK_MESSAGES;
-        int prev = isShortsMode ? lastShortsMsgIdx : lastAppMsgIdx;
-        int idx = random.nextInt(pool.length);
-        if (pool.length > 1 && idx == prev) {
-            idx = (idx + 1 + random.nextInt(pool.length - 1)) % pool.length;
+        List<Integer> deck = isShortsMode ? shortsMsgDeck : appMsgDeck;
+        if (deck.isEmpty()) {
+            for (int i = 0; i < pool.length; i++) deck.add(i);
+            for (int i = deck.size() - 1; i > 0; i--) {
+                int j = random.nextInt(i + 1);
+                int tmp = deck.get(i);
+                deck.set(i, deck.get(j));
+                deck.set(j, tmp);
+            }
         }
-        if (isShortsMode) lastShortsMsgIdx = idx;
-        else lastAppMsgIdx = idx;
-        return pool[idx];
+        int idx = deck.remove(deck.size() - 1);
+        return pool[Math.max(0, Math.min(pool.length - 1, idx))];
     }
 
     private int getTotalSavesToday() {

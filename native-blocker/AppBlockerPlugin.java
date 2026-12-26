@@ -56,13 +56,14 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.42).
+ * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.46).
  * Tracks MainActivity foreground/background lifecycle and excludes system/launcher apps
  * from the installed apps picker, plus home-screen widget snapshot & action sync.
  */
 @CapacitorPlugin(name = "AppBlocker")
 public class AppBlockerPlugin extends Plugin {
 
+    private static volatile AppBlockerPlugin activeInstance = null;
     private static volatile String pendingOpenTab = "";
     private static volatile String pendingOpenAction = "";
     private static final ExecutorService apkDownloadExec = Executors.newSingleThreadExecutor();
@@ -83,9 +84,23 @@ public class AppBlockerPlugin extends Plugin {
         }
     }
 
+    public static boolean emitFocusScheduleFired(String schedId) {
+        AppBlockerPlugin inst = activeInstance;
+        if (inst == null) return false;
+        try {
+            JSObject ev = new JSObject();
+            ev.put("schedId", schedId != null ? schedId : "");
+            inst.notifyListeners("focusScheduleFired", ev);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     @Override
     public void load() {
         super.load();
+        activeInstance = this;
         AppBlockerService.setHostAppInForeground(true);
         if (getActivity() != null) captureIntentTab(getActivity().getIntent());
         cleanupObsoleteCachedApk();
@@ -178,6 +193,18 @@ public class AppBlockerPlugin extends Plugin {
         }
     }
 
+    private boolean canUseFullScreenIntentCompat(Context ctx) {
+        if (Build.VERSION.SDK_INT < 34) return true;
+        try {
+            NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return true;
+            Object res = nm.getClass().getMethod("canUseFullScreenIntent").invoke(nm);
+            return Boolean.TRUE.equals(res);
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
     private boolean areNotificationsEnabled() {
         try {
             Context ctx = getContext();
@@ -221,6 +248,8 @@ public class AppBlockerPlugin extends Plugin {
         ret.put("overlayEnabled", accEnabled || sysOverlay);
         ret.put("systemOverlayEnabled", sysOverlay);
         ret.put("notificationsEnabled", areNotificationsEnabled());
+        ret.put("exactAlarmsAllowed", CalendarReminderManager.canScheduleExactAlarms(ctx));
+        ret.put("fullScreenIntentAllowed", canUseFullScreenIntentCompat(ctx));
         ret.put("usageStatsEnabled", isUsageStatsGranted());
         ret.put("batteryIgnored", isBatteryIgnored());
         ret.put("blockedToday", blockedToday);
@@ -391,7 +420,15 @@ public class AppBlockerPlugin extends Plugin {
         String category = call.getString("category", "study");
         String music = call.getString("music", "ambient");
         boolean strictMode = Boolean.TRUE.equals(call.getBoolean("strictMode", true));
-        boolean ok = FocusScheduleOverlay.show(ctx, 64999, schedId, title, timeRange, mins, mode, category, music, strictMode);
+        String theme = call.getString("theme", "violet");
+        String msg = call.getString("message", "");
+        String vib = call.getString("vibrate", "urgent");
+        boolean escalate = Boolean.TRUE.equals(call.getBoolean("escalate", true));
+        int snoozeMin = call.getInt("snoozeMin", 5);
+        boolean hardcore = Boolean.TRUE.equals(call.getBoolean("hardcore", false));
+        int autoStartSec = call.getInt("autoStartSec", 0);
+        boolean ok = FocusScheduleOverlay.show(ctx, 64999, schedId, title, timeRange, mins, mode, category, music, strictMode,
+                theme, msg, vib, escalate, snoozeMin, hardcore, autoStartSec);
         JSObject ret = new JSObject();
         ret.put("ok", ok);
         call.resolve(ret);
@@ -610,6 +647,70 @@ public class AppBlockerPlugin extends Plugin {
         ret.put("exactAlarmsAllowed", CalendarReminderManager.canScheduleExactAlarms(ctx));
         ret.put("upcoming", upArr);
         call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void openFullScreenIntentSettings(PluginCall call) {
+        Context ctx = getContext();
+        String pkg = ctx.getPackageName();
+        try {
+            Intent intent = Build.VERSION.SDK_INT >= 34
+                    ? new Intent("android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT", Uri.parse("package:" + pkg))
+                    : new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(intent);
+            call.resolve();
+        } catch (Throwable e) {
+            try {
+                Intent fallback = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg));
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(fallback);
+                call.resolve();
+            } catch (Throwable e2) {
+                call.reject("Could not open full-screen alert settings: " + e2.getMessage());
+            }
+        }
+    }
+
+    @PluginMethod
+    public void scheduleTestFocusPopup(PluginCall call) {
+        try {
+            Context ctx = getContext();
+            int delaySec = Math.max(3, Math.min(60, call.getInt("delaySec", 10)));
+            JSONObject item = new JSONObject();
+            item.put("id", 64998);
+            item.put("title", "Time to Focus \u00B7 " + call.getString("title", "Focus Session"));
+            item.put("body", call.getInt("mins", 45) + "m");
+            item.put("subText", "Scheduled Focus");
+            item.put("kind", "focus_schedule");
+            item.put("priority", "urgent");
+            item.put("snoozeMin", 5);
+            item.put("openTab", "focus");
+            item.put("openAction", "launch_sched_" + call.getString("schedId", ""));
+            item.put("schedId", call.getString("schedId", ""));
+            item.put("schedTitle", call.getString("title", "Focus Session"));
+            item.put("timeRange", call.getString("timeRange", "TEST"));
+            item.put("mins", call.getInt("mins", 45));
+            item.put("mode", call.getString("mode", "timer"));
+            item.put("category", call.getString("category", "study"));
+            item.put("music", call.getString("music", "siren"));
+            item.put("strictMode", Boolean.TRUE.equals(call.getBoolean("strictMode", true)));
+            item.put("theme", call.getString("theme", "violet"));
+            item.put("message", call.getString("message", ""));
+            item.put("vibrate", call.getString("vibrate", "urgent"));
+            item.put("escalate", Boolean.TRUE.equals(call.getBoolean("escalate", true)));
+            item.put("snoozeMin", call.getInt("snoozeMin", 5));
+            item.put("hardcore", Boolean.TRUE.equals(call.getBoolean("hardcore", false)));
+            item.put("autoStartSec", call.getInt("autoStartSec", 0));
+            boolean ok = CalendarReminderManager.scheduleSingle(ctx, item, System.currentTimeMillis() + (delaySec * 1000L));
+            JSObject ret = new JSObject();
+            ret.put("ok", ok);
+            ret.put("exactAlarmsAllowed", CalendarReminderManager.canScheduleExactAlarms(ctx));
+            ret.put("fullScreenIntentAllowed", canUseFullScreenIntentCompat(ctx));
+            call.resolve(ret);
+        } catch (Throwable e) {
+            call.reject("Could not arm test focus alarm: " + e.getMessage());
+        }
     }
 
     @PluginMethod
@@ -847,7 +948,7 @@ public class AppBlockerPlugin extends Plugin {
                 conn.setInstanceFollowRedirects(false);
                 conn.setConnectTimeout(18000);
                 conn.setReadTimeout(30000);
-                conn.setRequestProperty("User-Agent", "Strict21-Android-Updater/1.3.42");
+                conn.setRequestProperty("User-Agent", "Strict21-Android-Updater/1.3.46");
                 conn.setRequestProperty("Accept", "application/octet-stream, application/vnd.android.package-archive, */*");
                 int code = conn.getResponseCode();
                 if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
