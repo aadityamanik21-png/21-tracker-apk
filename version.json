@@ -1,5 +1,5 @@
 {
-  "version": "1.3.52",
-  "title": "Smart Auto-Select Distracting Apps in App Shield & Pre-Focus Selector",
-  "notes": "Upgraded AppBlockerPlugin.getInstalledApps() to read native Android OS app categories (Games, Social, Video, Productivity) and added a smart distraction classifier that automatically selects installed Games, Social/Reels apps, OTT Video/Anime apps, and Shopping temptations while keeping study, banking, system, and long-form YouTube lectures safe. Respects apps you manually unblock so auto-select never re-adds them, adds an Auto-Select Distracting Apps toggle in App Shield Settings, and adds 1-tap Auto buttons in both App Shield and the Pre-Focus popup."
+  "version": "1.3.53",
+  "title": "Compact Log Header Pill Switcher + Date Picker Pill, Original Daily Routine Design & Horizontal Swipe Markers",
+  "notes": "Replaced the full-width History/Journal tab bar with a compact icon-only pill switcher of the exact same height sitting directly left of the date pill in the Log header. Removed the 'Journal Entry' header bar completely and turned the Log header date pill directly into the interactive Date Picker. Restored the original flat Daily Routine layout for Sleep, Meals, and Output. Converted the Habit & Custom Markers deck to smooth horizontal left/right swipe with horizontal indicator dots so vertical page scrolling is never interrupted."
 }
