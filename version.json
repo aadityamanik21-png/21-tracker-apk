@@ -1,0 +1,14 @@
+{
+  "version": "1.3.55",
+  "title": "Closed-App Focus Schedule Fix, Minimal Schedule & Celebration Popups, Naked Glowing Neon 21 Blocker",
+  "notes": "Fixed Scheduled Focus popups not triggering when 21 is closed: made FocusScheduleOverlay.show() synchronous on the Main thread with automatic TYPE_ACCESSIBILITY_OVERLAY fallback (bypasses ColorOS/Realme UI background overlay blocks), added a Dual-Engine backup schedule watcher inside the persistent AppBlockerService, added USE_EXACT_ALARM + LOCKED_BOOT_COMPLETED permissions, and reserved Focus Schedule slots at the top of the native alarm queue. Redesigned the Scheduled Focus popup (in-app, overlay, and lock-screen) to a clean minimal obsidian layout in portrait and landscape. Removed the circle around '21' on the App Blocker popup so the giant neon-colored '21' glows directly on pure pitch black. Removed animation selector buttons from the Focus Victory celebration popup and refined it into a sleek minimal obsidian celebration screen.",
+  "url": "https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/www-bundle.zip",
+  "fallbackUrl": "https://github.com/aadityamanik21-png/21-tracker-apk/releases/download/ota-latest/www-bundle.zip",
+  "sha256": "925e1910890d96d23071b9570ca11282783c3f8a52f5a6bee5c5ad6c881ff36b",
+  "nativeVersion": "1.3.55",
+  "nativeCode": 10355,
+  "apkUrl": "https://github.com/aadityamanik21-png/21-tracker-apk/releases/download/ota-latest/21-Tracker.apk",
+  "apkSha256": "543296c256d9c3aaab7413ad8eec309d95d0781e070dc174f60a2666d4afd981",
+  "apkCertSha256": "6feda3061d5e2f1b0363a3406612bfe0d9ac98540d010fa84c4813075e064613",
+  "apkSize": 6413925
+}
