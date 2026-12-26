@@ -6621,7 +6621,7 @@
                 <div class="flex items-center gap-2">
                     <h3 class="font-black text-base tracking-tight">Settings</h3>
                     <button type="button" onclick="app.checkSelfUpdate(true)" title="Check for updates" class="px-2 py-0.5 rounded-full bg-cyan-500/12 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 text-[10px] font-mono font-bold">
-                        <span id="settings-app-ver">v1.3.51</span>
+                        <span id="settings-app-ver">v1.3.52</span>
                     </button>
                 </div>
                 <button type="button" onclick="app.closeModal('settings-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
@@ -7778,7 +7778,7 @@
                     <i class="fas fa-search text-[10px] text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     <input type="text" id="fpb-search" oninput="app.renderPreFocusBlockList()" placeholder="Search apps..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
                 </div>
-                <button type="button" onclick="app.preFocusSelectCommonDistractions()" class="px-2.5 py-2 rounded-xl bg-violet-500/12 text-violet-600 dark:text-violet-300 text-[10px] font-bold shrink-0">Socials</button>
+                <button type="button" onclick="app.preFocusSelectCommonDistractions()" title="Auto-select all distracting apps" class="px-2.5 py-2 rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-300 text-[10px] font-black shrink-0"><i class="fas fa-magic mr-1 text-[9px]"></i>Auto</button>
                 <button type="button" onclick="app.preFocusClearApps()" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-300 text-[10px] font-bold shrink-0">Clear</button>
             </div>
 
@@ -7856,7 +7856,8 @@
                         <i class="fas fa-search text-[11px] text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                         <input type="text" id="ab-app-search" oninput="clearTimeout(app._abSrchT);app._abSrchT=setTimeout(()=>app.renderAppBlockerApps(),90)" placeholder="Search apps..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
                     </div>
-                    <button type="button" onclick="app.refreshInstalledApps(true)" id="ab-refresh-apps-btn" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[10.5px] font-bold whitespace-nowrap shrink-0"><i class="fas fa-sync-alt mr-1"></i>Scan</button>
+                    <button type="button" onclick="app.autoSelectDistractingApps(true, true)" title="Auto-select all installed games, social & entertainment apps" class="px-2.5 py-2 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/30 text-violet-600 dark:text-violet-300 text-[10.5px] font-black whitespace-nowrap shrink-0"><i class="fas fa-magic mr-1 text-[9.5px]"></i>Auto</button>
+                    <button type="button" onclick="app.refreshInstalledApps(true)" id="ab-refresh-apps-btn" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[10.5px] font-bold whitespace-nowrap shrink-0"><i class="fas fa-sync-alt mr-1"></i>Scan</button>
                 </div>
 
                 <!-- Apps List -->
@@ -7899,6 +7900,12 @@
                 <!-- Core Rules -->
                 <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-bold block">Auto-Select Distracting Apps</span>
+                        </div>
+                        <button type="button" id="ab-autoselect-sw" onclick="app.toggleBlockerSetting('autoSelectDistracting')" class="ab-switch"></button>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-zinc-800">
                         <div>
                             <span class="text-xs font-bold block">Strict Lock</span>
                         </div>
@@ -9579,7 +9586,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.51',
+            APP_BUILD_VERSION: '1.3.52',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -10635,7 +10642,7 @@
             pinHomeWidget: async (providerClass, label) => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.pinWidget !== 'function') {
-                    app.showToast('Install the v1.3.51 APK to pin widgets directly');
+                    app.showToast('Install the v1.3.52 APK to pin widgets directly');
                     return;
                 }
                 try {
@@ -23658,6 +23665,8 @@
                     'com.reddit.frontpage',
                     'com.facebook.katana'
                 ],
+                autoSelectDistracting: true,
+                userUnblockedPackages: [],
                 dailyLimits: {},
                 customApps: {}
             }),
@@ -23759,6 +23768,8 @@
                 app.blockerCfg = {
                     ...def,
                     ...saved,
+                    autoSelectDistracting: saved.autoSelectDistracting !== false,
+                    userUnblockedPackages: Array.isArray(saved.userUnblockedPackages) ? saved.userUnblockedPackages.filter(Boolean) : [],
                     blockedPackages: Array.isArray(saved.blockedPackages) ? saved.blockedPackages.filter(Boolean) : def.blockedPackages.slice(),
                     dailyLimits: (saved.dailyLimits && typeof saved.dailyLimits === 'object') ? saved.dailyLimits : {},
                     customApps: (saved.customApps && typeof saved.customApps === 'object') ? saved.customApps : {}
@@ -23943,6 +23954,136 @@
                 return pkgs.filter(p => installedSet.has(p) || Boolean(custom[p]));
             },
 
+            classifyDistractingApp: (appObj) => {
+                if (!appObj || !appObj.packageName) return null;
+                const pkg = String(appObj.packageName).toLowerCase();
+                const lbl = String(appObj.label || '').toLowerCase();
+                const hay = `${pkg} ${lbl}`;
+                const osCat = String(appObj.category || '').toLowerCase();
+
+                // 1. NEVER auto-select YouTube whole-app when YT Shorts Shield is enabled (keeps lectures open!)
+                if (pkg === 'com.google.android.youtube' && (!app.blockerCfg || app.blockerCfg.shortsBlockEnabled !== false)) {
+                    return null;
+                }
+
+                // 2. Essential Study, Productivity, Banking, Utility & Browser Allowlist (NEVER auto-block!)
+                const safeTokens = [
+                    'physicswallah', 'penpencil', 'unacademy', 'allen.', 'byjus', 'vedantu', 'khanacademy',
+                    'coursera', 'duolingo', 'anki', 'notion', 'obsidian', 'evernote', 'onenote', 'classroom',
+                    'calculator', 'calendar', 'clock', 'alarm', 'contacts', 'dialer', 'phone', 'messaging',
+                    'camera', 'gallery', 'photos', 'files', 'myfiles', 'vending', 'playstore', 'settings',
+                    'gmail', 'outlook', 'proton', 'github', 'termux', 'chatgpt', 'openai', 'claude', 'gemini',
+                    'perplexity', 'gpay', 'paisa', 'phonepe', 'paytm', 'bhim', 'upi', 'sbi', 'hdfc', 'icici',
+                    'axis', 'kotak', 'cred', 'digilocker', 'aadhaar', 'uber', 'ola', 'rapido', 'maps',
+                    'zoom', 'meet', 'teams', 'adobe', 'camscanner', 'pdf', 'docs', 'sheets', 'slides', 'drive',
+                    'chrome', 'brave', 'firefox', 'emmx', 'opera', 'browser', 'whatsapp', 'truecaller'
+                ];
+                if (safeTokens.some(t => hay.includes(t))) return null;
+
+                // 3. Games (Android OS CATEGORY_GAME / FLAG_IS_GAME + popular game studios & titles)
+                const gameTokens = [
+                    'freefire', 'pubg', 'bgmi', 'imobile', 'codm', 'callofduty', 'clash', 'brawlstars',
+                    'minecraft', 'roblox', 'genshin', 'honkai', 'starrail', 'zzz', 'wuthering', 'neverness',
+                    'perfectworld', 'supercell', 'garena', 'krafton', 'mihoyo', 'hoyoverse', 'netease',
+                    'gameloft', 'miniclip', 'ea.game', 'activision', 'riotgames', 'mobilelegends', 'valorant',
+                    'subwaysurf', 'candycrush', 'ludo', 'stumble', 'amongus', 'fortnite', 'epicgames',
+                    'dream11', 'mpl.', 'rummy', 'poker', 'chess.com', 'asphalt', 'shadowfight', 'efootball',
+                    'fifa', 'fc.mobile', 'pokemon', 'templerun', 'hillclimb', 'coc', 'cr.game'
+                ];
+                if (osCat === 'game' || gameTokens.some(t => hay.includes(t))) {
+                    return { cat: 'Game', icon: 'fas fa-gamepad' };
+                }
+
+                // 4. Social Media & Short-Form Reels
+                const socialTokens = [
+                    'instagram', 'snapchat', 'facebook', 'katana', 'orca', 'barcelona', 'threads',
+                    'twitter', 'com.x.', 'reddit', 'tiktok', 'musically', 'pinterest', 'tumblr',
+                    'sharechat', 'moj.', 'josh', 'chingari', 'quora', 'discord', 'tinder', 'bumble',
+                    'hinge', 'telegram', 'viber', 'kik', 'omegle', 'amino', '9gag', 'ifunny', 'vkontakte',
+                    'bluesky', 'mastodon'
+                ];
+                if (osCat === 'social' || socialTokens.some(t => hay.includes(t))) {
+                    return { cat: 'Social', icon: 'fas fa-users' };
+                }
+
+                // 5. OTT Video, Anime, Live Streams & Comics
+                const videoTokens = [
+                    'netflix', 'hotstar', 'primevideo', 'avod', 'jiocinema', 'sonyliv', 'zee5',
+                    'crunchyroll', 'bilibili', 'hianime', 'aniwatch', 'webtoon', 'mangaplus', 'tachiyomi',
+                    'mihon', 'kotatsu', 'voot', 'disney', 'hulu', 'hbomax', 'twitch', 'kick.', 'rumble',
+                    'mxplayer', 'jioplay', 'altbalaji', 'ullu', 'hoichoi', 'aha.video', 'viu.', 'iqiyi'
+                ];
+                if ((osCat === 'video' && !appObj.isSystem) || videoTokens.some(t => hay.includes(t))) {
+                    return { cat: 'Video', icon: 'fas fa-film' };
+                }
+
+                // 6. Shopping Temptation Apps
+                const shopTokens = [
+                    'amazon.mshop', 'flipkart', 'myntra', 'meesho', 'ajio', 'nykaa', 'shein', 'temu',
+                    'snapdeal', 'tatacliq', 'limeroad', 'bewakoof', 'zara', 'hm.com'
+                ];
+                if (shopTokens.some(t => hay.includes(t))) {
+                    return { cat: 'Shop', icon: 'fas fa-shopping-bag' };
+                }
+
+                return null;
+            },
+
+            autoSelectDistractingApps: (forceReset = false, notify = false) => {
+                if (!app.blockerCfg) app.initAppBlocker();
+                const c = app.blockerCfg;
+                if (!forceReset && c.autoSelectDistracting === false) return 0;
+
+                if (forceReset) {
+                    c.userUnblockedPackages = [];
+                }
+                const unblockedSet = new Set(Array.isArray(c.userUnblockedPackages) ? c.userUnblockedPackages : []);
+                const blockedSet = new Set(Array.isArray(c.blockedPackages) ? c.blockedPackages : []);
+                const candidates = (Array.isArray(app.blockerInstalledApps) && app.blockerInstalledApps.length > 0)
+                    ? app.blockerInstalledApps
+                    : app.blockerPresetApps;
+
+                let addedCount = 0;
+                const catCounts = { Game: 0, Social: 0, Video: 0, Shop: 0 };
+
+                candidates.forEach(a => {
+                    if (!a || !a.packageName) return;
+                    const hit = app.classifyDistractingApp(a);
+                    if (!hit) return;
+                    if (!forceReset && unblockedSet.has(a.packageName)) return;
+                    if (!blockedSet.has(a.packageName)) {
+                        blockedSet.add(a.packageName);
+                        addedCount++;
+                    }
+                    if (catCounts[hit.cat] !== undefined) catCounts[hit.cat]++;
+                });
+
+                const totalSelected = blockedSet.size;
+                if (addedCount > 0 || forceReset) {
+                    c.blockedPackages = Array.from(blockedSet);
+                    app._abSessionOrder = null;
+                    app.saveBlockerConfig();
+                    if (document.getElementById('app-blocker-modal')?.classList.contains('open')) {
+                        app.renderAppBlockerModal();
+                    }
+                    if (document.getElementById('focus-preblock-modal')?.classList.contains('open')) {
+                        app.renderPreFocusBlockList();
+                    }
+                }
+
+                if (notify) {
+                    const parts = Object.entries(catCounts).filter(([, n]) => n > 0).map(([k, n]) => `${n} ${k}`);
+                    if (parts.length > 0) {
+                        app.showToast(`Auto-selected ${totalSelected} distracting apps (${parts.join(' · ')})`);
+                    } else if (addedCount > 0) {
+                        app.showToast(`Auto-selected ${addedCount} distracting apps`);
+                    } else {
+                        app.showToast('All detected distracting apps are already selected');
+                    }
+                }
+                return addedCount;
+            },
+
             refreshInstalledApps: async (notify = false) => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin) {
@@ -23957,16 +24098,20 @@
                             .sort((a, b) => String(a.label || '').localeCompare(String(b.label || '')));
                         app.blockerAppsScanned = true;
 
-                        // Keep blockedPackages intact across temporary uninstalls/reinstalls & OEM hiccups;
-                        // UI still displays only installed apps via getEffectiveBlockedPackages().
+                        // Auto-select any installed distracting apps (Games, Social, OTT, Shopping) not manually unblocked!
+                        let autoAdded = 0;
                         if (app.blockerInstalledApps.length > 0) {
+                            autoAdded = app.autoSelectDistractingApps(false, false);
                             app.syncNativeBlockerState();
                         }
 
-                        if (notify) app.showToast(`Loaded ${app.blockerInstalledApps.length} installed apps`);
+                        if (notify) app.showToast(autoAdded > 0 ? `Scanned ${app.blockerInstalledApps.length} apps · Auto-selected ${autoAdded} distracting` : `Loaded ${app.blockerInstalledApps.length} installed apps`);
                         app.renderBlockerCardUI();
                         if (document.getElementById('app-blocker-modal')?.classList.contains('open')) {
                             app.renderAppBlockerModal();
+                        }
+                        if (document.getElementById('focus-preblock-modal')?.classList.contains('open')) {
+                            app.renderPreFocusBlockList();
                         }
                     }
                 } catch (e) {
@@ -23984,11 +24129,13 @@
                     // Native Android: ONLY show apps actually installed on this device (+ any manually added custom package)
                     (app.blockerInstalledApps || []).forEach(a => {
                         const meta = presetMeta.get(a.packageName);
+                        const autoHit = app.classifyDistractingApp ? app.classifyDistractingApp(a) : null;
                         map.set(a.packageName, {
                             packageName: a.packageName,
                             label: a.label || (meta && meta.label) || a.packageName,
-                            cat: (meta && meta.cat) || 'Installed',
-                            icon: (meta && meta.icon) || 'fas fa-cube',
+                            cat: (meta && meta.cat) || (autoHit && autoHit.cat) || 'Installed',
+                            icon: (meta && meta.icon) || (autoHit && autoHit.icon) || 'fas fa-cube',
+                            isDistracting: Boolean(autoHit),
                             source: 'installed'
                         });
                     });
@@ -24227,12 +24374,15 @@
                 const list = app.blockerCfg.blockedPackages;
                 const idx = list.indexOf(pkg);
                 let nowBlocked = false;
+                if (!Array.isArray(app.blockerCfg.userUnblockedPackages)) app.blockerCfg.userUnblockedPackages = [];
                 if (idx > -1) {
                     if (!app.guardStrictUnlock('unblocking an app')) return;
                     list.splice(idx, 1);
+                    if (!app.blockerCfg.userUnblockedPackages.includes(pkg)) app.blockerCfg.userUnblockedPackages.push(pkg);
                     nowBlocked = false;
                 } else {
                     list.push(pkg);
+                    app.blockerCfg.userUnblockedPackages = app.blockerCfg.userUnblockedPackages.filter(p => p !== pkg);
                     nowBlocked = true;
                 }
                 app.saveBlockerConfig();
@@ -24348,6 +24498,9 @@
                     app.blockerCfg.enabled = true;
                 }
                 app.saveBlockerConfig();
+                if (key === 'autoSelectDistracting' && app.blockerCfg.autoSelectDistracting) {
+                    app.autoSelectDistractingApps(false, true);
+                }
                 if (document.getElementById('app-blocker-modal')?.classList.contains('open')) app.renderAppBlockerModal();
             },
 
@@ -24374,6 +24527,7 @@
 
                 const setSw = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle('is-on', Boolean(on)); };
                 setSw('ab-yt-master-sw', c.shortsBlockEnabled);
+                setSw('ab-autoselect-sw', c.autoSelectDistracting !== false);
                 setSw('ab-strict-sw', c.strictLock);
                 setSw('ab-sched-sw', c.scheduleEnabled);
                 setSw('ab-ctrlpanel-sw', c.controlPanelEnabled !== false);
@@ -26343,6 +26497,8 @@
                 if (!app.blockerCfg) app.initAppBlocker();
                 if (app.getBlockerPlugin() && (!app.blockerInstalledApps || app.blockerInstalledApps.length === 0)) {
                     app.refreshInstalledApps(false).then(() => app.renderPreFocusBlockList()).catch(() => {});
+                } else if (app.blockerCfg.autoSelectDistracting !== false) {
+                    app.autoSelectDistractingApps(false, false);
                 }
                 const sIn = document.getElementById('fpb-search');
                 if (sIn) sIn.value = '';
@@ -26365,16 +26521,7 @@
             _getPreFocusCandidateApps: () => {
                 const installed = Array.isArray(app.blockerInstalledApps) ? app.blockerInstalledApps : [];
                 if (installed.length > 0) return installed;
-                return [
-                    { packageName: 'com.instagram.android', label: 'Instagram' },
-                    { packageName: 'com.google.android.youtube', label: 'YouTube' },
-                    { packageName: 'com.whatsapp', label: 'WhatsApp' },
-                    { packageName: 'com.snapchat.android', label: 'Snapchat' },
-                    { packageName: 'com.twitter.android', label: 'X (Twitter)' },
-                    { packageName: 'com.reddit.frontpage', label: 'Reddit' },
-                    { packageName: 'org.telegram.messenger', label: 'Telegram' },
-                    { packageName: 'com.dts.freefiremax', label: 'Free Fire MAX' }
-                ];
+                return app.blockerPresetApps.slice();
             },
 
             renderPreFocusBlockList: () => {
@@ -26386,16 +26533,21 @@
                 const selected = new Set(Array.isArray(c.blockedPackages) ? c.blockedPackages : []);
                 const q = (document.getElementById('fpb-search')?.value || '').trim().toLowerCase();
 
-                if (cntEl) cntEl.textContent = `${selected.size} ${selected.size === 1 ? 'app' : 'apps'} selected`;
-                if (btnLbl) btnLbl.textContent = selected.size > 0 ? `Block ${selected.size} ${selected.size === 1 ? 'App' : 'Apps'} & Start Focus` : 'Start Focus Now';
+                const rawCandidates = app._getPreFocusCandidateApps().filter(a => a && a.packageName);
+                const effCount = rawCandidates.filter(a => selected.has(a.packageName)).length;
+                if (cntEl) cntEl.textContent = `${effCount} ${effCount === 1 ? 'app' : 'apps'} selected`;
+                if (btnLbl) btnLbl.textContent = effCount > 0 ? `Block ${effCount} ${effCount === 1 ? 'App' : 'Apps'} & Start Focus` : 'Start Focus Now';
 
-                const allApps = app._getPreFocusCandidateApps()
-                    .filter(a => a && a.packageName && (!q || String(a.label || '').toLowerCase().includes(q) || String(a.packageName).toLowerCase().includes(q)))
+                const allApps = rawCandidates
+                    .filter(a => !q || String(a.label || '').toLowerCase().includes(q) || String(a.packageName).toLowerCase().includes(q))
                     .slice()
                     .sort((a, b) => {
                         const sa = selected.has(a.packageName) ? 0 : 1;
                         const sb = selected.has(b.packageName) ? 0 : 1;
                         if (sa !== sb) return sa - sb;
+                        const da = app.classifyDistractingApp(a) ? 0 : 1;
+                        const db = app.classifyDistractingApp(b) ? 0 : 1;
+                        if (da !== db) return da - db;
                         return String(a.label || '').localeCompare(String(b.label || ''));
                     });
 
@@ -26407,9 +26559,14 @@
                 listEl.innerHTML = allApps.map(a => {
                     const on = selected.has(a.packageName);
                     const safePkg = String(a.packageName).replace(/'/g, "\\'");
+                    const hit = app.classifyDistractingApp(a);
+                    const tagHtml = hit ? `<span class="text-[8.5px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-rose-500/12 text-rose-500 shrink-0">${hit.cat}</span>` : '';
                     return `
                     <button type="button" onclick="app.preFocusToggleApp('${safePkg}')" class="w-full px-3 py-2 rounded-xl border flex items-center justify-between gap-2 text-left transition-colors ${on ? 'bg-violet-500/12 border-violet-500/45 text-violet-900 dark:text-violet-100' : 'bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300'}">
-                        <span class="text-xs font-bold truncate">${escapeHTML(a.label || a.packageName)}</span>
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                            <span class="text-xs font-bold truncate">${escapeHTML(a.label || a.packageName)}</span>
+                            ${tagHtml}
+                        </div>
                         <span class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 text-[10px] ${on ? 'bg-violet-600 text-white' : 'bg-slate-200 dark:bg-zinc-800 text-transparent'}"><i class="fas fa-check"></i></span>
                     </button>`;
                 }).join('');
@@ -26418,29 +26575,30 @@
             preFocusToggleApp: (pkg) => {
                 if (!app.blockerCfg) app.initAppBlocker();
                 const arr = Array.isArray(app.blockerCfg.blockedPackages) ? app.blockerCfg.blockedPackages : [];
+                if (!Array.isArray(app.blockerCfg.userUnblockedPackages)) app.blockerCfg.userUnblockedPackages = [];
                 const idx = arr.indexOf(pkg);
-                if (idx >= 0) arr.splice(idx, 1);
-                else arr.push(pkg);
+                if (idx >= 0) {
+                    arr.splice(idx, 1);
+                    if (!app.blockerCfg.userUnblockedPackages.includes(pkg)) app.blockerCfg.userUnblockedPackages.push(pkg);
+                } else {
+                    arr.push(pkg);
+                    app.blockerCfg.userUnblockedPackages = app.blockerCfg.userUnblockedPackages.filter(p => p !== pkg);
+                }
                 app.blockerCfg.blockedPackages = arr;
                 app.saveBlockerConfig();
                 app.renderPreFocusBlockList();
             },
 
             preFocusSelectCommonDistractions: () => {
-                if (!app.blockerCfg) app.initAppBlocker();
-                const keywords = ['instagram', 'youtube', 'whatsapp', 'snapchat', 'twitter', 'reddit', 'facebook', 'telegram', 'discord', 'freefire', 'bgmi', 'netflix', 'primevideo'];
-                const set = new Set(Array.isArray(app.blockerCfg.blockedPackages) ? app.blockerCfg.blockedPackages : []);
-                app._getPreFocusCandidateApps().forEach(a => {
-                    const hay = `${a.packageName} ${a.label}`.toLowerCase();
-                    if (keywords.some(k => hay.includes(k))) set.add(a.packageName);
-                });
-                app.blockerCfg.blockedPackages = Array.from(set);
-                app.saveBlockerConfig();
-                app.renderPreFocusBlockList();
+                app.autoSelectDistractingApps(true, true);
             },
 
             preFocusClearApps: () => {
                 if (!app.blockerCfg) app.initAppBlocker();
+                const prev = Array.isArray(app.blockerCfg.blockedPackages) ? app.blockerCfg.blockedPackages : [];
+                const unb = new Set(Array.isArray(app.blockerCfg.userUnblockedPackages) ? app.blockerCfg.userUnblockedPackages : []);
+                prev.forEach(p => unb.add(p));
+                app.blockerCfg.userUnblockedPackages = Array.from(unb);
                 app.blockerCfg.blockedPackages = [];
                 app.saveBlockerConfig();
                 app.renderPreFocusBlockList();
@@ -31670,7 +31828,7 @@
                 if (plugin && typeof plugin.openExactAlarmSettings === 'function') {
                     await plugin.openExactAlarmSettings().catch(() => {});
                 } else {
-                    app.showToast('Install v1.3.51 APK to configure exact alarms');
+                    app.showToast('Install v1.3.52 APK to configure exact alarms');
                 }
             },
 
@@ -31806,7 +31964,7 @@
             sendTestCalendarAlert: async (priority = 'normal') => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.testCalendarNotification !== 'function') {
-                    app.showToast('Install the v1.3.51 APK to test native Calendar alerts');
+                    app.showToast('Install the v1.3.52 APK to test native Calendar alerts');
                     return;
                 }
                 try {

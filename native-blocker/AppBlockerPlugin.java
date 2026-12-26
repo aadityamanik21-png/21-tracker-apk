@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.ContentValues;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.Signature;
 import android.content.pm.SigningInfo;
@@ -56,7 +57,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.51).
+ * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.52).
  * Tracks MainActivity foreground/background lifecycle and excludes system/launcher apps
  * from the installed apps picker, plus home-screen widget snapshot & action sync.
  */
@@ -337,9 +338,32 @@ public class AppBlockerPlugin extends Plugin {
                 String pkg = ri.activityInfo.packageName;
                 if (pkg == null || excluded.contains(pkg) || seen.contains(pkg)) continue;
                 seen.add(pkg);
+                String cat = "other";
+                boolean isSystem = false;
+                try {
+                    ApplicationInfo ai = ri.activityInfo.applicationInfo;
+                    if (ai != null) {
+                        isSystem = (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0
+                                && (ai.flags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0;
+                        boolean legacyGame = (ai.flags & ApplicationInfo.FLAG_IS_GAME) != 0;
+                        if (legacyGame) {
+                            cat = "game";
+                        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            int c = ai.category;
+                            if (c == ApplicationInfo.CATEGORY_GAME) cat = "game";
+                            else if (c == ApplicationInfo.CATEGORY_SOCIAL) cat = "social";
+                            else if (c == ApplicationInfo.CATEGORY_VIDEO) cat = "video";
+                            else if (c == ApplicationInfo.CATEGORY_AUDIO) cat = "audio";
+                            else if (c == ApplicationInfo.CATEGORY_NEWS) cat = "news";
+                            else if (c == ApplicationInfo.CATEGORY_PRODUCTIVITY) cat = "productivity";
+                        }
+                    }
+                } catch (Throwable ignored) {}
                 JSObject row = new JSObject();
                 row.put("packageName", pkg);
                 row.put("label", ri.loadLabel(pm).toString());
+                row.put("category", cat);
+                row.put("isSystem", isSystem);
                 apps.put(row);
             }
             JSObject ret = new JSObject();
@@ -967,7 +991,7 @@ public class AppBlockerPlugin extends Plugin {
                 conn.setInstanceFollowRedirects(false);
                 conn.setConnectTimeout(18000);
                 conn.setReadTimeout(30000);
-                conn.setRequestProperty("User-Agent", "Strict21-Android-Updater/1.3.51");
+                conn.setRequestProperty("User-Agent", "Strict21-Android-Updater/1.3.52");
                 conn.setRequestProperty("Accept", "application/octet-stream, application/vnd.android.package-archive, */*");
                 int code = conn.getResponseCode();
                 if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
