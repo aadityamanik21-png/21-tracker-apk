@@ -77,7 +77,7 @@ import java.util.Set;
  *    empty space while keeping all pinned buttons responsive outside `ScrollView`.
  */
 public class AppBlockerService extends AccessibilityService {
-    public static final String SERVICE_VERSION = "1.3.54";
+    public static final String SERVICE_VERSION = "1.3.55";
     public static final String PREFS_NAME = "strict_21_blocker";
     public static final String KEY_CONFIG = "config_json";
     public static final String KEY_EVENTS = "blocked_events_json";
@@ -299,6 +299,7 @@ public class AppBlockerService extends AccessibilityService {
                 systemDialogPauseUntilMs = 0L;
                 boostWatchdogUntilMs = System.currentTimeMillis() + 4500L;
                 reloadConfigIfNeeded(false);
+                checkDueFocusSchedulesNow();
                 if (needsWatchdogMonitoring() && !isDeviceLocked()) {
                     scheduleWatchdog();
                     mainHandler.postDelayed(() -> {
@@ -335,6 +336,7 @@ public class AppBlockerService extends AccessibilityService {
                     return;
                 }
                 reloadConfigIfNeeded(false);
+                checkDueFocusSchedulesNow();
                 if (!shouldRunWatchdog()) return;
                 evaluateCurrentForegroundState(null, false);
                 if (shouldRunWatchdog()) {
@@ -551,6 +553,7 @@ public class AppBlockerService extends AccessibilityService {
         if (now < boostWatchdogUntilMs && needsWatchdogMonitoring()) return true;
         if (!dailyLimitsMin.isEmpty()) return true;
         if (cachedCfg.optBoolean("scheduleEnabled", false) && !blockedPkgs.isEmpty()) return true;
+        if (hasUpcomingFocusSchedule()) return true;
         return false;
     }
 
@@ -559,7 +562,34 @@ public class AppBlockerService extends AccessibilityService {
         watchdogScheduled = true;
         long now = System.currentTimeMillis();
         long intervalMs = (now < boostWatchdogUntilMs) ? 220L : (hasAnyOverlay() ? 1400L : 2600L);
+        if (intervalMs >= 2600L && !needsWatchdogMonitoring() && hasUpcomingFocusSchedule()) {
+            intervalMs = 15000L;
+        }
         mainHandler.postDelayed(watchdogRunnable, intervalMs);
+    }
+
+    private long lastFocusSchedCheckMs = 0L;
+
+    private boolean hasUpcomingFocusSchedule() {
+        try {
+            String raw = Widget21Helper.sp(this).getString(CalendarReminderManager.KEY_REMINDERS_JSON, "");
+            return raw != null && raw.contains("\"focus_schedule\"");
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * Dual-Engine Backup Trigger: If OEM battery/ColorOS delayed or dropped an AlarmManager broadcast
+     * while 21 was closed, our persistent AccessibilityService fires the Focus Schedule popup directly!
+     */
+    private void checkDueFocusSchedulesNow() {
+        long now = System.currentTimeMillis();
+        if (now - lastFocusSchedCheckMs < 4000L) return;
+        lastFocusSchedCheckMs = now;
+        try {
+            CalendarReminderManager.fireDueFocusSchedulesIfMissed(this, now);
+        } catch (Throwable ignored) {}
     }
 
     private boolean isSupportedBrowser(String pkg) {
@@ -931,6 +961,7 @@ public class AppBlockerService extends AccessibilityService {
 
         evaluateCurrentForegroundState(event, isWindowSwitch);
 
+        checkDueFocusSchedulesNow();
         if (shouldRunWatchdog()) {
             scheduleWatchdog();
         }
@@ -1573,41 +1604,34 @@ public class AppBlockerService extends AccessibilityService {
             }
         });
 
-        // Build Big Glowing "21" Multi-Layer Radial Bloom Emblem
-        final int auraSize = dp(isLandscape ? 164 : 210);
-        final int ringSize = dp(isLandscape ? 112 : 142);
+        // Build Naked Giant Glowing Neon "21" (NO circle, NO border — pure luminous colored number!)
+        final int auraSize = dp(isLandscape ? 156 : 210);
+        final int numBoxW = dp(isLandscape ? 176 : 228);
+        final int numBoxH = dp(isLandscape ? 120 : 156);
 
         final FrameLayout glowContainer = new FrameLayout(this);
 
-        // Layer 1: Wide Soft Neon Radial Bloom
+        // Soft borderless ambient neon bloom behind the naked "21" (zero outline/circle!)
         View outerBloom = new View(this);
         GradientDrawable outerGrad = new GradientDrawable();
         outerGrad.setShape(GradientDrawable.OVAL);
         outerGrad.setGradientType(GradientDrawable.RADIAL_GRADIENT);
         outerGrad.setGradientRadius(auraSize * 0.5f);
-        outerGrad.setColors(new int[]{glowInner, glowOuter, Color.TRANSPARENT});
+        outerGrad.setColors(new int[]{glowOuter, Color.TRANSPARENT});
         outerBloom.setBackground(outerGrad);
         glowContainer.addView(outerBloom, new FrameLayout.LayoutParams(auraSize, auraSize, Gravity.CENTER));
 
-        // Layer 2: Crisp Pitch-Black Core Disc with Neon Ring Border
-        View coreRing = new View(this);
-        GradientDrawable ringGrad = new GradientDrawable();
-        ringGrad.setShape(GradientDrawable.OVAL);
-        ringGrad.setColor(Color.parseColor("#E6000000"));
-        ringGrad.setStroke(dp(2), neonMain);
-        coreRing.setBackground(ringGrad);
-        glowContainer.addView(coreRing, new FrameLayout.LayoutParams(ringSize, ringSize, Gravity.CENTER));
-
-        // Layer 3: Giant Glowing "21" Typography
+        // Giant Glowing Colored "21" Typography (glow color directly on the number itself!)
         TextView big21 = new TextView(this);
         big21.setText("21");
-        big21.setTextColor(Color.WHITE);
-        big21.setTextSize(TypedValue.COMPLEX_UNIT_SP, isLandscape ? 50 : 64);
+        big21.setTextColor(neonMain);
+        big21.setTextSize(TypedValue.COMPLEX_UNIT_SP, isLandscape ? 72 : 96);
         big21.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        big21.setIncludeFontPadding(false);
         big21.setGravity(Gravity.CENTER);
-        big21.setShadowLayer(dp(16), 0f, 0f, neonMain);
+        big21.setShadowLayer(dp(26), 0f, 0f, neonMain);
         big21.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
-        glowContainer.addView(big21, new FrameLayout.LayoutParams(ringSize, ringSize, Gravity.CENTER));
+        glowContainer.addView(big21, new FrameLayout.LayoutParams(numBoxW, numBoxH, Gravity.CENTER));
 
         // Build Blocked App Subtle Pill
         TextView appPill = null;
@@ -1713,7 +1737,7 @@ public class AppBlockerService extends AccessibilityService {
             LinearLayout leftCol = new LinearLayout(this);
             leftCol.setOrientation(LinearLayout.VERTICAL);
             leftCol.setGravity(Gravity.CENTER);
-            leftCol.addView(glowContainer, new LinearLayout.LayoutParams(auraSize, auraSize));
+            leftCol.addView(glowContainer, new LinearLayout.LayoutParams(numBoxW, Math.max(auraSize, numBoxH)));
             if (appPill != null) {
                 LinearLayout.LayoutParams apLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                 apLp.topMargin = dp(6);
@@ -1765,7 +1789,7 @@ public class AppBlockerService extends AccessibilityService {
             centerStage.setGravity(Gravity.CENTER);
             centerStage.setPadding(0, dp(12), 0, dp(12));
 
-            centerStage.addView(glowContainer, new LinearLayout.LayoutParams(auraSize, auraSize));
+            centerStage.addView(glowContainer, new LinearLayout.LayoutParams(numBoxW, Math.max(auraSize, numBoxH)));
 
             if (appPill != null) {
                 LinearLayout.LayoutParams apLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
