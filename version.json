@@ -1,5 +1,5 @@
 {
-  "version": "1.3.42",
-  "title": "Direct Full-Screen Focus Schedule Popup (Like App Blocker) + Exact Regain Schedule Planner",
-  "notes": "Replaced scheduled Focus notification alarms with a direct full-screen native system overlay (FocusScheduleOverlay.java, using the same WindowManager overlay engine as App Blocker) that pops directly on top of any app with built-in offline AudioTrack focus music (Ambient, Rain, Lo-Fi, Soft Chime), Start Focus Now (auto-starts the session immediately), Snooze 5m, and Skip Today. Redesigned Focus Schedules to match Regain's Schedule Planner: Monday-first 7-day weekly calendar strip with activity dots, color-coded timeline cards, and a Regain-style Schedule Creator with tag chips, Start -> End time window with auto duration & quick-duration chips (25m/45m/1h/1.5h/2h), Repeat presets + circular M-S pills, segmented Mode bar, horizontal Soundscape chips, Strict Mode switch, and a 1-tap Test Popup button."
+  "version": "1.3.46",
+  "title": "Separate Finance History Tab (Scroll Fix), Close/Reopen Custom Ledgers With Sealed Animation & Full Emoji Support in Notes",
+  "notes": "Split Finance into dedicated Overview and History sub-tabs with live transaction counts and removed the nested 480px scroll container on History so scrolling up past the top never gets stuck. Added a 1-tap Close/Reopen button inside custom ledgers that morphs the ledger into a gold-accented Closed Statement UI with a drop-in CLOSED seal stamp animation, metallic sweep, final summary report, and 1-tap Reopen animation. Added full color emoji font rendering, Gboard/Android emoji safety, and a built-in categorized Emoji Picker sheet right in the Notes toolbar, + Add menu, and /emoji slash menu."
 }
