@@ -6621,7 +6621,7 @@
                 <div class="flex items-center gap-2">
                     <h3 class="font-black text-base tracking-tight">Settings</h3>
                     <button type="button" onclick="app.checkSelfUpdate(true)" title="Check for updates" class="px-2 py-0.5 rounded-full bg-cyan-500/12 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 text-[10px] font-mono font-bold">
-                        <span id="settings-app-ver">v1.3.50</span>
+                        <span id="settings-app-ver">v1.3.51</span>
                     </button>
                 </div>
                 <button type="button" onclick="app.closeModal('settings-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
@@ -9579,7 +9579,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.50',
+            APP_BUILD_VERSION: '1.3.51',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -10635,7 +10635,7 @@
             pinHomeWidget: async (providerClass, label) => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.pinWidget !== 'function') {
-                    app.showToast('Install the v1.3.50 APK to pin widgets directly');
+                    app.showToast('Install the v1.3.51 APK to pin widgets directly');
                     return;
                 }
                 try {
@@ -12053,6 +12053,8 @@
                             goals: app.goals,
                             trash: app.trash,
                             finance: app.finance,
+                    closedLedgers: app._getClosedLedgersMap ? app._getClosedLedgersMap() : {},
+                    focusSchedules: Array.isArray(app.focusSchedules) ? app.focusSchedules : [],
                             pending: app._getPendingPayload(),
                             meta: app._getMetaPayload(true)
                         };
@@ -19176,6 +19178,7 @@
                     if (!app.prefs) app.prefs = app.defaultPrefs();
                     app.prefs.dailyStudyGoalHrs = clean;
                     try { localStorage.setItem('strict_prefs', JSON.stringify(app.prefs)); } catch (e) {}
+                    if (typeof app.saveUIState === 'function') app.saveUIState(false);
                 }
                 if (dateStr) {
                     const existing = app.visions[dateStr] || { date: dateStr, priorities: [{ text: '', done: false }, { text: '', done: false }], taskIds: [], blocks: [] };
@@ -21797,6 +21800,7 @@
                     const sentFocusDelIds = new Set(app.pendingFocusDeletes || []);
                     const sentGoalDelIds = new Set(app.pendingGoalDeletes || []);
                     const sentFinDelIds = new Set(app.pendingFinanceDeletes || []);
+                    const sentDirtyVisions = new Set(app.dirtyVisionDates || []);
                     const useDelta = Boolean(app.syncProtocolVer >= 2 && app.lastSyncedAt > 0 && app.lastLocalSyncAt > 0 && (quickPush || silent));
                     const bodyStr = app.buildSyncPayload(silent, quickPush, useDelta);
                     app._lastSyncPayloadBytes = bodyStr.length;
@@ -21947,6 +21951,24 @@
                             app.goalsUpdatedAt = parseInt(data.goalsUpdatedAt, 10) || app.goalsUpdatedAt;
                         }
 
+                        // Pre-merge closedLedgers metadata from uiState before normalizing finance so older Code.gs can never revert closed ledgers!
+                        if (data.uiState && data.uiState.closedLedgers && typeof data.uiState.closedLedgers === 'object') {
+                            const cmap = app._getClosedLedgersMap();
+                            let cmapChanged = false;
+                            Object.keys(data.uiState.closedLedgers).forEach(lid => {
+                                const srvRec = data.uiState.closedLedgers[lid];
+                                if (!srvRec || typeof srvRec !== 'object') return;
+                                const locRec = cmap[lid];
+                                const sTs = parseInt(srvRec.updatedAt, 10) || 0;
+                                const lTs = (locRec && parseInt(locRec.updatedAt, 10)) || 0;
+                                if (!locRec || sTs > lTs) {
+                                    cmap[lid] = { closed: Boolean(srvRec.closed), closedAt: parseInt(srvRec.closedAt, 10) || 0, updatedAt: sTs };
+                                    cmapChanged = true;
+                                }
+                            });
+                            if (cmapChanged) app._saveClosedLedgersMap();
+                        }
+
                         if (data.finance && typeof data.finance === 'object') {
                             const curF = app.finance || app.defaultFinanceData();
                             const sf = data.finance;
@@ -21969,9 +21991,16 @@
                                 (sf.ledgers || []).forEach(sl => {
                                     if (!sl || !sl.id || delFin.has(sl.id)) return;
                                     const ll = ldgMap.get(sl.id);
-                                    if (!ll || (sl.updatedAt || 0) >= (ll.updatedAt || 0)) ldgMap.set(sl.id, sl);
+                                    if (!ll || (sl.updatedAt || 0) > (ll.updatedAt || 0)) {
+                                        const mergedL = { ...sl };
+                                        if (ll && sl.closed === undefined && ll.closed !== undefined) {
+                                            mergedL.closed = Boolean(ll.closed);
+                                            mergedL.closedAt = parseInt(ll.closedAt, 10) || 0;
+                                        }
+                                        ldgMap.set(sl.id, mergedL);
+                                    }
                                 });
-                                const useSrvSettings = (parseInt(sf.settingsUpdatedAt, 10) || 0) >= (curF.settingsUpdatedAt || 0);
+                                const useSrvSettings = (parseInt(sf.settingsUpdatedAt, 10) || 0) > (curF.settingsUpdatedAt || 0);
                                 app.finance = app.normalizeFinanceData({
                                     currency: useSrvSettings && sf.currency ? sf.currency : curF.currency,
                                     monthlyBudget: useSrvSettings && sf.monthlyBudget !== undefined ? sf.monthlyBudget : curF.monthlyBudget,
@@ -21983,27 +22012,45 @@
                                     debts: Array.from(debtMap.values()),
                                     updatedAt: Math.max(curF.updatedAt || 0, parseInt(sf.updatedAt, 10) || 0),
                                     settingsUpdatedAt: Math.max(curF.settingsUpdatedAt || 0, parseInt(sf.settingsUpdatedAt, 10) || 0)
-                                });
+                                }, delFin);
                             } else {
-                                const srvNorm = app.normalizeFinanceData(sf);
-                                const txMap = new Map((srvNorm.transactions || []).filter(t => t && !localUnsentFinDel.has(t.id)).map(t => [t.id, t]));
+                                const delFinFull = new Set([...(data.deletedFinanceIds || []), ...localUnsentFinDel, ...sentFinDelIds]);
+                                const srvNorm = app.normalizeFinanceData(sf, delFinFull);
+                                const txMap = new Map((srvNorm.transactions || []).filter(t => t && !delFinFull.has(t.id)).map(t => [t.id, t]));
                                 (curF.transactions || []).forEach(t => {
-                                    if (t && t.id && !localUnsentFinDel.has(t.id) && (t.updatedAt || 0) > syncStartedLocalMs) txMap.set(t.id, t);
+                                    if (!t || !t.id || delFinFull.has(t.id)) return;
+                                    const st = txMap.get(t.id);
+                                    if (!st ? (t.updatedAt || 0) > syncStartedLocalMs : (t.updatedAt || 0) > (st.updatedAt || 0)) txMap.set(t.id, t);
                                 });
-                                const debtMap = new Map((srvNorm.debts || []).filter(d => d && !localUnsentFinDel.has(d.id)).map(d => [d.id, d]));
+                                const debtMap = new Map((srvNorm.debts || []).filter(d => d && !delFinFull.has(d.id)).map(d => [d.id, d]));
                                 (curF.debts || []).forEach(d => {
-                                    if (d && d.id && !localUnsentFinDel.has(d.id) && (d.updatedAt || 0) > syncStartedLocalMs) debtMap.set(d.id, d);
+                                    if (!d || !d.id || delFinFull.has(d.id)) return;
+                                    const sd = debtMap.get(d.id);
+                                    if (!sd ? (d.updatedAt || 0) > syncStartedLocalMs : (d.updatedAt || 0) > (sd.updatedAt || 0)) debtMap.set(d.id, d);
                                 });
-                                const ldgMap = new Map((srvNorm.ledgers || []).filter(l => l && !localUnsentFinDel.has(l.id)).map(l => [l.id, l]));
+                                const ldgMap = new Map((srvNorm.ledgers || []).filter(l => l && !delFinFull.has(l.id)).map(l => [l.id, l]));
                                 (curF.ledgers || []).forEach(l => {
-                                    if (l && l.id && !localUnsentFinDel.has(l.id) && (!Array.isArray(sf.ledgers) || (l.updatedAt || 0) > syncStartedLocalMs)) ldgMap.set(l.id, l);
+                                    if (!l || !l.id || delFinFull.has(l.id)) return;
+                                    const sl = ldgMap.get(l.id);
+                                    if (!Array.isArray(sf.ledgers) || !sl ? (l.updatedAt || 0) > syncStartedLocalMs : (l.updatedAt || 0) > (sl.updatedAt || 0)) {
+                                        ldgMap.set(l.id, l);
+                                    } else if (sl && sl.closed === false && l.closed === true && (l.updatedAt || 0) >= (sl.updatedAt || 0)) {
+                                        ldgMap.set(l.id, { ...sl, closed: true, closedAt: l.closedAt || sl.closedAt || 0 });
+                                    }
                                 });
+                                const keepLocSettings = (curF.settingsUpdatedAt || 0) > (parseInt(sf.settingsUpdatedAt, 10) || 0);
                                 app.finance = app.normalizeFinanceData({
                                     ...srvNorm,
+                                    currency: keepLocSettings ? curF.currency : srvNorm.currency,
+                                    monthlyBudget: keepLocSettings ? curF.monthlyBudget : srvNorm.monthlyBudget,
+                                    dailyLimit: keepLocSettings ? curF.dailyLimit : srvNorm.dailyLimit,
+                                    categoryBudgets: keepLocSettings ? curF.categoryBudgets : srvNorm.categoryBudgets,
+                                    accounts: keepLocSettings ? curF.accounts : srvNorm.accounts,
+                                    settingsUpdatedAt: Math.max(curF.settingsUpdatedAt || 0, srvNorm.settingsUpdatedAt || 0),
                                     ledgers: Array.from(ldgMap.values()),
                                     transactions: Array.from(txMap.values()),
                                     debts: Array.from(debtMap.values())
-                                });
+                                }, delFinFull);
                             }
                         }
 
@@ -22031,7 +22078,8 @@
                             });
                         }
                         app.visions = mergedVisions;
-                        app.dirtyVisionDates = [];
+                        app.dirtyVisionDates = (app.dirtyVisionDates || []).filter(d => !sentDirtyVisions.has(d));
+                        try { localStorage.setItem('strict_dirty_visions', JSON.stringify(app.dirtyVisionDates)); } catch (e) {}
                         app.pendingDeletes = (app.pendingDeletes || []).filter(d => d && !sentDeleteIds.has(d.id));
                         app.pendingRestores = (app.pendingRestores || []).filter(id => !sentRestoreIds.has(id));
                         app.pendingPurges = (app.pendingPurges || []).filter(p => {
@@ -22050,9 +22098,20 @@
                         } catch (e) {}
                         app.lastSyncOk = true;
 
+                        if (data.uiState && typeof data.uiState === 'object') {
+                            if (!app.prefs || app.prefs.stateHandoff !== false) {
+                                app.applyRemoteUIState(data.uiState);
+                            } else if (Array.isArray(data.uiState.focusSchedules)) {
+                                const srvFsTs = parseInt(data.uiState.focusSchedulesUpdatedAt, 10) || 0;
+                                if (srvFsTs > (app.focusSchedulesUpdatedAt || 0)) {
+                                    app.focusSchedules = data.uiState.focusSchedules;
+                                    app.focusSchedulesUpdatedAt = srvFsTs;
+                                    app.saveFocusSchedulesStore(true);
+                                }
+                            }
+                        }
                         if (!app.prefs || app.prefs.stateHandoff !== false) {
                             if (data.focusState && typeof data.focusState === 'object') app.applyRemoteFocusState(data.focusState);
-                            if (data.uiState && typeof data.uiState === 'object') app.applyRemoteUIState(data.uiState);
                         }
 
                         app.save(true);
@@ -22278,7 +22337,7 @@
                     finance: financeOut,
                     pendingFinanceDeletes: app.pendingFinanceDeletes,
                     focusState: handoff ? app.getFocusStateSnapshot() : null,
-                    uiState: handoff ? app.getUIStateSnapshot() : null,
+                    uiState: handoff ? app.getUIStateSnapshot() : { closedLedgers: app._getClosedLedgersMap ? app._getClosedLedgersMap() : {}, focusSchedules: app.focusSchedules || [], focusSchedulesUpdatedAt: app.focusSchedulesUpdatedAt || 0, updatedAt: 0 },
                     pendingDeletes: app.pendingDeletes,
                     pendingRestores: app.pendingRestores,
                     pendingPurges: app.pendingPurges
@@ -22534,7 +22593,9 @@
                 showSplash: true,
                 reducedMotion: false,
                 compactUI: false,
-                dailyStudyGoalHrs: 6
+                dailyStudyGoalHrs: 6,
+                focusPreBlockAsk: true,
+                focusVictoryFx: 'auto'
             }),
 
             initPrefs: () => {
@@ -22900,6 +22961,9 @@
                 focusHistoryScope: app.focusHistoryScope || 'today',
                 theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
                 prefs: app.prefs || app.defaultPrefs(),
+                closedLedgers: app._getClosedLedgersMap ? app._getClosedLedgersMap() : {},
+                focusSchedules: Array.isArray(app.focusSchedules) ? app.focusSchedules : [],
+                focusSchedulesUpdatedAt: app.focusSchedulesUpdatedAt || 0,
                 updatedAt: app.uiStateUpdatedAt || 0
             }),
 
@@ -22930,12 +22994,47 @@
             },
 
             applyRemoteUIState: (s) => {
+                // Always merge Focus Schedules & Closed Ledgers independently by their own timestamps (even if UI tab timestamp is older!)
+                if (Array.isArray(s.focusSchedules)) {
+                    const srvFsTs = parseInt(s.focusSchedulesUpdatedAt, 10) || 0;
+                    if (srvFsTs > (app.focusSchedulesUpdatedAt || 0)) {
+                        app.focusSchedules = s.focusSchedules;
+                        app.focusSchedulesUpdatedAt = srvFsTs;
+                        app.saveFocusSchedulesStore(true);
+                    }
+                }
+                if (s.closedLedgers && typeof s.closedLedgers === 'object') {
+                    const cmap = app._getClosedLedgersMap();
+                    let changed = false;
+                    Object.keys(s.closedLedgers).forEach(lid => {
+                        const sr = s.closedLedgers[lid];
+                        if (!sr || typeof sr !== 'object') return;
+                        const lr = cmap[lid];
+                        if (!lr || (parseInt(sr.updatedAt, 10) || 0) > (parseInt(lr.updatedAt, 10) || 0)) {
+                            cmap[lid] = { closed: Boolean(sr.closed), closedAt: parseInt(sr.closedAt, 10) || 0, updatedAt: parseInt(sr.updatedAt, 10) || 0 };
+                            changed = true;
+                        }
+                    });
+                    if (changed) {
+                        app._saveClosedLedgersMap();
+                        if (app.finance && Array.isArray(app.finance.ledgers)) {
+                            app.finance = app.normalizeFinanceData(app.finance);
+                        }
+                    }
+                }
+
                 const srvTs = parseInt(s.updatedAt, 10) || 0;
                 if (srvTs <= (app.uiStateUpdatedAt || 0)) return;
                 app.uiStateUpdatedAt = srvTs;
 
                 if (s.prefs && typeof s.prefs === 'object') {
                     const mergedPrefs = { ...app.defaultPrefs(), ...s.prefs };
+                    if (s.prefs.dailyStudyGoalHrs === undefined && app.prefs && app.prefs.dailyStudyGoalHrs !== undefined) {
+                        mergedPrefs.dailyStudyGoalHrs = app.prefs.dailyStudyGoalHrs;
+                    }
+                    if (s.prefs.focusPreBlockAsk === undefined && app.prefs && app.prefs.focusPreBlockAsk !== undefined) {
+                        mergedPrefs.focusPreBlockAsk = app.prefs.focusPreBlockAsk;
+                    }
                     // Don't let an older device pre-v1.3.9 overwrite hdrKeepGoalBanner back to true
                     if (!s.prefs.hdrGoalMinV3 && app.prefs && app.prefs.hdrKeepGoalBanner === false) {
                         mergedPrefs.hdrKeepGoalBanner = false;
@@ -24625,8 +24724,10 @@
                 try {
                     const saved = JSON.parse(localStorage.getItem('strict_focus_schedules') || '[]');
                     app.focusSchedules = Array.isArray(saved) ? saved : [];
+                    app.focusSchedulesUpdatedAt = parseInt(localStorage.getItem('strict_focus_schedules_ts') || '0', 10) || 0;
                 } catch (e) {
                     app.focusSchedules = [];
+                    app.focusSchedulesUpdatedAt = 0;
                 }
                 app._fsFilterDay = -1;
                 app.renderFocusSchedules();
@@ -24640,11 +24741,16 @@
                 }, 1800);
             },
 
-            saveFocusSchedulesStore: () => {
-                try { localStorage.setItem('strict_focus_schedules', JSON.stringify(app.focusSchedules || [])); } catch (e) {}
+            saveFocusSchedulesStore: (skipCloudSync = false) => {
+                if (!skipCloudSync) app.focusSchedulesUpdatedAt = Math.max(Date.now(), (app.focusSchedulesUpdatedAt || 0) + 1);
+                try {
+                    localStorage.setItem('strict_focus_schedules', JSON.stringify(app.focusSchedules || []));
+                    localStorage.setItem('strict_focus_schedules_ts', String(app.focusSchedulesUpdatedAt || 0));
+                } catch (e) {}
                 app.renderFocusSchedules();
                 if (typeof app.renderFocusSchedulesTab === 'function') app.renderFocusSchedulesTab();
                 if (typeof app.syncCalendarNotifications === 'function') app.syncCalendarNotifications(true, true);
+                if (!skipCloudSync && typeof app.saveUIState === 'function') app.saveUIState(true);
             },
 
             openFullScreenIntentPerm: async () => {
@@ -24725,45 +24831,23 @@
                     return;
                 }
 
-                const themeCol = { violet: '#8b5cf6', crimson: '#f43f5e', emerald: '#10b981', amber: '#f59e0b', cyan: '#0ea5e9', oled: '#22c55e' };
-                const dayOrder = [{ d: 1, l: 'M' }, { d: 2, l: 'T' }, { d: 3, l: 'W' }, { d: 4, l: 'T' }, { d: 5, l: 'F' }, { d: 6, l: 'S' }, { d: 0, l: 'S' }];
-
                 list.innerHTML = sorted.map(s => {
                     const startT = s.time || '06:00';
                     const endT = s.endTime || app._fmtMinToHHMM(app._parseMin(startT) + (parseInt(s.mins, 10) || 45));
-                    const barCol = themeCol[s.theme] || '#8b5cf6';
-                    const mName = app.SCHED_MUSIC_NAMES[s.music] || 'Focus Siren';
                     const isOff = s.enabled === false;
-                    const daysArr = Array.isArray(s.days) ? s.days : [];
-                    const isOnce = daysArr.length === 0;
-                    const daysHtml = isOnce
-                        ? `<span class="px-2 py-0.5 rounded-md text-[9.5px] font-mono font-bold bg-slate-200/70 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400">One-time</span>`
-                        : `<div class="flex items-center gap-1">${dayOrder.map(o => {
-                            const on = daysArr.includes(o.d);
-                            return `<span class="w-5 h-5 rounded-full text-[9px] font-mono font-black flex items-center justify-center ${on ? 'text-white' : 'bg-slate-200/70 dark:bg-zinc-800/80 text-slate-400 dark:text-zinc-500'}" style="${on ? `background:${barCol};` : ''}">${o.l}</span>`;
-                        }).join('')}</div>`;
-
                     return `
-                    <div class="relative overflow-hidden rounded-2xl bg-slate-50 dark:bg-zinc-950/90 border border-slate-200/80 dark:border-zinc-800/90 p-3.5 pl-4 transition-opacity ${isOff ? 'opacity-50' : ''}">
-                        <span class="absolute left-0 top-0 bottom-0 w-1" style="background:${barCol}; box-shadow:0 0 12px ${barCol}80;"></span>
-                        <div class="flex items-start justify-between gap-3">
-                            <button type="button" onclick="app.openFocusSchedModal('${s.id}')" class="min-w-0 flex-1 text-left space-y-2">
-                                <!-- Row 1: Prominent Time Range + Duration Pill + Hardcore Lock -->
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="text-base font-mono font-black tracking-tight text-slate-900 dark:text-white leading-none">${escapeHTML(startT)}<span class="text-slate-400 font-semibold text-xs"> – ${escapeHTML(endT)}</span></span>
-                                    <span class="px-2 py-0.5 rounded-full text-[9.5px] font-mono font-black" style="background:${barCol}22; color:${barCol};">${app._fmtDurShort(s.mins)}</span>
-                                    ${s.hardcore ? '<span class="px-1.5 py-0.5 rounded-full bg-rose-500/15 text-rose-500 text-[8.5px] font-mono font-black uppercase flex items-center gap-1"><i class="fas fa-lock text-[7.5px]"></i>Lock</span>' : ''}
-                                </div>
-                                <!-- Row 2: Title + Alarm Sound -->
-                                <div class="flex items-center gap-2 text-xs min-w-0">
-                                    <span class="font-extrabold text-slate-800 dark:text-zinc-100 truncate">${escapeHTML(s.title || 'Focus Session')}</span>
-                                    <span class="text-[10px] font-mono text-slate-400 shrink-0 truncate">· ♪ ${escapeHTML(mName)}</span>
-                                </div>
-                                <!-- Row 3: Sleek 7-Day M–S Active Pills -->
-                                <div class="pt-0.5">${daysHtml}</div>
-                            </button>
-                            <button type="button" onclick="app.toggleFocusScheduleEnabled('${s.id}')" class="ab-switch shrink-0 mt-0.5 ${!isOff ? 'is-on' : ''}" aria-label="Toggle Schedule"></button>
-                        </div>
+                    <div class="px-4 py-3 rounded-2xl bg-slate-50 dark:bg-zinc-950/80 border border-slate-200/80 dark:border-zinc-800/80 flex items-center justify-between gap-3 transition-opacity ${isOff ? 'opacity-45' : ''}">
+                        <button type="button" onclick="app.openFocusSchedModal('${s.id}')" class="min-w-0 flex-1 text-left">
+                            <div class="flex items-baseline gap-1.5">
+                                <span class="text-lg font-mono font-black tracking-tight text-slate-900 dark:text-white leading-none">${escapeHTML(startT)}</span>
+                                <span class="text-xs font-mono text-slate-400">– ${escapeHTML(endT)}</span>
+                                ${s.hardcore ? '<i class="fas fa-lock text-[9.5px] text-rose-500 ml-1" title="No Skip"></i>' : ''}
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-zinc-400 truncate mt-1">
+                                <span class="font-semibold text-slate-700 dark:text-zinc-200">${escapeHTML(s.title || 'Focus Session')}</span> · ${app._fmtSchedDays(s.days)}
+                            </div>
+                        </button>
+                        <button type="button" onclick="app.toggleFocusScheduleEnabled('${s.id}')" class="ab-switch shrink-0 ${!isOff ? 'is-on' : ''}" aria-label="Toggle Schedule"></button>
                     </div>`;
                 }).join('');
             },
@@ -26275,6 +26359,7 @@
                 if (!app.prefs) app.prefs = app.defaultPrefs ? app.defaultPrefs() : {};
                 app.prefs.focusPreBlockAsk = Boolean(checked);
                 try { localStorage.setItem('strict_prefs', JSON.stringify(app.prefs)); } catch (e) {}
+                if (typeof app.saveUIState === 'function') app.saveUIState(true);
             },
 
             _getPreFocusCandidateApps: () => {
@@ -28676,15 +28761,48 @@
                 settingsUpdatedAt: 0
             }),
 
-            normalizeFinanceData: (raw) => {
+            _getClosedLedgersMap: () => {
+                if (app._closedLedgersMap && typeof app._closedLedgersMap === 'object') return app._closedLedgersMap;
+                try {
+                    const saved = JSON.parse(localStorage.getItem('strict_closed_ledgers') || '{}');
+                    app._closedLedgersMap = (saved && typeof saved === 'object') ? saved : {};
+                } catch (e) {
+                    app._closedLedgersMap = {};
+                }
+                return app._closedLedgersMap;
+            },
+
+            _saveClosedLedgersMap: () => {
+                try { localStorage.setItem('strict_closed_ledgers', JSON.stringify(app._getClosedLedgersMap())); } catch (e) {}
+            },
+
+            normalizeFinanceData: (raw, deletedIds = null) => {
                 const def = app.defaultFinanceData();
                 if (!raw || typeof raw !== 'object') return def;
-                const txs = Array.isArray(raw.transactions) ? raw.transactions.filter(t => t && typeof t === 'object') : [];
+                const delSet = deletedIds instanceof Set ? deletedIds : new Set(Array.isArray(deletedIds) ? deletedIds : []);
+                const closedMap = app._getClosedLedgersMap();
+                const txs = Array.isArray(raw.transactions) ? raw.transactions.filter(t => t && typeof t === 'object' && !delSet.has(t.id)) : [];
                 const ldgMap = new Map();
                 (Array.isArray(raw.ledgers) ? raw.ledgers : []).forEach(l => {
-                    if (!l || !l.id) return;
-                    ldgMap.set(l.id, {
-                        id: String(l.id),
+                    if (!l || !l.id || delSet.has(l.id)) return;
+                    const id = String(l.id);
+                    const lUpd = parseInt(l.updatedAt, 10) || 0;
+                    const rec = closedMap[id];
+                    let isClosed = Boolean(l.closed);
+                    let closedAt = parseInt(l.closedAt, 10) || 0;
+                    // Protect against older Apps Script backends stripping `closed`/`closedAt`:
+                    // if the ledger object omitted `closed` OR our closedMap entry is newer/equal, preserve closed state!
+                    if (rec && typeof rec === 'object') {
+                        const rUpd = parseInt(rec.updatedAt, 10) || 0;
+                        if (l.closed === undefined || rUpd >= lUpd) {
+                            isClosed = Boolean(rec.closed);
+                            closedAt = parseInt(rec.closedAt, 10) || closedAt;
+                        }
+                    } else if (isClosed) {
+                        closedMap[id] = { closed: true, closedAt: closedAt || lUpd || Date.now(), updatedAt: lUpd || Date.now() };
+                    }
+                    ldgMap.set(id, {
+                        id,
                         name: String(l.name || 'Untitled Ledger').trim() || 'Untitled Ledger',
                         icon: l.icon || 'fa-suitcase-rolling',
                         color: l.color || '#0ea5e9',
@@ -28693,15 +28811,19 @@
                         endDate: l.endDate || '',
                         affectWallets: l.affectWallets !== false,
                         archived: Boolean(l.archived),
+                        closed: isClosed,
+                        closedAt,
                         note: String(l.note || ''),
-                        updatedAt: parseInt(l.updatedAt, 10) || 0
+                        updatedAt: Math.max(lUpd, (rec && parseInt(rec.updatedAt, 10)) || 0)
                     });
                 });
-                // Auto-reconstruct any ledger referenced by a transaction (protects against older backends!)
+                // Auto-reconstruct any ledger referenced by a transaction (NEVER resurrect explicitly deleted ledgers!)
                 txs.forEach(t => {
-                    if (t.ledgerId && !ldgMap.has(t.ledgerId)) {
-                        ldgMap.set(t.ledgerId, {
-                            id: String(t.ledgerId),
+                    if (t.ledgerId && !delSet.has(t.ledgerId) && !ldgMap.has(t.ledgerId)) {
+                        const id = String(t.ledgerId);
+                        const rec = closedMap[id];
+                        ldgMap.set(id, {
+                            id,
                             name: String(t.ledgerName || 'Separated Ledger'),
                             icon: 'fa-suitcase-rolling',
                             color: '#0ea5e9',
@@ -28710,6 +28832,8 @@
                             endDate: '',
                             affectWallets: true,
                             archived: false,
+                            closed: Boolean(rec && rec.closed),
+                            closedAt: (rec && parseInt(rec.closedAt, 10)) || 0,
                             note: '',
                             updatedAt: parseInt(t.updatedAt, 10) || Date.now()
                         });
@@ -28723,7 +28847,7 @@
                     accounts: (Array.isArray(raw.accounts) && raw.accounts.length > 0) ? raw.accounts : def.accounts,
                     ledgers: Array.from(ldgMap.values()),
                     transactions: txs,
-                    debts: Array.isArray(raw.debts) ? raw.debts.filter(d => d && typeof d === 'object') : [],
+                    debts: Array.isArray(raw.debts) ? raw.debts.filter(d => d && typeof d === 'object' && !delSet.has(d.id)) : [],
                     updatedAt: parseInt(raw.updatedAt, 10) || 0,
                     settingsUpdatedAt: parseInt(raw.settingsUpdatedAt, 10) || parseInt(raw.updatedAt, 10) || 0
                 };
@@ -28843,13 +28967,17 @@
                 if (!id) return;
                 const ldg = (app.finance.ledgers || []).find(l => l && l.id === id);
                 if (!ldg) return;
-                const nowMs = Date.now();
+                const nowMs = Math.max(Date.now(), (ldg.updatedAt || 0) + 1000);
                 const nextClosed = !Boolean(ldg.closed);
                 ldg.closed = nextClosed;
                 ldg.closedAt = nextClosed ? nowMs : 0;
                 ldg.updatedAt = nowMs;
-                app.finance.updatedAt = nowMs;
+                app.finance.updatedAt = Math.max(nowMs, (app.finance.updatedAt || 0) + 1);
+                const cmap = app._getClosedLedgersMap();
+                cmap[id] = { closed: nextClosed, closedAt: ldg.closedAt, updatedAt: nowMs };
+                app._saveClosedLedgersMap();
                 app._fnVaultAnimState = nextClosed ? 'closing' : 'reopening';
+                app.saveUIState(false);
                 app.save();
                 app.renderFinance();
                 app.showToast(nextClosed ? `Closed "${ldg.name}"` : `Reopened "${ldg.name}"`);
@@ -29192,6 +29320,8 @@
                 }
                 app.finance.ledgers = (app.finance.ledgers || []).filter(l => l.id !== id);
                 if (!app.pendingFinanceDeletes.includes(id)) app.pendingFinanceDeletes.push(id);
+                const cmapDel = app._getClosedLedgersMap();
+                if (cmapDel[id]) { delete cmapDel[id]; app._saveClosedLedgersMap(); }
                 if (app.activeFinanceLedger === id) app.activeFinanceLedger = '';
                 app.finance.updatedAt = nowMs;
                 app.save();
@@ -31540,7 +31670,7 @@
                 if (plugin && typeof plugin.openExactAlarmSettings === 'function') {
                     await plugin.openExactAlarmSettings().catch(() => {});
                 } else {
-                    app.showToast('Install v1.3.50 APK to configure exact alarms');
+                    app.showToast('Install v1.3.51 APK to configure exact alarms');
                 }
             },
 
@@ -31676,7 +31806,7 @@
             sendTestCalendarAlert: async (priority = 'normal') => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.testCalendarNotification !== 'function') {
-                    app.showToast('Install the v1.3.50 APK to test native Calendar alerts');
+                    app.showToast('Install the v1.3.51 APK to test native Calendar alerts');
                     return;
                 }
                 try {
@@ -32652,6 +32782,14 @@
                         if (Array.isArray(parsed.goals)) {
                             app.goals = parsed.goals.map(g => ({ ...g, updatedAt: nowMs }));
                             app.goalsUpdatedAt = nowMs;
+                        }
+                        if (parsed.closedLedgers && typeof parsed.closedLedgers === 'object') {
+                            app._closedLedgersMap = { ...parsed.closedLedgers };
+                            app._saveClosedLedgersMap();
+                        }
+                        if (Array.isArray(parsed.focusSchedules)) {
+                            app.focusSchedules = parsed.focusSchedules;
+                            app.saveFocusSchedulesStore(true);
                         }
                         if (parsed.finance && typeof parsed.finance === 'object') {
                             const normF = app.normalizeFinanceData(parsed.finance);
