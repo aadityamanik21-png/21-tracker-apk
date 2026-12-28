@@ -1,30 +1,27 @@
 package com.strict21.tracker;
 
-import android.app.AppOpsManager;
+import android.app.Activity;
 import android.app.NotificationManager;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProviderInfo;
 import android.content.ComponentName;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.ContentValues;
-import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.content.pm.SigningInfo;
-import android.os.Environment;
-import android.provider.MediaStore;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
-import androidx.core.content.FileProvider;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.os.PowerManager;
-import android.os.Process;
+import android.provider.MediaStore;
 import android.provider.Settings;
-import android.text.TextUtils;
 import android.util.Base64;
+
+import androidx.core.content.FileProvider;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -32,6 +29,7 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.google.firebase.auth.FirebaseUser;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -40,31 +38,28 @@ import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.io.OutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
-import java.text.SimpleDateFormat;
+import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
 
 /**
- * Capacitor Bridge Plugin for 21's Native App Blocker & YouTube Shorts Shield (v1.3.55).
- * Tracks MainActivity foreground/background lifecycle and excludes system/launcher apps
- * from the installed apps picker, plus home-screen widget snapshot & action sync.
+ * Capacitor Native Bridge Plugin for 21 (v1.4.0):
+ * - FocusLock Read-Only Cloud Sync (Native Credential Manager Google Sign-In + Read-Only Firestore reader)
+ * - 1-Tap Launch into FocusLock (`com.focuslock.app`)
+ * - 4 Minimal Home-Screen Widgets + Calendar & Task Alerts
+ * - Full ZIP Auto-Backup to Downloads & In-App Self-Updating APK Installer
  */
 @CapacitorPlugin(name = "AppBlocker")
 public class AppBlockerPlugin extends Plugin {
 
-    private static volatile AppBlockerPlugin activeInstance = null;
+    public static final String BRIDGE_VERSION = "1.4.0";
     private static volatile String pendingOpenTab = "";
     private static volatile String pendingOpenAction = "";
     private static final ExecutorService apkDownloadExec = Executors.newSingleThreadExecutor();
@@ -85,43 +80,9 @@ public class AppBlockerPlugin extends Plugin {
         }
     }
 
-    public static boolean emitFocusScheduleFired(
-            String schedId, String title, String timeRange, int mins,
-            String mode, String category, String music, boolean strictMode,
-            String theme, String message, String vibrate, boolean escalate,
-            int snoozeMin, boolean hardcore, int autoStartSec) {
-        AppBlockerPlugin inst = activeInstance;
-        if (inst == null) return false;
-        try {
-            JSObject ev = new JSObject();
-            ev.put("id", schedId != null ? schedId : "");
-            ev.put("schedId", schedId != null ? schedId : "");
-            ev.put("title", title != null ? title : "Focus Session");
-            ev.put("timeRange", timeRange != null ? timeRange : "NOW");
-            ev.put("mins", mins > 0 ? mins : 45);
-            ev.put("mode", mode != null ? mode : "timer");
-            ev.put("category", category != null ? category : "study");
-            ev.put("music", music != null ? music : "siren");
-            ev.put("strictMode", strictMode);
-            ev.put("theme", theme != null ? theme : "violet");
-            ev.put("message", message != null ? message : "");
-            ev.put("vibrate", vibrate != null ? vibrate : "urgent");
-            ev.put("escalate", escalate);
-            ev.put("snoozeMin", snoozeMin > 0 ? snoozeMin : 5);
-            ev.put("hardcore", hardcore);
-            ev.put("autoStartSec", Math.max(0, autoStartSec));
-            inst.notifyListeners("focusScheduleFired", ev);
-            return true;
-        } catch (Throwable ignored) {
-            return false;
-        }
-    }
-
     @Override
     public void load() {
         super.load();
-        activeInstance = this;
-        AppBlockerService.setHostAppInForeground(true);
         if (getActivity() != null) captureIntentTab(getActivity().getIntent());
         cleanupObsoleteCachedApk();
     }
@@ -143,64 +104,7 @@ public class AppBlockerPlugin extends Plugin {
     @Override
     protected void handleOnResume() {
         super.handleOnResume();
-        AppBlockerService.setHostAppInForeground(true);
-    }
-
-    @Override
-    protected void handleOnPause() {
-        super.handleOnPause();
-        AppBlockerService.setHostAppInForeground(false);
-    }
-
-    @Override
-    protected void handleOnStop() {
-        super.handleOnStop();
-        AppBlockerService.setHostAppInForeground(false);
-    }
-
-    @Override
-    protected void handleOnDestroy() {
-        AppBlockerService.setHostAppInForeground(false);
-        super.handleOnDestroy();
-    }
-
-    private SharedPreferences sp() {
-        return getContext().getSharedPreferences(AppBlockerService.PREFS_NAME, Context.MODE_PRIVATE);
-    }
-
-    private String todayKey() {
-        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
-    }
-
-    private boolean isAccessibilityEnabled() {
-        if (AppBlockerService.getInstance() != null) return true;
-        Context ctx = getContext();
-        ComponentName cn = new ComponentName(ctx, AppBlockerService.class);
-        String expectedFull = cn.flattenToString();
-        String expectedShort = cn.flattenToShortString();
-        String enabled = Settings.Secure.getString(ctx.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        if (TextUtils.isEmpty(enabled)) return false;
-        TextUtils.SimpleStringSplitter splitter = new TextUtils.SimpleStringSplitter(':');
-        splitter.setString(enabled);
-        while (splitter.hasNext()) {
-            String next = splitter.next();
-            if (next.equalsIgnoreCase(expectedFull) || next.equalsIgnoreCase(expectedShort)) return true;
-        }
-        return false;
-    }
-
-    private boolean isUsageStatsGranted() {
-        try {
-            Context ctx = getContext();
-            AppOpsManager appOps = (AppOpsManager) ctx.getSystemService(Context.APP_OPS_SERVICE);
-            if (appOps == null) return false;
-            int mode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-                    ? appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.getPackageName())
-                    : appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.getPackageName());
-            return mode == AppOpsManager.MODE_ALLOWED;
-        } catch (Throwable ignored) {
-            return false;
-        }
+        if (getActivity() != null) captureIntentTab(getActivity().getIntent());
     }
 
     private boolean isBatteryIgnored() {
@@ -213,232 +117,147 @@ public class AppBlockerPlugin extends Plugin {
         }
     }
 
-    private boolean canUseFullScreenIntentCompat(Context ctx) {
-        if (Build.VERSION.SDK_INT < 34) return true;
+    private boolean areNotificationsEnabled() {
         try {
-            NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return true;
-            Object res = nm.getClass().getMethod("canUseFullScreenIntent").invoke(nm);
-            return Boolean.TRUE.equals(res);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) return nm.areNotificationsEnabled();
+            return true;
         } catch (Throwable ignored) {
             return true;
         }
     }
 
-    private boolean areNotificationsEnabled() {
-        try {
-            Context ctx = getContext();
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-                if (nm != null) return nm.areNotificationsEnabled();
-            }
-            return true;
-        } catch (Throwable ignored) {
-            return true;
-        }
+    // ==================== FOCUSLOCK READ-ONLY SYNC BRIDGE ====================
+
+    @PluginMethod
+    public void getFocusLockStatus(PluginCall call) {
+        Context ctx = getContext();
+        FirebaseUser user = FocusLockBridge.getCurrentUser(ctx);
+        JSObject ret = new JSObject();
+        ret.put("available", true);
+        ret.put("bridgeVersion", BRIDGE_VERSION);
+        ret.put("focusLockInstalled", FocusLockBridge.isFocusLockInstalled(ctx));
+        ret.put("signedIn", user != null);
+        ret.put("uid", user != null ? user.getUid() : "");
+        ret.put("email", (user != null && user.getEmail() != null) ? user.getEmail() : "");
+        ret.put("displayName", (user != null && user.getDisplayName() != null) ? user.getDisplayName() : "");
+        ret.put("packageName", ctx.getPackageName());
+        ret.put("signingCertSha1", getInstalledCertDigest(ctx, "SHA-1", true));
+        ret.put("signingCertSha256", getInstalledCertDigest(ctx, "SHA-256", false));
+        call.resolve(ret);
     }
+
+    @PluginMethod
+    public void signInFocusLock(PluginCall call) {
+        Activity act = getActivity();
+        if (act == null) {
+            call.reject("Activity unavailable");
+            return;
+        }
+        FocusLockBridge.signInWithGoogle(act, new FocusLockBridge.AuthCallback() {
+            @Override
+            public void onSuccess(FirebaseUser user) {
+                JSObject ret = new JSObject();
+                ret.put("ok", true);
+                ret.put("uid", user.getUid());
+                ret.put("email", user.getEmail() != null ? user.getEmail() : "");
+                ret.put("displayName", user.getDisplayName() != null ? user.getDisplayName() : "");
+                call.resolve(ret);
+            }
+
+            @Override
+            public void onError(String message) {
+                call.reject(message != null ? message : "Google Sign-In failed");
+            }
+        });
+    }
+
+    @PluginMethod
+    public void signOutFocusLock(PluginCall call) {
+        FocusLockBridge.signOut(getContext(), () -> {
+            JSObject ret = new JSObject();
+            ret.put("ok", true);
+            call.resolve(ret);
+        });
+    }
+
+    @PluginMethod
+    public void fetchFocusLockSnapshot(PluginCall call) {
+        FocusLockBridge.fetchReadOnlySnapshot(getContext(), new FocusLockBridge.SnapshotCallback() {
+            @Override
+            public void onSuccess(JSONObject result) {
+                try {
+                    call.resolve(JSObject.fromJSONObject(result));
+                } catch (Throwable e) {
+                    call.reject("Snapshot serialization error: " + e.getMessage());
+                }
+            }
+
+            @Override
+            public void onError(String message) {
+                call.reject(message != null ? message : "Could not read FocusLock snapshot");
+            }
+        });
+    }
+
+    @PluginMethod
+    public void openFocusLockApp(PluginCall call) {
+        boolean opened = FocusLockBridge.openFocusLockApp(getContext());
+        JSObject ret = new JSObject();
+        ret.put("ok", opened);
+        ret.put("installed", FocusLockBridge.isFocusLockInstalled(getContext()));
+        call.resolve(ret);
+    }
+
+    // ==================== CORE PERMISSIONS & STATUS ====================
 
     @PluginMethod
     public void getStatus(PluginCall call) {
         Context ctx = getContext();
-        SharedPreferences prefs = sp();
-        String today = todayKey();
-        int blockedToday = 0;
-        int shortsToday = 0;
-        if (today.equals(prefs.getString(AppBlockerService.KEY_STATS_DATE, ""))) {
-            blockedToday = prefs.getInt(AppBlockerService.KEY_BLOCKED_TODAY, 0);
-            shortsToday = prefs.getInt(AppBlockerService.KEY_SHORTS_TODAY, 0);
-        }
-
-        JSObject usageObj = new JSObject();
-        if (isUsageStatsGranted()) {
-            Map<String, Long> snap = AppBlockerService.getUsageSnapshot(ctx);
-            for (Map.Entry<String, Long> e : snap.entrySet()) {
-                usageObj.put(e.getKey(), e.getValue());
-            }
-        }
-
-        boolean accEnabled = isAccessibilityEnabled();
-        boolean sysOverlay = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(ctx);
-
         JSObject ret = new JSObject();
         ret.put("available", true);
-        ret.put("serviceVersion", AppBlockerService.SERVICE_VERSION);
-        ret.put("accessibilityEnabled", accEnabled);
-        ret.put("overlayEnabled", accEnabled || sysOverlay);
-        ret.put("systemOverlayEnabled", sysOverlay);
+        ret.put("serviceVersion", BRIDGE_VERSION);
         ret.put("notificationsEnabled", areNotificationsEnabled());
         ret.put("exactAlarmsAllowed", CalendarReminderManager.canScheduleExactAlarms(ctx));
-        ret.put("fullScreenIntentAllowed", canUseFullScreenIntentCompat(ctx));
-        ret.put("usageStatsEnabled", isUsageStatsGranted());
         ret.put("batteryIgnored", isBatteryIgnored());
-        ret.put("blockedToday", blockedToday);
-        ret.put("shortsBlockedToday", shortsToday);
-        ret.put("usageByPkgMs", usageObj);
-        call.resolve(ret);
-    }
-
-    @PluginMethod
-    public void updateConfig(PluginCall call) {
-        String configJson = call.getString("configJson", "{}");
-        try {
-            JSONObject incoming = new JSONObject(configJson == null || configJson.isEmpty() ? "{}" : configJson);
-            if (!incoming.has("pausedUntilMs") && !incoming.optBoolean("clearPause", false)) {
-                String prevRaw = sp().getString(AppBlockerService.KEY_CONFIG, "{}");
-                JSONObject prev = new JSONObject(prevRaw == null || prevRaw.isEmpty() ? "{}" : prevRaw);
-                long prevPause = prev.optLong("pausedUntilMs", 0L);
-                if (prevPause > System.currentTimeMillis()) {
-                    incoming.put("pausedUntilMs", prevPause);
-                    configJson = incoming.toString();
-                }
-            }
-        } catch (Throwable ignored) {}
-        sp().edit().putString(AppBlockerService.KEY_CONFIG, configJson).apply();
-        AppBlockerService.onConfigUpdated(configJson);
-        BlockerControlReceiver.updateControlPanel(getContext());
-        JSObject ret = new JSObject();
-        ret.put("ok", true);
-        call.resolve(ret);
-    }
-
-    @PluginMethod
-    public void getInstalledApps(PluginCall call) {
-        try {
-            PackageManager pm = getContext().getPackageManager();
-            String selfPkg = getContext().getPackageName();
-
-            // Exclude essential system apps & home launchers
-            Set<String> excluded = new HashSet<>();
-            excluded.add(selfPkg);
-            excluded.add("com.android.settings");
-            excluded.add("com.android.systemui");
-            excluded.add("com.android.phone");
-            excluded.add("com.android.dialer");
-            excluded.add("com.google.android.dialer");
-            excluded.add("com.android.contacts");
-            excluded.add("com.google.android.contacts");
-            try {
-                Intent homeIntent = new Intent(Intent.ACTION_MAIN);
-                homeIntent.addCategory(Intent.CATEGORY_HOME);
-                List<ResolveInfo> launchers = pm.queryIntentActivities(homeIntent, PackageManager.MATCH_DEFAULT_ONLY);
-                for (ResolveInfo ri : launchers) {
-                    if (ri.activityInfo != null && ri.activityInfo.packageName != null) {
-                        excluded.add(ri.activityInfo.packageName);
-                    }
-                }
-            } catch (Throwable ignored) {}
-
-            Intent main = new Intent(Intent.ACTION_MAIN, null);
-            main.addCategory(Intent.CATEGORY_LAUNCHER);
-            List<ResolveInfo> list = pm.queryIntentActivities(main, 0);
-            Set<String> seen = new HashSet<>();
-            JSArray apps = new JSArray();
-            for (ResolveInfo ri : list) {
-                if (ri.activityInfo == null) continue;
-                String pkg = ri.activityInfo.packageName;
-                if (pkg == null || excluded.contains(pkg) || seen.contains(pkg)) continue;
-                seen.add(pkg);
-                String cat = "other";
-                boolean isSystem = false;
-                try {
-                    ApplicationInfo ai = ri.activityInfo.applicationInfo;
-                    if (ai != null) {
-                        isSystem = (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0
-                                && (ai.flags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0;
-                        boolean legacyGame = (ai.flags & ApplicationInfo.FLAG_IS_GAME) != 0;
-                        if (legacyGame) {
-                            cat = "game";
-                        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                            int c = ai.category;
-                            if (c == ApplicationInfo.CATEGORY_GAME) cat = "game";
-                            else if (c == ApplicationInfo.CATEGORY_SOCIAL) cat = "social";
-                            else if (c == ApplicationInfo.CATEGORY_VIDEO) cat = "video";
-                            else if (c == ApplicationInfo.CATEGORY_AUDIO) cat = "audio";
-                            else if (c == ApplicationInfo.CATEGORY_NEWS) cat = "news";
-                            else if (c == ApplicationInfo.CATEGORY_PRODUCTIVITY) cat = "productivity";
-                        }
-                    }
-                } catch (Throwable ignored) {}
-                JSObject row = new JSObject();
-                row.put("packageName", pkg);
-                row.put("label", ri.loadLabel(pm).toString());
-                row.put("category", cat);
-                row.put("isSystem", isSystem);
-                apps.put(row);
-            }
-            JSObject ret = new JSObject();
-            ret.put("apps", apps);
-            call.resolve(ret);
-        } catch (Throwable e) {
-            call.reject("Failed to list apps: " + e.getMessage());
-        }
-    }
-
-    @PluginMethod
-    public void consumeBlockedEvents(PluginCall call) {
-        SharedPreferences prefs = sp();
-        String today = todayKey();
-        int blockedToday = 0;
-        int shortsToday = 0;
-        if (today.equals(prefs.getString(AppBlockerService.KEY_STATS_DATE, ""))) {
-            blockedToday = prefs.getInt(AppBlockerService.KEY_BLOCKED_TODAY, 0);
-            shortsToday = prefs.getInt(AppBlockerService.KEY_SHORTS_TODAY, 0);
-        }
-        String raw = prefs.getString(AppBlockerService.KEY_EVENTS, "[]");
-        prefs.edit().putString(AppBlockerService.KEY_EVENTS, "[]").apply();
-
-        JSArray outArr = new JSArray();
-        try {
-            JSONArray parsed = new JSONArray(raw);
-            for (int i = 0; i < parsed.length(); i++) {
-                outArr.put(JSObject.fromJSONObject(parsed.getJSONObject(i)));
-            }
-        } catch (Throwable ignored) {}
-
-        JSObject usageObj = new JSObject();
-        boolean includeUsage = Boolean.TRUE.equals(call.getBoolean("includeUsage", true));
-        if (includeUsage && isUsageStatsGranted()) {
-            Map<String, Long> snap = AppBlockerService.getUsageSnapshot(getContext());
-            for (Map.Entry<String, Long> e : snap.entrySet()) {
-                usageObj.put(e.getKey(), e.getValue());
-            }
-        }
-
-        JSObject ret = new JSObject();
-        ret.put("events", outArr);
-        ret.put("blockedToday", blockedToday);
-        ret.put("shortsBlockedToday", shortsToday);
-        ret.put("usageByPkgMs", usageObj);
+        ret.put("focusLockInstalled", FocusLockBridge.isFocusLockInstalled(ctx));
+        ret.put("packageName", ctx.getPackageName());
+        ret.put("signingCertSha1", getInstalledCertDigest(ctx, "SHA-1", true));
         call.resolve(ret);
     }
 
     @PluginMethod
     public void openPermissionSettings(PluginCall call) {
-        String type = call.getString("type", "accessibility");
+        String type = call.getString("type", "notifications");
         Context ctx = getContext();
-        String pkg = ctx.getPackageName();
         Intent intent;
         try {
-            if ("overlay".equals(type) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + pkg));
-            } else if ("usage".equals(type)) {
-                intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
-            } else if ("battery".equals(type) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + pkg));
-            } else if ("notifications".equals(type) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
-                intent.putExtra(Settings.EXTRA_APP_PACKAGE, pkg);
-            } else if ("app_info".equals(type)) {
-                intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg));
+            if ("battery".equals(type) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        Uri.parse("package:" + ctx.getPackageName()));
+            } else if ("exact_alarms".equals(type) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                        Uri.parse("package:" + ctx.getPackageName()));
+            } else if ("notifications".equals(type)) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                    intent.putExtra(Settings.EXTRA_APP_PACKAGE, ctx.getPackageName());
+                } else {
+                    intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:" + ctx.getPackageName()));
+                }
             } else {
-                intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + ctx.getPackageName()));
             }
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ctx.startActivity(intent);
             call.resolve();
         } catch (Throwable e) {
             try {
-                Intent fallback = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg));
+                Intent fallback = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + ctx.getPackageName()));
                 fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 ctx.startActivity(fallback);
                 call.resolve();
@@ -448,45 +267,7 @@ public class AppBlockerPlugin extends Plugin {
         }
     }
 
-    @PluginMethod
-    public void testFocusScheduleOverlay(PluginCall call) {
-        Context ctx = getContext();
-        if (!FocusScheduleOverlay.canDrawDirectPopup(ctx)) {
-            call.reject("Enable Display Over Other Apps or Accessibility first.");
-            return;
-        }
-        String schedId = call.getString("schedId", "");
-        String title = call.getString("title", "Focus Session");
-        String timeRange = call.getString("timeRange", "NOW");
-        int mins = call.getInt("mins", 45);
-        String mode = call.getString("mode", "timer");
-        String category = call.getString("category", "study");
-        String music = call.getString("music", "ambient");
-        boolean strictMode = Boolean.TRUE.equals(call.getBoolean("strictMode", true));
-        String theme = call.getString("theme", "violet");
-        String msg = call.getString("message", "");
-        String vib = call.getString("vibrate", "urgent");
-        boolean escalate = Boolean.TRUE.equals(call.getBoolean("escalate", true));
-        int snoozeMin = call.getInt("snoozeMin", 5);
-        boolean hardcore = Boolean.TRUE.equals(call.getBoolean("hardcore", false));
-        int autoStartSec = call.getInt("autoStartSec", 0);
-        boolean ok = FocusScheduleOverlay.show(ctx, 64999, schedId, title, timeRange, mins, mode, category, music, strictMode,
-                theme, msg, vib, escalate, snoozeMin, hardcore, autoStartSec);
-        JSObject ret = new JSObject();
-        ret.put("ok", ok);
-        call.resolve(ret);
-    }
-
-    @PluginMethod
-    public void testOverlay(PluginCall call) {
-        AppBlockerService svc = AppBlockerService.getInstance();
-        if (svc == null) {
-            call.reject("Enable Accessibility Service first.");
-            return;
-        }
-        svc.showTestOverlay();
-        call.resolve();
-    }
+    // ==================== HOME SCREEN WIDGETS ====================
 
     @PluginMethod
     public void updateWidgetSnapshot(PluginCall call) {
@@ -528,7 +309,7 @@ public class AppBlockerPlugin extends Plugin {
             ret.put("openAction", openAction);
             call.resolve(ret);
         } catch (Throwable e) {
-            call.reject("Could not read widget actions: " + e.getMessage());
+            call.reject("Widget action sync failed: " + e.getMessage());
         }
     }
 
@@ -538,99 +319,100 @@ public class AppBlockerPlugin extends Plugin {
             Context ctx = getContext();
             AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
             String pkg = ctx.getPackageName();
-            JSArray list = new JSArray();
-            boolean pinSupported = false;
-            if (mgr != null) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    try { pinSupported = mgr.isRequestPinAppWidgetSupported(); } catch (Throwable ignored) {}
-                }
-                List<AppWidgetProviderInfo> providers = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                        ? mgr.getInstalledProvidersForPackage(pkg, null)
-                        : mgr.getInstalledProviders();
-                if (providers != null) {
-                    for (AppWidgetProviderInfo info : providers) {
-                        if (info == null || info.provider == null) continue;
-                        if (!pkg.equals(info.provider.getPackageName())) continue;
-                        String shortCls = info.provider.getShortClassName();
-                        String clsName = info.provider.getClassName();
-                        int activeCount = 0;
-                        try {
-                            int[] ids = mgr.getAppWidgetIds(info.provider);
-                            activeCount = ids != null ? ids.length : 0;
-                        } catch (Throwable ignored) {}
-                        JSObject row = new JSObject();
-                        row.put("className", clsName);
-                        row.put("shortName", shortCls);
-                        row.put("label", info.loadLabel(ctx.getPackageManager()));
-                        row.put("activeCount", activeCount);
-                        list.put(row);
+            boolean pinSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    && mgr != null && mgr.isRequestPinAppWidgetSupported();
+
+            String[][] specs = new String[][]{
+                    {"align_cal", "AlignmentCalendarWidgetProvider", "21 · Alignment Calendar"},
+                    {"min_focus", "MinimalFocusWidgetProvider", "21 · Focus Goal"},
+                    {"min_today", "MinimalTodayWidgetProvider", "21 · Today"},
+                    {"min_habits", "MinimalHabitsWidgetProvider", "21 · Habits"}
+            };
+
+            List<AppWidgetProviderInfo> allProviders = mgr != null ? mgr.getInstalledProvidersForPackage(pkg, null) : null;
+            JSArray out = new JSArray();
+            int registeredCount = 0;
+            int placedTotal = 0;
+            for (String[] s : specs) {
+                String clsName = pkg + "." + s[1];
+                ComponentName cn = new ComponentName(pkg, clsName);
+                boolean registered = false;
+                if (allProviders != null) {
+                    for (AppWidgetProviderInfo pi : allProviders) {
+                        if (pi != null && pi.provider != null && cn.equals(pi.provider)) {
+                            registered = true;
+                            break;
+                        }
                     }
                 }
+                int[] ids = mgr != null ? mgr.getAppWidgetIds(cn) : new int[0];
+                int placed = ids != null ? ids.length : 0;
+                if (registered) registeredCount++;
+                placedTotal += placed;
+                JSObject row = new JSObject();
+                row.put("key", s[0]);
+                row.put("className", s[1]);
+                row.put("label", s[2]);
+                row.put("registered", registered);
+                row.put("placedCount", placed);
+                out.put(row);
             }
-            long vCode = 0L;
-            String vName = "";
-            try {
-                PackageInfo pi = ctx.getPackageManager().getPackageInfo(pkg, 0);
-                vName = pi.versionName != null ? pi.versionName : "";
-                vCode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? pi.getLongVersionCode() : pi.versionCode;
-            } catch (Throwable ignored) {}
+
             JSObject ret = new JSObject();
-            ret.put("count", list.length());
             ret.put("pinSupported", pinSupported);
-            ret.put("versionCode", vCode);
-            ret.put("versionName", vName);
-            ret.put("serviceVersion", AppBlockerService.SERVICE_VERSION);
-            ret.put("providers", list);
+            ret.put("registeredCount", registeredCount);
+            ret.put("placedTotal", placedTotal);
+            ret.put("widgets", out);
             call.resolve(ret);
         } catch (Throwable e) {
-            call.reject("Could not query widgets: " + e.getMessage());
+            call.reject("Could not inspect widgets: " + e.getMessage());
         }
     }
 
     @PluginMethod
     public void pinWidget(PluginCall call) {
+        String key = call.getString("key", "align_cal");
+        Context ctx = getContext();
+        String pkg = ctx.getPackageName();
+        String simpleCls = "AlignmentCalendarWidgetProvider";
+        if ("min_focus".equals(key)) simpleCls = "MinimalFocusWidgetProvider";
+        else if ("min_today".equals(key)) simpleCls = "MinimalTodayWidgetProvider";
+        else if ("min_habits".equals(key)) simpleCls = "MinimalHabitsWidgetProvider";
+
         try {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-                call.reject("Direct widget pinning requires Android 8.0+.");
+                call.reject("Pinning requires Android 8+. Long-press your home screen -> Widgets -> 21.");
                 return;
             }
-            Context ctx = getContext();
             AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
             if (mgr == null || !mgr.isRequestPinAppWidgetSupported()) {
-                call.reject("Your launcher does not support direct widget pinning. Long-press your home screen -> Widgets -> 21.");
+                call.reject("Launcher does not support 1-tap pinning. Long-press your home screen -> Widgets -> 21.");
                 return;
             }
-            String shortCls = call.getString("providerClass", "");
-            if (shortCls == null || shortCls.trim().isEmpty()) {
-                call.reject("Missing providerClass.");
-                return;
-            }
-            String pkg = ctx.getPackageName();
-            String fullCls = shortCls.startsWith(".") ? (pkg + shortCls) : (shortCls.contains(".") ? shortCls : (pkg + "." + shortCls));
-            ComponentName cn = new ComponentName(pkg, fullCls);
-            boolean ok = mgr.requestPinAppWidget(cn, null, null);
+            ComponentName provider = new ComponentName(pkg, pkg + "." + simpleCls);
+            boolean ok = mgr.requestPinAppWidget(provider, null, null);
             JSObject ret = new JSObject();
-            ret.put("ok", ok);
-            ret.put("provider", fullCls);
+            ret.put("requested", ok);
             call.resolve(ret);
         } catch (Throwable e) {
             call.reject("Could not pin widget: " + e.getMessage());
         }
     }
 
+    // ==================== CALENDAR & TASK ALERTS ====================
+
     @PluginMethod
     public void syncCalendarReminders(PluginCall call) {
         try {
-            String remindersJson = call.getString("remindersJson", "[]");
-            int scheduled = CalendarReminderManager.syncReminders(getContext(), remindersJson);
+            String raw = call.getString("remindersJson", "[]");
+            int scheduled = CalendarReminderManager.syncReminders(getContext(), raw);
             JSObject ret = new JSObject();
-            ret.put("ok", true);
             ret.put("scheduled", scheduled);
-            ret.put("exactAlarmsAllowed", CalendarReminderManager.canScheduleExactAlarms(getContext()));
+            ret.put("exactAllowed", CalendarReminderManager.canScheduleExactAlarms(getContext()));
             ret.put("notificationsEnabled", areNotificationsEnabled());
             call.resolve(ret);
         } catch (Throwable e) {
-            call.reject("Could not sync calendar reminders: " + e.getMessage());
+            call.reject("Calendar reminder sync failed: " + e.getMessage());
         }
     }
 
@@ -638,149 +420,66 @@ public class AppBlockerPlugin extends Plugin {
     public void testCalendarNotification(PluginCall call) {
         try {
             Context ctx = getContext();
-            CalendarReminderManager.ensureChannel(ctx);
-            JSONObject item = new JSONObject();
-            item.put("id", 39999);
-            item.put("title", call.getString("title", "In 10 min · 21 Calendar Test"));
-            item.put("body", call.getString("body", "Google Calendar-style heads-up alert with Snooze 10m & Mark Done is working!"));
-            item.put("subText", "Calendar Test");
-            item.put("kind", "event");
-            item.put("priority", call.getString("priority", "normal"));
-            item.put("snoozeMin", call.getInt("snoozeMin", 10));
-            item.put("openTab", "schedule");
-            item.put("accent", "#38BDF8");
-            long delayMs = Math.max(1500L, call.getInt("delayMs", 3000));
-            boolean ok = CalendarReminderManager.scheduleSingle(ctx, item, System.currentTimeMillis() + delayMs);
-            JSObject ret = new JSObject();
-            ret.put("ok", ok);
-            ret.put("exactAlarmsAllowed", CalendarReminderManager.canScheduleExactAlarms(ctx));
-            ret.put("notificationsEnabled", areNotificationsEnabled());
-            call.resolve(ret);
-        } catch (Throwable e) {
-            call.reject("Could not schedule test notification: " + e.getMessage());
-        }
-    }
-
-    @PluginMethod
-    public void updateLiveFocusNotification(PluginCall call) {
-        try {
-            String raw = call.getString("stateJson", "{}");
-            JSONObject obj = new JSONObject(raw == null || raw.isEmpty() ? "{}" : raw);
-            BlockerControlReceiver.updateLiveFocusNotification(getContext(), obj);
+            String priority = call.getString("priority", "normal");
+            int snoozeMin = Math.max(1, Math.min(120, call.getInt("snoozeMin", 10)));
+            boolean isUrgent = "urgent".equals(priority);
+            Intent i = new Intent(ctx, CalendarAlarmReceiver.class);
+            i.setAction(CalendarAlarmReceiver.ACTION_FIRE_REMINDER);
+            i.putExtra("id", isUrgent ? 39998 : 39999);
+            i.putExtra("title", isUrgent ? "Urgent Alert Ready" : "21 Calendar Alerts Ready");
+            i.putExtra("body", isUrgent
+                    ? "High-priority alarm-strength alerts & custom Snooze (" + snoozeMin + "m) are active."
+                    : "Your Events, Targets & Blueprint reminders will arrive right on time.");
+            i.putExtra("subText", isUrgent ? "Urgent Test" : "Calendar Test");
+            i.putExtra("kind", "event");
+            i.putExtra("priority", priority);
+            i.putExtra("snoozeMin", snoozeMin);
+            i.putExtra("openTab", "schedule");
+            i.putExtra("accent", isUrgent ? "#E11D48" : "#38BDF8");
+            ctx.sendBroadcast(i);
             JSObject ret = new JSObject();
             ret.put("ok", true);
             call.resolve(ret);
         } catch (Throwable e) {
-            call.reject("Could not update live focus notification: " + e.getMessage());
+            call.reject("Test alert failed: " + e.getMessage());
         }
     }
 
     @PluginMethod
     public void getCalendarNotifStatus(PluginCall call) {
-        Context ctx = getContext();
-        JSArray upArr = new JSArray();
-        try {
-            JSONArray rawUp = CalendarReminderManager.getUpcomingList(ctx);
-            for (int i = 0; i < rawUp.length(); i++) {
-                upArr.put(JSObject.fromJSONObject(rawUp.getJSONObject(i)));
-            }
-        } catch (Throwable ignored) {}
-        JSObject ret = new JSObject();
-        ret.put("notificationsEnabled", areNotificationsEnabled());
-        ret.put("exactAlarmsAllowed", CalendarReminderManager.canScheduleExactAlarms(ctx));
-        ret.put("upcoming", upArr);
-        call.resolve(ret);
-    }
-
-    @PluginMethod
-    public void openFullScreenIntentSettings(PluginCall call) {
-        Context ctx = getContext();
-        String pkg = ctx.getPackageName();
-        try {
-            Intent intent = Build.VERSION.SDK_INT >= 34
-                    ? new Intent("android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT", Uri.parse("package:" + pkg))
-                    : new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            ctx.startActivity(intent);
-            call.resolve();
-        } catch (Throwable e) {
-            try {
-                Intent fallback = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg));
-                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                ctx.startActivity(fallback);
-                call.resolve();
-            } catch (Throwable e2) {
-                call.reject("Could not open full-screen alert settings: " + e2.getMessage());
-            }
-        }
-    }
-
-    @PluginMethod
-    public void scheduleTestFocusPopup(PluginCall call) {
         try {
             Context ctx = getContext();
-            int delaySec = Math.max(3, Math.min(60, call.getInt("delaySec", 10)));
-            JSONObject item = new JSONObject();
-            item.put("id", 64998);
-            item.put("title", "Time to Focus \u00B7 " + call.getString("title", "Focus Session"));
-            item.put("body", call.getInt("mins", 45) + "m");
-            item.put("subText", "Scheduled Focus");
-            item.put("kind", "focus_schedule");
-            item.put("priority", "urgent");
-            item.put("snoozeMin", 5);
-            item.put("openTab", "focus");
-            item.put("openAction", "launch_sched_" + call.getString("schedId", ""));
-            item.put("schedId", call.getString("schedId", ""));
-            item.put("schedTitle", call.getString("title", "Focus Session"));
-            item.put("timeRange", call.getString("timeRange", "TEST"));
-            item.put("mins", call.getInt("mins", 45));
-            item.put("mode", call.getString("mode", "timer"));
-            item.put("category", call.getString("category", "study"));
-            item.put("music", call.getString("music", "siren"));
-            item.put("strictMode", Boolean.TRUE.equals(call.getBoolean("strictMode", true)));
-            item.put("theme", call.getString("theme", "violet"));
-            item.put("message", call.getString("message", ""));
-            item.put("vibrate", call.getString("vibrate", "urgent"));
-            item.put("escalate", Boolean.TRUE.equals(call.getBoolean("escalate", true)));
-            item.put("snoozeMin", call.getInt("snoozeMin", 5));
-            item.put("hardcore", Boolean.TRUE.equals(call.getBoolean("hardcore", false)));
-            item.put("autoStartSec", call.getInt("autoStartSec", 0));
-            boolean ok = CalendarReminderManager.scheduleSingle(ctx, item, System.currentTimeMillis() + (delaySec * 1000L));
+            JSONArray up = CalendarReminderManager.getUpcomingList(ctx);
+            JSArray out = new JSArray();
+            for (int i = 0; i < up.length(); i++) {
+                out.put(JSObject.fromJSONObject(up.getJSONObject(i)));
+            }
             JSObject ret = new JSObject();
-            ret.put("ok", ok);
-            ret.put("exactAlarmsAllowed", CalendarReminderManager.canScheduleExactAlarms(ctx));
-            ret.put("fullScreenIntentAllowed", canUseFullScreenIntentCompat(ctx));
+            ret.put("notificationsEnabled", areNotificationsEnabled());
+            ret.put("exactAllowed", CalendarReminderManager.canScheduleExactAlarms(ctx));
+            ret.put("upcoming", out);
             call.resolve(ret);
         } catch (Throwable e) {
-            call.reject("Could not arm test focus alarm: " + e.getMessage());
+            call.reject("Failed to read calendar queue: " + e.getMessage());
         }
     }
 
     @PluginMethod
     public void openExactAlarmSettings(PluginCall call) {
         Context ctx = getContext();
-        String pkg = ctx.getPackageName();
         try {
-            Intent intent;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + pkg));
-            } else {
-                intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg));
-            }
+            Intent intent = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                    ? new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + ctx.getPackageName()))
+                    : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx.getPackageName()));
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ctx.startActivity(intent);
             call.resolve();
         } catch (Throwable e) {
-            try {
-                Intent fallback = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg));
-                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                ctx.startActivity(fallback);
-                call.resolve();
-            } catch (Throwable e2) {
-                call.reject("Could not open exact alarm settings: " + e2.getMessage());
-            }
+            call.reject("Could not open Exact Alarm settings: " + e.getMessage());
         }
     }
+
+    // ==================== IN-APP SELF-UPDATING APK ENGINE ====================
 
     private File getApkUpdatesDir() {
         File dir = new File(getContext().getCacheDir(), "apk-updates");
@@ -789,9 +488,10 @@ public class AppBlockerPlugin extends Plugin {
     }
 
     private File getCachedApkFile() {
-        return new File(getApkUpdatesDir(), "21-update.apk");
+        return new File(getApkUpdatesDir(), "21-update-latest.apk");
     }
 
+    @SuppressWarnings("deprecation")
     private long getInstalledVersionCode(Context ctx) {
         try {
             PackageInfo pi = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0);
@@ -804,52 +504,34 @@ public class AppBlockerPlugin extends Plugin {
     private String getInstalledVersionName(Context ctx) {
         try {
             PackageInfo pi = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0);
-            return pi.versionName != null ? pi.versionName : "1.0";
+            return pi.versionName != null ? pi.versionName : "";
         } catch (Throwable ignored) {
-            return "1.0";
+            return "";
         }
-    }
-
-    private boolean canInstallPackages(Context ctx) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true;
-        try {
-            return ctx.getPackageManager().canRequestPackageInstalls();
-        } catch (Throwable ignored) {
-            return false;
-        }
-    }
-
-    private PackageInfo getArchiveInfo(Context ctx, File apkFile) {
-        if (apkFile == null || !apkFile.exists() || apkFile.length() < 10000L) return null;
-        try {
-            return ctx.getPackageManager().getPackageArchiveInfo(apkFile.getAbsolutePath(), 0);
-        } catch (Throwable ignored) {
-            return null;
-        }
-    }
-
-    private long getArchiveVersionCode(PackageInfo info) {
-        if (info == null) return 0L;
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? info.getLongVersionCode() : info.versionCode;
     }
 
     @SuppressWarnings("deprecation")
-    private String extractCertSha256(PackageInfo pi) {
+    private String extractCertDigest(PackageInfo pi, String algo, boolean withColons) {
         if (pi == null) return "";
         try {
             Signature[] sigs = null;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && pi.signingInfo != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 SigningInfo si = pi.signingInfo;
-                sigs = si.hasMultipleSigners() ? si.getApkContentsSigners() : si.getSigningCertificateHistory();
+                if (si != null) {
+                    sigs = si.hasMultipleSigners() ? si.getApkContentsSigners() : si.getSigningCertificateHistory();
+                }
             }
             if ((sigs == null || sigs.length == 0) && pi.signatures != null) {
                 sigs = pi.signatures;
             }
-            if (sigs == null || sigs.length == 0 || sigs[0] == null) return "";
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            if (sigs == null || sigs.length == 0) return "";
+            MessageDigest md = MessageDigest.getInstance(algo);
             byte[] dig = md.digest(sigs[0].toByteArray());
-            StringBuilder sb = new StringBuilder(dig.length * 2);
-            for (byte b : dig) sb.append(String.format(Locale.US, "%02x", b & 0xff));
+            StringBuilder sb = new StringBuilder(dig.length * 3);
+            for (int i = 0; i < dig.length; i++) {
+                if (withColons && i > 0) sb.append(':');
+                sb.append(String.format(Locale.US, withColons ? "%02X" : "%02x", dig[i]));
+            }
             return sb.toString();
         } catch (Throwable ignored) {
             return "";
@@ -857,13 +539,13 @@ public class AppBlockerPlugin extends Plugin {
     }
 
     @SuppressWarnings("deprecation")
-    private String getInstalledCertSha256(Context ctx) {
+    private String getInstalledCertDigest(Context ctx, String algo, boolean withColons) {
         try {
             int flags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
                     ? PackageManager.GET_SIGNING_CERTIFICATES
                     : PackageManager.GET_SIGNATURES;
             PackageInfo pi = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), flags);
-            return extractCertSha256(pi);
+            return extractCertDigest(pi, algo, withColons);
         } catch (Throwable ignored) {
             return "";
         }
@@ -877,102 +559,67 @@ public class AppBlockerPlugin extends Plugin {
                     ? PackageManager.GET_SIGNING_CERTIFICATES
                     : PackageManager.GET_SIGNATURES;
             PackageInfo pi = ctx.getPackageManager().getPackageArchiveInfo(apkFile.getAbsolutePath(), flags);
-            return extractCertSha256(pi);
+            return extractCertDigest(pi, "SHA-256", false);
         } catch (Throwable ignored) {
             return "";
         }
     }
 
-    private String copyApkToPublicDownloads(Context ctx, File srcFile, String displayName) {
-        if (srcFile == null || !srcFile.exists()) return "";
+    @SuppressWarnings("deprecation")
+    private PackageInfo getArchiveInfo(Context ctx, File apkFile) {
+        if (apkFile == null || !apkFile.exists() || apkFile.length() < 100_000L) return null;
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                ContentValues cv = new ContentValues();
-                cv.put(MediaStore.Downloads.DISPLAY_NAME, displayName);
-                cv.put(MediaStore.Downloads.MIME_TYPE, "application/vnd.android.package-archive");
-                cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
-                Uri uri = ctx.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
-                if (uri != null) {
-                    try (InputStream in = new FileInputStream(srcFile);
-                         OutputStream out = ctx.getContentResolver().openOutputStream(uri)) {
-                        if (out != null) {
-                            byte[] buf = new byte[16384];
-                            int n;
-                            while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
-                            out.flush();
-                            return "Downloads/" + displayName;
-                        }
-                    }
-                }
-            }
-            File dlDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-            if (dlDir != null && (dlDir.exists() || dlDir.mkdirs())) {
-                File outF = new File(dlDir, displayName);
-                try (InputStream in = new FileInputStream(srcFile);
-                     FileOutputStream out = new FileOutputStream(outF)) {
-                    byte[] buf = new byte[16384];
-                    int n;
-                    while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
-                    out.flush();
-                    return "Downloads/" + displayName;
-                }
-            }
-        } catch (Throwable ignored) {}
-        return "";
+            return ctx.getPackageManager().getPackageArchiveInfo(apkFile.getAbsolutePath(), 0);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private long getArchiveVersionCode(PackageInfo pi) {
+        if (pi == null) return 0L;
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? pi.getLongVersionCode() : pi.versionCode;
     }
 
     private void cleanupObsoleteCachedApk() {
         try {
             Context ctx = getContext();
+            File cached = getCachedApkFile();
+            if (!cached.exists()) return;
             long installedCode = getInstalledVersionCode(ctx);
-            File dir = getApkUpdatesDir();
-            File[] files = dir.listFiles();
-            if (files == null) return;
-            for (File f : files) {
-                if (f == null || !f.isFile()) continue;
-                if (f.getName().endsWith(".part")) {
-                    f.delete();
-                    continue;
-                }
-                if (f.getName().endsWith(".apk")) {
-                    PackageInfo pi = getArchiveInfo(ctx, f);
-                    long archCode = getArchiveVersionCode(pi);
-                    if (pi == null || archCode <= installedCode) {
-                        f.delete();
-                    }
-                }
+            PackageInfo arch = getArchiveInfo(ctx, cached);
+            if (arch == null || !ctx.getPackageName().equals(arch.packageName) || getArchiveVersionCode(arch) <= installedCode) {
+                cached.delete();
             }
         } catch (Throwable ignored) {}
     }
 
-    private void emitApkProgress(String phase, int percent, long downloadedBytes, long totalBytes) {
+    private boolean canInstallPackages(Context ctx) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true;
         try {
-            JSObject ev = new JSObject();
-            ev.put("phase", phase);
-            ev.put("percent", percent);
-            ev.put("downloadedBytes", downloadedBytes);
-            ev.put("totalBytes", totalBytes);
-            notifyListeners("apkUpdateProgress", ev);
-        } catch (Throwable ignored) {}
+            return ctx.getPackageManager().canRequestPackageInstalls();
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     private boolean launchApkInstallerIntent(Context ctx, File apkFile) {
         try {
             String authority = ctx.getPackageName() + ".fileprovider";
-            android.net.Uri contentUri = FileProvider.getUriForFile(ctx, authority, apkFile);
+            Uri contentUri = FileProvider.getUriForFile(ctx, authority, apkFile);
             Intent intent = new Intent(Intent.ACTION_VIEW);
             intent.setDataAndType(contentUri, "application/vnd.android.package-archive");
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
             ctx.startActivity(intent);
             return true;
-        } catch (Throwable e1) {
+        } catch (Throwable e) {
             try {
                 String authority = ctx.getPackageName() + ".fileprovider";
-                android.net.Uri contentUri = FileProvider.getUriForFile(ctx, authority, apkFile);
-                Intent fallback = new Intent(Intent.ACTION_INSTALL_PACKAGE);
-                fallback.setData(contentUri);
-                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                ctx.startActivity(fallback);
+                Uri contentUri = FileProvider.getUriForFile(ctx, authority, apkFile);
+                Intent intent = new Intent(Intent.ACTION_INSTALL_PACKAGE);
+                intent.setData(contentUri);
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(intent);
                 return true;
             } catch (Throwable ignored) {
                 return false;
@@ -980,51 +627,59 @@ public class AppBlockerPlugin extends Plugin {
         }
     }
 
-    private String downloadUrlToFile(String urlStr, File destFile) throws Exception {
+    private void emitApkProgress(String phase, long downloaded, long total, int pct) {
+        try {
+            JSObject ev = new JSObject();
+            ev.put("phase", phase);
+            ev.put("downloadedBytes", downloaded);
+            ev.put("totalBytes", total);
+            ev.put("percent", pct);
+            notifyListeners("apkUpdateProgress", ev);
+        } catch (Throwable ignored) {}
+    }
+
+    private String downloadUrlToFileWithSha256(String urlStr, File destFile) throws Exception {
         String currentUrl = urlStr;
         HttpURLConnection conn = null;
         try {
             for (int hop = 0; hop < 8; hop++) {
-                if (apkDownloadCancelled.get()) throw new Exception("Download cancelled");
                 URL u = new URL(currentUrl);
                 conn = (HttpURLConnection) u.openConnection();
                 conn.setInstanceFollowRedirects(false);
-                conn.setConnectTimeout(18000);
-                conn.setReadTimeout(30000);
-                conn.setRequestProperty("User-Agent", "Strict21-Android-Updater/1.3.55");
-                conn.setRequestProperty("Accept", "application/octet-stream, application/vnd.android.package-archive, */*");
+                conn.setConnectTimeout(20_000);
+                conn.setReadTimeout(35_000);
+                conn.setRequestProperty("User-Agent", "21-Tracker-Android-Updater");
                 int code = conn.getResponseCode();
-                if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                if (code == HttpURLConnection.HTTP_MOVED_PERM
+                        || code == HttpURLConnection.HTTP_MOVED_TEMP
+                        || code == HttpURLConnection.HTTP_SEE_OTHER
+                        || code == 307
+                        || code == 308) {
                     String loc = conn.getHeaderField("Location");
                     conn.disconnect();
-                    conn = null;
-                    if (loc == null || loc.trim().isEmpty()) {
-                        throw new Exception("Redirect without Location header (HTTP " + code + ")");
-                    }
+                    if (loc == null || loc.trim().isEmpty()) throw new Exception("Empty redirect");
                     URL resolved = new URL(u, loc.trim());
-                    currentUrl = resolved.toString();
+                    currentUrl = resolved.toExternalForm();
                     continue;
                 }
                 if (code < 200 || code >= 300) {
-                    throw new Exception("HTTP " + code + " while downloading APK");
+                    throw new Exception("HTTP " + code);
                 }
                 break;
             }
-            if (conn == null) throw new Exception("Too many redirects while downloading APK");
+            if (conn == null) throw new Exception("No connection");
 
-            long totalBytes = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+            long total = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
                     ? conn.getContentLengthLong()
                     : conn.getContentLength();
 
             MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
-            byte[] buf = new byte[16384];
             long downloaded = 0L;
             long lastEmitMs = 0L;
 
-            emitApkProgress("downloading", 2, 0L, totalBytes);
-
-            try (InputStream in = new BufferedInputStream(conn.getInputStream());
+            try (InputStream in = new BufferedInputStream(conn.getInputStream(), 32768);
                  FileOutputStream out = new FileOutputStream(destFile)) {
+                byte[] buf = new byte[16384];
                 int n;
                 while ((n = in.read(buf)) != -1) {
                     if (apkDownloadCancelled.get()) {
@@ -1034,24 +689,21 @@ public class AppBlockerPlugin extends Plugin {
                     sha256.update(buf, 0, n);
                     downloaded += n;
                     long now = System.currentTimeMillis();
-                    if (now - lastEmitMs >= 120L) {
+                    if (now - lastEmitMs >= 160L) {
                         lastEmitMs = now;
-                        int pct = totalBytes > 0
-                                ? Math.min(96, Math.max(3, (int) ((downloaded * 96L) / totalBytes)))
-                                : Math.min(90, 5 + (int) ((downloaded / 131072L) % 85));
-                        emitApkProgress("downloading", pct, downloaded, totalBytes);
+                        int pct = total > 0 ? (int) Math.min(96L, (downloaded * 96L) / total) : 50;
+                        emitApkProgress("downloading", downloaded, total, Math.max(2, pct));
                     }
                 }
                 out.flush();
             }
 
-            emitApkProgress("verifying", 98, downloaded, totalBytes > 0 ? totalBytes : downloaded);
-
+            if (downloaded < 250_000L) {
+                throw new Exception("Downloaded APK is unexpectedly small (" + downloaded + " B)");
+            }
             byte[] digest = sha256.digest();
             StringBuilder hex = new StringBuilder(digest.length * 2);
-            for (byte b : digest) {
-                hex.append(String.format(Locale.US, "%02x", b & 0xff));
-            }
+            for (byte b : digest) hex.append(String.format(Locale.US, "%02x", b));
             return hex.toString();
         } finally {
             if (conn != null) {
@@ -1075,12 +727,13 @@ public class AppBlockerPlugin extends Plugin {
         JSObject ret = new JSObject();
         ret.put("versionCode", installedCode);
         ret.put("versionName", installedName);
-        ret.put("serviceVersion", AppBlockerService.SERVICE_VERSION);
+        ret.put("serviceVersion", BRIDGE_VERSION);
         ret.put("packageName", ctx.getPackageName());
         ret.put("canRequestPackageInstalls", canInstallPackages(ctx));
         ret.put("hasCachedApk", validCached);
         ret.put("cachedApkVersionCode", validCached ? cachedCode : 0L);
-        ret.put("signingCertSha256", getInstalledCertSha256(ctx));
+        ret.put("signingCertSha1", getInstalledCertDigest(ctx, "SHA-1", true));
+        ret.put("signingCertSha256", getInstalledCertDigest(ctx, "SHA-256", false));
         call.resolve(ret);
     }
 
@@ -1111,173 +764,131 @@ public class AppBlockerPlugin extends Plugin {
     public void cancelApkDownload(PluginCall call) {
         apkDownloadCancelled.set(true);
         JSObject ret = new JSObject();
-        ret.put("ok", true);
+        ret.put("cancelled", true);
         call.resolve(ret);
     }
 
     @PluginMethod
     public void installCachedApk(PluginCall call) {
         Context ctx = getContext();
-        File apkFile = getCachedApkFile();
-        if (!apkFile.exists()) {
-            call.reject("No downloaded APK update found in cache.");
-            return;
-        }
-        PackageInfo arch = getArchiveInfo(ctx, apkFile);
+        File cached = getCachedApkFile();
+        PackageInfo arch = getArchiveInfo(ctx, cached);
         if (arch == null || !ctx.getPackageName().equals(arch.packageName)) {
-            apkFile.delete();
-            call.reject("Cached APK is invalid or corrupted. Please download again.");
+            call.reject("No verified APK ready to install.");
             return;
         }
         if (!canInstallPackages(ctx)) {
             JSObject ret = new JSObject();
-            ret.put("ok", true);
             ret.put("needsPermission", true);
-            ret.put("launchedInstaller", false);
+            ret.put("launched", false);
             call.resolve(ret);
             return;
         }
-        boolean launched = launchApkInstallerIntent(ctx, apkFile);
+        boolean launched = launchApkInstallerIntent(ctx, cached);
         if (!launched) {
-            call.reject("Could not open Android Package Installer.");
+            call.reject("Could not launch Android package installer.");
             return;
         }
         JSObject ret = new JSObject();
-        ret.put("ok", true);
         ret.put("needsPermission", false);
-        ret.put("launchedInstaller", true);
+        ret.put("launched", true);
         call.resolve(ret);
     }
 
     @PluginMethod
     public void downloadAndInstallApk(PluginCall call) {
-        final String primaryUrl = call.getString("url", "");
-        final String fallbackUrl = call.getString("fallbackUrl", "");
+        final String primaryUrl = call.getString("url", "").trim();
+        final String fallbackUrl = call.getString("fallbackUrl", "").trim();
         final String expectedSha = call.getString("sha256", "").trim().toLowerCase(Locale.US);
         final long expectedCode = call.getInt("expectedVersionCode", 0);
-
-        if (primaryUrl == null || primaryUrl.trim().isEmpty()) {
-            call.reject("Missing APK download URL.");
+        if (primaryUrl.isEmpty()) {
+            call.reject("Missing APK download URL");
             return;
         }
         if (!apkDownloadRunning.compareAndSet(false, true)) {
-            call.reject("An APK update download is already in progress.");
+            call.reject("APK update already downloading");
             return;
         }
-
         apkDownloadCancelled.set(false);
-        final Context ctx = getContext().getApplicationContext();
+        final Context ctx = getContext();
 
         apkDownloadExec.execute(() -> {
-            File partFile = new File(getApkUpdatesDir(), "21-update.apk.part");
-            File finalFile = getCachedApkFile();
+            File tmp = new File(getApkUpdatesDir(), "21-update-downloading.apk");
+            File cached = getCachedApkFile();
             try {
-                long installedCode = getInstalledVersionCode(ctx);
-
-                // Reuse already-verified cached APK if it matches the requested versionCode!
-                if (finalFile.exists() && expectedCode > 0) {
-                    PackageInfo existingArch = getArchiveInfo(ctx, finalFile);
-                    if (existingArch != null
-                            && ctx.getPackageName().equals(existingArch.packageName)
-                            && getArchiveVersionCode(existingArch) >= expectedCode) {
-                        emitApkProgress("ready", 100, finalFile.length(), finalFile.length());
-                        if (!canInstallPackages(ctx)) {
-                            JSObject ret = new JSObject();
-                            ret.put("ok", true);
-                            ret.put("downloaded", true);
-                            ret.put("needsPermission", true);
-                            ret.put("launchedInstaller", false);
-                            call.resolve(ret);
-                            return;
-                        }
-                        boolean launched = launchApkInstallerIntent(ctx, finalFile);
-                        if (!launched) {
-                            call.reject("Could not launch Android Package Installer.");
-                            return;
-                        }
-                        JSObject ret = new JSObject();
-                        ret.put("ok", true);
-                        ret.put("downloaded", true);
-                        ret.put("needsPermission", false);
-                        ret.put("launchedInstaller", true);
-                        call.resolve(ret);
-                        return;
-                    }
-                }
-
-                if (partFile.exists()) partFile.delete();
+                emitApkProgress("downloading", 0L, 0L, 4);
                 String actualSha;
                 try {
-                    actualSha = downloadUrlToFile(primaryUrl.trim(), partFile);
+                    actualSha = downloadUrlToFileWithSha256(primaryUrl, tmp);
                 } catch (Exception firstErr) {
-                    if (apkDownloadCancelled.get() || fallbackUrl == null || fallbackUrl.trim().isEmpty() || fallbackUrl.trim().equals(primaryUrl.trim())) {
+                    if (apkDownloadCancelled.get() || fallbackUrl.isEmpty() || fallbackUrl.equals(primaryUrl)) {
                         throw firstErr;
                     }
-                    if (partFile.exists()) partFile.delete();
-                    actualSha = downloadUrlToFile(fallbackUrl.trim(), partFile);
+                    actualSha = downloadUrlToFileWithSha256(fallbackUrl, tmp);
                 }
 
+                emitApkProgress("verifying", tmp.length(), tmp.length(), 98);
                 if (!expectedSha.isEmpty() && !expectedSha.equalsIgnoreCase(actualSha)) {
-                    partFile.delete();
-                    call.reject("APK checksum verification failed (file corrupted in transit).");
-                    return;
+                    throw new Exception("APK SHA-256 mismatch — download corrupted.");
                 }
 
-                PackageInfo arch = getArchiveInfo(ctx, partFile);
-                if (arch == null) {
-                    partFile.delete();
-                    call.reject("Downloaded file is not a valid Android APK.");
-                    return;
-                }
+                PackageInfo arch = getArchiveInfo(ctx, tmp);
+                if (arch == null) throw new Exception("Downloaded file is not a valid Android APK.");
                 if (!ctx.getPackageName().equals(arch.packageName)) {
-                    partFile.delete();
-                    call.reject("Downloaded APK package mismatch: " + arch.packageName);
-                    return;
+                    throw new Exception("Package ID mismatch (" + arch.packageName + ").");
                 }
+                long installedCode = getInstalledVersionCode(ctx);
                 long archCode = getArchiveVersionCode(arch);
-                if (archCode > 0 && installedCode > 0 && archCode < installedCode) {
-                    partFile.delete();
-                    call.reject("Downloaded APK is older than the installed version.");
-                    return;
+                if (expectedCode > 0 && archCode < expectedCode) {
+                    throw new Exception("Downloaded APK versionCode (" + archCode + ") is older than expected.");
+                }
+                if (archCode <= installedCode) {
+                    throw new Exception("APK v" + (arch.versionName != null ? arch.versionName : archCode) + " is already installed.");
                 }
 
-                if (finalFile.exists()) finalFile.delete();
-                if (!partFile.renameTo(finalFile)) {
-                    partFile.delete();
-                    call.reject("Could not finalize downloaded APK in cache.");
-                    return;
+                String installedCert = getInstalledCertDigest(ctx, "SHA-256", false);
+                String archCert = getArchiveCertSha256(ctx, tmp);
+                if (!installedCert.isEmpty() && !archCert.isEmpty() && !installedCert.equalsIgnoreCase(archCert)) {
+                    throw new Exception("Signing certificate mismatch — APK was signed with a different keystore.");
                 }
 
-                emitApkProgress("ready", 100, finalFile.length(), finalFile.length());
+                if (cached.exists()) cached.delete();
+                if (!tmp.renameTo(cached)) {
+                    try (FileInputStream fis = new FileInputStream(tmp);
+                         FileOutputStream fos = new FileOutputStream(cached)) {
+                        byte[] buf = new byte[16384];
+                        int n;
+                        while ((n = fis.read(buf)) != -1) fos.write(buf, 0, n);
+                    }
+                    tmp.delete();
+                }
+
+                emitApkProgress("ready", cached.length(), cached.length(), 100);
 
                 if (!canInstallPackages(ctx)) {
                     JSObject ret = new JSObject();
                     ret.put("ok", true);
-                    ret.put("downloaded", true);
                     ret.put("needsPermission", true);
-                    ret.put("launchedInstaller", false);
+                    ret.put("launched", false);
+                    ret.put("sha256", actualSha);
                     ret.put("versionCode", archCode);
                     call.resolve(ret);
                     return;
                 }
 
-                boolean launched = launchApkInstallerIntent(ctx, finalFile);
-                if (!launched) {
-                    call.reject("APK verified, but Android Package Installer could not open.");
-                    return;
-                }
+                boolean launched = launchApkInstallerIntent(ctx, cached);
+                if (!launched) throw new Exception("Could not open Android Package Installer.");
 
                 JSObject ret = new JSObject();
                 ret.put("ok", true);
-                ret.put("downloaded", true);
                 ret.put("needsPermission", false);
-                ret.put("launchedInstaller", true);
+                ret.put("launched", true);
+                ret.put("sha256", actualSha);
                 ret.put("versionCode", archCode);
                 call.resolve(ret);
-            } catch (Throwable err) {
-                if (partFile.exists()) partFile.delete();
-                String msg = err.getMessage() != null ? err.getMessage() : "APK download failed";
-                call.reject(msg);
+            } catch (Throwable e) {
+                try { if (tmp.exists()) tmp.delete(); } catch (Throwable ignored) {}
+                call.reject(e.getMessage() != null ? e.getMessage() : "APK update failed");
             } finally {
                 apkDownloadRunning.set(false);
             }
@@ -1291,9 +902,7 @@ public class AppBlockerPlugin extends Plugin {
             Intent intent = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + ctx.getPackageName()));
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ctx.startActivity(intent);
-            JSObject ret = new JSObject();
-            ret.put("ok", true);
-            call.resolve(ret);
+            call.resolve();
         } catch (Throwable e) {
             call.reject("Could not open uninstall prompt: " + e.getMessage());
         }
@@ -1301,16 +910,16 @@ public class AppBlockerPlugin extends Plugin {
 
     @PluginMethod
     public void saveBackupToDownloads(PluginCall call) {
-        final String rawName = call.getString("fileName", "21_auto_backup.zip");
+        final String fileName = call.getString("fileName", "").trim();
         final String b64Data = call.getString("base64Data", "");
-        final String subFolder = call.getString("subFolder", "21-Backups");
-        if (b64Data == null || b64Data.isEmpty()) {
-            call.reject("Empty backup data.");
+        final String subFolder = call.getString("subFolder", "21-Backups").trim();
+        if (fileName.isEmpty() || b64Data == null || b64Data.isEmpty()) {
+            call.reject("Missing backup fileName or base64Data");
             return;
         }
-        final String safeName = (rawName == null ? "21_auto_backup.zip" : rawName).replaceAll("[^a-zA-Z0-9._-]+", "_");
-        final String safeSub = (subFolder == null ? "21-Backups" : subFolder).replaceAll("[^a-zA-Z0-9._-]+", "_");
-        final Context ctx = getContext().getApplicationContext();
+        final String safeName = fileName.replaceAll("[^a-zA-Z0-9._-]+", "_");
+        final String safeSub = subFolder.isEmpty() ? "21-Backups" : subFolder.replaceAll("[^a-zA-Z0-9._-]+", "_");
+        final Context ctx = getContext();
 
         apkDownloadExec.execute(() -> {
             try {
@@ -1356,26 +965,5 @@ public class AppBlockerPlugin extends Plugin {
                 call.reject("Auto-backup save failed: " + (e.getMessage() != null ? e.getMessage() : "IO error"));
             }
         });
-    }
-
-    @PluginMethod
-    public void startAlarmVibration(PluginCall call) {
-        String mode = call.getString("mode", "urgent");
-        try {
-            FocusScheduleOverlay.startVibrationPublic(getContext(), mode);
-        } catch (Throwable ignored) {}
-        JSObject ret = new JSObject();
-        ret.put("ok", true);
-        call.resolve(ret);
-    }
-
-    @PluginMethod
-    public void stopAlarmVibration(PluginCall call) {
-        try {
-            FocusScheduleOverlay.stopVibrationPublic();
-        } catch (Throwable ignored) {}
-        JSObject ret = new JSObject();
-        ret.put("ok", true);
-        call.resolve(ret);
     }
 }
