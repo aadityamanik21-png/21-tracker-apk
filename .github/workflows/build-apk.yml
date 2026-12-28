@@ -59,8 +59,10 @@ jobs:
             echo "[Sign] TIP: Add secret APK_KEYSTORE_B64 in Repo Settings -> Secrets for lifetime signing."
           fi
           cp .strict21-signing/strict21.keystore ~/.android/debug.keystore
+          CERT_SHA1=$(keytool -list -v -keystore .strict21-signing/strict21.keystore -storepass android -alias androiddebugkey | awk '/SHA1:/ {print $2; exit}')
           CERT_SHA=$(keytool -list -v -keystore .strict21-signing/strict21.keystore -storepass android -alias androiddebugkey | awk '/SHA256:/ {gsub(":", "", $2); print tolower($2); exit}')
           echo "APK_CERT_SHA256=$CERT_SHA" >> "$GITHUB_ENV"
+          echo "[Sign] Active APK Signing Certificate SHA-1 (Paste into Firebase Console): $CERT_SHA1"
           echo "[Sign] Active APK Signing Certificate SHA-256: $CERT_SHA"
 
       - name: Install dependencies
@@ -127,10 +129,9 @@ jobs:
               ".MinimalFocusWidgetProvider",
               ".MinimalTodayWidgetProvider",
               ".MinimalHabitsWidgetProvider",
-              ".BlockerControlReceiver",
               ".CalendarAlarmReceiver",
-              ".FocusScheduleActivity",
               ".SystemEventReceiver",
+              "com.focuslock.app",
               "android.permission.REQUEST_INSTALL_PACKAGES",
           ]
           missing = [r for r in required if f'android:name="{r}"' not in m]
