@@ -20,6 +20,8 @@ import android.os.PowerManager;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Base64;
+import android.view.HapticFeedbackConstants;
+import android.view.View;
 
 import androidx.core.content.FileProvider;
 
@@ -59,7 +61,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @CapacitorPlugin(name = "AppBlocker")
 public class AppBlockerPlugin extends Plugin {
 
-    public static final String BRIDGE_VERSION = "1.4.0";
+    public static final String BRIDGE_VERSION = "1.4.1";
     private static volatile String pendingOpenTab = "";
     private static volatile String pendingOpenAction = "";
     private static final ExecutorService apkDownloadExec = Executors.newSingleThreadExecutor();
@@ -126,6 +128,46 @@ public class AppBlockerPlugin extends Plugin {
         } catch (Throwable ignored) {
             return true;
         }
+    }
+
+
+    // ==================== NATIVE 1MS TACTILE HAPTICS (ZERO VIBRATE PERM NEEDED) ====================
+
+    @PluginMethod
+    public void haptic(PluginCall call) {
+        final String style = call.getString("style", "tick");
+        final Activity act = getActivity();
+        if (act == null) {
+            call.resolve();
+            return;
+        }
+        act.runOnUiThread(() -> {
+            try {
+                View target = (getBridge() != null && getBridge().getWebView() != null)
+                        ? getBridge().getWebView()
+                        : act.getWindow().getDecorView();
+                if (target != null) {
+                    int code = HapticFeedbackConstants.CLOCK_TICK;
+                    if ("confirm".equals(style)) {
+                        code = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                                ? HapticFeedbackConstants.CONFIRM
+                                : HapticFeedbackConstants.CONTEXT_CLICK;
+                    } else if ("reject".equals(style)) {
+                        code = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                                ? HapticFeedbackConstants.REJECT
+                                : HapticFeedbackConstants.LONG_PRESS;
+                    } else if ("medium".equals(style)) {
+                        code = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                                ? HapticFeedbackConstants.CONTEXT_CLICK
+                                : HapticFeedbackConstants.VIRTUAL_KEY;
+                    } else if ("heavy".equals(style)) {
+                        code = HapticFeedbackConstants.LONG_PRESS;
+                    }
+                    target.performHapticFeedback(code, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+                }
+            } catch (Throwable ignored) {}
+            call.resolve();
+        });
     }
 
     // ==================== FOCUSLOCK READ-ONLY SYNC BRIDGE ====================
