@@ -1,0 +1,14 @@
+{
+  "version": "1.4.1",
+  "title": "Buttery 120Hz Fluidity, Native Tactile Haptics & Zero-Jank Rendering",
+  "notes": "Upgraded MainActivity.java to lock both preferredDisplayModeId and preferredRefreshRate across onStart, onResume, and onWindowFocusChanged (ColorOS/Realme 120Hz lock) and removed double-buffered WebView LAYER_TYPE_HARDWARE so Chromium renders directly to the hardware surface. Added zero-permission native Android HapticFeedbackConstants ticks across taps, tabs, and toggles (toggleable in Advanced Settings). Eliminated frame drops on taps by coalescing app.save() header/banner updates into a single rAF, memoizing renderGoalBanner() to avoid forced offsetHeight reflows, and moving 365-day widget alignment sync into requestIdleCallback. Upgraded tab glides, modal springs, Chart.js easing, Finance sub-tabs, and universal <8ms button press physics for native-grade fluidity.",
+  "url": "https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/www-bundle.zip",
+  "fallbackUrl": "https://github.com/aadityamanik21-png/21-tracker-apk/releases/download/ota-latest/www-bundle.zip",
+  "sha256": "ad7dc8f6ec553c7c10b675fdc2f22a4340784e362e636033c55a4a81c8c34483",
+  "nativeVersion": "1.4.1",
+  "nativeCode": 10401,
+  "apkUrl": "https://github.com/aadityamanik21-png/21-tracker-apk/releases/download/ota-latest/21-Tracker.apk",
+  "apkSha256": "689abbb21cb5c3c4f236ee3cfaf4afea66046b672c31faf0dd5622e63e170da8",
+  "apkCertSha256": "6feda3061d5e2f1b0363a3406612bfe0d9ac98540d010fa84c4813075e064613",
+  "apkSize": 11132508
+}
