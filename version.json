@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
-  "title": "FocusLock Read-Only Cloud Sync Hub & Clean App Separation",
-  "notes": "Connected 21 to FocusLock via native Android Credential Manager Google Sign-In and a strictly read-only Firestore reader (users/{uid}/backup/snapshot) so every Study, Practice, Revision, and Exercise session logged in FocusLock syncs automatically into 21's Journal, Vision vs Reality, Streaks, Detailed Stats, Home-Screen Widgets, and Google Apps Script backup without ever writing to FocusLock's database. Removed all duplicated Focus Timer, App Blocker, YouTube Shorts Shield, Focus Schedules, Priming Music, Accessibility Service, Overlay, and Usage Access features from 21 so FocusLock handles execution/blocking and 21 stays fast, lightweight, and dedicated to Life OS tracking, Journal, Calendar, Plan, and Finance."
+  "version": "1.4.1",
+  "title": "Buttery 120Hz Fluidity, Native Tactile Haptics & Zero-Jank Rendering",
+  "notes": "Upgraded MainActivity.java to lock both preferredDisplayModeId and preferredRefreshRate across onStart, onResume, and onWindowFocusChanged (ColorOS/Realme 120Hz lock) and removed double-buffered WebView LAYER_TYPE_HARDWARE so Chromium renders directly to the hardware surface. Added zero-permission native Android HapticFeedbackConstants ticks across taps, tabs, and toggles (toggleable in Advanced Settings). Eliminated frame drops on taps by coalescing app.save() header/banner updates into a single rAF, memoizing renderGoalBanner() to avoid forced offsetHeight reflows, and moving 365-day widget alignment sync into requestIdleCallback. Upgraded tab glides, modal springs, Chart.js easing, Finance sub-tabs, and universal <8ms button press physics for native-grade fluidity."
 }

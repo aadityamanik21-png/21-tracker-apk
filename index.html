@@ -89,8 +89,8 @@
         .scroller { overflow-x: auto; scrollbar-width: none; }
         .scroller::-webkit-scrollbar { display: none; }
         :root {
-            --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
-            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease-fluid: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-spring: cubic-bezier(0.22, 1.35, 0.36, 1);
             --sat: env(safe-area-inset-top, 0px);
             --sab: env(safe-area-inset-bottom, 0px);
             --sal: env(safe-area-inset-left, 0px);
@@ -143,9 +143,9 @@
             background: rgba(255, 255, 255, 0.98) !important;
             border: 1px solid rgba(15, 23, 42, 0.1) !important;
             box-shadow: 0 24px 56px -12px rgba(15, 23, 42, 0.28), 0 6px 18px -6px rgba(15, 23, 42, 0.14);
-            transform: translate3d(0, 12px, 0) scale(0.96);
+            transform: translate3d(0, 18px, 0) scale(0.955);
             opacity: 0;
-            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
             will-change: transform, opacity;
             backface-visibility: hidden;
             contain: layout style;
@@ -186,24 +186,24 @@
         button:active:not(:disabled) { transform: scale(0.96); }
         #daily-progress-bar { transition: width 0.32s var(--ease-fluid), background-color 0.24s ease; }
 
-        .anim-glide-right { animation: glideRight 0.14s var(--ease-fluid); backface-visibility: hidden; }
-        .anim-glide-left { animation: glideLeft 0.14s var(--ease-fluid); backface-visibility: hidden; }
-        .anim-pop-soft { animation: popSoft 0.22s var(--ease-fluid); will-change: transform, opacity; backface-visibility: hidden; }
-        .anim-sub-pop { animation: subPop 0.2s var(--ease-fluid); will-change: transform, opacity; backface-visibility: hidden; }
-        .anim-nav-pop i { animation: navPop 0.26s var(--ease-spring); will-change: transform; }
+        .anim-glide-right { animation: glideRight 0.24s var(--ease-fluid) both; will-change: transform, opacity; backface-visibility: hidden; }
+        .anim-glide-left { animation: glideLeft 0.24s var(--ease-fluid) both; will-change: transform, opacity; backface-visibility: hidden; }
+        .anim-pop-soft { animation: popSoft 0.24s var(--ease-fluid) both; will-change: transform, opacity; backface-visibility: hidden; }
+        .anim-sub-pop { animation: subPop 0.22s var(--ease-fluid) both; will-change: transform, opacity; backface-visibility: hidden; }
+        .anim-nav-pop i { animation: navPop 0.28s var(--ease-spring) both; will-change: transform; }
 
-        .vr-stagger { animation: fluidFadeUp 0.24s var(--ease-fluid) backwards; backface-visibility: hidden; }
-        #vr-content > .vr-stagger:nth-child(2) { animation-delay: 25ms; }
-        #vr-content > .vr-stagger:nth-child(3) { animation-delay: 50ms; }
-        #vr-content > .vr-stagger:nth-child(4) { animation-delay: 75ms; }
+        .vr-stagger { animation: fluidFadeUp 0.26s var(--ease-fluid) backwards; backface-visibility: hidden; }
+        #vr-content > .vr-stagger:nth-child(2) { animation-delay: 28ms; }
+        #vr-content > .vr-stagger:nth-child(3) { animation-delay: 56ms; }
+        #vr-content > .vr-stagger:nth-child(4) { animation-delay: 84ms; }
 
         @keyframes glideRight {
-            from { opacity: 0; transform: translate3d(12px, 0, 0); }
-            to { opacity: 1; transform: translate3d(0, 0, 0); }
+            from { opacity: 0.01; transform: translate3d(14px, 0, 0) scale(0.994); }
+            to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
         }
         @keyframes glideLeft {
-            from { opacity: 0; transform: translate3d(-12px, 0, 0); }
-            to { opacity: 1; transform: translate3d(0, 0, 0); }
+            from { opacity: 0.01; transform: translate3d(-14px, 0, 0) scale(0.994); }
+            to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
         }
         @keyframes fluidFadeUp {
             from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
@@ -4371,6 +4371,65 @@
         html.reduce-motion .anim-badge-pop {
             animation: none !important;
         }
+
+        /* =========================================================================
+           v1.4.1 SILKY 120HZ NATIVE FEEL — TACTILE PRESS PHYSICS & ZERO-JANK SCROLL
+           ========================================================================= */
+        html, body {
+            overscroll-behavior-y: none;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeSpeed;
+        }
+        /* Instant <8ms Native Tactile Spring Press on Buttons, Chips & Nav Controls */
+        body:not(.reduced-motion) button:not(:disabled):not(.no-press):not([class*="active:scale"]),
+        body:not(.reduced-motion) [role="button"]:not(.no-press) {
+            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+        }
+        body:not(.reduced-motion) button:not(:disabled):not(.no-press):not(.tri-wing):not(.tri-core-btn):active {
+            transform: scale(0.962);
+            transition-duration: 0.08s;
+        }
+        body:not(.reduced-motion) .tri-wing:active,
+        body:not(.reduced-motion) .tri-restore-pill:active {
+            transform: scale(0.94);
+            transition-duration: 0.08s;
+        }
+        body:not(.reduced-motion) input[type="checkbox"] {
+            transition: transform 0.18s cubic-bezier(0.22, 1.35, 0.36, 1);
+        }
+        body:not(.reduced-motion) input[type="checkbox"]:active {
+            transform: scale(0.86);
+        }
+        /* Isolate offscreen list rows so long tabs scroll locked at 120fps */
+        #vp-blocks-list > div,
+        #rn-notes-list > div,
+        #fn-hist-list > div,
+        #log-mistakes-list > div,
+        #vr-content > .vr-stagger {
+            contain: layout style;
+        }
+        #fn-hist-list > div,
+        #rn-notes-list > div,
+        #log-mistakes-list > div {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 72px;
+        }
+        /* Buttery GPU-composited progress bars */
+        #daily-progress-bar, #fl-goal-bar {
+            transition: width 0.34s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.24s ease !important;
+            will-change: width;
+        }
+        /* Smooth details/summary disclosure */
+        details[open] > *:not(summary) {
+            animation: subPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        /* Silky modal backdrop & reduced-motion guard */
+        body.reduced-motion *,
+        body.reduced-motion *::before,
+        body.reduced-motion *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
     </style>
 </head>
 <body class="app-booting bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen">
@@ -5093,8 +5152,8 @@
 
                                 <!-- Horizontal Left/Right Swipe Indicator Dots -->
                                 <div id="jrn-markers-dots" class="flex items-center justify-center gap-1.5 pt-0.5">
-                                    <button type="button" data-jm-dot="0" onclick="app.setJournalStackIdx('markers', 0)" title="Habit Markers" class="h-1.5 w-5 rounded-full bg-amber-500 transition-all duration-300"></button>
-                                    <button type="button" data-jm-dot="1" onclick="app.setJournalStackIdx('markers', 1)" title="Custom Markers" class="h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-zinc-700 transition-all duration-300"></button>
+                                    <button type="button" data-jm-dot="0" onclick="app.setJournalStackIdx('markers', 0)" title="Habit Markers" class="h-1.5 w-5 rounded-full bg-amber-500 transition-colors duration-300"></button>
+                                    <button type="button" data-jm-dot="1" onclick="app.setJournalStackIdx('markers', 1)" title="Custom Markers" class="h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-zinc-700 transition-colors duration-300"></button>
                                 </div>
                             </div>
                         </div>
@@ -6432,7 +6491,7 @@
                 <div class="flex items-center gap-2">
                     <h3 class="font-black text-base tracking-tight">Settings</h3>
                     <button type="button" onclick="app.checkSelfUpdate(true)" title="Check for updates" class="px-2 py-0.5 rounded-full bg-cyan-500/12 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 text-[10px] font-mono font-bold">
-                        <span id="settings-app-ver">v1.4.0</span>
+                        <span id="settings-app-ver">v1.4.1</span>
                     </button>
                 </div>
                 <button type="button" onclick="app.closeModal('settings-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
@@ -7007,8 +7066,12 @@
             <div class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2">
                 <div class="text-[10px] font-black uppercase tracking-widest text-violet-500 flex items-center gap-1.5"><i class="fas fa-sliders-h"></i>Behavior</div>
                 <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div><span class="text-xs font-bold block leading-tight">Native Haptic Feedback</span><span class="text-[10px] text-slate-400">Crisp tactile ticks on taps, tabs &amp; toggles</span></div>
+                    <input type="checkbox" id="pref-haptics" onchange="app.setPref('haptics', this.checked); if(this.checked) app.haptic('confirm');" class="w-4 h-4 accent-violet-600 shrink-0">
+                </label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
                     <div><span class="text-xs font-bold block leading-tight">Confirm Cross-Tab Jumps</span></div>
-                    <input type="checkbox" id="pref-confirmTabJumps" onchange="app.setPref('confirmTabJumps', this.checked)" class="w-4 h-4 accent-violet-600 shrink-0">
+                    <input type="checkbox" id="pref-confirmTabJumps" onchange="app.setPref('haptics', 'confirmTabJumps', this.checked)" class="w-4 h-4 accent-violet-600 shrink-0">
                 </label>
             </div>
 
@@ -7820,10 +7883,10 @@
             <!-- Compact Footer: Progress Dots + Back/Next -->
             <div class="flex items-center justify-between gap-2 pt-0.5">
                 <div id="tour-dots" class="flex items-center gap-1.5">
-                    <span data-tdot="0" class="h-1.5 w-4 rounded-full bg-cyan-400 transition-all"></span>
-                    <span data-tdot="1" class="h-1.5 w-1.5 rounded-full bg-white/20 transition-all"></span>
-                    <span data-tdot="2" class="h-1.5 w-1.5 rounded-full bg-white/20 transition-all"></span>
-                    <span data-tdot="3" class="h-1.5 w-1.5 rounded-full bg-white/20 transition-all"></span>
+                    <span data-tdot="0" class="h-1.5 w-4 rounded-full bg-cyan-400 transition-colors"></span>
+                    <span data-tdot="1" class="h-1.5 w-1.5 rounded-full bg-white/20 transition-colors"></span>
+                    <span data-tdot="2" class="h-1.5 w-1.5 rounded-full bg-white/20 transition-colors"></span>
+                    <span data-tdot="3" class="h-1.5 w-1.5 rounded-full bg-white/20 transition-colors"></span>
                 </div>
                 <div class="flex items-center gap-1.5">
                     <button type="button" id="tour-prev-btn" onclick="app.stepAppTour(-1)" class="hidden px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 text-[11px] font-bold uppercase">Back</button>
@@ -7954,13 +8017,45 @@
             },
             lastVRAlignment: 0,
             skipVRAnim: false,
+            _lastHapticAt: 0,
+            haptic: (style = 'tick') => {
+                if (app.prefs && app.prefs.haptics === false) return;
+                const now = performance.now();
+                if (now - app._lastHapticAt < 32) return;
+                app._lastHapticAt = now;
+                try {
+                    const p = app.getBlockerPlugin ? app.getBlockerPlugin() : null;
+                    if (p && typeof p.haptic === 'function') {
+                        p.haptic({ style }).catch(() => {});
+                        return;
+                    }
+                    if (navigator.vibrate) {
+                        navigator.vibrate(style === 'confirm' ? 12 : style === 'heavy' ? 18 : 6);
+                    }
+                } catch (e) {}
+            },
+            initFluidTouchEngine: () => {
+                if (app._fluidTouchBound) return;
+                app._fluidTouchBound = true;
+                // Crisp native haptic tick on buttons, tabs, nav items & toggles (zero layout read, 100% passive!)
+                document.addEventListener('pointerdown', (e) => {
+                    if (app.prefs && app.prefs.haptics === false) return;
+                    const t = e.target;
+                    if (!t || !t.closest) return;
+                    const el = t.closest('button, [role="button"], input[type="checkbox"], summary');
+                    if (!el || el.disabled) return;
+                    app.haptic(el.tagName === 'INPUT' ? 'confirm' : 'tick');
+                }, { passive: true });
+            },
             animateEl: (el, cls) => {
-                if (!el || !cls) return;
+                if (!el || !cls || (app.prefs && app.prefs.reducedMotion)) return;
                 if (el._animRaf) { cancelAnimationFrame(el._animRaf); el._animRaf = null; }
                 el.classList.remove('anim-glide-right', 'anim-glide-left', 'anim-pop-soft', 'anim-sub-pop', 'anim-nav-pop');
                 el._animRaf = requestAnimationFrame(() => {
                     el._animRaf = null;
                     el.classList.add(cls);
+                    const onEnd = () => { el.classList.remove(cls); };
+                    el.addEventListener('animationend', onEnd, { once: true });
                 });
             },
             planSubTab: 'targets', // 'targets' | 'vision'
@@ -8295,9 +8390,9 @@
                 const inputEl = inputId ? document.getElementById(inputId) : null;
                 if (inputEl) {
                     if (barId) {
-                        inputEl.className = `bg-transparent text-xs font-mono font-black outline-none transition-all ${isToday ? 'date-today-glow' : 'text-slate-900 dark:text-zinc-100'}`;
+                        inputEl.className = `bg-transparent text-xs font-mono font-black outline-none transition-colors ${isToday ? 'date-today-glow' : 'text-slate-900 dark:text-zinc-100'}`;
                     } else {
-                        inputEl.className = `rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold outline-none border transition-all ${isToday ? 'bg-emerald-50/60 dark:bg-emerald-950/25 date-today-glow-input' : 'bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-zinc-100'}`;
+                        inputEl.className = `rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold outline-none border transition-colors ${isToday ? 'bg-emerald-50/60 dark:bg-emerald-950/25 date-today-glow-input' : 'bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-zinc-100'}`;
                     }
                 }
 
@@ -8305,7 +8400,7 @@
                 if (badgeEl) {
                     if (showDateInBadge) {
                         badgeEl.innerText = dateStr;
-                        badgeEl.className = `text-xs font-mono font-black uppercase tracking-widest transition-all ${isToday ? 'date-today-glow' : 'text-slate-500 dark:text-zinc-400'}`;
+                        badgeEl.className = `text-xs font-mono font-black uppercase tracking-widest transition-colors ${isToday ? 'date-today-glow' : 'text-slate-500 dark:text-zinc-400'}`;
                     } else {
                         badgeEl.className = 'hidden';
                     }
@@ -8446,7 +8541,7 @@
             syncNativeFocusAlarm: async () => {},
             syncLiveFocusNotification: () => {},
 
-            APP_BUILD_VERSION: '1.4.0',
+            APP_BUILD_VERSION: '1.4.1',
             OTA_COMMIT_API_URL: 'https://api.github.com/repos/aadityamanik21-png/21-tracker-apk/commits/ota-dist',
             OTA_RAW_BASE_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk',
             OTA_DIRECT_MANIFEST_URL: 'https://raw.githubusercontent.com/aadityamanik21-png/21-tracker-apk/ota-dist/version.json',
@@ -9398,8 +9493,18 @@
                     } catch (e) {}
                 };
                 if (app._widgetSyncTimer) clearTimeout(app._widgetSyncTimer);
-                if (immediate) pushNow();
-                else app._widgetSyncTimer = setTimeout(pushNow, 180);
+                if (immediate) {
+                    pushNow();
+                } else {
+                    app._widgetSyncTimer = setTimeout(() => {
+                        app._widgetSyncTimer = null;
+                        if (typeof window.requestIdleCallback === 'function') {
+                            window.requestIdleCallback(() => pushNow(), { timeout: 1400 });
+                        } else {
+                            pushNow();
+                        }
+                    }, 650);
+                }
             },
 
             WIDGET_CATALOG: [
@@ -9502,7 +9607,7 @@
             pinHomeWidget: async (providerClass, label) => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.pinWidget !== 'function') {
-                    app.showToast('Install the v1.4.0 APK to pin widgets directly');
+                    app.showToast('Install the v1.4.1 APK to pin widgets directly');
                     return;
                 }
                 try {
@@ -9944,10 +10049,10 @@
 
                 document.querySelectorAll('#tour-dots [data-tdot]').forEach((dot, i) => {
                     dot.className = i === app._tourIdx
-                        ? 'h-1.5 w-4 rounded-full bg-cyan-400 transition-all'
+                        ? 'h-1.5 w-4 rounded-full bg-cyan-400 transition-colors'
                         : i < app._tourIdx
-                            ? 'h-1.5 w-1.5 rounded-full bg-emerald-400 transition-all'
-                            : 'h-1.5 w-1.5 rounded-full bg-white/20 transition-all';
+                            ? 'h-1.5 w-1.5 rounded-full bg-emerald-400 transition-colors'
+                            : 'h-1.5 w-1.5 rounded-full bg-white/20 transition-colors';
                 });
 
                 requestAnimationFrame(() => {
@@ -11278,6 +11383,7 @@
                 app.initFocus();
                 app.initFinance();
                 requestAnimationFrame(() => { app.initCustomTimePickers(); app.initCustomInputSystems(); });
+                app.initFluidTouchEngine();
                 app.initTriNavImmersion();
                 app.initHeaderTransformer();
                 app.initNativeBridge();
@@ -11293,6 +11399,9 @@
                 const onBootSettled = async () => {
                     if (typeof app.pollWidgetActions === 'function') await app.pollWidgetActions();
                     if (typeof app.syncWidgetSnapshot === 'function') app.syncWidgetSnapshot(false);
+                    const warmCaches = () => { try { app.getTaskIndexes(); app.getStreaks(); } catch (e) {} };
+                    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(warmCaches, { timeout: 1200 });
+                    else setTimeout(warmCaches, 450);
                     setTimeout(() => app.runMediaGC(false).catch(() => {}), 3500);
                     if (app.isGCalConnected()) {
                         setTimeout(() => app.syncGCal(true, false), 650);
@@ -11445,13 +11554,13 @@
                     }
                 }, 140);
 
-                const tc = (app.trash || []).length;
-                const sc = document.getElementById('sched-trash-count');
-                const stc = document.getElementById('settings-trash-count');
-                if (sc) sc.innerText = tc;
-                if (stc) stc.innerText = tc;
-                app.updateHeaderMetrics();
-                app.renderGoalBanner();
+                if (!app._saveUiRaf) {
+                    app._saveUiRaf = requestAnimationFrame(() => {
+                        app._saveUiRaf = null;
+                        app.updateHeaderMetrics();
+                        app.renderGoalBanner();
+                    });
+                }
                 app.syncWidgetSnapshot();
                 if (typeof app.syncCalendarNotifications === 'function') app.syncCalendarNotifications();
                 if (!skipAutoSync) {
@@ -11560,9 +11669,11 @@
 
                 if (!sameTab) {
                     const activeView = document.getElementById('view-' + tab);
-                    if (activeView && (!app.prefs || !app.prefs.reduceMotion)) {
+                    if (activeView && (!app.prefs || !app.prefs.reducedMotion)) {
+                        const cls = dir > 0 ? 'anim-glide-right' : 'anim-glide-left';
                         activeView.classList.remove('anim-glide-right', 'anim-glide-left');
-                        activeView.classList.add(dir > 0 ? 'anim-glide-right' : 'anim-glide-left');
+                        activeView.classList.add(cls);
+                        activeView.addEventListener('animationend', () => activeView.classList.remove(cls), { once: true });
                     }
                 }
 
@@ -11909,7 +12020,7 @@
                         ? r.ring
                         : 'bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800';
                     return `
-                    <div class="p-3.5 rounded-2xl border transition-all flex items-center justify-between gap-3 ${cardCls}">
+                    <div class="p-3.5 rounded-2xl border transition-colors flex items-center justify-between gap-3 ${cardCls}">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${r.color}">
                                 <i class="fas ${r.icon} text-sm"></i>
@@ -11939,7 +12050,7 @@
                 const pct = todayTasks.length ? Math.round((doneToday / todayTasks.length) * 100) : 0;
                 const bar = document.getElementById('daily-progress-bar');
                 bar.style.width = pct + '%';
-                bar.className = `h-full transition-all duration-300 ${pct >= 80 ? 'bg-emerald-500' : 'bg-blue-600'}`;
+                bar.className = `h-full transition-colors duration-300 ${pct >= 80 ? 'bg-emerald-500' : 'bg-blue-600'}`;
 
                 const streaks = app.getStreaks();
                 const scTask = document.getElementById('streak-count');
@@ -13208,8 +13319,8 @@
 
                 const btnTask = document.getElementById('t-mode-task');
                 const btnEvent = document.getElementById('t-mode-event');
-                btnTask.className = `flex-1 py-2 rounded-[3px] transition-all ${!isEvent ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400'}`;
-                btnEvent.className = `flex-1 py-2 rounded-[3px] transition-all ${isEvent ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400'}`;
+                btnTask.className = `flex-1 py-2 rounded-[3px] transition-colors ${!isEvent ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400'}`;
+                btnEvent.className = `flex-1 py-2 rounded-[3px] transition-colors ${isEvent ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400'}`;
 
                 const isEdit = Boolean(document.getElementById('t-id').value);
                 document.getElementById('task-modal-title').innerText = isEdit ? (isEvent ? 'EDIT EVENT' : 'EDIT TARGET') : (isEvent ? 'SCHEDULE EVENT' : 'NEW TARGET');
@@ -17249,8 +17360,8 @@
 
                 const bHab = document.getElementById('m-kind-habit');
                 const bCus = document.getElementById('m-kind-custom');
-                if (bHab) bHab.className = `py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 ${!isCustom ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400'}`;
-                if (bCus) bCus.className = `py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 ${isCustom ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400'}`;
+                if (bHab) bHab.className = `py-1.5 rounded-lg transition-colors flex items-center justify-center gap-1.5 ${!isCustom ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400'}`;
+                if (bCus) bCus.className = `py-1.5 rounded-lg transition-colors flex items-center justify-center gap-1.5 ${isCustom ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400'}`;
 
                 const titleEl = document.getElementById('marker-modal-title');
                 const subEl = document.getElementById('marker-modal-sub');
@@ -17915,7 +18026,7 @@
                     const btn = document.getElementById('stats-subtab-' + s);
                     const panel = document.getElementById('stats-panel-' + s);
                     const active = s === sub;
-                    btn.className = `py-2 px-1.5 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-tight sm:tracking-wider transition-all flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ${active ? 'tab-pill-active shadow-sm' : 'text-slate-500 dark:text-zinc-400'}`;
+                    btn.className = `py-2 px-1.5 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-tight sm:tracking-wider transition-colors flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ${active ? 'tab-pill-active shadow-sm' : 'text-slate-500 dark:text-zinc-400'}`;
                     panel.classList.toggle('hidden', !active);
                     if (active && prevSub !== sub) {
                         app.animateEl(panel, sub === 'detailed' ? 'anim-glide-right' : 'anim-glide-left');
@@ -18417,7 +18528,7 @@
                 const dots = document.querySelectorAll('#habit-stack-dots [data-hs-dot]');
                 dots.forEach((d, i) => {
                     const active = i === target;
-                    d.className = `w-1.5 rounded-full transition-all duration-300 ${active ? 'h-4 bg-blue-500' : 'h-1.5 bg-slate-300 dark:bg-zinc-700 hover:bg-slate-400'}`;
+                    d.className = `w-1.5 rounded-full transition-colors duration-300 ${active ? 'h-4 bg-blue-500' : 'h-1.5 bg-slate-300 dark:bg-zinc-700 hover:bg-slate-400'}`;
                 });
 
                 const cnt = document.getElementById('habit-stack-counter');
@@ -18696,7 +18807,7 @@
                             ${hasStack ? `
                             <div id="habit-stack-dots" onclick="event.stopPropagation()" class="flex flex-col items-center justify-center gap-1.5 py-1 shrink-0">
                                 ${habitMarkers.map((m, idx) => `
-                                    <button type="button" data-hs-dot="${idx}" onclick="event.stopPropagation(); app.setHabitStackIdx(${idx})" title="${escapeHTML(m.label)}" class="w-1.5 rounded-full transition-all duration-300 ${idx === app.habitStackIdx ? 'h-4 bg-blue-500' : 'h-1.5 bg-slate-300 dark:bg-zinc-700 hover:bg-slate-400'}"></button>
+                                    <button type="button" data-hs-dot="${idx}" onclick="event.stopPropagation(); app.setHabitStackIdx(${idx})" title="${escapeHTML(m.label)}" class="w-1.5 rounded-full transition-colors duration-300 ${idx === app.habitStackIdx ? 'h-4 bg-blue-500' : 'h-1.5 bg-slate-300 dark:bg-zinc-700 hover:bg-slate-400'}"></button>
                                 `).join('')}
                             </div>` : ''}
                         </div>
@@ -18995,7 +19106,7 @@
                             ${v.priorities.map((p, idx) => {
                                 if (!p.text || !p.text.trim()) return '';
                                 return `
-                                <button data-vr-prio="${idx}" onclick="app.toggleVRPriority('${dateStr}', ${idx})" class="w-full text-left px-3 py-2 rounded-xl border-l-4 border transition-all flex items-center justify-between gap-2.5 ${p.done ? 'border-l-emerald-500 border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30' : 'border-l-amber-500 border-amber-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-amber-400 dark:hover:border-amber-600'}">
+                                <button data-vr-prio="${idx}" onclick="app.toggleVRPriority('${dateStr}', ${idx})" class="w-full text-left px-3 py-2 rounded-xl border-l-4 border transition-colors flex items-center justify-between gap-2.5 ${p.done ? 'border-l-emerald-500 border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30' : 'border-l-amber-500 border-amber-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-amber-400 dark:hover:border-amber-600'}">
                                     <div class="flex items-center gap-2.5 min-w-0 flex-1">
                                         <span class="w-5 h-5 rounded-md shrink-0 flex items-center justify-center text-[9px] font-mono font-black ${p.done ? 'bg-emerald-500 text-white' : 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30'}">
                                             ${p.done ? '<i class="fas fa-check text-[9px]"></i>' : `P${idx + 1}`}
@@ -20449,7 +20560,7 @@
                     if (app.chartInstance) app.chartInstance.destroy();
                     chartCfg.options = chartCfg.options || {};
                     chartCfg.options.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-                    chartCfg.options.animation = { duration: (app.prefs && app.prefs.reducedMotion) ? 0 : 100 };
+                    chartCfg.options.animation = { duration: (app.prefs && app.prefs.reducedMotion) ? 0 : 240, easing: 'easeOutQuart' };
                     const ctx = document.getElementById('chart-biometrics').getContext('2d');
                     app.chartInstance = new Chart(ctx, chartCfg);
                 }
@@ -21433,6 +21544,7 @@
                 autoPollSec: 0,
                 focusChime: true,
                 focusAutoFullscreen: true,
+                haptics: true,
                 confirmTabJumps: true,
                 showGoalBanner: true,
                 showSplash: true,
@@ -22049,6 +22161,7 @@
                 });
             },
 
+            _lastGoalBannerKey: null,
             renderGoalBanner: () => {
                 const banner = document.getElementById('lt-goal-banner');
                 const dot = document.getElementById('header-goals-dot');
@@ -22058,15 +22171,21 @@
                 if (!banner) return;
 
                 if (active.length === 0 || (app.prefs && app.prefs.showGoalBanner === false)) {
-                    banner.className = 'hidden';
-                    banner.innerHTML = '';
-                    app.syncHeaderHeightVar();
+                    if (app._lastGoalBannerKey !== 'HIDDEN') {
+                        app._lastGoalBannerKey = 'HIDDEN';
+                        banner.className = 'hidden';
+                        banner.innerHTML = '';
+                        app.syncHeaderHeightVar();
+                    }
                     return;
                 }
 
                 const g = active[0];
                 const daysLeft = app.getGoalDaysLeft(g.deadline);
                 const prog = Math.max(0, Math.min(100, parseInt(g.progress, 10) || 0));
+                const bKey = `${g.id}|${g.title}|${g.why || ''}|${daysLeft}|${prog}|${active.length}`;
+                if (app._lastGoalBannerKey === bKey) return;
+                app._lastGoalBannerKey = bKey;
 
                 const isOverdue = daysLeft !== null && daysLeft < 0;
                 const isUrgent = daysLeft !== null && daysLeft >= 0 && daysLeft <= 14;
@@ -25397,7 +25516,7 @@
                             <button type="button" onclick="app.focusRegainScope='day'; app.selectFocusRegainDate('${st.date}');" class="flex flex-col items-center gap-1 min-w-0">
                                 <span class="text-[8.5px] font-mono font-bold ${st.totalMins > 0 ? 'text-lime-600 dark:text-lime-400' : 'text-transparent'}">${st.totalMins > 0 ? app._fmtFocusDurClean(st.totalMins) : '0'}</span>
                                 <div class="w-full h-24 rounded-xl bg-slate-100 dark:bg-zinc-900/80 flex items-end justify-center p-1 overflow-hidden ${isSel ? 'ring-1 ring-lime-500/60' : ''}">
-                                    <div class="w-full rounded-lg transition-all duration-500" style="height:${hPct}%;background:${barCol};"></div>
+                                    <div class="w-full rounded-lg transition-colors duration-500" style="height:${hPct}%;background:${barCol};"></div>
                                 </div>
                                 <span class="text-[9.5px] font-mono font-bold ${isSel ? 'text-lime-500' : 'text-slate-400'}">${dayLetters[idx]}</span>
                                 <span class="text-[8.5px] font-mono text-slate-400/80 leading-none">${dNum}</span>
@@ -25651,7 +25770,7 @@
                 const activeCol = target === 0 ? 'bg-amber-500' : 'bg-sky-500';
                 document.querySelectorAll('[data-jm-dot]').forEach(dot => {
                     const idx = parseInt(dot.getAttribute('data-jm-dot'), 10);
-                    dot.className = `h-1.5 rounded-full transition-all duration-300 ${idx === target ? `w-5 ${activeCol}` : 'w-1.5 bg-slate-300 dark:bg-zinc-700'}`;
+                    dot.className = `h-1.5 rounded-full transition-colors duration-300 ${idx === target ? `w-5 ${activeCol}` : 'w-1.5 bg-slate-300 dark:bg-zinc-700'}`;
                 });
 
                 const cnt = document.getElementById('jrn-markers-counter');
@@ -27718,15 +27837,21 @@
             },
 
             setFinanceSubTab: (sub = 'overview') => {
-                app.financeSubTab = sub === 'history' ? 'history' : 'overview';
+                const nextSub = sub === 'history' ? 'history' : 'overview';
+                const changed = app.financeSubTab !== nextSub;
+                app.financeSubTab = nextSub;
                 app.syncFinancePanelLayout();
+                if (changed) {
+                    const panel = document.getElementById(nextSub === 'history' ? 'fn-panel-history' : 'fn-panel-overview');
+                    if (panel) app.animateEl(panel, nextSub === 'history' ? 'anim-glide-right' : 'anim-glide-left');
+                    app.resetMainScroll('auto');
+                }
                 if (app.financeSubTab === 'history') {
                     app.financeLedgerLimit = 40;
                     app.renderFinanceLedger();
                 } else {
                     if (typeof app.renderFinance === 'function') app.renderFinance();
                 }
-                window.scrollTo({ top: 0, behavior: 'smooth' });
             },
 
             toggleFinanceFilterDrawer: (force = null) => {
@@ -28405,7 +28530,7 @@
                         const isOddLast = (f.accounts.length % 2 === 1) && (idx === f.accounts.length - 1);
                         const isAccFilt = app.financeAccFilter === a.id;
                         return `
-                        <div onclick="app.toggleFinanceAccFilter('${a.id}')" title="Tap to filter transactions by ${escapeHTML(a.name)}" class="${isOddLast ? 'col-span-2' : ''} cursor-pointer p-3 rounded-2xl bg-slate-50/90 dark:bg-zinc-950/90 border ${isAccFilt ? 'border-emerald-500 ring-2 ring-emerald-500/25' : 'border-slate-200/90 dark:border-zinc-800/90 hover:border-emerald-400/60'} transition-all flex items-center gap-2.5">
+                        <div onclick="app.toggleFinanceAccFilter('${a.id}')" title="Tap to filter transactions by ${escapeHTML(a.name)}" class="${isOddLast ? 'col-span-2' : ''} cursor-pointer p-3 rounded-2xl bg-slate-50/90 dark:bg-zinc-950/90 border ${isAccFilt ? 'border-emerald-500 ring-2 ring-emerald-500/25' : 'border-slate-200/90 dark:border-zinc-800/90 hover:border-emerald-400/60'} transition-colors flex items-center gap-2.5">
                             <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:${col}1f; color:${col};">
                                 <i class="fas ${walletIcon(a.name)} text-xs"></i>
                             </span>
@@ -28738,7 +28863,7 @@
                     if (app.financeChartInstance) app.financeChartInstance.destroy();
                     cfg.options = cfg.options || {};
                     cfg.options.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-                    cfg.options.animation = { duration: (app.prefs && app.prefs.reducedMotion) ? 0 : 100 };
+                    cfg.options.animation = { duration: (app.prefs && app.prefs.reducedMotion) ? 0 : 240, easing: 'easeOutQuart' };
                     const canvas = document.getElementById('chart-finance');
                     if (canvas) app.financeChartInstance = new Chart(canvas.getContext('2d'), cfg);
                 }
@@ -28962,7 +29087,7 @@
                     if (!b) return;
                     const act = m === mode;
                     const col = m === 'income' ? 'text-emerald-600 dark:text-emerald-400' : m === 'transfer' ? 'text-indigo-600 dark:text-indigo-400' : 'text-rose-600 dark:text-rose-400';
-                    b.className = `py-1.5 rounded-lg transition-all ${act ? `bg-white dark:bg-zinc-800 shadow-sm ${col}` : 'text-slate-500'}`;
+                    b.className = `py-1.5 rounded-lg transition-colors ${act ? `bg-white dark:bg-zinc-800 shadow-sm ${col}` : 'text-slate-500'}`;
                 });
 
                 document.getElementById('fn-tx-cat-wrap').classList.toggle('hidden', isTr);
@@ -30486,7 +30611,7 @@
                 if (plugin && typeof plugin.openExactAlarmSettings === 'function') {
                     await plugin.openExactAlarmSettings().catch(() => {});
                 } else {
-                    app.showToast('Install v1.4.0 APK to configure exact alarms');
+                    app.showToast('Install v1.4.1 APK to configure exact alarms');
                 }
             },
 
@@ -30622,7 +30747,7 @@
             sendTestCalendarAlert: async (priority = 'normal') => {
                 const plugin = app.getBlockerPlugin();
                 if (!plugin || typeof plugin.testCalendarNotification !== 'function') {
-                    app.showToast('Install the v1.4.0 APK to test native Calendar alerts');
+                    app.showToast('Install the v1.4.1 APK to test native Calendar alerts');
                     return;
                 }
                 try {
